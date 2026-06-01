@@ -53,6 +53,13 @@ def get_current_user(
     except (JWTError, ValueError):
         raise credentials_exception
 
+    # Check if token is blacklisted
+    is_blacklisted = db.query(models.BlacklistedToken).filter(
+        models.BlacklistedToken.token == credentials.credentials
+    ).first()
+    if is_blacklisted:
+        raise credentials_exception
+
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if user is None or not user.is_active:
         raise credentials_exception
@@ -63,3 +70,24 @@ def require_admin(current_user: models.User = Depends(get_current_user)) -> mode
     if current_user.role != models.RoleEnum.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Accès administrateur requis")
     return current_user
+
+
+def blacklist_token(token: str, db: Session) -> None:
+    """Decodes the JWT to find its expiration, and records it in database."""
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        exp = payload.get("exp")
+        if exp:
+            expires_at = datetime.fromtimestamp(exp, tz=timezone.utc)
+        else:
+            expires_at = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    except JWTError:
+        expires_at = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+
+    # Check if already blacklisted
+    exists = db.query(models.BlacklistedToken).filter(models.BlacklistedToken.token == token).first()
+    if not exists:
+        db_token = models.BlacklistedToken(token=token, expires_at=expires_at)
+        db.add(db_token)
+        db.commit()
+
