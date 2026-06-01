@@ -16,6 +16,7 @@ import {
   PaginatedResponse,
   RepartitionItem,
   Token,
+  MenuItem,
 } from '../models';
 
 const API = '/api';
@@ -113,6 +114,12 @@ export class ApiService {
 
   getEvolution(): Observable<EvolutionItem[]> {
     return this.http.get<ApiResponse<EvolutionItem[]>>(`${API}/dashboard/evolution`).pipe(
+      map(res => res.data)
+    );
+  }
+
+  getMenu(): Observable<MenuItem[]> {
+    return this.http.get<ApiResponse<MenuItem[]>>(`${API}/menu`).pipe(
       map(res => res.data)
     );
   }
