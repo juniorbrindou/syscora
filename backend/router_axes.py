@@ -3,10 +3,13 @@ from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import get_current_user
+from auth import get_current_user, RoleChecker
 from database import get_db
 
 router = APIRouter(prefix="/axes", tags=["Axes analytiques"])
+
+# Authorization check for write operations
+require_admin_or_manager = Depends(RoleChecker(models.RoleEnum.ADMIN, models.RoleEnum.MANAGER))
 
 
 @router.get("", response_model=schemas.PaginatedResponse[schemas.AxeResponse])
@@ -33,7 +36,7 @@ def list_axes(
 def create_axe(
     axe: schemas.AxeCreate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=require_admin_or_manager,
 ):
     if db.query(models.AxeAnalytique).filter(models.AxeAnalytique.code == axe.code).first():
         raise HTTPException(status_code=400, detail="Ce code d'axe est déjà utilisé")
@@ -52,7 +55,7 @@ def update_axe(
     axe_id: int,
     axe: schemas.AxeUpdate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=require_admin_or_manager,
 ):
     db_axe = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == axe_id).first()
     if not db_axe:
@@ -71,10 +74,11 @@ def update_axe(
 def delete_axe(
     axe_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=require_admin_or_manager,
 ):
     db_axe = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == axe_id).first()
     if not db_axe:
         raise HTTPException(status_code=404, detail="Axe introuvable")
     db_axe.is_active = False
     db.commit()
+
