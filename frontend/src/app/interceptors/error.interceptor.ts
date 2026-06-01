@@ -1,7 +1,18 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import { HttpErrorResponse, HttpInterceptorFn, HttpClient } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
+import { AuthService } from '../services/auth.service';
+
+// Queue to hold requests while refreshing the token
+let isRefreshing = false;
+const refreshTokenSubject = new BehaviorSubject<boolean | null>(null);
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  const router = inject(Router);
+  const auth = inject(AuthService);
+  const http = inject(HttpClient);
+
   return next(req).pipe(
     catchError((err: HttpErrorResponse) => {
       // Map new standardized error envelope's human readable message to old 'detail' format
@@ -12,6 +23,53 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           body.detail = body.message;
         }
       }
+
+      // Check for 401 Unauthorized to trigger silent refresh, ignoring auth routes
+      if (
+        err.status === 401 &&
+        !req.url.includes('/auth/login') &&
+        !req.url.includes('/auth/refresh') &&
+        !req.url.includes('/auth/logout')
+      ) {
+        if (!isRefreshing) {
+          isRefreshing = true;
+          refreshTokenSubject.next(null);
+
+          // Request new tokens in the background (using cookies automatically)
+          return http.post<any>('/api/auth/refresh', {}, { withCredentials: true }).pipe(
+            switchMap(() => {
+              isRefreshing = false;
+              refreshTokenSubject.next(true);
+              // Retry the original request with the new rotated cookies
+              return next(req);
+            }),
+            catchError((refreshErr) => {
+              isRefreshing = false;
+              refreshTokenSubject.next(false);
+              // If refresh token has expired or is invalid, force logout
+              auth.logout();
+              return throwError(() => refreshErr);
+            })
+          );
+        } else {
+          // If a refresh is already in progress, wait for it to complete
+          return refreshTokenSubject.pipe(
+            filter((result) => result !== null),
+            take(1),
+            switchMap((success) => {
+              if (success) {
+                // Retry the request after successful refresh
+                return next(req);
+              } else {
+                // Logout if refresh failed
+                auth.logout();
+                return throwError(() => err);
+              }
+            })
+          );
+        }
+      }
+
       return throwError(() => err);
     })
   );
