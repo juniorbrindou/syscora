@@ -17,6 +17,7 @@ import {
   RepartitionItem,
   Token,
   MenuItem,
+  User,
 } from '../models';
 
 const API = '/api';
@@ -121,6 +122,31 @@ export class ApiService {
   getMenu(): Observable<MenuItem[]> {
     return this.http.get<ApiResponse<MenuItem[]>>(`${API}/menu`).pipe(
       map(res => res.data)
+    );
+  }
+
+  // ── Administration des Utilisateurs ───────────────────────────────────────────
+
+  getUsers(skip = 0, limit = 50): Observable<PaginatedResponse<User>> {
+    const params = new HttpParams().set('skip', skip).set('limit', limit);
+    return this.http.get<PaginatedResponse<User>>(`${API}/users`, { params });
+  }
+
+  createUser(payload: any): Observable<User> {
+    return this.http.post<ApiResponse<User>>(`${API}/users`, payload).pipe(
+      map(res => res.data)
+    );
+  }
+
+  updateUser(id: number, payload: any): Observable<User> {
+    return this.http.put<ApiResponse<User>>(`${API}/users/${id}`, payload).pipe(
+      map(res => res.data)
+    );
+  }
+
+  resetUserPassword(id: number, payload: any): Observable<void> {
+    return this.http.put<ApiResponse<void>>(`${API}/users/${id}/password`, payload).pipe(
+      map(() => undefined)
     );
   }
 }

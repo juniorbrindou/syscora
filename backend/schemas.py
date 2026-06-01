@@ -211,3 +211,17 @@ class MenuItem(BaseModel):
     options: Optional[MenuOptions] = None
     sub_menu: Optional[list["MenuItem"]] = None
 
+
+# ── Administration des Utilisateurs ───────────────────────────────────────────
+
+class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    full_name: Optional[str] = None
+    role: Optional[RoleEnum] = None
+    is_active: Optional[bool] = None
+
+
+class PasswordReset(BaseModel):
+    new_password: str
+
+

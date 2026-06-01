@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
+import { adminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -27,6 +28,11 @@ export const routes: Routes = [
       {
         path: 'axes',
         loadComponent: () => import('./pages/axes/axes').then((m) => m.AxesPage),
+      },
+      {
+        path: 'users',
+        loadComponent: () => import('./pages/users/users').then((m) => m.UsersPage),
+        canActivate: [adminGuard],
       },
     ],
   },

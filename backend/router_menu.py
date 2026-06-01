@@ -44,6 +44,13 @@ MASTER_MENUS = [
                 "icon": "category",
                 "ref": "axes",
                 "roles": ["admin", "manager", "comptable"],
+            },
+            {
+                "label": "Utilisateurs",
+                "uri": "/users",
+                "icon": "users",
+                "ref": "users",
+                "roles": ["admin"],
             }
         ]
     }
@@ -52,12 +59,19 @@ MASTER_MENUS = [
 def build_menu_options(ref: str, role: models.RoleEnum) -> schemas.MenuOptions:
     """Computes options permissions (can_write, can_delete) based on the user's role and menu reference."""
     is_admin_or_manager = role in [models.RoleEnum.ADMIN, models.RoleEnum.MANAGER]
+    is_admin = role == models.RoleEnum.ADMIN
     
     if ref in ["comptes", "axes"]:
         return schemas.MenuOptions(
             can_read=True,
             can_write=is_admin_or_manager,
             can_delete=is_admin_or_manager
+        )
+    elif ref == "users":
+        return schemas.MenuOptions(
+            can_read=is_admin,
+            can_write=is_admin,
+            can_delete=is_admin
         )
     elif ref == "ecritures":
         return schemas.MenuOptions(
