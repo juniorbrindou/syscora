@@ -1,7 +1,9 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { Token, User } from '../models';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { Token, User, ApiResponse } from '../models';
 
 const USER_KEY = 'syscora_user';
 
@@ -39,6 +41,21 @@ export class AuthService {
     localStorage.removeItem(USER_KEY);
     this._user.set(null);
     this.router.navigate(['/login']);
+  }
+
+  checkSession(): Observable<User | null> {
+    return this.http.get<ApiResponse<User>>('/api/auth/me').pipe(
+      map((res) => {
+        localStorage.setItem(USER_KEY, JSON.stringify(res.data));
+        this._user.set(res.data);
+        return res.data;
+      }),
+      catchError(() => {
+        localStorage.removeItem(USER_KEY);
+        this._user.set(null);
+        return of(null);
+      })
+    );
   }
 
   isAuthenticated(): boolean {
