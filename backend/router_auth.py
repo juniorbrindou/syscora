@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
+from typing import Optional
 
 import models
 import schemas
@@ -14,7 +15,7 @@ router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 @router.post("/login", response_model=schemas.ApiResponse[schemas.Token])
-def login(request: schemas.LoginRequest, db: Session = Depends(get_db)):
+def login(request: schemas.LoginRequest, response: Response, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.email == request.email).first()
     if not user or not verify_password(request.password, user.hashed_password):
         raise HTTPException(
@@ -24,6 +25,18 @@ def login(request: schemas.LoginRequest, db: Session = Depends(get_db)):
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte désactivé")
     token = create_access_token(user.id)
+
+    from auth import ACCESS_TOKEN_EXPIRE_MINUTES, ENV
+    response.set_cookie(
+        key="access_token",
+        value=token,
+        httponly=True,
+        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        expires=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        samesite="lax",
+        secure=True if ENV == "production" else False,
+    )
+
     token_data = schemas.Token(access_token=token, user=schemas.UserResponse.model_validate(user))
     return schemas.ApiResponse[schemas.Token](data=token_data)
 
@@ -64,9 +77,20 @@ def me(current_user: models.User = Depends(get_current_user)):
 
 @router.post("/logout", response_model=schemas.ApiResponse[None])
 def logout(
-    credentials: HTTPAuthorizationCredentials = Depends(http_bearer),
+    response: Response,
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(http_bearer),
+    access_token: Optional[str] = Cookie(None),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    blacklist_token(credentials.credentials, db)
+    token = None
+    if credentials:
+        token = credentials.credentials
+    elif access_token:
+        token = access_token
+
+    if token:
+        blacklist_token(token, db)
+
+    response.delete_cookie("access_token")
     return schemas.ApiResponse[None](message="Déconnexion réussie")
