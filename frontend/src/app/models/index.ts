@@ -136,3 +136,22 @@ export interface EcritureCreateRequest {
   compte_id: number;
   axe_id: number;
 }
+
+
+// ── Menus ─────────────────────────────────────────────────────────────────────
+
+export interface MenuOptions {
+  can_read: boolean;
+  can_write?: boolean;
+  can_delete?: boolean;
+}
+
+export interface MenuItem {
+  label: string;
+  uri?: string;
+  icon: string;
+  ref: string;
+  options?: MenuOptions;
+  sub_menu?: MenuItem[];
+}
+

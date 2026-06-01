@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../services/auth.service';
-import { User } from '../models';
+import { ApiService } from '../services/api.service';
+import { User, MenuItem } from '../models';
 
 @Component({
   selector: 'app-shell',
@@ -12,10 +13,21 @@ import { User } from '../models';
 })
 export class Shell implements OnInit {
   private auth = inject(AuthService);
+  private api = inject(ApiService);
+
   user: User | null = null;
+  menus = signal<MenuItem[]>([]);
 
   ngOnInit(): void {
     this.user = this.auth.user();
+    this.loadMenu();
+  }
+
+  loadMenu(): void {
+    this.api.getMenu().subscribe({
+      next: (m) => this.menus.set(m),
+      error: () => {}
+    });
   }
 
   logout(): void {

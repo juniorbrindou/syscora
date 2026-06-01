@@ -193,3 +193,21 @@ class EvolutionItem(BaseModel):
     mois: str
     charges: float
     produits: float
+
+
+# ── Menus ─────────────────────────────────────────────────────────────────────
+
+class MenuOptions(BaseModel):
+    can_read: bool = True
+    can_write: bool = False
+    can_delete: bool = False
+
+
+class MenuItem(BaseModel):
+    label: str
+    uri: Optional[str] = None
+    icon: str
+    ref: str
+    options: Optional[MenuOptions] = None
+    sub_menu: Optional[list["MenuItem"]] = None
+
