@@ -7,14 +7,14 @@ import models
 import schemas
 from auth import (
     create_access_token, create_refresh_token, get_current_user, hash_password, verify_password,
-    require_admin, http_bearer, blacklist_token
+    require_admin, http_bearer, blacklist_token, rate_limit_login
 )
 from database import get_db
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
-@router.post("/login", response_model=schemas.ApiResponse[schemas.Token])
+@router.post("/login", response_model=schemas.ApiResponse[schemas.Token], dependencies=[Depends(rate_limit_login)])
 def login(request: schemas.LoginRequest, response: Response, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.email == request.email).first()
     if not user or not verify_password(request.password, user.hashed_password):
