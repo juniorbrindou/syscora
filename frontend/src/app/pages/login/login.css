@@ -15,8 +15,10 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 60px;
-  background: radial-gradient(circle at top left, #1e1b4b, #0f172a);
+  padding: 40px;
+  height: 100vh;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 30% 30%, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
   color: white;
   overflow: hidden;
 }
@@ -29,7 +31,7 @@
   left: -10%;
   width: 500px;
   height: 500px;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.4) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(129, 140, 248, 0.6) 0%, transparent 70%);
   border-radius: 50%;
   filter: blur(60px);
   animation: float 10s ease-in-out infinite alternate;
@@ -41,7 +43,7 @@
   right: -10%;
   width: 400px;
   height: 400px;
-  background: radial-gradient(circle, rgba(236, 72, 153, 0.3) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.45) 0%, transparent 70%);
   border-radius: 50%;
   filter: blur(60px);
   animation: float 8s ease-in-out infinite alternate-reverse;
@@ -49,7 +51,7 @@
 
 @keyframes float {
   0% { transform: translate(0, 0); }
-  100% { transform: translate(30px, 50px); }
+  100% { transform: translate(20px, 30px); }
 }
 
 .login-brand {
@@ -83,12 +85,12 @@
 .login-graphic {
   position: relative;
   z-index: 10;
-  margin: 30px 0;
+  margin: 15px 0;
   display: flex;
   justify-content: center;
   align-items: center;
   flex: 1;
-  max-height: 340px;
+  max-height: 220px;
 }
 
 .features-illustration {
@@ -96,40 +98,40 @@
   max-height: 100%;
   object-fit: contain;
   border-radius: 16px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 
-              0 0 0 1px rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.02);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 
+              0 0 0 1px rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.04);
   backdrop-filter: blur(8px);
-  padding: 12px;
+  padding: 10px;
   animation: float-slow 8s ease-in-out infinite alternate;
 }
 
 @keyframes float-slow {
   0% {
     transform: translateY(0) scale(1);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 
-                0 0 0 1px rgba(255, 255, 255, 0.08);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 
+                0 0 0 1px rgba(255, 255, 255, 0.1);
   }
   100% {
-    transform: translateY(-12px) scale(1.01);
-    box-shadow: 0 30px 50px rgba(99, 102, 241, 0.15), 
-                0 0 0 1px rgba(255, 255, 255, 0.12);
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 25px 45px rgba(99, 102, 241, 0.25), 
+                0 0 0 1px rgba(255, 255, 255, 0.18);
   }
 }
 
 .login-tagline {
   position: relative;
   z-index: 10;
-  margin-top: 15px;
-  margin-bottom: 30px;
+  margin-top: 10px;
+  margin-bottom: 20px;
 }
 
 .login-tagline h1 {
-  font-size: 52px;
+  font-size: 38px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   letter-spacing: -0.03em;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
 .login-tagline h1 span {
@@ -139,10 +141,10 @@
 }
 
 .login-tagline p {
-  font-size: 18px;
+  font-size: 15px;
   color: #cbd5e1;
   max-width: 420px;
-  line-height: 1.6;
+  line-height: 1.5;
   font-weight: 300;
 }
 
@@ -151,19 +153,19 @@
   z-index: 10;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .feature-item {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   color: #e2e8f0;
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 400;
   background: rgba(255, 255, 255, 0.05);
-  padding: 12px 20px;
-  border-radius: 12px;
+  padding: 8px 16px;
+  border-radius: 10px;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   width: fit-content;
@@ -171,7 +173,7 @@
 }
 
 .feature-item:hover {
-  transform: translateX(10px);
+  transform: translateX(6px);
   background: rgba(255, 255, 255, 0.1);
 }
 
