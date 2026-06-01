@@ -15,10 +15,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 40px;
+  padding: 50px;
   height: 100vh;
   box-sizing: border-box;
-  background: radial-gradient(circle at 30% 30%, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+  background: 
+    radial-gradient(circle at 30% 30%, rgba(49, 46, 129, 0.7) 0%, rgba(15, 23, 42, 0.92) 80%),
+    url('/syscora_features.png') no-repeat center center;
+  background-size: cover;
   color: white;
   overflow: hidden;
 }
@@ -82,56 +85,19 @@
   letter-spacing: -0.03em;
 }
 
-.login-graphic {
-  position: relative;
-  z-index: 10;
-  margin: 15px 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex: 1;
-  max-height: 220px;
-}
-
-.features-illustration {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  border-radius: 16px;
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 
-              0 0 0 1px rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(8px);
-  padding: 10px;
-  animation: float-slow 8s ease-in-out infinite alternate;
-}
-
-@keyframes float-slow {
-  0% {
-    transform: translateY(0) scale(1);
-    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 
-                0 0 0 1px rgba(255, 255, 255, 0.1);
-  }
-  100% {
-    transform: translateY(-8px) scale(1.01);
-    box-shadow: 0 25px 45px rgba(99, 102, 241, 0.25), 
-                0 0 0 1px rgba(255, 255, 255, 0.18);
-  }
-}
-
 .login-tagline {
   position: relative;
   z-index: 10;
-  margin-top: 10px;
-  margin-bottom: 20px;
+  margin-top: auto;
+  margin-bottom: 25px;
 }
 
 .login-tagline h1 {
-  font-size: 38px;
+  font-size: 44px;
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.03em;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .login-tagline h1 span {
@@ -141,10 +107,10 @@
 }
 
 .login-tagline p {
-  font-size: 15px;
+  font-size: 16px;
   color: #cbd5e1;
-  max-width: 420px;
-  line-height: 1.5;
+  max-width: 440px;
+  line-height: 1.6;
   font-weight: 300;
 }
 
