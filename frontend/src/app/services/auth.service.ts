@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Token, User } from '../models';
 
-const TOKEN_KEY = 'syscora_token';
 const USER_KEY = 'syscora_user';
 
 @Injectable({ providedIn: 'root' })
@@ -25,34 +24,24 @@ export class AuthService {
   }
 
   saveSession(token: Token): void {
-    localStorage.setItem(TOKEN_KEY, token.access_token);
     localStorage.setItem(USER_KEY, JSON.stringify(token.user));
     this._user.set(token.user);
   }
 
   logout(): void {
-    const token = this.getToken();
-    if (token) {
-      // Fire-and-forget backend request to blacklist the active token
-      this.http.post('/api/auth/logout', {}, {
-        headers: { Authorization: `Bearer ${token}` }
-      }).subscribe({
-        next: () => {},
-        error: () => {}
-      });
-    }
+    // Fire-and-forget backend request to blacklist the active token
+    // The browser will automatically attach the HttpOnly cookie.
+    this.http.post('/api/auth/logout', {}).subscribe({
+      next: () => {},
+      error: () => {}
+    });
 
-    localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     this._user.set(null);
     this.router.navigate(['/login']);
   }
 
-  getToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
-  }
-
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    return this.user() !== null;
   }
 }
