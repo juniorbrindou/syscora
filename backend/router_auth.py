@@ -6,7 +6,7 @@ from typing import Optional
 import models
 import schemas
 from auth import (
-    create_access_token, get_current_user, hash_password, verify_password,
+    create_access_token, create_refresh_token, get_current_user, hash_password, verify_password,
     require_admin, http_bearer, blacklist_token
 )
 from database import get_db
@@ -25,14 +25,24 @@ def login(request: schemas.LoginRequest, response: Response, db: Session = Depen
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte désactivé")
     token = create_access_token(user.id)
+    refresh_token = create_refresh_token(user.id)
 
-    from auth import ACCESS_TOKEN_EXPIRE_MINUTES, ENV
+    from auth import ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS, ENV
     response.set_cookie(
         key="access_token",
         value=token,
         httponly=True,
         max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         expires=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        samesite="lax",
+        secure=True if ENV == "production" else False,
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=refresh_token,
+        httponly=True,
+        max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
+        expires=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
         samesite="lax",
         secure=True if ENV == "production" else False,
     )
@@ -75,11 +85,82 @@ def me(current_user: models.User = Depends(get_current_user)):
     )
 
 
+@router.post("/refresh", response_model=schemas.ApiResponse[None])
+def refresh(
+    response: Response,
+    refresh_token: Optional[str] = Cookie(None),
+    db: Session = Depends(get_db),
+):
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Session expirée, veuillez vous reconnecter",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    if not refresh_token:
+        raise credentials_exception
+
+    from auth import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS, ENV
+    from jose import JWTError, jwt
+
+    try:
+        payload = jwt.decode(refresh_token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("type") != "refresh":
+            raise credentials_exception
+        user_id_str: str = payload.get("sub")
+        if user_id_str is None:
+            raise credentials_exception
+        user_id = int(user_id_str)
+    except JWTError:
+        raise credentials_exception
+
+    # Check if refresh token is blacklisted
+    is_blacklisted = db.query(models.BlacklistedToken).filter(
+        models.BlacklistedToken.token == refresh_token
+    ).first()
+    if is_blacklisted:
+        raise credentials_exception
+
+    # Get user
+    user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not user or not user.is_active:
+        raise credentials_exception
+
+    # Token Rotation: Blacklist the old refresh token!
+    blacklist_token(refresh_token, db)
+
+    # Generate new tokens
+    new_access_token = create_access_token(user.id)
+    new_refresh_token = create_refresh_token(user.id)
+
+    # Set new cookies
+    response.set_cookie(
+        key="access_token",
+        value=new_access_token,
+        httponly=True,
+        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        expires=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        samesite="lax",
+        secure=True if ENV == "production" else False,
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=new_refresh_token,
+        httponly=True,
+        max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
+        expires=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
+        samesite="lax",
+        secure=True if ENV == "production" else False,
+    )
+
+    return schemas.ApiResponse[None](message="Jeton rafraîchi avec succès")
+
+
 @router.post("/logout", response_model=schemas.ApiResponse[None])
 def logout(
     response: Response,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(http_bearer),
     access_token: Optional[str] = Cookie(None),
+    refresh_token: Optional[str] = Cookie(None),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -92,5 +173,9 @@ def logout(
     if token:
         blacklist_token(token, db)
 
+    if refresh_token:
+        blacklist_token(refresh_token, db)
+
     response.delete_cookie("access_token")
+    response.delete_cookie("refresh_token")
     return schemas.ApiResponse[None](message="Déconnexion réussie")
