@@ -109,6 +109,20 @@ def require_admin(current_user: models.User = Depends(get_current_user)) -> mode
     return current_user
 
 
+class RoleChecker:
+    """FastAPI dependency to verify if current user has one of the allowed roles."""
+    def __init__(self, *allowed_roles: models.RoleEnum):
+        self.allowed_roles = allowed_roles
+
+    def __call__(self, current_user: models.User = Depends(get_current_user)) -> models.User:
+        if current_user.role not in self.allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Vous n'avez pas les autorisations nécessaires pour effectuer cette action."
+            )
+        return current_user
+
+
 def blacklist_token(token: str, db: Session) -> None:
     """Decodes the JWT to find its expiration, and records it in database."""
     try:

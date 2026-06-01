@@ -3,10 +3,13 @@ from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import get_current_user
+from auth import get_current_user, RoleChecker
 from database import get_db
 
 router = APIRouter(prefix="/comptes", tags=["Comptes analytiques"])
+
+# Authorization check for write operations
+require_admin_or_manager = Depends(RoleChecker(models.RoleEnum.ADMIN, models.RoleEnum.MANAGER))
 
 
 @router.get("", response_model=schemas.PaginatedResponse[schemas.CompteResponse])
@@ -33,7 +36,7 @@ def list_comptes(
 def create_compte(
     compte: schemas.CompteCreate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=require_admin_or_manager,
 ):
     if db.query(models.CompteAnalytique).filter(models.CompteAnalytique.code == compte.code).first():
         raise HTTPException(status_code=400, detail="Ce code de compte est déjà utilisé")
@@ -52,7 +55,7 @@ def update_compte(
     compte_id: int,
     compte: schemas.CompteUpdate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=require_admin_or_manager,
 ):
     db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
     if not db_compte:
@@ -71,10 +74,11 @@ def update_compte(
 def delete_compte(
     compte_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=require_admin_or_manager,
 ):
     db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
     if not db_compte:
         raise HTTPException(status_code=404, detail="Compte introuvable")
     db_compte.is_active = False
     db.commit()
+
