@@ -1,9 +1,14 @@
+import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 import models
+import schemas
 from auth import hash_password
 from database import Base, SessionLocal, engine
 from router_auth import router as auth_router
@@ -11,6 +16,19 @@ from router_axes import router as axes_router
 from router_comptes import router as comptes_router
 from router_dashboard import router as dashboard_router
 from router_ecritures import router as ecritures_router
+
+# ── Mapping HTTP status → code métier lisible ──────────────────────────────────
+_HTTP_ERROR_CODES: dict[int, str] = {
+    400: "BAD_REQUEST",
+    401: "UNAUTHORIZED",
+    403: "FORBIDDEN",
+    404: "NOT_FOUND",
+    405: "METHOD_NOT_ALLOWED",
+    409: "CONFLICT",
+    422: "VALIDATION_ERROR",
+    429: "TOO_MANY_REQUESTS",
+    500: "INTERNAL_SERVER_ERROR",
+}
 
 
 def _seed_db():
@@ -117,6 +135,65 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+# ── Global exception handlers ─────────────────────────────────────────────────
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    """Intercepte toutes les HTTPException et les formate en ErrorResponse."""
+    error_code = _HTTP_ERROR_CODES.get(exc.status_code, "HTTP_ERROR")
+    body = schemas.ErrorResponse(
+        message=str(exc.detail),
+        error=schemas.ErrorDetail(code=error_code, detail=f"HTTP {exc.status_code}"),
+        trace_id=str(uuid.uuid4()),
+    )
+    return JSONResponse(status_code=exc.status_code, content=body.model_dump())
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    """Intercepte les erreurs de validation Pydantic (422) et les détaille."""
+    errors = exc.errors()
+    # Construit un message lisible à partir du premier champ invalide
+    first = errors[0] if errors else {}
+    field = " → ".join(str(loc) for loc in first.get("loc", []))
+    msg = first.get("msg", "Données invalides")
+    human_msg = f"Champ '{field}' : {msg}" if field else msg
+
+    body = schemas.ErrorResponse(
+        message=human_msg,
+        error=schemas.ErrorDetail(
+            code="VALIDATION_ERROR",
+            detail=str(errors),
+        ),
+        trace_id=str(uuid.uuid4()),
+    )
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        content=body.model_dump(),
+    )
+
+
+@app.exception_handler(Exception)
+async def generic_exception_handler(request: Request, exc: Exception):
+    """Capture toute exception non gérée → 500 avec trace_id pour les logs."""
+    trace = str(uuid.uuid4())
+    body = schemas.ErrorResponse(
+        message="Une erreur interne est survenue. Veuillez réessayer ou contacter le support.",
+        error=schemas.ErrorDetail(
+            code="INTERNAL_SERVER_ERROR",
+            detail=str(exc),
+        ),
+        trace_id=trace,
+    )
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content=body.model_dump(),
+    )
+
+
+# ── Routers ───────────────────────────────────────────────────────────────────
+
 API_PREFIX = "/api"
 app.include_router(auth_router, prefix=API_PREFIX)
 app.include_router(comptes_router, prefix=API_PREFIX)
@@ -133,3 +210,4 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+

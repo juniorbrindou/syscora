@@ -1,5 +1,4 @@
 from collections import defaultdict
-from datetime import datetime, timezone
 from typing import List
 
 from fastapi import APIRouter, Depends
@@ -13,7 +12,7 @@ from database import get_db
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 
-@router.get("/kpis", response_model=schemas.KPIResponse)
+@router.get("/kpis", response_model=schemas.ApiResponse[schemas.KPIResponse])
 def get_kpis(db: Session = Depends(get_db), _=Depends(get_current_user)):
     ecritures = db.query(models.EcritureAnalytique).all()
 
@@ -32,16 +31,17 @@ def get_kpis(db: Session = Depends(get_db), _=Depends(get_current_user)):
 
     nb_axes_actifs = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.is_active == True).count()
 
-    return schemas.KPIResponse(
+    kpis = schemas.KPIResponse(
         total_charges=round(total_charges, 2),
         total_produits=round(total_produits, 2),
         resultat=round(total_produits - total_charges, 2),
         nb_ecritures=len(ecritures),
         nb_axes_actifs=nb_axes_actifs,
     )
+    return schemas.ApiResponse[schemas.KPIResponse](data=kpis)
 
 
-@router.get("/repartition", response_model=List[schemas.RepartitionItem])
+@router.get("/repartition", response_model=schemas.ApiResponse[List[schemas.RepartitionItem]])
 def get_repartition(db: Session = Depends(get_db), _=Depends(get_current_user)):
     """Répartition des montants par axe analytique."""
     ecritures = (
@@ -59,14 +59,15 @@ def get_repartition(db: Session = Depends(get_db), _=Depends(get_current_user)):
         aggregation[e.axe_id]["type"] = axe.type.value
         aggregation[e.axe_id]["montant"] += e.montant
 
-    return [
+    items = [
         schemas.RepartitionItem(axe=v["libelle"], type=v["type"], montant=round(v["montant"], 2))
         for v in aggregation.values()
         if v["montant"] > 0
     ]
+    return schemas.ApiResponse[List[schemas.RepartitionItem]](data=items)
 
 
-@router.get("/evolution", response_model=List[schemas.EvolutionItem])
+@router.get("/evolution", response_model=schemas.ApiResponse[List[schemas.EvolutionItem]])
 def get_evolution(db: Session = Depends(get_db), _=Depends(get_current_user)):
     """Évolution mensuelle des charges et produits sur les 12 derniers mois."""
     from calendar import month_abbr
@@ -98,4 +99,4 @@ def get_evolution(db: Session = Depends(get_db), _=Depends(get_current_user)):
                 produits=round(monthly[key]["produits"], 2),
             )
         )
-    return result
+    return schemas.ApiResponse[List[schemas.EvolutionItem]](data=result)

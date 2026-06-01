@@ -1,5 +1,5 @@
 from datetime import timezone
-from typing import List, Optional
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
@@ -19,7 +19,7 @@ def _generate_reference(db: Session) -> str:
     return f"ECR-{date_str}-{count + 1:05d}"
 
 
-@router.get("", response_model=List[schemas.EcritureResponse])
+@router.get("", response_model=schemas.PaginatedResponse[schemas.EcritureResponse])
 def list_ecritures(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
@@ -40,10 +40,17 @@ def list_ecritures(
         q = q.filter(models.EcritureAnalytique.compte_id == compte_id)
     if axe_id is not None:
         q = q.filter(models.EcritureAnalytique.axe_id == axe_id)
-    return q.offset(skip).limit(limit).all()
+
+    total = q.count()
+    items = q.offset(skip).limit(limit).all()
+
+    return schemas.PaginatedResponse[schemas.EcritureResponse](
+        data=[schemas.EcritureResponse.model_validate(e) for e in items],
+        meta=schemas.PaginationMeta(total=total, skip=skip, limit=limit),
+    )
 
 
-@router.post("", response_model=schemas.EcritureResponse, status_code=201)
+@router.post("", response_model=schemas.ApiResponse[schemas.EcritureResponse], status_code=201)
 def create_ecriture(
     ecriture: schemas.EcritureCreate,
     db: Session = Depends(get_db),
@@ -78,14 +85,17 @@ def create_ecriture(
     db.add(db_ecriture)
     db.commit()
     db.refresh(db_ecriture)
-    # Reload with relationships
-    db.refresh(db_ecriture)
-    db_ecriture.compte  # trigger lazy load
+    # Trigger relationship loads
+    db_ecriture.compte
     db_ecriture.axe
-    return db_ecriture
+
+    return schemas.ApiResponse[schemas.EcritureResponse](
+        data=schemas.EcritureResponse.model_validate(db_ecriture),
+        message="Écriture analytique enregistrée avec succès",
+    )
 
 
-@router.get("/{ecriture_id}", response_model=schemas.EcritureResponse)
+@router.get("/{ecriture_id}", response_model=schemas.ApiResponse[schemas.EcritureResponse])
 def get_ecriture(
     ecriture_id: int,
     db: Session = Depends(get_db),
@@ -102,4 +112,6 @@ def get_ecriture(
     )
     if not ecriture:
         raise HTTPException(status_code=404, detail="Écriture introuvable")
-    return ecriture
+    return schemas.ApiResponse[schemas.EcritureResponse](
+        data=schemas.EcritureResponse.model_validate(ecriture),
+    )

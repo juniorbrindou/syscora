@@ -1,6 +1,4 @@
-from typing import List
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 import models
@@ -11,12 +9,27 @@ from database import get_db
 router = APIRouter(prefix="/axes", tags=["Axes analytiques"])
 
 
-@router.get("", response_model=List[schemas.AxeResponse])
-def list_axes(db: Session = Depends(get_db), _=Depends(get_current_user)):
-    return db.query(models.AxeAnalytique).order_by(models.AxeAnalytique.code).all()
+@router.get("", response_model=schemas.PaginatedResponse[schemas.AxeResponse])
+def list_axes(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    _=Depends(get_current_user),
+):
+    q = db.query(models.AxeAnalytique).order_by(models.AxeAnalytique.code)
+    total = q.count()
+    items = q.offset(skip).limit(limit).all()
+    return schemas.PaginatedResponse[schemas.AxeResponse](
+        data=[schemas.AxeResponse.model_validate(a) for a in items],
+        meta=schemas.PaginationMeta(total=total, skip=skip, limit=limit),
+    )
 
 
-@router.post("", response_model=schemas.AxeResponse, status_code=201)
+@router.post(
+    "",
+    response_model=schemas.ApiResponse[schemas.AxeResponse],
+    status_code=status.HTTP_201_CREATED,
+)
 def create_axe(
     axe: schemas.AxeCreate,
     db: Session = Depends(get_db),
@@ -28,10 +41,13 @@ def create_axe(
     db.add(db_axe)
     db.commit()
     db.refresh(db_axe)
-    return db_axe
+    return schemas.ApiResponse[schemas.AxeResponse](
+        data=schemas.AxeResponse.model_validate(db_axe),
+        message="Axe analytique créé avec succès",
+    )
 
 
-@router.put("/{axe_id}", response_model=schemas.AxeResponse)
+@router.put("/{axe_id}", response_model=schemas.ApiResponse[schemas.AxeResponse])
 def update_axe(
     axe_id: int,
     axe: schemas.AxeUpdate,
@@ -45,7 +61,10 @@ def update_axe(
         setattr(db_axe, field, value)
     db.commit()
     db.refresh(db_axe)
-    return db_axe
+    return schemas.ApiResponse[schemas.AxeResponse](
+        data=schemas.AxeResponse.model_validate(db_axe),
+        message="Axe analytique mis à jour",
+    )
 
 
 @router.delete("/{axe_id}", status_code=status.HTTP_204_NO_CONTENT)

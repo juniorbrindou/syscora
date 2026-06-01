@@ -1,6 +1,4 @@
-from typing import List
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 import models
@@ -11,12 +9,27 @@ from database import get_db
 router = APIRouter(prefix="/comptes", tags=["Comptes analytiques"])
 
 
-@router.get("", response_model=List[schemas.CompteResponse])
-def list_comptes(db: Session = Depends(get_db), _=Depends(get_current_user)):
-    return db.query(models.CompteAnalytique).order_by(models.CompteAnalytique.code).all()
+@router.get("", response_model=schemas.PaginatedResponse[schemas.CompteResponse])
+def list_comptes(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    _=Depends(get_current_user),
+):
+    q = db.query(models.CompteAnalytique).order_by(models.CompteAnalytique.code)
+    total = q.count()
+    items = q.offset(skip).limit(limit).all()
+    return schemas.PaginatedResponse[schemas.CompteResponse](
+        data=[schemas.CompteResponse.model_validate(c) for c in items],
+        meta=schemas.PaginationMeta(total=total, skip=skip, limit=limit),
+    )
 
 
-@router.post("", response_model=schemas.CompteResponse, status_code=201)
+@router.post(
+    "",
+    response_model=schemas.ApiResponse[schemas.CompteResponse],
+    status_code=status.HTTP_201_CREATED,
+)
 def create_compte(
     compte: schemas.CompteCreate,
     db: Session = Depends(get_db),
@@ -28,10 +41,13 @@ def create_compte(
     db.add(db_compte)
     db.commit()
     db.refresh(db_compte)
-    return db_compte
+    return schemas.ApiResponse[schemas.CompteResponse](
+        data=schemas.CompteResponse.model_validate(db_compte),
+        message="Compte analytique créé avec succès",
+    )
 
 
-@router.put("/{compte_id}", response_model=schemas.CompteResponse)
+@router.put("/{compte_id}", response_model=schemas.ApiResponse[schemas.CompteResponse])
 def update_compte(
     compte_id: int,
     compte: schemas.CompteUpdate,
@@ -45,7 +61,10 @@ def update_compte(
         setattr(db_compte, field, value)
     db.commit()
     db.refresh(db_compte)
-    return db_compte
+    return schemas.ApiResponse[schemas.CompteResponse](
+        data=schemas.CompteResponse.model_validate(db_compte),
+        message="Compte analytique mis à jour",
+    )
 
 
 @router.delete("/{compte_id}", status_code=status.HTTP_204_NO_CONTENT)

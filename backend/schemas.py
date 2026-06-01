@@ -1,9 +1,48 @@
 from datetime import datetime
-from typing import Optional
+from typing import Generic, List, Optional, TypeVar
 
 from pydantic import BaseModel, EmailStr, field_validator
 
 from models import RoleEnum, SensEcriture, TypeAxe, TypeCompte
+
+T = TypeVar("T")
+
+
+# ── Enveloppes de réponse standard ────────────────────────────────────────────
+
+class PaginationMeta(BaseModel):
+    total: int
+    skip: int
+    limit: int
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    detail: Optional[str] = None
+
+
+class ApiResponse(BaseModel, Generic[T]):
+    """Réponse standard pour un objet unique."""
+    success: bool = True
+    data: Optional[T] = None
+    message: Optional[str] = None
+
+
+class PaginatedResponse(BaseModel, Generic[T]):
+    """Réponse standard pour une liste paginée."""
+    success: bool = True
+    data: List[T]
+    meta: PaginationMeta
+    message: Optional[str] = None
+
+
+class ErrorResponse(BaseModel):
+    """Réponse standard en cas d'erreur (4xx / 5xx)."""
+    success: bool = False
+    data: None = None
+    message: str
+    error: Optional[ErrorDetail] = None
+    trace_id: Optional[str] = None
 
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
