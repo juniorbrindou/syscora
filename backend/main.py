@@ -17,6 +17,7 @@ from router_comptes import router as comptes_router
 from router_dashboard import router as dashboard_router
 from router_ecritures import router as ecritures_router
 from router_menu import router as menu_router
+from router_users import router as users_router
 
 # ── Mapping HTTP status → code métier lisible ──────────────────────────────────
 _HTTP_ERROR_CODES: dict[int, str] = {
@@ -202,6 +203,7 @@ app.include_router(axes_router, prefix=API_PREFIX)
 app.include_router(ecritures_router, prefix=API_PREFIX)
 app.include_router(dashboard_router, prefix=API_PREFIX)
 app.include_router(menu_router, prefix=API_PREFIX)
+app.include_router(users_router, prefix=API_PREFIX)
 
 
 @app.get("/")
