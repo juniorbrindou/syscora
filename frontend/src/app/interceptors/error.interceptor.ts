@@ -70,6 +70,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         }
       }
 
+      // Bulletproof safety net: If any 401 unhandled error reaches here (excluding login attempts),
+      // we must instantly clear local session to stay in sync with the backend.
+      if (err.status === 401 && !req.url.includes('/auth/login')) {
+        auth.logout();
+      }
+
       return throwError(() => err);
     })
   );
