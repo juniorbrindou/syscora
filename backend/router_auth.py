@@ -1,9 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import create_access_token, get_current_user, hash_password, verify_password, require_admin
+from auth import (
+    create_access_token, get_current_user, hash_password, verify_password,
+    require_admin, http_bearer, blacklist_token
+)
 from database import get_db
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -59,5 +63,10 @@ def me(current_user: models.User = Depends(get_current_user)):
 
 
 @router.post("/logout", response_model=schemas.ApiResponse[None])
-def logout(current_user: models.User = Depends(get_current_user)):
+def logout(
+    credentials: HTTPAuthorizationCredentials = Depends(http_bearer),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    blacklist_token(credentials.credentials, db)
     return schemas.ApiResponse[None](message="Déconnexion réussie")

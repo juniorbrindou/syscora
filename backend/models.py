@@ -95,3 +95,13 @@ class EcritureAnalytique(Base):
     compte = relationship("CompteAnalytique", back_populates="ecritures")
     axe = relationship("AxeAnalytique", back_populates="ecritures")
     user = relationship("User", back_populates="ecritures")
+
+
+class BlacklistedToken(Base):
+    __tablename__ = "blacklisted_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String(500), unique=True, index=True, nullable=False)
+    blacklisted_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+
