@@ -1,6 +1,7 @@
 import os
 from datetime import datetime, timedelta, timezone
 
+from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
@@ -10,10 +11,21 @@ from sqlalchemy.orm import Session
 import models
 from database import get_db
 
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "syscora-super-secret-key-change-this-in-production-2024"
-)
+load_dotenv()
+
+ENV = os.getenv("ENV", "development").lower()
+SECRET_KEY = os.getenv("SECRET_KEY")
+
+if ENV == "production":
+    if not SECRET_KEY or SECRET_KEY == "syscora-super-secret-key-change-this-in-production-2024":
+        raise RuntimeError(
+            "CRITICAL SECURITY ERROR: SECRET_KEY must be set in production to a secure random value. "
+            "Using the default hardcoded key is strictly prohibited."
+        )
+else:
+    if not SECRET_KEY:
+        SECRET_KEY = "syscora-super-secret-key-change-this-in-production-2024"
+
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "480"))
 
