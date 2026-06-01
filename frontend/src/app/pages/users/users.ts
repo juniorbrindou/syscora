@@ -3,11 +3,13 @@ import { NgClass, DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { User, Role } from '../../models';
+import { UiBadgeComponent } from '../../components/ui/badge';
+import { UiModalComponent } from '../../components/ui/modal';
 
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass, DatePipe],
+  imports: [ReactiveFormsModule, NgClass, DatePipe, UiBadgeComponent, UiModalComponent],
   templateUrl: './users.html',
   styleUrl: './users.css',
 })
@@ -38,7 +40,7 @@ export class UsersPage implements OnInit {
   managersCount = computed(() => this.usersList().filter(u => u.role === 'manager').length);
   comptablesCount = computed(() => this.usersList().filter(u => u.role === 'comptable').length);
 
-  // Filtered and paginated list (client-side filtering for immediate feedback, backed by api pagination)
+  // Filtered and paginated list
   filteredUsers = computed(() => {
     let list = this.usersList();
     const query = this.searchQuery().toLowerCase().trim();
@@ -163,7 +165,6 @@ export class UsersPage implements OnInit {
     const isEdit = !!this.editUser();
 
     if (isEdit) {
-      // For editing: extract schemas.UserUpdate compatible fields
       const payload = {
         email: formVal.email || undefined,
         full_name: formVal.full_name || undefined,
@@ -183,7 +184,6 @@ export class UsersPage implements OnInit {
         },
       });
     } else {
-      // For creating: needs all fields including password
       const payload = {
         email: formVal.email!,
         full_name: formVal.full_name!,
@@ -238,20 +238,12 @@ export class UsersPage implements OnInit {
     });
   }
 
-  roleBadgeClass(role: Role): string {
+  avatarBadgeClass(role: Role): string {
     return {
       admin: 'badge--admin',
       manager: 'badge--manager',
       comptable: 'badge--comptable'
     }[role] || 'badge--neutral';
-  }
-
-  roleLabel(role: Role): string {
-    return {
-      admin: 'Administrateur',
-      manager: 'Manager',
-      comptable: 'Comptable'
-    }[role] || role;
   }
 
   // Pagination helpers

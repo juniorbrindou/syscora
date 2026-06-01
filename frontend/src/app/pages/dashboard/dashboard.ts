@@ -1,30 +1,19 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  OnInit,
-  ViewChild,
-  inject,
-  signal,
-} from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { ApiService } from '../../services/api.service';
 import { EcritureAnalytique, EvolutionItem, KPIs, RepartitionItem } from '../../models';
-
-declare var echarts: any;
+import { KpiCardComponent } from '../../components/ui/kpi-card';
+import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [DecimalPipe, DatePipe],
+  imports: [DatePipe, KpiCardComponent, ChartWrapperComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
-export class DashboardPage implements OnInit, AfterViewInit {
+export class DashboardPage implements OnInit {
   private api = inject(ApiService);
-
-  @ViewChild('evolutionChart') evolutionChartEl!: ElementRef;
-  @ViewChild('repartitionChart') repartitionChartEl!: ElementRef;
 
   kpis = signal<KPIs | null>(null);
   recentEcritures = signal<EcritureAnalytique[]>([]);
@@ -32,116 +21,161 @@ export class DashboardPage implements OnInit, AfterViewInit {
   repartitionData = signal<RepartitionItem[]>([]);
   loading = signal(true);
 
-  private chartsReady = false;
+  // Formatted KPI text fields computed reactively from signals
+  totalChargesText = computed(() => {
+    const k = this.kpis();
+    return k ? `${k.total_charges.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €` : '0,00 €';
+  });
+
+  totalProduitsText = computed(() => {
+    const k = this.kpis();
+    return k ? `${k.total_produits.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €` : '0,00 €';
+  });
+
+  resultatText = computed(() => {
+    const k = this.kpis();
+    return k ? `${k.resultat.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €` : '0,00 €';
+  });
+
+  resultatTheme = computed(() => {
+    const k = this.kpis();
+    return k && k.resultat >= 0 ? 'success' as const : 'danger' as const;
+  });
 
   ngOnInit(): void {
     this.api.getKPIs().subscribe((k) => this.kpis.set(k));
     this.api.getEcritures(0, 8).subscribe((e) => this.recentEcritures.set(e));
-    this.api.getEvolution().subscribe((ev) => {
-      this.evolutionData.set(ev);
-      if (this.chartsReady) this.renderEvolutionChart(ev);
-    });
+    this.api.getEvolution().subscribe((ev) => this.evolutionData.set(ev));
     this.api.getRepartition().subscribe((r) => {
       this.repartitionData.set(r);
       this.loading.set(false);
-      if (this.chartsReady) this.renderRepartitionChart(r);
     });
   }
 
-  ngAfterViewInit(): void {
-    this.chartsReady = true;
-    const ev = this.evolutionData();
-    const rp = this.repartitionData();
-    if (ev.length) this.renderEvolutionChart(ev);
-    if (rp.length) this.renderRepartitionChart(rp);
-  }
+  // Reactive ECharts options automatically derived from signals
+  evolutionOptions = computed(() => {
+    const data = this.evolutionData();
+    if (!data.length) return null;
 
-  private renderEvolutionChart(data: EvolutionItem[]): void {
-    if (!this.evolutionChartEl || typeof echarts === 'undefined') return;
-    const chart = echarts.init(this.evolutionChartEl.nativeElement);
-    chart.setOption({
+    return {
       tooltip: {
         trigger: 'axis',
-        backgroundColor: '#1f2937',
-        borderColor: '#374151',
+        backgroundColor: '#0d111d',
+        borderColor: 'rgba(255, 255, 255, 0.08)',
+        borderWidth: 1,
         textStyle: { color: '#f9fafb', fontSize: 12 },
+        shadowColor: 'rgba(0, 0, 0, 0.15)',
+        shadowBlur: 10,
         formatter: (params: any[]) =>
-          params.map((p: any) => `${p.marker} ${p.seriesName}: <b>${p.value.toLocaleString('fr-FR')} €</b>`).join('<br>'),
+          `<div style="font-weight: 700; margin-bottom: 4px; color: #9ca3af;">${params[0].name}</div>` +
+          params.map((p: any) => `${p.marker} ${p.seriesName}: <span style="font-weight:700;color:#ffffff">${p.value.toLocaleString('fr-FR')} €</span>`).join('<br>'),
       },
       legend: {
         data: ['Charges', 'Produits'],
-        textStyle: { color: '#6b7280', fontSize: 12 },
-        top: 4,
+        textStyle: { color: '#64748b', fontSize: 12, fontWeight: 500 },
+        top: 0,
+        right: 10,
+        icon: 'circle'
       },
-      grid: { left: 12, right: 12, bottom: 8, top: 36, containLabel: true },
+      grid: { left: 16, right: 16, bottom: 8, top: 40, containLabel: true },
       xAxis: {
         type: 'category',
         data: data.map((d) => d.mois),
-        axisLine: { lineStyle: { color: '#e5e7eb' } },
+        axisLine: { lineStyle: { color: '#e2e8f0' } },
         axisTick: { show: false },
-        axisLabel: { color: '#9ca3af', fontSize: 11 },
+        axisLabel: { color: '#64748b', fontSize: 11, margin: 10 },
       },
       yAxis: {
         type: 'value',
-        axisLabel: { color: '#9ca3af', fontSize: 11, formatter: (v: number) => v >= 1000 ? `${v / 1000}k` : v },
-        splitLine: { lineStyle: { color: '#f3f4f6' } },
+        axisLabel: { color: '#64748b', fontSize: 11, formatter: (v: number) => v >= 1000 ? `${v / 1000}k` : v },
+        splitLine: { lineStyle: { color: '#f1f5f9' } },
         axisLine: { show: false },
       },
       series: [
         {
           name: 'Charges',
-          type: 'bar',
+          type: 'line',
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 3.5, color: '#6366f1' },
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(99, 102, 241, 0.22)' },
+                { offset: 1, color: 'rgba(99, 102, 241, 0)' }
+              ]
+            }
+          },
           data: data.map((d) => d.charges),
-          itemStyle: { color: '#6366f1', borderRadius: [4, 4, 0, 0] },
-          barMaxWidth: 28,
         },
         {
           name: 'Produits',
-          type: 'bar',
+          type: 'line',
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 3.5, color: '#10b981' },
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(16, 185, 129, 0.22)' },
+                { offset: 1, color: 'rgba(16, 185, 129, 0)' }
+              ]
+            }
+          },
           data: data.map((d) => d.produits),
-          itemStyle: { color: '#10b981', borderRadius: [4, 4, 0, 0] },
-          barMaxWidth: 28,
         },
       ],
-    });
-    window.addEventListener('resize', () => chart.resize());
-  }
+    };
+  });
 
-  private renderRepartitionChart(data: RepartitionItem[]): void {
-    if (!this.repartitionChartEl || typeof echarts === 'undefined') return;
+  repartitionOptions = computed(() => {
+    const data = this.repartitionData();
+    if (!data.length) return null;
+
     const colors = ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'];
-    const chart = echarts.init(this.repartitionChartEl.nativeElement);
-    chart.setOption({
+    return {
       tooltip: {
         trigger: 'item',
-        backgroundColor: '#1f2937',
-        borderColor: '#374151',
+        backgroundColor: '#0d111d',
+        borderColor: 'rgba(255, 255, 255, 0.08)',
+        borderWidth: 1,
         textStyle: { color: '#f9fafb', fontSize: 12 },
-        formatter: (p: any) => `${p.marker} ${p.name}<br><b>${p.value.toLocaleString('fr-FR')} €</b> (${p.percent}%)`,
+        shadowColor: 'rgba(0, 0, 0, 0.15)',
+        shadowBlur: 10,
+        formatter: (p: any) => `${p.marker} <span style="color:#9ca3af">${p.name}</span><br><b style="color:#ffffff">${p.value.toLocaleString('fr-FR')} €</b> (${p.percent}%)`,
       },
       legend: {
-        orient: 'vertical',
-        right: 0,
-        top: 'middle',
-        textStyle: { color: '#6b7280', fontSize: 11 },
+        orient: 'horizontal',
+        bottom: 0,
+        left: 'center',
+        textStyle: { color: '#64748b', fontSize: 11, fontWeight: 500 },
         itemWidth: 10,
         itemHeight: 10,
+        gap: 12,
       },
       color: colors,
       series: [
         {
           type: 'pie',
           radius: ['45%', '70%'],
-          center: ['38%', '50%'],
+          center: ['50%', '42%'],
           avoidLabelOverlap: false,
+          itemStyle: {
+            borderRadius: 6,
+            borderColor: '#ffffff',
+            borderWidth: 2,
+          },
           label: { show: false },
           emphasis: { label: { show: false } },
           data: data.map((d) => ({ name: d.axe, value: d.montant })),
         },
       ],
-    });
-    window.addEventListener('resize', () => chart.resize());
-  }
+    };
+  });
 
   formatMontant(value: number, sens: string): string {
     const sign = sens === 'DEBIT' ? '-' : '+';
