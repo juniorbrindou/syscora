@@ -1,8 +1,10 @@
 import os
+import time
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
 from dotenv import load_dotenv
-from fastapi import Depends, HTTPException, status, Cookie
+from fastapi import Depends, HTTPException, status, Cookie, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -125,4 +127,41 @@ def blacklist_token(token: str, db: Session) -> None:
         db_token = models.BlacklistedToken(token=token, expires_at=expires_at)
         db.add(db_token)
         db.commit()
+
+
+class InMemoryRateLimiter:
+    def __init__(self, requests_limit: int, window_seconds: int):
+        self.requests_limit = requests_limit
+        self.window_seconds = window_seconds
+        # Maps IP to list of request timestamps
+        self.history: dict[str, list[float]] = defaultdict(list)
+
+    def check(self, ip: str) -> None:
+        now = time.time()
+        # Keep only timestamps that fall within the sliding window
+        self.history[ip] = [t for t in self.history[ip] if now - t < self.window_seconds]
+
+        if len(self.history[ip]) >= self.requests_limit:
+            oldest = self.history[ip][0]
+            retry_after = int(self.window_seconds - (now - oldest))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+                headers={"Retry-After": str(retry_after)}
+            )
+
+        self.history[ip].append(now)
+
+
+# Instantiates login rate limiter: max 5 attempts per 60 seconds
+login_rate_limiter = InMemoryRateLimiter(requests_limit=5, window_seconds=60)
+
+
+def rate_limit_login(request: Request) -> None:
+    """Dependency helper to enforce rate limiting on login endpoint."""
+    ip = request.headers.get("X-Forwarded-For") or request.client.host if request.client else "unknown"
+    if "," in ip:
+        ip = ip.split(",")[0].strip()
+    login_rate_limiter.check(ip)
+
 
