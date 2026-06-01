@@ -1,8 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 import {
+  ApiResponse,
   AxeAnalytique,
   AxeCreateRequest,
   CompteAnalytique,
@@ -11,6 +13,7 @@ import {
   EcritureCreateRequest,
   EvolutionItem,
   KPIs,
+  PaginatedResponse,
   RepartitionItem,
   Token,
 } from '../models';
@@ -24,21 +27,29 @@ export class ApiService {
   // ── Auth ──────────────────────────────────────────────────────────────────
 
   login(email: string, password: string): Observable<Token> {
-    return this.http.post<Token>(`${API}/auth/login`, { email, password });
+    return this.http.post<ApiResponse<Token>>(`${API}/auth/login`, { email, password }).pipe(
+      map(res => res.data)
+    );
   }
 
   // ── Comptes analytiques ───────────────────────────────────────────────────
 
   getComptes(): Observable<CompteAnalytique[]> {
-    return this.http.get<CompteAnalytique[]>(`${API}/comptes`);
+    return this.http.get<PaginatedResponse<CompteAnalytique>>(`${API}/comptes`).pipe(
+      map(res => res.data)
+    );
   }
 
   createCompte(payload: CompteCreateRequest): Observable<CompteAnalytique> {
-    return this.http.post<CompteAnalytique>(`${API}/comptes`, payload);
+    return this.http.post<ApiResponse<CompteAnalytique>>(`${API}/comptes`, payload).pipe(
+      map(res => res.data)
+    );
   }
 
   updateCompte(id: number, payload: Partial<CompteCreateRequest & { is_active: boolean }>): Observable<CompteAnalytique> {
-    return this.http.put<CompteAnalytique>(`${API}/comptes/${id}`, payload);
+    return this.http.put<ApiResponse<CompteAnalytique>>(`${API}/comptes/${id}`, payload).pipe(
+      map(res => res.data)
+    );
   }
 
   deleteCompte(id: number): Observable<void> {
@@ -48,15 +59,21 @@ export class ApiService {
   // ── Axes analytiques ──────────────────────────────────────────────────────
 
   getAxes(): Observable<AxeAnalytique[]> {
-    return this.http.get<AxeAnalytique[]>(`${API}/axes`);
+    return this.http.get<PaginatedResponse<AxeAnalytique>>(`${API}/axes`).pipe(
+      map(res => res.data)
+    );
   }
 
   createAxe(payload: AxeCreateRequest): Observable<AxeAnalytique> {
-    return this.http.post<AxeAnalytique>(`${API}/axes`, payload);
+    return this.http.post<ApiResponse<AxeAnalytique>>(`${API}/axes`, payload).pipe(
+      map(res => res.data)
+    );
   }
 
   updateAxe(id: number, payload: Partial<AxeCreateRequest & { is_active: boolean }>): Observable<AxeAnalytique> {
-    return this.http.put<AxeAnalytique>(`${API}/axes/${id}`, payload);
+    return this.http.put<ApiResponse<AxeAnalytique>>(`${API}/axes/${id}`, payload).pipe(
+      map(res => res.data)
+    );
   }
 
   deleteAxe(id: number): Observable<void> {
@@ -69,24 +86,34 @@ export class ApiService {
     let params = new HttpParams().set('skip', skip).set('limit', limit);
     if (compteId != null) params = params.set('compte_id', compteId);
     if (axeId != null) params = params.set('axe_id', axeId);
-    return this.http.get<EcritureAnalytique[]>(`${API}/ecritures`, { params });
+    return this.http.get<PaginatedResponse<EcritureAnalytique>>(`${API}/ecritures`, { params }).pipe(
+      map(res => res.data)
+    );
   }
 
   createEcriture(payload: EcritureCreateRequest): Observable<EcritureAnalytique> {
-    return this.http.post<EcritureAnalytique>(`${API}/ecritures`, payload);
+    return this.http.post<ApiResponse<EcritureAnalytique>>(`${API}/ecritures`, payload).pipe(
+      map(res => res.data)
+    );
   }
 
   // ── Dashboard ─────────────────────────────────────────────────────────────
 
   getKPIs(): Observable<KPIs> {
-    return this.http.get<KPIs>(`${API}/dashboard/kpis`);
+    return this.http.get<ApiResponse<KPIs>>(`${API}/dashboard/kpis`).pipe(
+      map(res => res.data)
+    );
   }
 
   getRepartition(): Observable<RepartitionItem[]> {
-    return this.http.get<RepartitionItem[]>(`${API}/dashboard/repartition`);
+    return this.http.get<ApiResponse<RepartitionItem[]>>(`${API}/dashboard/repartition`).pipe(
+      map(res => res.data)
+    );
   }
 
   getEvolution(): Observable<EvolutionItem[]> {
-    return this.http.get<EvolutionItem[]>(`${API}/dashboard/evolution`);
+    return this.http.get<ApiResponse<EvolutionItem[]>>(`${API}/dashboard/evolution`).pipe(
+      map(res => res.data)
+    );
   }
 }
