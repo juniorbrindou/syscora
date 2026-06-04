@@ -12,10 +12,13 @@ from database import get_db
 router = APIRouter(prefix="/ecritures", tags=["Écritures analytiques"])
 
 
-def _generate_reference(db: Session) -> str:
+def _generate_reference(db: Session, date_ecriture=None) -> str:
     from datetime import datetime
-    count = db.query(models.EcritureAnalytique).count()
-    date_str = datetime.now(timezone.utc).strftime("%Y%m%d")
+    ref_date = date_ecriture if date_ecriture else datetime.now(timezone.utc)
+    date_str = ref_date.strftime("%Y%m%d")
+    count = db.query(models.EcritureAnalytique).filter(
+        models.EcritureAnalytique.reference.like(f"ECR-{date_str}-%")
+    ).count()
     return f"ECR-{date_str}-{count + 1:05d}"
 
 
@@ -72,7 +75,7 @@ def create_ecriture(
         raise HTTPException(status_code=400, detail="Axe analytique introuvable ou inactif")
 
     db_ecriture = models.EcritureAnalytique(
-        reference=_generate_reference(db),
+        reference=_generate_reference(db, ecriture.date_ecriture),
         date_ecriture=ecriture.date_ecriture,
         libelle=ecriture.libelle,
         montant=ecriture.montant,
