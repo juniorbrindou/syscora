@@ -7,7 +7,7 @@ import {
   ApiResponse, AxeAnalytique, AxeCreateRequest, Balance, Budget, BudgetCreateRequest,
   BudgetVsReel, CompteAnalytique, CompteCreateRequest, CompteGeneral, ClasseComptable,
   EcritureAnalytique, EcritureCreateRequest, EcritureGL, EcritureGLCreate, EvolutionItem,
-  Facture, FactureCreateRequest, Journal, KPIs, MenuItem, PaginatedResponse, Resultat,
+  Facture, FactureCreateRequest, Journal, KPIs, MenuItem, PaginatedResponse, RepartitionItem, Resultat,
   TauxTVA, Tiers, TiersCreateRequest, Token, User,
 } from '../models';
 
