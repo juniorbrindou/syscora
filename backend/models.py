@@ -381,3 +381,56 @@ class LigneBudget(Base):
     budget = relationship("Budget", back_populates="lignes")
     compte = relationship("CompteGeneral")
     axe = relationship("AxeAnalytique")
+
+
+# ── Trésorerie ────────────────────────────────────────────────────────────────
+
+class CompteBancaire(Base):
+    __tablename__ = "comptes_bancaires"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(20), unique=True, index=True, nullable=False)
+    libelle = Column(String(200), nullable=False)
+    iban = Column(String(34), nullable=True)
+    bic = Column(String(11), nullable=True)
+    compte_gl_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    compte_gl = relationship("CompteGeneral")
+    transactions = relationship("TransactionBancaire", back_populates="compte_bancaire")
+
+
+class TransactionBancaire(Base):
+    __tablename__ = "transactions_bancaires"
+
+    id = Column(Integer, primary_key=True, index=True)
+    compte_bancaire_id = Column(Integer, ForeignKey("comptes_bancaires.id"), nullable=False)
+    date_operation = Column(String(10), nullable=False)  # ISO date string
+    date_valeur = Column(String(10), nullable=True)
+    libelle = Column(String(500), nullable=False)
+    montant = Column(Numeric(15, 2), nullable=False)
+    sens = Column(String(6), nullable=False)  # DEBIT | CREDIT
+    reference_banque = Column(String(100), nullable=True, index=True)
+    is_reconciled = Column(Boolean, default=False, nullable=False)
+    ecriture_gl_id = Column(Integer, ForeignKey("ecritures_grand_livre.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    compte_bancaire = relationship("CompteBancaire", back_populates="transactions")
+    ecriture_gl = relationship("EcritureGrandLivre")
+
+
+# ── Période Comptable ─────────────────────────────────────────────────────────
+
+class PeriodeComptable(Base):
+    __tablename__ = "periodes_comptables"
+
+    id = Column(Integer, primary_key=True, index=True)
+    libelle = Column(String(200), nullable=False)
+    exercice = Column(Integer, nullable=False)
+    mois_debut = Column(Integer, nullable=False)
+    mois_fin = Column(Integer, nullable=False)
+    is_closed = Column(Boolean, default=False, nullable=False)
+    closed_at = Column(DateTime(timezone=True), nullable=True)
+    closed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
