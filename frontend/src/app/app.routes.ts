@@ -17,6 +17,7 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
       },
+      // ── Comptabilité analytique ───────────────────────────────────────────
       {
         path: 'ecritures',
         loadComponent: () => import('./pages/ecritures/ecritures').then((m) => m.EcrituresPage),
@@ -29,6 +30,32 @@ export const routes: Routes = [
         path: 'axes',
         loadComponent: () => import('./pages/axes/axes').then((m) => m.AxesPage),
       },
+      // ── Grand Livre ───────────────────────────────────────────────────────
+      {
+        path: 'grand-livre',
+        loadComponent: () => import('./pages/grand-livre/grand-livre').then((m) => m.GrandLivrePage),
+      },
+      // ── Tiers ─────────────────────────────────────────────────────────────
+      {
+        path: 'tiers',
+        loadComponent: () => import('./pages/tiers/tiers').then((m) => m.TiersPage),
+      },
+      // ── Facturation ───────────────────────────────────────────────────────
+      {
+        path: 'factures',
+        loadComponent: () => import('./pages/factures/factures').then((m) => m.FacturesPage),
+      },
+      // ── Budget ────────────────────────────────────────────────────────────
+      {
+        path: 'budgets',
+        loadComponent: () => import('./pages/budgets/budgets').then((m) => m.BudgetsPage),
+      },
+      // ── Rapports ─────────────────────────────────────────────────────────
+      {
+        path: 'rapports',
+        loadComponent: () => import('./pages/rapports/rapports').then((m) => m.RapportsPage),
+      },
+      // ── Administration ────────────────────────────────────────────────────
       {
         path: 'users',
         loadComponent: () => import('./pages/users/users').then((m) => m.UsersPage),

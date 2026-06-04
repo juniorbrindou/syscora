@@ -4,154 +4,119 @@ export type Role = 'admin' | 'comptable' | 'manager';
 export type TypeCompte = 'CHARGE' | 'PRODUIT' | 'NEUTRE';
 export type TypeAxe = 'CENTRE_COUT' | 'PROJET' | 'DEPARTEMENT';
 export type SensEcriture = 'DEBIT' | 'CREDIT';
+export type TypeCompteGeneral = 'ACTIF' | 'PASSIF' | 'CHARGE' | 'PRODUIT' | 'BILAN';
+export type TypeJournal = 'ACHATS' | 'VENTES' | 'BANQUE' | 'CAISSE' | 'OPERATIONS_DIVERSES';
+export type TypeTiers = 'CLIENT' | 'FOURNISSEUR' | 'LES_DEUX';
 
-// ── API models ────────────────────────────────────────────────────────────────
+// ── API Wrappers ──────────────────────────────────────────────────────────────
 
-export interface PaginationMeta {
-  total: number;
-  skip: number;
-  limit: number;
-}
+export interface PaginationMeta { total: number; skip: number; limit: number; }
+export interface ApiResponse<T> { success: boolean; data: T; message?: string; }
+export interface PaginatedResponse<T> { success: boolean; data: T[]; meta: PaginationMeta; message?: string; }
+export interface ErrorDetail { code: string; detail?: string; }
+export interface ErrorResponse { success: boolean; data: null; message: string; error?: ErrorDetail; trace_id?: string; }
 
-export interface ApiResponse<T> {
-  success: boolean;
-  data: T;
-  message?: string;
-}
-
-export interface PaginatedResponse<T> {
-  success: boolean;
-  data: T[];
-  meta: PaginationMeta;
-  message?: string;
-}
-
-export interface ErrorDetail {
-  code: string;
-  detail?: string;
-}
-
-export interface ErrorResponse {
-  success: boolean;
-  data: null;
-  message: string;
-  error?: ErrorDetail;
-  trace_id?: string;
-}
+// ── Utilisateurs ──────────────────────────────────────────────────────────────
 
 export interface User {
-  id: number;
-  email: string;
-  full_name: string;
-  role: Role;
-  is_active: boolean;
-  created_at: string;
+  id: number; email: string; full_name: string; role: Role; is_active: boolean; created_at: string;
 }
+export interface Token { access_token: string; token_type: string; user: User; }
 
-export interface Token {
-  access_token: string;
-  token_type: string;
-  user: User;
-}
+// ── Analytique (existant) ─────────────────────────────────────────────────────
 
-export interface CompteAnalytique {
-  id: number;
-  code: string;
-  libelle: string;
-  type: TypeCompte;
-  is_active: boolean;
-  created_at: string;
-}
-
-export interface AxeAnalytique {
-  id: number;
-  code: string;
-  libelle: string;
-  type: TypeAxe;
-  is_active: boolean;
-  created_at: string;
-}
+export interface CompteAnalytique { id: number; code: string; libelle: string; type: TypeCompte; is_active: boolean; created_at: string; }
+export interface AxeAnalytique { id: number; code: string; libelle: string; type: TypeAxe; is_active: boolean; created_at: string; }
+export interface SectionAnalytique { id: number; code: string; libelle: string; axe_id: number; is_active: boolean; created_at: string; }
 
 export interface EcritureAnalytique {
-  id: number;
-  reference: string;
-  date_ecriture: string;
-  libelle: string;
-  montant: number;
-  sens: SensEcriture;
-  devise: string;
-  compte_id: number;
-  axe_id: number;
-  user_id: number;
-  created_at: string;
-  compte?: CompteAnalytique;
-  axe?: AxeAnalytique;
+  id: number; reference: string; date_ecriture: string; libelle: string; montant: number;
+  sens: SensEcriture; devise: string; compte_id: number; axe_id: number; user_id: number;
+  created_at: string; compte?: CompteAnalytique; axe?: AxeAnalytique;
 }
 
-export interface KPIs {
-  total_charges: number;
-  total_produits: number;
-  resultat: number;
-  nb_ecritures: number;
-  nb_axes_actifs: number;
+// ── Plan Comptable Général ────────────────────────────────────────────────────
+
+export interface ClasseComptable { id: number; numero: number; libelle: string; }
+export interface CompteGeneral {
+  id: number; numero: string; libelle: string; type: TypeCompteGeneral;
+  classe_id: number; is_active: boolean; created_at: string; classe?: ClasseComptable;
+}
+export interface TauxTVA { id: number; taux: number; libelle: string; is_active: boolean; }
+
+// ── Grand Livre ───────────────────────────────────────────────────────────────
+
+export interface Journal { id: number; code: string; libelle: string; type: TypeJournal; is_active: boolean; }
+
+export interface LigneEcriture {
+  id: number; compte_id: number; libelle?: string;
+  debit: number; credit: number; compte?: CompteGeneral;
+}
+export interface EcritureGL {
+  id: number; reference: string; date_ecriture: string; libelle: string;
+  journal_id: number; user_id: number; is_locked: boolean; created_at: string;
+  journal?: Journal; lignes: LigneEcriture[];
 }
 
-export interface RepartitionItem {
-  axe: string;
-  type: string;
-  montant: number;
+// ── Tiers ─────────────────────────────────────────────────────────────────────
+
+export interface Tiers {
+  id: number; code: string; raison_sociale: string; type: TypeTiers;
+  email?: string; telephone?: string; adresse?: string; siret?: string;
+  compte_client_id?: number; compte_fournisseur_id?: number;
+  is_active: boolean; created_at: string;
 }
 
-export interface EvolutionItem {
-  mois: string;
-  charges: number;
-  produits: number;
+// ── Facturation ───────────────────────────────────────────────────────────────
+
+export interface LigneFacture {
+  id: number; designation: string; quantite: number; prix_unitaire_ht: number;
+  montant_ht: number; montant_tva: number; montant_ttc: number; taux_tva_id: number;
+  taux_tva?: TauxTVA;
+}
+export interface Facture {
+  id: number; numero: string; type: string; statut: string; tiers_id: number;
+  date_facture: string; date_echeance?: string; reference_externe?: string; notes?: string;
+  total_ht: number; total_tva: number; total_ttc: number; user_id: number; created_at: string;
+  tiers?: Tiers; lignes: LigneFacture[];
 }
 
-// ── Request payloads ──────────────────────────────────────────────────────────
+// ── Budget ────────────────────────────────────────────────────────────────────
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+export interface LigneBudget { id: number; compte_id: number; axe_id?: number; montant_prevu: number; notes?: string; compte?: CompteGeneral; axe?: AxeAnalytique; }
+export interface Budget { id: number; libelle: string; exercice: number; type: string; is_locked: boolean; user_id: number; created_at: string; lignes: LigneBudget[]; }
+export interface BudgetVsReelItem { compte_id: number; compte_numero: string; compte_libelle: string; montant_prevu: number; montant_realise: number; ecart: number; taux_realisation?: number; }
+export interface BudgetVsReel { budget_id: number; exercice: number; lignes: BudgetVsReelItem[]; total_prevu: number; total_realise: number; ecart_total: number; }
 
-export interface CompteCreateRequest {
-  code: string;
-  libelle: string;
-  type: TypeCompte;
-}
+// ── Rapports ──────────────────────────────────────────────────────────────────
 
-export interface AxeCreateRequest {
-  code: string;
-  libelle: string;
-  type: TypeAxe;
-}
+export interface BalanceLigne { compte_numero: string; compte_libelle: string; classe: number; debit_total: number; credit_total: number; solde_debiteur: number; solde_crediteur: number; }
+export interface Balance { exercice: number; date_debut: string; date_fin: string; lignes: BalanceLigne[]; total_debit: number; total_credit: number; }
 
-export interface EcritureCreateRequest {
-  date_ecriture: string;
-  libelle: string;
-  montant: number;
-  sens: SensEcriture;
-  devise: string;
-  compte_id: number;
-  axe_id: number;
-}
+export interface ResultatLigne { compte_numero: string; compte_libelle: string; montant: number; }
+export interface Resultat { exercice: number; charges: ResultatLigne[]; produits: ResultatLigne[]; total_charges: number; total_produits: number; resultat_net: number; }
 
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+
+export interface KPIs { total_charges: number; total_produits: number; resultat: number; nb_ecritures: number; nb_axes_actifs: number; }
+export interface RepartitionItem { axe: string; type: string; montant: number; }
+export interface EvolutionItem { mois: string; charges: number; produits: number; }
 
 // ── Menus ─────────────────────────────────────────────────────────────────────
 
-export interface MenuOptions {
-  can_read: boolean;
-  can_write?: boolean;
-  can_delete?: boolean;
-}
+export interface MenuOptions { can_read: boolean; can_write?: boolean; can_delete?: boolean; }
+export interface MenuItem { label: string; uri?: string; icon: string; ref: string; options?: MenuOptions; sub_menu?: MenuItem[]; }
 
-export interface MenuItem {
-  label: string;
-  uri?: string;
-  icon: string;
-  ref: string;
-  options?: MenuOptions;
-  sub_menu?: MenuItem[];
-}
+// ── Payloads de création ──────────────────────────────────────────────────────
 
+export interface LoginRequest { email: string; password: string; }
+export interface CompteCreateRequest { code: string; libelle: string; type: TypeCompte; }
+export interface AxeCreateRequest { code: string; libelle: string; type: TypeAxe; }
+export interface EcritureCreateRequest { date_ecriture: string; libelle: string; montant: number; sens: SensEcriture; devise: string; compte_id: number; axe_id: number; }
+export interface TiersCreateRequest { code: string; raison_sociale: string; type: TypeTiers; email?: string; telephone?: string; adresse?: string; siret?: string; }
+export interface LigneGLCreate { compte_id: number; libelle?: string; debit: number; credit: number; }
+export interface EcritureGLCreate { date_ecriture: string; libelle: string; journal_id: number; lignes: LigneGLCreate[]; }
+export interface LigneFactureCreate { designation: string; quantite: number; prix_unitaire_ht: number; taux_tva_id: number; }
+export interface FactureCreateRequest { tiers_id: number; type: string; date_facture: string; date_echeance?: string; lignes: LigneFactureCreate[]; }
+export interface LigneBudgetCreate { compte_id: number; axe_id?: number; montant_prevu: number; notes?: string; }
+export interface BudgetCreateRequest { libelle: string; exercice: number; type: string; lignes: LigneBudgetCreate[]; }

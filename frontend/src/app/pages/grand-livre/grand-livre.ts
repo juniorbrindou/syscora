@@ -1,0 +1,264 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ApiService } from '../../services/api.service';
+import { EcritureGL, Journal, CompteGeneral } from '../../models';
+
+@Component({
+  selector: 'app-grand-livre',
+  standalone: true,
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NgClass],
+  template: `
+    <div class="page-header">
+      <h1>Grand Livre</h1>
+      <button class="btn btn-primary" (click)="toggleForm()">
+        {{ showForm() ? 'Annuler' : '+ Nouvelle écriture' }}
+      </button>
+    </div>
+
+    @if (showForm()) {
+      <div class="card mb-4">
+        <h2 class="card-title">Nouvelle écriture comptable</h2>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date</label>
+              <input type="date" formControlName="date_ecriture" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Journal</label>
+              <select formControlName="journal_id" class="form-control">
+                @for (j of journaux(); track j.id) {
+                  <option [value]="j.id">{{ j.code }} — {{ j.libelle }}</option>
+                }
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Libellé</label>
+            <input type="text" formControlName="libelle" class="form-control" placeholder="Description de l'écriture" />
+          </div>
+
+          <div class="lignes-section">
+            <h3>Lignes d'écriture</h3>
+            <div formArrayName="lignes">
+              @for (lg of lignesArray.controls; track $index; let i = $index) {
+                <div [formGroupName]="i" class="ligne-ecriture">
+                  <select formControlName="compte_id" class="form-control compte-select">
+                    <option value="">— Compte —</option>
+                    @for (c of comptes(); track c.id) {
+                      <option [value]="c.id">{{ c.numero }} {{ c.libelle }}</option>
+                    }
+                  </select>
+                  <input type="number" formControlName="debit" class="form-control montant-input" placeholder="Débit" min="0" step="0.01" />
+                  <input type="number" formControlName="credit" class="form-control montant-input" placeholder="Crédit" min="0" step="0.01" />
+                  <button type="button" class="btn btn-danger btn-sm" (click)="removeLigne(i)" [disabled]="lignesArray.length <= 2">✕</button>
+                </div>
+              }
+            </div>
+            <div class="equilibre" [class.equilibre--ok]="isEquilibre()" [class.equilibre--nok]="!isEquilibre()">
+              Débit: {{ totalDebit() | number:'1.2-2' }} € — Crédit: {{ totalCredit() | number:'1.2-2' }} €
+              {{ isEquilibre() ? '✓ Équilibré' : '⚠ Non équilibré' }}
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm mt-2" (click)="addLigne()">+ Ajouter une ligne</button>
+          </div>
+
+          @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || !isEquilibre() || submitting()">
+            {{ submitting() ? 'Enregistrement…' : 'Enregistrer l\'écriture' }}
+          </button>
+        </form>
+      </div>
+    }
+
+    <div class="card">
+      <div class="filter-bar">
+        <select class="form-control" (change)="onJournalFilter($event)">
+          <option value="">Tous les journaux</option>
+          @for (j of journaux(); track j.id) {
+            <option [value]="j.id">{{ j.code }}</option>
+          }
+        </select>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Référence</th><th>Date</th><th>Journal</th><th>Libellé</th>
+            <th class="text-right">Débit</th><th class="text-right">Crédit</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of ecritures(); track e.id) {
+            <tr (click)="toggleDetail(e.id)" style="cursor:pointer">
+              <td class="mono">{{ e.reference }}</td>
+              <td>{{ e.date_ecriture | date:'dd/MM/yyyy' }}</td>
+              <td>{{ e.journal?.code }}</td>
+              <td>{{ e.libelle }}</td>
+              <td class="text-right">{{ totalLignesDebit(e) | number:'1.2-2' }}</td>
+              <td class="text-right">{{ totalLignesCredit(e) | number:'1.2-2' }}</td>
+              <td>
+                <span class="badge" [class.badge--danger]="e.is_locked" [class.badge--success]="!e.is_locked">
+                  {{ e.is_locked ? 'Verrouillée' : 'Active' }}
+                </span>
+              </td>
+            </tr>
+            @if (selectedId() === e.id) {
+              <tr class="detail-row">
+                <td colspan="7">
+                  <table class="table table--nested">
+                    <thead><tr><th>Compte</th><th class="text-right">Débit</th><th class="text-right">Crédit</th></tr></thead>
+                    <tbody>
+                      @for (l of e.lignes; track l.id) {
+                        <tr>
+                          <td>{{ l.compte?.numero }} — {{ l.compte?.libelle }}</td>
+                          <td class="text-right">{{ l.debit | number:'1.2-2' }}</td>
+                          <td class="text-right">{{ l.credit | number:'1.2-2' }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+      <div class="pagination">
+        <button class="btn btn-secondary" [disabled]="skip() === 0" (click)="prevPage()">← Précédent</button>
+        <span>Page {{ currentPage() }}</span>
+        <button class="btn btn-secondary" [disabled]="ecritures().length < limit" (click)="nextPage()">Suivant →</button>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; }
+    .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
+    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
+    .lignes-section { background: #f9fafb; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+    .lignes-section h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; }
+    .ligne-ecriture { display: grid; grid-template-columns: 1fr 120px 120px 40px; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
+    .compte-select { font-size: 0.8rem; }
+    .montant-input { text-align: right; }
+    .equilibre { font-size: 0.85rem; padding: 0.5rem; border-radius: 4px; margin-top: 0.5rem; }
+    .equilibre--ok { background: #d1fae5; color: #065f46; }
+    .equilibre--nok { background: #fee2e2; color: #991b1b; }
+    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
+    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
+    .table--nested { background: #f9fafb; margin: 0.5rem 0; }
+    .text-right { text-align: right; }
+    .mono { font-family: monospace; font-size: 0.8rem; }
+    .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
+    .badge--success { background: #d1fae5; color: #065f46; }
+    .badge--danger { background: #fee2e2; color: #991b1b; }
+    .detail-row { background: #f9fafb; }
+    .filter-bar { margin-bottom: 1rem; display: flex; gap: 0.5rem; }
+    .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
+    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .btn-danger { background: #ef4444; color: white; padding: 0.25rem 0.5rem; }
+    .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .alert { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .alert-danger { background: #fee2e2; color: #991b1b; }
+    .mb-4 { margin-bottom: 1.5rem; }
+    .mt-2 { margin-top: 0.5rem; }
+  `],
+})
+export class GrandLivrePage implements OnInit {
+  private api = inject(ApiService);
+  private fb = inject(FormBuilder);
+
+  ecritures = signal<EcritureGL[]>([]);
+  journaux = signal<Journal[]>([]);
+  comptes = signal<CompteGeneral[]>([]);
+  showForm = signal(false);
+  submitting = signal(false);
+  error = signal('');
+  selectedId = signal<number | null>(null);
+  skip = signal(0);
+  journalFilter = signal<number | null>(null);
+  readonly limit = 20;
+
+  form = this.fb.group({
+    date_ecriture: ['', Validators.required],
+    libelle: ['', Validators.required],
+    journal_id: [null as number | null, Validators.required],
+    lignes: this.fb.array([this.newLigne(), this.newLigne()]),
+  });
+
+  get lignesArray() { return this.form.get('lignes') as FormArray; }
+
+  newLigne() {
+    return this.fb.group({ compte_id: [null as number | null, Validators.required], debit: [0], credit: [0] });
+  }
+
+  ngOnInit(): void {
+    this.api.getJournaux().subscribe(j => this.journaux.set(j));
+    this.api.getComptesGeneraux({ limit: 500 }).subscribe(r => this.comptes.set(r.data));
+    this.load();
+  }
+
+  load(): void {
+    this.api.getEcrituresGL(this.skip(), this.limit, this.journalFilter() ?? undefined)
+      .subscribe(r => this.ecritures.set(r.data));
+  }
+
+  addLigne(): void { this.lignesArray.push(this.newLigne()); }
+  removeLigne(i: number): void { this.lignesArray.removeAt(i); }
+
+  totalDebit(): number { return this.lignesArray.value.reduce((s: number, l: any) => s + (Number(l.debit) || 0), 0); }
+  totalCredit(): number { return this.lignesArray.value.reduce((s: number, l: any) => s + (Number(l.credit) || 0), 0); }
+  isEquilibre(): boolean { return Math.abs(this.totalDebit() - this.totalCredit()) < 0.01 && this.totalDebit() > 0; }
+
+  totalLignesDebit(e: EcritureGL): number { return e.lignes.reduce((s, l) => s + Number(l.debit), 0); }
+  totalLignesCredit(e: EcritureGL): number { return e.lignes.reduce((s, l) => s + Number(l.credit), 0); }
+
+  toggleForm(): void {
+    this.showForm.update(v => !v);
+    if (!this.showForm()) { this.form.reset(); this.error.set(''); }
+  }
+
+  toggleDetail(id: number): void {
+    this.selectedId.update(current => current === id ? null : id);
+  }
+
+  onJournalFilter(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value;
+    this.journalFilter.set(val ? Number(val) : null);
+    this.skip.set(0);
+    this.load();
+  }
+
+  prevPage(): void { this.skip.update(s => Math.max(0, s - this.limit)); this.load(); }
+  nextPage(): void { this.skip.update(s => s + this.limit); this.load(); }
+  currentPage(): number { return Math.floor(this.skip() / this.limit) + 1; }
+
+  submit(): void {
+    if (this.form.invalid || !this.isEquilibre()) return;
+    this.submitting.set(true);
+    this.error.set('');
+    const v = this.form.value;
+    const payload = {
+      date_ecriture: new Date(v.date_ecriture!).toISOString(),
+      libelle: v.libelle!,
+      journal_id: Number(v.journal_id),
+      lignes: (v.lignes as any[]).map(l => ({
+        compte_id: Number(l.compte_id),
+        debit: Number(l.debit) || 0,
+        credit: Number(l.credit) || 0,
+      })),
+    };
+    this.api.createEcritureGL(payload).subscribe({
+      next: () => { this.toggleForm(); this.skip.set(0); this.load(); this.submitting.set(false); },
+      error: err => { this.error.set(err.error?.message ?? 'Erreur'); this.submitting.set(false); },
+    });
+  }
+}
