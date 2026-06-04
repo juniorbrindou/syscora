@@ -326,8 +326,8 @@ code.mono {
 .mt-2 { margin-top: 8px; }
 
 /* ── Page layout standard ───────────────────────────────────── */
+/* Padding géré par .main-area dans shell.css */
 .page {
-  padding: 36px 40px;
   display: flex;
   flex-direction: column;
   gap: 24px;
