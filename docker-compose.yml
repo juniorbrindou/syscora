@@ -7,7 +7,7 @@ services:
     container_name: syscora_api
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      - "8005:8000"
     environment:
       - DATABASE_URL=postgresql://syscora_user:syscora_pass@db:5432/syscora
     depends_on:
@@ -21,7 +21,7 @@ services:
     container_name: syscora_web
     restart: unless-stopped
     ports:
-      - "4200:80"
+      - "8085:80"
     depends_on:
       - api
 
