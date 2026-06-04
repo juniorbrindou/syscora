@@ -255,6 +255,8 @@ class LigneEcriture(Base):
     libelle = Column(String(200), nullable=True)
     debit = Column(Numeric(15, 2), default=0, nullable=False)
     credit = Column(Numeric(15, 2), default=0, nullable=False)
+    lettre = Column(String(3), nullable=True, index=True)
+    date_lettrage = Column(DateTime(timezone=True), nullable=True)
 
     ecriture = relationship("EcritureGrandLivre", back_populates="lignes")
     compte = relationship("CompteGeneral", back_populates="lignes_ecriture")
@@ -305,6 +307,7 @@ class Facture(Base):
 
     tiers = relationship("Tiers", back_populates="factures")
     lignes = relationship("LigneFacture", back_populates="facture", cascade="all, delete-orphan")
+    paiements = relationship("Paiement", back_populates="facture")
 
 
 class LigneFacture(Base):
@@ -434,3 +437,30 @@ class PeriodeComptable(Base):
     closed_at = Column(DateTime(timezone=True), nullable=True)
     closed_by_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+
+# ── Paiements ─────────────────────────────────────────────────────────────────
+
+class ModePaiement(str, enum.Enum):
+    VIREMENT = "VIREMENT"
+    CHEQUE = "CHEQUE"
+    ESPECES = "ESPECES"
+    CB = "CB"
+
+
+class Paiement(Base):
+    __tablename__ = "paiements"
+
+    id = Column(Integer, primary_key=True, index=True)
+    facture_id = Column(Integer, ForeignKey("factures.id"), nullable=False)
+    montant = Column(Numeric(15, 2), nullable=False)
+    date_paiement = Column(DateTime(timezone=True), nullable=False)
+    mode = Column(SQLEnum(ModePaiement), nullable=False, default=ModePaiement.VIREMENT)
+    compte_bancaire_id = Column(Integer, ForeignKey("comptes_bancaires.id"), nullable=True)
+    ecriture_gl_id = Column(Integer, ForeignKey("ecritures_grand_livre.id"), nullable=True)
+    reference = Column(String(100), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    facture = relationship("Facture", back_populates="paiements")
+    compte_bancaire = relationship("CompteBancaire")
+    ecriture_gl = relationship("EcritureGrandLivre")
