@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, BackgroundTasks
 from sqlalchemy.orm import Session
 from typing import List
 
 import models
 import schemas
+import email_service
 from auth import require_admin, hash_password
 from database import get_db
 
@@ -29,6 +30,7 @@ def list_users(
 @router.post("", response_model=schemas.ApiResponse[schemas.UserResponse], status_code=status.HTTP_201_CREATED)
 def create_user(
     user_data: schemas.UserCreate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     _=Depends(require_admin),
 ):
@@ -45,6 +47,15 @@ def create_user(
     db.add(user)
     db.commit()
     db.refresh(user)
+
+    # Déclencher l'envoi de l'email en arrière-plan
+    background_tasks.add_task(
+        email_service.send_welcome_email, 
+        user.email, 
+        user.full_name, 
+        user_data.password
+    )
+
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(user),
         message="Utilisateur créé avec succès",
