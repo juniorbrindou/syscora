@@ -300,11 +300,30 @@
   position: relative;
 }
 
+.field-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .field-group label {
   font-size: 12.5px;
   font-weight: 500;
   color: #374151;
   letter-spacing: 0.01em;
+}
+
+.forgot-link {
+  font-size: 11.5px;
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+
+.forgot-link:hover {
+  color: var(--blue-hover);
+  text-decoration: underline;
 }
 
 .field-group input {

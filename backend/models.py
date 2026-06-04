@@ -118,6 +118,19 @@ class BlacklistedToken(Base):
     expires_at = Column(DateTime(timezone=True), nullable=False)
 
 
+class PasswordResetToken(Base):
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    token = Column(String(255), unique=True, index=True, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    is_used = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    user = relationship("User")
+
+
 # ── Comptabilité Analytique ───────────────────────────────────────────────────
 
 class CompteAnalytique(Base):

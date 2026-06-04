@@ -1,13 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -32,11 +32,11 @@ export class LoginPage {
 
     const { email, password } = this.form.value;
     this.api.login(email!, password!).subscribe({
-      next: (token) => {
+      next: (token: any) => {
         this.auth.saveSession(token);
         this.router.navigate(['/dashboard']);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(err.error?.detail ?? 'Erreur de connexion. Vérifiez vos identifiants.');
         this.loading.set(false);
       },

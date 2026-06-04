@@ -85,7 +85,10 @@
         </div>
 
         <div class="field-group">
-          <label for="password">Mot de passe</label>
+          <div class="field-header-row">
+            <label for="password">Mot de passe</label>
+            <a routerLink="/forgot-password" class="forgot-link">Mot de passe oublié ?</a>
+          </div>
           <input id="password" type="password" formControlName="password"
             placeholder="••••••••" autocomplete="current-password" />
         </div>

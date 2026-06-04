@@ -1,0 +1,119 @@
+<div class="profile-container">
+
+  <!-- Header -->
+  <header class="profile-header">
+    <div class="header-title">
+      <h1>Mon Profil</h1>
+      <p>Gérez vos informations personnelles et la sécurité de votre compte</p>
+    </div>
+  </header>
+
+  <div class="profile-grid">
+
+    <!-- Card: Personal Information -->
+    <section class="profile-card">
+      <div class="card-header">
+        <h2>Informations personnelles</h2>
+        <p>Mettez à jour votre nom d'affichage et votre adresse email.</p>
+      </div>
+
+      @if (infoSuccess()) {
+        <div class="alert-success" role="status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>{{ infoSuccess() }}</span>
+        </div>
+      }
+      @if (infoError()) {
+        <div class="alert-error" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>{{ infoError() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="infoForm" (ngSubmit)="submitInfo()" class="profile-form">
+        <div class="field-group">
+          <label for="full_name">Nom complet</label>
+          <input id="full_name" type="text" formControlName="full_name" placeholder="Votre nom" />
+          @if (infoForm.get('full_name')?.invalid && infoForm.get('full_name')?.touched) {
+            <span class="field-error">Le nom complet est requis</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="profile_email">Adresse email</label>
+          <input id="profile_email" type="email" formControlName="email" placeholder="votre.email@entreprise.com" />
+          @if (infoForm.get('email')?.invalid && infoForm.get('email')?.touched) {
+            <span class="field-error">Adresse email invalide</span>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="infoLoading() || infoForm.invalid">
+          @if (infoLoading()) {
+            <span class="spinner" aria-hidden="true"></span>
+            Enregistrement…
+          } @else {
+            Enregistrer les modifications
+          }
+        </button>
+      </form>
+    </section>
+
+    <!-- Card: Security / Password Change -->
+    <section class="profile-card">
+      <div class="card-header">
+        <h2>Sécurité du compte</h2>
+        <p>Modifiez votre mot de passe pour sécuriser votre accès.</p>
+      </div>
+
+      @if (passwordSuccess()) {
+        <div class="alert-success" role="status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>{{ passwordSuccess() }}</span>
+        </div>
+      }
+      @if (passwordError()) {
+        <div class="alert-error" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>{{ passwordError() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="passwordForm" (ngSubmit)="submitPassword()" class="profile-form">
+        <div class="field-group">
+          <label for="current_password">Mot de passe actuel</label>
+          <input id="current_password" type="password" formControlName="current_password" placeholder="••••••••" autocomplete="current-password" />
+          @if (passwordForm.get('current_password')?.invalid && passwordForm.get('current_password')?.touched) {
+            <span class="field-error">Le mot de passe actuel est requis</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="new_password">Nouveau mot de passe</label>
+          <input id="new_password" type="password" formControlName="new_password" placeholder="••••••••" autocomplete="new-password" />
+          @if (passwordForm.get('new_password')?.invalid && passwordForm.get('new_password')?.touched) {
+            <span class="field-error">Le mot de passe doit contenir au moins 8 caractères</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label for="confirm_password">Confirmer le nouveau mot de passe</label>
+          <input id="confirm_password" type="password" formControlName="confirm_password" placeholder="••••••••" autocomplete="new-password" />
+          @if (passwordForm.hasError('mismatch') && passwordForm.get('confirm_password')?.touched) {
+            <span class="field-error">Les mots de passe ne correspondent pas</span>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="passwordLoading() || passwordForm.invalid">
+          @if (passwordLoading()) {
+            <span class="spinner" aria-hidden="true"></span>
+            Mise à jour…
+          } @else {
+            Mettre à jour le mot de passe
+          }
+        </button>
+      </form>
+    </section>
+
+  </div>
+
+</div>

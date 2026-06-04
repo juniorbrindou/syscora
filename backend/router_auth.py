@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie, BackgroundTasks
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from typing import Optional
@@ -179,3 +179,83 @@ def logout(
     response.delete_cookie("access_token")
     response.delete_cookie("refresh_token")
     return schemas.ApiResponse[None](message="Déconnexion réussie")
+
+
+@router.post("/forgot-password", response_model=schemas.ApiResponse[None])
+def forgot_password(
+    request: schemas.ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
+    user = db.query(models.User).filter(models.User.email == request.email).first()
+    if user and user.is_active:
+        import secrets
+        from datetime import datetime, timedelta, timezone
+        import email_service
+
+        token = secrets.token_urlsafe(32)
+        expires_at = datetime.now(timezone.utc) + timedelta(minutes=30)
+
+        # Enregistrer en BDD
+        reset_token = models.PasswordResetToken(
+            user_id=user.id,
+            token=token,
+            expires_at=expires_at,
+            is_used=False
+        )
+        db.add(reset_token)
+        db.commit()
+
+        # Envoi d'email en arrière-plan
+        background_tasks.add_task(
+            email_service.send_password_reset_email,
+            user.email,
+            user.full_name,
+            token
+        )
+
+    return schemas.ApiResponse[None](
+        message="Si cette adresse email est valide, un email de réinitialisation de mot de passe a été envoyé."
+    )
+
+
+@router.post("/reset-password", response_model=schemas.ApiResponse[None])
+def reset_password(
+    request: schemas.ResetPasswordRequest,
+    db: Session = Depends(get_db),
+):
+    from datetime import datetime, timezone
+    from auth import hash_password
+
+    reset_token = db.query(models.PasswordResetToken).filter(
+        models.PasswordResetToken.token == request.token,
+        models.PasswordResetToken.is_used == False
+    ).first()
+
+    if not reset_token:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Jeton de réinitialisation invalide ou déjà utilisé"
+        )
+
+    now = datetime.now(timezone.utc)
+    if reset_token.expires_at < now:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Jeton de réinitialisation expiré"
+        )
+
+    user = db.query(models.User).filter(models.User.id == reset_token.user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Utilisateur introuvable ou désactivé"
+        )
+
+    user.hashed_password = hash_password(request.new_password)
+    reset_token.is_used = True
+    db.commit()
+
+    return schemas.ApiResponse[None](
+        message="Votre mot de passe a été réinitialisé avec succès."
+    )
