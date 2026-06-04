@@ -1,0 +1,284 @@
+<div class="page rapports-page">
+
+  <!-- En-tête -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="header-eyebrow">Exercice {{ exercice() }}</div>
+      <h1>Rapports Comptables</h1>
+    </div>
+    <div class="header-controls">
+      <div class="year-control">
+        <label class="control-label">Exercice</label>
+        <input type="number" [value]="exercice()" (change)="onExercice($event)"
+               class="year-input" min="2000" max="2099" />
+      </div>
+      @if (tab() !== 'fec') {
+        <button class="btn-generate" (click)="load()" [disabled]="loading()">
+          @if (loading()) {
+            <span class="spinner"></span>
+          } @else {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          }
+          <span>{{ loading() ? 'Calcul…' : 'Générer' }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Onglets -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="tab() === 'balance'" (click)="setTab('balance')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+      Balance des comptes
+    </button>
+    <button class="tab-btn" [class.active]="tab() === 'resultat'" (click)="setTab('resultat')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
+      Compte de résultat
+    </button>
+    <button class="tab-btn" [class.active]="tab() === 'fec'" (click)="setTab('fec')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+      Export FEC
+    </button>
+    <div class="tab-bar-rule"></div>
+  </div>
+
+  <!-- ── BALANCE DES COMPTES ──────────────────────────────────────────────── -->
+  @if (tab() === 'balance') {
+    @if (!generated() && !loading()) {
+      <div class="empty-prompt">
+        <div class="empty-prompt-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+        </div>
+        <p>Sélectionnez un exercice et cliquez sur <strong>Générer</strong> pour afficher la balance.</p>
+      </div>
+    }
+
+    @if (loading()) { <div class="loading-bar"><span></span></div> }
+
+    @if (balance()) {
+      <div class="rapport-sheet" role="region" aria-label="Balance des comptes">
+
+        <!-- Métadonnées du rapport -->
+        <div class="rapport-meta">
+          <div class="rapport-meta-title">
+            Balance des Comptes Généraux
+            <span class="rapport-meta-year">{{ balance()!.exercice }}</span>
+          </div>
+          <div class="rapport-meta-period">
+            Du {{ balance()!.date_debut }} au {{ balance()!.date_fin }}
+          </div>
+        </div>
+
+        <!-- Table par classe comptable -->
+        @for (classe of classesByBalance(); track classe) {
+          <div class="classe-block">
+            <div class="classe-header">
+              <span class="classe-number">{{ classe }}</span>
+              <span class="classe-name">{{ classeLabel(classe) }}</span>
+            </div>
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th class="col-numero">N° Compte</th>
+                  <th class="col-libelle">Libellé</th>
+                  <th class="col-amount">Débit</th>
+                  <th class="col-amount">Crédit</th>
+                  <th class="col-amount">Solde D.</th>
+                  <th class="col-amount">Solde C.</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of lignesByClasse(classe); track l.compte_numero) {
+                  <tr>
+                    <td class="cell-numero mono">{{ l.compte_numero }}</td>
+                    <td class="cell-libelle">{{ l.compte_libelle }}</td>
+                    <td class="cell-amount">{{ l.debit_total | number:'1.2-2' }}</td>
+                    <td class="cell-amount">{{ l.credit_total | number:'1.2-2' }}</td>
+                    <td class="cell-amount cell-debit">
+                      @if (l.solde_debiteur > 0) { {{ l.solde_debiteur | number:'1.2-2' }} }
+                    </td>
+                    <td class="cell-amount cell-credit">
+                      @if (l.solde_crediteur > 0) { {{ l.solde_crediteur | number:'1.2-2' }} }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <!-- Totaux généraux -->
+        <div class="balance-totals">
+          <div class="totals-label">Total général</div>
+          <div class="totals-grid">
+            <div class="total-cell">
+              <span class="total-title">Total Débit</span>
+              <span class="total-value">{{ balance()!.total_debit | number:'1.2-2' }} €</span>
+            </div>
+            <div class="total-divider"></div>
+            <div class="total-cell">
+              <span class="total-title">Total Crédit</span>
+              <span class="total-value">{{ balance()!.total_credit | number:'1.2-2' }} €</span>
+            </div>
+            <div class="total-divider"></div>
+            <div class="total-cell total-cell--equilibre">
+              <span class="total-title">Équilibre</span>
+              <span class="total-value">{{ (balance()!.total_debit - balance()!.total_credit) | number:'1.2-2' }} €</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    }
+  }
+
+  <!-- ── COMPTE DE RÉSULTAT ──────────────────────────────────────────────── -->
+  @if (tab() === 'resultat') {
+    @if (!generated() && !loading()) {
+      <div class="empty-prompt">
+        <div class="empty-prompt-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
+        </div>
+        <p>Sélectionnez un exercice et cliquez sur <strong>Générer</strong> pour afficher le compte de résultat.</p>
+      </div>
+    }
+
+    @if (loading()) { <div class="loading-bar"><span></span></div> }
+
+    @if (resultat()) {
+      <div class="rapport-sheet resultat-layout">
+
+        <div class="rapport-meta">
+          <div class="rapport-meta-title">
+            Compte de Résultat
+            <span class="rapport-meta-year">{{ resultat()!.exercice }}</span>
+          </div>
+        </div>
+
+        <div class="resultat-columns">
+
+          <!-- Charges -->
+          <div class="resultat-col">
+            <div class="resultat-col-header resultat-col-header--charges">
+              <span class="col-header-label">Charges</span>
+              <span class="col-header-rule"></span>
+            </div>
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th class="col-numero">Compte</th>
+                  <th class="col-libelle">Libellé</th>
+                  <th class="col-amount">Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of resultat()!.charges; track l.compte_numero) {
+                  <tr>
+                    <td class="cell-numero mono">{{ l.compte_numero }}</td>
+                    <td class="cell-libelle">{{ l.compte_libelle }}</td>
+                    <td class="cell-amount cell-debit">{{ l.montant | number:'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="subtotal-row">
+                  <td colspan="2">Total Charges</td>
+                  <td class="cell-amount cell-debit">{{ resultat()!.total_charges | number:'1.2-2' }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Produits -->
+          <div class="resultat-col">
+            <div class="resultat-col-header resultat-col-header--produits">
+              <span class="col-header-label">Produits</span>
+              <span class="col-header-rule"></span>
+            </div>
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th class="col-numero">Compte</th>
+                  <th class="col-libelle">Libellé</th>
+                  <th class="col-amount">Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (l of resultat()!.produits; track l.compte_numero) {
+                  <tr>
+                    <td class="cell-numero mono">{{ l.compte_numero }}</td>
+                    <td class="cell-libelle">{{ l.compte_libelle }}</td>
+                    <td class="cell-amount cell-credit">{{ l.montant | number:'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr class="subtotal-row">
+                  <td colspan="2">Total Produits</td>
+                  <td class="cell-amount cell-credit">{{ resultat()!.total_produits | number:'1.2-2' }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+        </div>
+
+        <!-- Résultat net -->
+        <div class="resultat-net" [class.resultat-net--benefice]="isPositif" [class.resultat-net--perte]="!isPositif">
+          <div class="resultat-net-label">
+            Résultat net {{ resultat()!.exercice }}
+          </div>
+          <div class="resultat-net-value">
+            {{ resultatNet | number:'1.2-2' }} €
+          </div>
+          <div class="resultat-net-verdict">
+            {{ isPositif ? 'Bénéfice' : 'Déficit' }}
+          </div>
+        </div>
+
+      </div>
+    }
+  }
+
+  <!-- ── EXPORT FEC ─────────────────────────────────────────────────────── -->
+  @if (tab() === 'fec') {
+    <div class="fec-section">
+      <div class="fec-card">
+        <div class="fec-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 18v-2"/><path d="M12 18v-4"/><path d="M16 18v-6"/></svg>
+        </div>
+        <div class="fec-body">
+          <h2>Fichier des Écritures Comptables</h2>
+          <p class="fec-description">
+            Export conforme à la norme DGFiP (article L47 A du LPF) pour l'exercice fiscal
+            <strong>{{ exercice() }}</strong>. Format texte délimité par <code>|</code>, encodage UTF-8,
+            18 colonnes réglementaires.
+          </p>
+          <div class="fec-specs">
+            <div class="fec-spec">
+              <span class="spec-key">Format</span>
+              <span class="spec-val">Texte délimité (pipe)</span>
+            </div>
+            <div class="fec-spec">
+              <span class="spec-key">Encodage</span>
+              <span class="spec-val">UTF-8</span>
+            </div>
+            <div class="fec-spec">
+              <span class="spec-key">Colonnes</span>
+              <span class="spec-val">18 obligatoires</span>
+            </div>
+            <div class="fec-spec">
+              <span class="spec-key">Norme</span>
+              <span class="spec-val">Article L47 A LPF</span>
+            </div>
+          </div>
+          <a [href]="fecUrl()" class="btn-download" download>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Télécharger FEC {{ exercice() }}.txt
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>
