@@ -4,20 +4,11 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import {
-  ApiResponse,
-  AxeAnalytique,
-  AxeCreateRequest,
-  CompteAnalytique,
-  CompteCreateRequest,
-  EcritureAnalytique,
-  EcritureCreateRequest,
-  EvolutionItem,
-  KPIs,
-  PaginatedResponse,
-  RepartitionItem,
-  Token,
-  MenuItem,
-  User,
+  ApiResponse, AxeAnalytique, AxeCreateRequest, Balance, Budget, BudgetCreateRequest,
+  BudgetVsReel, CompteAnalytique, CompteCreateRequest, CompteGeneral, ClasseComptable,
+  EcritureAnalytique, EcritureCreateRequest, EcritureGL, EcritureGLCreate, EvolutionItem,
+  Facture, FactureCreateRequest, Journal, KPIs, MenuItem, PaginatedResponse, Resultat,
+  TauxTVA, Tiers, TiersCreateRequest, Token, User,
 } from '../models';
 
 const API = '/api';
@@ -34,24 +25,30 @@ export class ApiService {
     );
   }
 
+  getMe(): Observable<User> {
+    return this.http.get<ApiResponse<User>>(`${API}/auth/me`).pipe(map(r => r.data));
+  }
+
+  updateMe(payload: { full_name?: string; email?: string }): Observable<User> {
+    return this.http.put<ApiResponse<User>>(`${API}/me`, payload).pipe(map(r => r.data));
+  }
+
+  changePassword(current_password: string, new_password: string): Observable<void> {
+    return this.http.put<ApiResponse<void>>(`${API}/me/password`, { current_password, new_password }).pipe(map(() => undefined));
+  }
+
   // ── Comptes analytiques ───────────────────────────────────────────────────
 
   getComptes(): Observable<CompteAnalytique[]> {
-    return this.http.get<PaginatedResponse<CompteAnalytique>>(`${API}/comptes`).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<PaginatedResponse<CompteAnalytique>>(`${API}/comptes`).pipe(map(res => res.data));
   }
 
   createCompte(payload: CompteCreateRequest): Observable<CompteAnalytique> {
-    return this.http.post<ApiResponse<CompteAnalytique>>(`${API}/comptes`, payload).pipe(
-      map(res => res.data)
-    );
+    return this.http.post<ApiResponse<CompteAnalytique>>(`${API}/comptes`, payload).pipe(map(res => res.data));
   }
 
   updateCompte(id: number, payload: Partial<CompteCreateRequest & { is_active: boolean }>): Observable<CompteAnalytique> {
-    return this.http.put<ApiResponse<CompteAnalytique>>(`${API}/comptes/${id}`, payload).pipe(
-      map(res => res.data)
-    );
+    return this.http.put<ApiResponse<CompteAnalytique>>(`${API}/comptes/${id}`, payload).pipe(map(res => res.data));
   }
 
   deleteCompte(id: number): Observable<void> {
@@ -61,21 +58,15 @@ export class ApiService {
   // ── Axes analytiques ──────────────────────────────────────────────────────
 
   getAxes(): Observable<AxeAnalytique[]> {
-    return this.http.get<PaginatedResponse<AxeAnalytique>>(`${API}/axes`).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<PaginatedResponse<AxeAnalytique>>(`${API}/axes`).pipe(map(res => res.data));
   }
 
   createAxe(payload: AxeCreateRequest): Observable<AxeAnalytique> {
-    return this.http.post<ApiResponse<AxeAnalytique>>(`${API}/axes`, payload).pipe(
-      map(res => res.data)
-    );
+    return this.http.post<ApiResponse<AxeAnalytique>>(`${API}/axes`, payload).pipe(map(res => res.data));
   }
 
   updateAxe(id: number, payload: Partial<AxeCreateRequest & { is_active: boolean }>): Observable<AxeAnalytique> {
-    return this.http.put<ApiResponse<AxeAnalytique>>(`${API}/axes/${id}`, payload).pipe(
-      map(res => res.data)
-    );
+    return this.http.put<ApiResponse<AxeAnalytique>>(`${API}/axes/${id}`, payload).pipe(map(res => res.data));
   }
 
   deleteAxe(id: number): Observable<void> {
@@ -88,44 +79,143 @@ export class ApiService {
     let params = new HttpParams().set('skip', skip).set('limit', limit);
     if (compteId != null) params = params.set('compte_id', compteId);
     if (axeId != null) params = params.set('axe_id', axeId);
-    return this.http.get<PaginatedResponse<EcritureAnalytique>>(`${API}/ecritures`, { params }).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<PaginatedResponse<EcritureAnalytique>>(`${API}/ecritures`, { params }).pipe(map(res => res.data));
   }
 
   createEcriture(payload: EcritureCreateRequest): Observable<EcritureAnalytique> {
-    return this.http.post<ApiResponse<EcritureAnalytique>>(`${API}/ecritures`, payload).pipe(
-      map(res => res.data)
-    );
+    return this.http.post<ApiResponse<EcritureAnalytique>>(`${API}/ecritures`, payload).pipe(map(res => res.data));
+  }
+
+  // ── Plan Comptable Général ────────────────────────────────────────────────
+
+  getClasses(): Observable<ClasseComptable[]> {
+    return this.http.get<ApiResponse<ClasseComptable[]>>(`${API}/pcg/classes`).pipe(map(r => r.data));
+  }
+
+  getComptesGeneraux(params?: { classe_id?: number; search?: string; skip?: number; limit?: number }): Observable<PaginatedResponse<CompteGeneral>> {
+    let p = new HttpParams().set('limit', params?.limit ?? 200);
+    if (params?.classe_id) p = p.set('classe_id', params.classe_id);
+    if (params?.search) p = p.set('search', params.search);
+    if (params?.skip) p = p.set('skip', params.skip);
+    return this.http.get<PaginatedResponse<CompteGeneral>>(`${API}/pcg/comptes`, { params: p });
+  }
+
+  getTauxTVA(): Observable<TauxTVA[]> {
+    return this.http.get<ApiResponse<TauxTVA[]>>(`${API}/pcg/tva`).pipe(map(r => r.data));
+  }
+
+  // ── Grand Livre ───────────────────────────────────────────────────────────
+
+  getJournaux(): Observable<Journal[]> {
+    return this.http.get<ApiResponse<Journal[]>>(`${API}/journaux`).pipe(map(r => r.data));
+  }
+
+  getEcrituresGL(skip = 0, limit = 50, journalId?: number): Observable<PaginatedResponse<EcritureGL>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (journalId) params = params.set('journal_id', journalId);
+    return this.http.get<PaginatedResponse<EcritureGL>>(`${API}/grand-livre`, { params });
+  }
+
+  createEcritureGL(payload: EcritureGLCreate): Observable<EcritureGL> {
+    return this.http.post<ApiResponse<EcritureGL>>(`${API}/grand-livre`, payload).pipe(map(r => r.data));
+  }
+
+  deleteEcritureGL(id: number): Observable<void> {
+    return this.http.delete<void>(`${API}/grand-livre/${id}`);
+  }
+
+  // ── Tiers ─────────────────────────────────────────────────────────────────
+
+  getTiers(skip = 0, limit = 50, type?: string, search?: string): Observable<PaginatedResponse<Tiers>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (type) params = params.set('type', type);
+    if (search) params = params.set('search', search);
+    return this.http.get<PaginatedResponse<Tiers>>(`${API}/tiers`, { params });
+  }
+
+  createTiers(payload: TiersCreateRequest): Observable<Tiers> {
+    return this.http.post<ApiResponse<Tiers>>(`${API}/tiers`, payload).pipe(map(r => r.data));
+  }
+
+  updateTiers(id: number, payload: Partial<TiersCreateRequest & { is_active: boolean }>): Observable<Tiers> {
+    return this.http.put<ApiResponse<Tiers>>(`${API}/tiers/${id}`, payload).pipe(map(r => r.data));
+  }
+
+  deleteTiers(id: number): Observable<void> {
+    return this.http.delete<void>(`${API}/tiers/${id}`);
+  }
+
+  // ── Facturation ───────────────────────────────────────────────────────────
+
+  getFactures(skip = 0, limit = 50, type?: string, statut?: string): Observable<PaginatedResponse<Facture>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (type) params = params.set('type', type);
+    if (statut) params = params.set('statut', statut);
+    return this.http.get<PaginatedResponse<Facture>>(`${API}/factures`, { params });
+  }
+
+  createFacture(payload: FactureCreateRequest): Observable<Facture> {
+    return this.http.post<ApiResponse<Facture>>(`${API}/factures`, payload).pipe(map(r => r.data));
+  }
+
+  emettreFacture(id: number): Observable<Facture> {
+    return this.http.patch<ApiResponse<Facture>>(`${API}/factures/${id}/emettre`, {}).pipe(map(r => r.data));
+  }
+
+  annulerFacture(id: number): Observable<void> {
+    return this.http.patch<ApiResponse<void>>(`${API}/factures/${id}/annuler`, {}).pipe(map(() => undefined));
+  }
+
+  // ── Budget ────────────────────────────────────────────────────────────────
+
+  getBudgets(exercice?: number): Observable<PaginatedResponse<Budget>> {
+    let params = new HttpParams();
+    if (exercice) params = params.set('exercice', exercice);
+    return this.http.get<PaginatedResponse<Budget>>(`${API}/budgets`, { params });
+  }
+
+  createBudget(payload: BudgetCreateRequest): Observable<Budget> {
+    return this.http.post<ApiResponse<Budget>>(`${API}/budgets`, payload).pipe(map(r => r.data));
+  }
+
+  getBudgetComparaison(id: number): Observable<BudgetVsReel> {
+    return this.http.get<ApiResponse<BudgetVsReel>>(`${API}/budgets/${id}/comparaison`).pipe(map(r => r.data));
+  }
+
+  // ── Rapports ──────────────────────────────────────────────────────────────
+
+  getBalance(exercice: number, mois_debut = 1, mois_fin = 12): Observable<Balance> {
+    const params = new HttpParams().set('exercice', exercice).set('mois_debut', mois_debut).set('mois_fin', mois_fin);
+    return this.http.get<ApiResponse<Balance>>(`${API}/rapports/balance`, { params }).pipe(map(r => r.data));
+  }
+
+  getResultat(exercice: number): Observable<Resultat> {
+    return this.http.get<ApiResponse<Resultat>>(`${API}/rapports/resultat`, { params: new HttpParams().set('exercice', exercice) }).pipe(map(r => r.data));
+  }
+
+  getFecUrl(exercice: number): string {
+    return `${API}/rapports/fec?exercice=${exercice}`;
   }
 
   // ── Dashboard ─────────────────────────────────────────────────────────────
 
   getKPIs(): Observable<KPIs> {
-    return this.http.get<ApiResponse<KPIs>>(`${API}/dashboard/kpis`).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<ApiResponse<KPIs>>(`${API}/dashboard/kpis`).pipe(map(res => res.data));
   }
 
   getRepartition(): Observable<RepartitionItem[]> {
-    return this.http.get<ApiResponse<RepartitionItem[]>>(`${API}/dashboard/repartition`).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<ApiResponse<RepartitionItem[]>>(`${API}/dashboard/repartition`).pipe(map(res => res.data));
   }
 
   getEvolution(): Observable<EvolutionItem[]> {
-    return this.http.get<ApiResponse<EvolutionItem[]>>(`${API}/dashboard/evolution`).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<ApiResponse<EvolutionItem[]>>(`${API}/dashboard/evolution`).pipe(map(res => res.data));
   }
 
   getMenu(): Observable<MenuItem[]> {
-    return this.http.get<ApiResponse<MenuItem[]>>(`${API}/menu`).pipe(
-      map(res => res.data)
-    );
+    return this.http.get<ApiResponse<MenuItem[]>>(`${API}/menu`).pipe(map(res => res.data));
   }
 
-  // ── Administration des Utilisateurs ───────────────────────────────────────────
+  // ── Utilisateurs ─────────────────────────────────────────────────────────
 
   getUsers(skip = 0, limit = 50): Observable<PaginatedResponse<User>> {
     const params = new HttpParams().set('skip', skip).set('limit', limit);
@@ -133,20 +223,14 @@ export class ApiService {
   }
 
   createUser(payload: any): Observable<User> {
-    return this.http.post<ApiResponse<User>>(`${API}/users`, payload).pipe(
-      map(res => res.data)
-    );
+    return this.http.post<ApiResponse<User>>(`${API}/users`, payload).pipe(map(res => res.data));
   }
 
   updateUser(id: number, payload: any): Observable<User> {
-    return this.http.put<ApiResponse<User>>(`${API}/users/${id}`, payload).pipe(
-      map(res => res.data)
-    );
+    return this.http.put<ApiResponse<User>>(`${API}/users/${id}`, payload).pipe(map(res => res.data));
   }
 
   resetUserPassword(id: number, payload: any): Observable<void> {
-    return this.http.put<ApiResponse<void>>(`${API}/users/${id}/password`, payload).pipe(
-      map(() => undefined)
-    );
+    return this.http.put<ApiResponse<void>>(`${API}/users/${id}/password`, payload).pipe(map(() => undefined));
   }
 }
