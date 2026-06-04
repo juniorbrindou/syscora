@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '../services/auth.service';
 import { ApiService } from '../services/api.service';
+import { ThemeService } from '../services/theme.service';
 import { User, MenuItem } from '../models';
 
 // ── Icônes SVG (Lucide style, 16×16 viewport, stroke) ─────────────────────
@@ -21,6 +22,8 @@ const ICONS: Record<string, string> = {
   list: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>`,
   category: `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>`,
   logout: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>`,
+  sun: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+  moon: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
 };
 
 @Component({
@@ -34,10 +37,12 @@ export class Shell implements OnInit {
   private auth    = inject(AuthService);
   private api     = inject(ApiService);
   private san     = inject(DomSanitizer);
+  private themeS  = inject(ThemeService);
 
   user      = signal<User | null>(null);
   menus     = signal<MenuItem[]>([]);
   collapsed = signal(false);
+  theme     = this.themeS.theme;
 
   standaloneItems = computed(() => this.menus().filter(m => !m.sub_menu));
   groupedItems    = computed(() => this.menus().filter(m => !!m.sub_menu && m.ref !== 'settings'));
@@ -49,6 +54,8 @@ export class Shell implements OnInit {
   }
 
   toggleSidebar(): void { this.collapsed.update(v => !v); }
+
+  toggleTheme(): void { this.themeS.toggle(); }
 
   logout(): void { this.auth.logout(); }
 
