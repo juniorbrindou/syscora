@@ -70,13 +70,13 @@
     <!-- Footer utilisateur -->
     <div class="sidebar-footer">
       @if (user()) {
-        <div class="user-card">
-          <div class="user-avatar" [attr.title]="user()?.full_name">{{ userInitials }}</div>
+        <a routerLink="/profile" class="user-card" title="Voir mon profil">
+          <div class="user-avatar">{{ userInitials }}</div>
           <div class="user-details">
             <span class="user-name">{{ user()?.full_name }}</span>
             <span class="user-role">{{ roleLabel }}</span>
           </div>
-        </div>
+        </a>
       }
       <button class="logout-btn" (click)="logout()" aria-label="Déconnexion" data-label="Déconnexion">
         <span class="nav-icon">

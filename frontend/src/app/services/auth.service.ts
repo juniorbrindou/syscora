@@ -30,6 +30,11 @@ export class AuthService {
     this._user.set(token.user);
   }
 
+  updateUser(user: User): void {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    this._user.set(user);
+  }
+
   logout(): void {
     // Fire-and-forget backend request to blacklist the active token
     // The browser will automatically attach the HttpOnly cookie.
@@ -45,7 +50,7 @@ export class AuthService {
 
   checkSession(): Observable<User | null> {
     return this.http.get<ApiResponse<User>>('/api/auth/me').pipe(
-      map((res) => {
+      map((res: any) => {
         localStorage.setItem(USER_KEY, JSON.stringify(res.data));
         this._user.set(res.data);
         return res.data;

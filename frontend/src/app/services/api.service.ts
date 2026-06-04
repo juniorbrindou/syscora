@@ -25,6 +25,18 @@ export class ApiService {
     );
   }
 
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<ApiResponse<void>>(`${API}/auth/forgot-password`, { email }).pipe(
+      map(() => undefined)
+    );
+  }
+
+  resetPassword(payload: any): Observable<void> {
+    return this.http.post<ApiResponse<void>>(`${API}/auth/reset-password`, payload).pipe(
+      map(() => undefined)
+    );
+  }
+
   getMe(): Observable<User> {
     return this.http.get<ApiResponse<User>>(`${API}/auth/me`).pipe(map(r => r.data));
   }

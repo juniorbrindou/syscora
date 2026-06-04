@@ -71,3 +71,67 @@ def send_welcome_email(to_email: str, full_name: str, password: str):
             print(f"📧 Email de bienvenue envoyé à {to_email}")
     except Exception as e:
         print(f"❌ Erreur lors de l'envoi de l'email à {to_email}: {e}")
+
+
+def send_password_reset_email(to_email: str, full_name: str, token: str):
+    """
+    Fonction synchrone d'envoi de lien de réinitialisation de mot de passe.
+    """
+    reset_url = f"https://syscora.brindoujunior.com/reset-password?token={token}"
+
+    if not SMTP_USER or not SMTP_PASSWORD:
+        print(f"⚠️ Simulation d'envoi d'email de réinitialisation -> À: {to_email}")
+        print(f"🔗 Lien : {reset_url}")
+        return
+
+    message = MIMEMultipart("alternative")
+    message["Subject"] = "Syscora - Reinitialisation de votre mot de passe"
+    message["From"] = MAIL_FROM
+    message["To"] = to_email
+
+    text = f"""
+    Bonjour {full_name},
+
+    Vous avez demandé la réinitialisation de votre mot de passe Syscora.
+    Veuillez cliquer sur le lien ci-dessous pour choisir un nouveau mot de passe :
+
+    {reset_url}
+
+    Ce lien est valable pendant 30 minutes. Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.
+
+    L'équipe Syscora
+    """
+
+    html = f"""
+    <html>
+      <body>
+        <p>Bonjour <strong>{full_name}</strong>,</p>
+        <p>Vous avez demandé la réinitialisation de votre mot de passe Syscora.</p>
+        <p>Veuillez cliquer sur le bouton ou le lien ci-dessous pour choisir un nouveau mot de passe :</p>
+        <p style="margin: 20px 0;">
+          <a href="{reset_url}" style="background-color: #4F46E5; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">Réinitialiser mon mot de passe</a>
+        </p>
+        <p>Ou copiez/collez le lien suivant dans votre navigateur :</p>
+        <p><a href="{reset_url}">{reset_url}</a></p>
+        <p><em>Ce lien est valable pendant 30 minutes. Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.</em></p>
+        <br>
+        <p>L'équipe Syscora</p>
+      </body>
+    </html>
+    """
+
+    part1 = MIMEText(text, "plain")
+    part2 = MIMEText(html, "html")
+
+    message.attach(part1)
+    message.attach(part2)
+
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.sendmail(MAIL_FROM, to_email, message.as_string())
+            print(f"📧 Email de réinitialisation envoyé à {to_email}")
+    except Exception as e:
+        print(f"❌ Erreur lors de l'envoi de l'email de réinitialisation à {to_email}: {e}")
+
