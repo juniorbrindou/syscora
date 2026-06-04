@@ -280,3 +280,45 @@ class Tiers(Base):
 
     compte_client = relationship("CompteGeneral", foreign_keys=[compte_client_id], back_populates="tiers_client")
     compte_fournisseur = relationship("CompteGeneral", foreign_keys=[compte_fournisseur_id], back_populates="tiers_fournisseur")
+    factures = relationship("Facture", back_populates="tiers")
+
+
+# ── Facturation ───────────────────────────────────────────────────────────────
+
+class Facture(Base):
+    __tablename__ = "factures"
+
+    id = Column(Integer, primary_key=True, index=True)
+    numero = Column(String(30), unique=True, index=True, nullable=False)
+    type = Column(String(10), nullable=False)          # VENTE | ACHAT
+    statut = Column(String(20), default="BROUILLON", nullable=False)  # BROUILLON|EMISE|PAYEE|ANNULEE
+    tiers_id = Column(Integer, ForeignKey("tiers.id"), nullable=False)
+    date_facture = Column(DateTime(timezone=True), nullable=False)
+    date_echeance = Column(DateTime(timezone=True), nullable=True)
+    reference_externe = Column(String(100), nullable=True)
+    notes = Column(Text, nullable=True)
+    total_ht = Column(Numeric(15, 2), default=0, nullable=False)
+    total_tva = Column(Numeric(15, 2), default=0, nullable=False)
+    total_ttc = Column(Numeric(15, 2), default=0, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    tiers = relationship("Tiers", back_populates="factures")
+    lignes = relationship("LigneFacture", back_populates="facture", cascade="all, delete-orphan")
+
+
+class LigneFacture(Base):
+    __tablename__ = "lignes_facture"
+
+    id = Column(Integer, primary_key=True, index=True)
+    facture_id = Column(Integer, ForeignKey("factures.id"), nullable=False)
+    designation = Column(String(500), nullable=False)
+    quantite = Column(Numeric(10, 4), nullable=False)
+    prix_unitaire_ht = Column(Numeric(15, 4), nullable=False)
+    montant_ht = Column(Numeric(15, 2), nullable=False)
+    montant_tva = Column(Numeric(15, 2), default=0, nullable=False)
+    montant_ttc = Column(Numeric(15, 2), nullable=False)
+    taux_tva_id = Column(Integer, ForeignKey("taux_tva.id"), nullable=False)
+
+    facture = relationship("Facture", back_populates="lignes")
+    taux_tva = relationship("TauxTVA")
