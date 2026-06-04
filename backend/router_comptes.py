@@ -50,6 +50,20 @@ def create_compte(
     )
 
 
+@router.get("/{compte_id}", response_model=schemas.ApiResponse[schemas.CompteResponse])
+def get_compte(
+    compte_id: int,
+    db: Session = Depends(get_db),
+    _=Depends(get_current_user),
+):
+    db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
+    if not db_compte:
+        raise HTTPException(status_code=404, detail="Compte introuvable")
+    return schemas.ApiResponse[schemas.CompteResponse](
+        data=schemas.CompteResponse.model_validate(db_compte),
+    )
+
+
 @router.put("/{compte_id}", response_model=schemas.ApiResponse[schemas.CompteResponse])
 def update_compte(
     compte_id: int,
