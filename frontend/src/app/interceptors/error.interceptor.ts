@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { cleanApiError } from '../utils/error.utils';
 
 // Queue to hold requests while refreshing the token
 let isRefreshing = false;
@@ -19,8 +20,17 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       // for seamless backward compatibility across all frontend components.
       if (err.error && typeof err.error === 'object') {
         const body = err.error as any;
+        // Normalise vers .detail pour la compatibilité ascendante
         if (body.message && !body.detail) {
           body.detail = body.message;
+        }
+        // Nettoie les messages de validation technique (Pydantic / FastAPI)
+        // pour ne laisser que la partie lisible par un utilisateur non-technique.
+        if (body.message) {
+          body.message = cleanApiError(body.message, body.message);
+        }
+        if (body.detail && typeof body.detail === 'string') {
+          body.detail = cleanApiError(body.detail, body.detail);
         }
       }
 
