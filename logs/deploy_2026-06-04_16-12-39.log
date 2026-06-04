@@ -1,0 +1,42 @@
+
+[1m[0;36m══════════════════════[0m
+[1m[0;36m║     🚀  DÉPLOIEMENT SYSCORA           [0m
+[1m[0;36m║     04/06/2026 16:12:39       [0m
+[1m[0;36m══════════════════════[0m
+
+[1m[0;36m━━━ ÉTAPE 1/5 — Pull Git (branche: main) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[16:12:39][0m Commit actuel : 7ea5e2ab1fcd8ff3b249cbc7ef07c72e66b07705
+[0;34m[16:12:42][0m Nouveau commit  : 19c5c4828d37384fd2526d1574ae4f9fc8d036e6
+[0;32m[16:12:42] ✓ Pull terminé[0m
+
+[1m[0;36m━━━ ÉTAPE 2/5 — Build des images Docker (backend + frontend) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[16:12:42][0m Build de l'image backend (FastAPI)...
+[0;32m[16:12:47] ✓ Backend buildé[0m
+[0;34m[16:12:47][0m Build de l'image frontend (Angular + Nginx)...
+[0;32m[16:14:19] ✓ Frontend buildé[0m
+
+[1m[0;36m━━━ ÉTAPE 3/5 — Migrations Alembic ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[16:14:19][0m Démarrage temporaire de l'API pour les migrations...
+[0;34m[16:14:25][0m Attente que l'API soit prête...
+[0;34m[16:14:31][0m État actuel des migrations :
+[0;34m[16:14:34][0m Application des nouvelles migrations (alembic upgrade head)...
+[0;32m[16:14:37] ✓ Migrations appliquées avec succès[0m
+
+[1m[0;36m━━━ ÉTAPE 4/5 — Redémarrage des containers ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[16:14:37][0m Redémarrage de tous les services...
+[0;34m[16:14:40][0m Attente du démarrage des services (10s)...
+[0;32m[16:14:50] ✓ Containers redémarrés[0m
+
+[1m[0;36m━━━ ÉTAPE 5/5 — Vérification ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[16:14:50][0m État des containers Docker :
+[0;34m[16:14:50][0m Test de l'API backend...
+[1;33m[16:14:50] ⚠ API backend répond HTTP 404 (vérifiez les logs : docker compose logs api)[0m
+[0;34m[16:14:50][0m Test du frontend...
+[0;32m[16:14:50] ✓ Frontend OK (HTTP 200)[0m
+
+[1m[0;32m════════════════[0m
+[1m[0;32m║   ✅  DÉPLOIEMENT TERMINÉ AVEC SUCCÈS   ║[0m
+[1m[0;32m║   🌐  https://syscora.brindoujunior.com ║[0m
+[1m[0;32m════════════════[0m
+[0;34m📄 Log archivé : /var/www/syscora/syscora_dev/logs/deploy_2026-06-04_16-12-39.log[0m
+
