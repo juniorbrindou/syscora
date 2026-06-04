@@ -3,12 +3,18 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     Boolean, Column, DateTime, Enum as SQLEnum,
-    Float, ForeignKey, Integer, String, Text
+    Float, ForeignKey, Integer, String, Text, Numeric
 )
 from sqlalchemy.orm import relationship
 
 from database import Base
 
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+# ── Enums ─────────────────────────────────────────────────────────────────────
 
 class RoleEnum(str, enum.Enum):
     ADMIN = "admin"
@@ -33,9 +39,37 @@ class SensEcriture(str, enum.Enum):
     CREDIT = "CREDIT"
 
 
-def _now():
-    return datetime.now(timezone.utc)
+class ActionAudit(str, enum.Enum):
+    CREATE = "CREATE"
+    UPDATE = "UPDATE"
+    DELETE = "DELETE"
+    LOGIN = "LOGIN"
+    LOGOUT = "LOGOUT"
 
+
+class TypeCompteGeneral(str, enum.Enum):
+    ACTIF = "ACTIF"
+    PASSIF = "PASSIF"
+    CHARGE = "CHARGE"
+    PRODUIT = "PRODUIT"
+    BILAN = "BILAN"
+
+
+class TypeJournal(str, enum.Enum):
+    ACHATS = "ACHATS"
+    VENTES = "VENTES"
+    BANQUE = "BANQUE"
+    CAISSE = "CAISSE"
+    OPERATIONS_DIVERSES = "OPERATIONS_DIVERSES"
+
+
+class TypeTiers(str, enum.Enum):
+    CLIENT = "CLIENT"
+    FOURNISSEUR = "FOURNISSEUR"
+    LES_DEUX = "LES_DEUX"
+
+
+# ── Core : Utilisateurs ───────────────────────────────────────────────────────
 
 class User(Base):
     __tablename__ = "users"
@@ -49,7 +83,37 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
     ecritures = relationship("EcritureAnalytique", back_populates="user")
+    audit_logs = relationship("AuditLog", back_populates="user")
+    ecritures_gl = relationship("EcritureGrandLivre", back_populates="user")
 
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    action = Column(SQLEnum(ActionAudit), nullable=False)
+    resource_type = Column(String(100), nullable=False)
+    resource_id = Column(String(50), nullable=True)
+    details = Column(Text, nullable=True)
+    ip_address = Column(String(45), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    user = relationship("User", back_populates="audit_logs")
+
+
+# ── Core : Tokens blacklistés ─────────────────────────────────────────────────
+
+class BlacklistedToken(Base):
+    __tablename__ = "blacklisted_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String(500), unique=True, index=True, nullable=False)
+    blacklisted_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+
+
+# ── Comptabilité Analytique ───────────────────────────────────────────────────
 
 class CompteAnalytique(Base):
     __tablename__ = "comptes_analytiques"
@@ -75,6 +139,20 @@ class AxeAnalytique(Base):
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
     ecritures = relationship("EcritureAnalytique", back_populates="axe")
+    sections = relationship("SectionAnalytique", back_populates="axe")
+
+
+class SectionAnalytique(Base):
+    __tablename__ = "sections_analytiques"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(30), unique=True, index=True, nullable=False)
+    libelle = Column(String(200), nullable=False)
+    axe_id = Column(Integer, ForeignKey("axes_analytiques.id"), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    axe = relationship("AxeAnalytique", back_populates="sections")
 
 
 class EcritureAnalytique(Base):
@@ -97,11 +175,108 @@ class EcritureAnalytique(Base):
     user = relationship("User", back_populates="ecritures")
 
 
-class BlacklistedToken(Base):
-    __tablename__ = "blacklisted_tokens"
+# ── Plan Comptable Général (PCG) ──────────────────────────────────────────────
+
+class ClasseComptable(Base):
+    __tablename__ = "classes_comptables"
 
     id = Column(Integer, primary_key=True, index=True)
-    token = Column(String(500), unique=True, index=True, nullable=False)
-    blacklisted_at = Column(DateTime(timezone=True), default=_now, nullable=False)
-    expires_at = Column(DateTime(timezone=True), nullable=False)
+    numero = Column(Integer, unique=True, nullable=False)  # 1–7
+    libelle = Column(String(200), nullable=False)
 
+    comptes = relationship("CompteGeneral", back_populates="classe")
+
+
+class CompteGeneral(Base):
+    __tablename__ = "comptes_generaux"
+
+    id = Column(Integer, primary_key=True, index=True)
+    numero = Column(String(10), unique=True, index=True, nullable=False)  # "401000"
+    libelle = Column(String(200), nullable=False)
+    type = Column(SQLEnum(TypeCompteGeneral), nullable=False)
+    classe_id = Column(Integer, ForeignKey("classes_comptables.id"), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    classe = relationship("ClasseComptable", back_populates="comptes")
+    lignes_ecriture = relationship("LigneEcriture", back_populates="compte")
+    tiers_client = relationship("Tiers", foreign_keys="Tiers.compte_client_id", back_populates="compte_client")
+    tiers_fournisseur = relationship("Tiers", foreign_keys="Tiers.compte_fournisseur_id", back_populates="compte_fournisseur")
+
+
+class TauxTVA(Base):
+    __tablename__ = "taux_tva"
+
+    id = Column(Integer, primary_key=True, index=True)
+    taux = Column(Float, nullable=False)
+    libelle = Column(String(100), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+
+# ── Grand Livre (double-entry) ────────────────────────────────────────────────
+
+class Journal(Base):
+    __tablename__ = "journaux"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(10), unique=True, index=True, nullable=False)
+    libelle = Column(String(100), nullable=False)
+    type = Column(SQLEnum(TypeJournal), nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    ecritures = relationship("EcritureGrandLivre", back_populates="journal")
+
+
+class EcritureGrandLivre(Base):
+    __tablename__ = "ecritures_grand_livre"
+
+    id = Column(Integer, primary_key=True, index=True)
+    reference = Column(String(50), unique=True, index=True, nullable=False)
+    date_ecriture = Column(DateTime(timezone=True), nullable=False)
+    libelle = Column(Text, nullable=False)
+    journal_id = Column(Integer, ForeignKey("journaux.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    is_locked = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    journal = relationship("Journal", back_populates="ecritures")
+    user = relationship("User", back_populates="ecritures_gl")
+    lignes = relationship("LigneEcriture", back_populates="ecriture", cascade="all, delete-orphan")
+
+
+class LigneEcriture(Base):
+    __tablename__ = "lignes_ecriture"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ecriture_id = Column(Integer, ForeignKey("ecritures_grand_livre.id"), nullable=False)
+    compte_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=False)
+    libelle = Column(String(200), nullable=True)
+    debit = Column(Numeric(15, 2), default=0, nullable=False)
+    credit = Column(Numeric(15, 2), default=0, nullable=False)
+
+    ecriture = relationship("EcritureGrandLivre", back_populates="lignes")
+    compte = relationship("CompteGeneral", back_populates="lignes_ecriture")
+
+
+# ── Tiers (clients & fournisseurs) ────────────────────────────────────────────
+
+class Tiers(Base):
+    __tablename__ = "tiers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(20), unique=True, index=True, nullable=False)
+    raison_sociale = Column(String(200), nullable=False)
+    type = Column(SQLEnum(TypeTiers), nullable=False)
+    email = Column(String(255), nullable=True)
+    telephone = Column(String(20), nullable=True)
+    adresse = Column(Text, nullable=True)
+    siret = Column(String(14), nullable=True)
+    compte_client_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
+    compte_fournisseur_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    compte_client = relationship("CompteGeneral", foreign_keys=[compte_client_id], back_populates="tiers_client")
+    compte_fournisseur = relationship("CompteGeneral", foreign_keys=[compte_fournisseur_id], back_populates="tiers_fournisseur")
