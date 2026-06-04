@@ -5,7 +5,7 @@ from typing import Generic, List, Optional, TypeVar
 from pydantic import BaseModel, EmailStr, field_validator
 
 from models import (
-    ActionAudit, RoleEnum, SensEcriture, TypeAxe, TypeCompte,
+    ActionAudit, PlanComptable, RoleEnum, SensEcriture, TypeAxe, TypeCompte,
     TypeCompteGeneral, TypeJournal, TypeTiers,
 )
 
@@ -285,12 +285,30 @@ class MenuItem(BaseModel):
     sub_menu: Optional[list["MenuItem"]] = None
 
 
-# ── Plan Comptable Général (PCG) ──────────────────────────────────────────────
+# ── Plan Comptable (PCG / SYSCOHADA) ─────────────────────────────────────────
+
+class GlobalSettingResponse(BaseModel):
+    key: str
+    value: str
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class PlanComptableResponse(BaseModel):
+    plan: PlanComptable
+    libelle: str
+
+
+class PlanComptableUpdate(BaseModel):
+    plan: PlanComptable
+
 
 class ClasseComptableResponse(BaseModel):
     id: int
     numero: int
     libelle: str
+    chart_of_accounts: PlanComptable
 
     model_config = {"from_attributes": True}
 
@@ -300,6 +318,7 @@ class CompteGeneralCreate(BaseModel):
     libelle: str
     type: TypeCompteGeneral
     classe_id: int
+    chart_of_accounts: Optional[PlanComptable] = None  # None → hérite du plan actif
 
 
 class CompteGeneralUpdate(BaseModel):
@@ -316,6 +335,7 @@ class CompteGeneralResponse(BaseModel):
     classe_id: int
     is_active: bool
     created_at: datetime
+    chart_of_accounts: PlanComptable
     classe: Optional[ClasseComptableResponse] = None
 
     model_config = {"from_attributes": True}

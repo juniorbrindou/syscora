@@ -55,6 +55,11 @@ class TypeCompteGeneral(str, enum.Enum):
     BILAN = "BILAN"
 
 
+class PlanComptable(str, enum.Enum):
+    PCG = "PCG"
+    SYSCOHADA = "SYSCOHADA"
+
+
 class TypeJournal(str, enum.Enum):
     ACHATS = "ACHATS"
     VENTES = "VENTES"
@@ -175,14 +180,26 @@ class EcritureAnalytique(Base):
     user = relationship("User", back_populates="ecritures")
 
 
-# ── Plan Comptable Général (PCG) ──────────────────────────────────────────────
+# ── Paramètres globaux ────────────────────────────────────────────────────────
+
+class GlobalSetting(Base):
+    __tablename__ = "global_settings"
+
+    id = Column(Integer, primary_key=True)
+    key = Column(String(100), unique=True, nullable=False)
+    value = Column(String(200), nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+
+# ── Plan Comptable (PCG / SYSCOHADA) ─────────────────────────────────────────
 
 class ClasseComptable(Base):
     __tablename__ = "classes_comptables"
 
     id = Column(Integer, primary_key=True, index=True)
-    numero = Column(Integer, unique=True, nullable=False)  # 1–7
+    numero = Column(Integer, nullable=False)          # 1–9 ; unicité scoped par plan
     libelle = Column(String(200), nullable=False)
+    chart_of_accounts = Column(String(20), nullable=False, default=PlanComptable.PCG)
 
     comptes = relationship("CompteGeneral", back_populates="classe")
 
@@ -191,12 +208,13 @@ class CompteGeneral(Base):
     __tablename__ = "comptes_generaux"
 
     id = Column(Integer, primary_key=True, index=True)
-    numero = Column(String(10), unique=True, index=True, nullable=False)  # "401000"
+    numero = Column(String(10), index=True, nullable=False)   # unicité scoped par plan
     libelle = Column(String(200), nullable=False)
     type = Column(SQLEnum(TypeCompteGeneral), nullable=False)
     classe_id = Column(Integer, ForeignKey("classes_comptables.id"), nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    chart_of_accounts = Column(String(20), nullable=False, default=PlanComptable.PCG)
 
     classe = relationship("ClasseComptable", back_populates="comptes")
     lignes_ecriture = relationship("LigneEcriture", back_populates="compte")
