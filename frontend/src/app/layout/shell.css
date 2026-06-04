@@ -410,6 +410,11 @@
 .main-area::-webkit-scrollbar-track { background: transparent; }
 .main-area::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
 
+/* Actions mobiles par défaut cachées */
+.mobile-actions {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .shell {
     flex-direction: column;
@@ -443,6 +448,39 @@
 
   .collapse-btn {
     display: none;
+  }
+
+  .mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .mobile-action-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--sidebar-border);
+    border-radius: 4px;
+    color: var(--sidebar-text);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+    padding: 0;
+  }
+
+  .mobile-action-btn:hover {
+    background: var(--sidebar-hover);
+    color: #C4B8A8;
+  }
+
+  .mobile-action-btn.logout-mobile:hover {
+    background: rgba(124, 32, 32, 0.12);
+    color: #F87171;
   }
 
   .sidebar-nav {
