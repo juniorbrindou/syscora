@@ -1,9 +1,13 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Generic, List, Optional, TypeVar
 
 from pydantic import BaseModel, EmailStr, field_validator
 
-from models import RoleEnum, SensEcriture, TypeAxe, TypeCompte
+from models import (
+    ActionAudit, RoleEnum, SensEcriture, TypeAxe, TypeCompte,
+    TypeCompteGeneral, TypeJournal, TypeTiers,
+)
 
 T = TypeVar("T")
 
@@ -22,14 +26,12 @@ class ErrorDetail(BaseModel):
 
 
 class ApiResponse(BaseModel, Generic[T]):
-    """Réponse standard pour un objet unique."""
     success: bool = True
     data: Optional[T] = None
     message: Optional[str] = None
 
 
 class PaginatedResponse(BaseModel, Generic[T]):
-    """Réponse standard pour une liste paginée."""
     success: bool = True
     data: List[T]
     meta: PaginationMeta
@@ -37,7 +39,6 @@ class PaginatedResponse(BaseModel, Generic[T]):
 
 
 class ErrorResponse(BaseModel):
-    """Réponse standard en cas d'erreur (4xx / 5xx)."""
     success: bool = False
     data: None = None
     message: str
@@ -74,6 +75,52 @@ class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+
+class ProfileUpdate(BaseModel):
+    full_name: Optional[str] = None
+    email: Optional[EmailStr] = None
+
+
+class ProfilePasswordChange(BaseModel):
+    current_password: str
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def password_strength(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("Le mot de passe doit contenir au moins 8 caractères")
+        return v
+
+
+# ── Administration des Utilisateurs ───────────────────────────────────────────
+
+class UserUpdate(BaseModel):
+    email: Optional[EmailStr] = None
+    full_name: Optional[str] = None
+    role: Optional[RoleEnum] = None
+    is_active: Optional[bool] = None
+
+
+class PasswordReset(BaseModel):
+    new_password: str
+
+
+# ── Audit Log ─────────────────────────────────────────────────────────────────
+
+class AuditLogResponse(BaseModel):
+    id: int
+    user_id: Optional[int]
+    action: ActionAudit
+    resource_type: str
+    resource_id: Optional[str]
+    details: Optional[str]
+    ip_address: Optional[str]
+    created_at: datetime
+    user_email: Optional[str] = None
+
+    model_config = {"from_attributes": True}
 
 
 # ── Comptes analytiques ───────────────────────────────────────────────────────
@@ -122,6 +169,32 @@ class AxeResponse(BaseModel):
     code: str
     libelle: str
     type: TypeAxe
+    is_active: bool
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+# ── Sections analytiques ──────────────────────────────────────────────────────
+
+class SectionCreate(BaseModel):
+    code: str
+    libelle: str
+    axe_id: int
+
+
+class SectionUpdate(BaseModel):
+    code: Optional[str] = None
+    libelle: Optional[str] = None
+    axe_id: Optional[int] = None
+    is_active: Optional[bool] = None
+
+
+class SectionResponse(BaseModel):
+    id: int
+    code: str
+    libelle: str
+    axe_id: int
     is_active: bool
     created_at: datetime
 
@@ -212,16 +285,193 @@ class MenuItem(BaseModel):
     sub_menu: Optional[list["MenuItem"]] = None
 
 
-# ── Administration des Utilisateurs ───────────────────────────────────────────
+# ── Plan Comptable Général (PCG) ──────────────────────────────────────────────
 
-class UserUpdate(BaseModel):
-    email: Optional[EmailStr] = None
-    full_name: Optional[str] = None
-    role: Optional[RoleEnum] = None
+class ClasseComptableResponse(BaseModel):
+    id: int
+    numero: int
+    libelle: str
+
+    model_config = {"from_attributes": True}
+
+
+class CompteGeneralCreate(BaseModel):
+    numero: str
+    libelle: str
+    type: TypeCompteGeneral
+    classe_id: int
+
+
+class CompteGeneralUpdate(BaseModel):
+    libelle: Optional[str] = None
+    type: Optional[TypeCompteGeneral] = None
     is_active: Optional[bool] = None
 
 
-class PasswordReset(BaseModel):
-    new_password: str
+class CompteGeneralResponse(BaseModel):
+    id: int
+    numero: str
+    libelle: str
+    type: TypeCompteGeneral
+    classe_id: int
+    is_active: bool
+    created_at: datetime
+    classe: Optional[ClasseComptableResponse] = None
+
+    model_config = {"from_attributes": True}
 
 
+class TauxTVACreate(BaseModel):
+    taux: float
+    libelle: str
+
+    @field_validator("taux")
+    @classmethod
+    def taux_valid(cls, v: float) -> float:
+        if v < 0 or v > 100:
+            raise ValueError("Le taux de TVA doit être entre 0 et 100")
+        return round(v, 2)
+
+
+class TauxTVAResponse(BaseModel):
+    id: int
+    taux: float
+    libelle: str
+    is_active: bool
+
+    model_config = {"from_attributes": True}
+
+
+# ── Grand Livre (double-entry) ────────────────────────────────────────────────
+
+class JournalCreate(BaseModel):
+    code: str
+    libelle: str
+    type: TypeJournal
+
+
+class JournalUpdate(BaseModel):
+    libelle: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+class JournalResponse(BaseModel):
+    id: int
+    code: str
+    libelle: str
+    type: TypeJournal
+    is_active: bool
+
+    model_config = {"from_attributes": True}
+
+
+class LigneEcritureCreate(BaseModel):
+    compte_id: int
+    libelle: Optional[str] = None
+    debit: Decimal = Decimal("0.00")
+    credit: Decimal = Decimal("0.00")
+
+    @field_validator("debit", "credit", mode="before")
+    @classmethod
+    def round_montant(cls, v) -> Decimal:
+        return round(Decimal(str(v)), 2)
+
+
+class LigneEcritureResponse(BaseModel):
+    id: int
+    compte_id: int
+    libelle: Optional[str]
+    debit: Decimal
+    credit: Decimal
+    compte: Optional[CompteGeneralResponse] = None
+
+    model_config = {"from_attributes": True}
+
+
+class EcritureGLCreate(BaseModel):
+    date_ecriture: datetime
+    libelle: str
+    journal_id: int
+    lignes: List[LigneEcritureCreate]
+
+    @field_validator("lignes")
+    @classmethod
+    def equilibre_comptable(cls, lignes: List[LigneEcritureCreate]) -> List[LigneEcritureCreate]:
+        if len(lignes) < 2:
+            raise ValueError("Une écriture comptable doit avoir au moins 2 lignes")
+        total_debit = sum(l.debit for l in lignes)
+        total_credit = sum(l.credit for l in lignes)
+        if total_debit != total_credit:
+            raise ValueError(
+                f"L'écriture n'est pas équilibrée : débit={total_debit} ≠ crédit={total_credit}"
+            )
+        if total_debit == 0:
+            raise ValueError("Le total débit/crédit ne peut pas être nul")
+        return lignes
+
+
+class EcritureGLResponse(BaseModel):
+    id: int
+    reference: str
+    date_ecriture: datetime
+    libelle: str
+    journal_id: int
+    user_id: int
+    is_locked: bool
+    created_at: datetime
+    journal: Optional[JournalResponse] = None
+    lignes: List[LigneEcritureResponse] = []
+
+    model_config = {"from_attributes": True}
+
+
+# ── Tiers ─────────────────────────────────────────────────────────────────────
+
+class TiersCreate(BaseModel):
+    code: str
+    raison_sociale: str
+    type: TypeTiers
+    email: Optional[str] = None
+    telephone: Optional[str] = None
+    adresse: Optional[str] = None
+    siret: Optional[str] = None
+    compte_client_id: Optional[int] = None
+    compte_fournisseur_id: Optional[int] = None
+
+    @field_validator("siret")
+    @classmethod
+    def siret_format(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            v = v.replace(" ", "")
+            if len(v) != 14 or not v.isdigit():
+                raise ValueError("Le SIRET doit contenir exactement 14 chiffres")
+        return v
+
+
+class TiersUpdate(BaseModel):
+    raison_sociale: Optional[str] = None
+    type: Optional[TypeTiers] = None
+    email: Optional[str] = None
+    telephone: Optional[str] = None
+    adresse: Optional[str] = None
+    siret: Optional[str] = None
+    compte_client_id: Optional[int] = None
+    compte_fournisseur_id: Optional[int] = None
+    is_active: Optional[bool] = None
+
+
+class TiersResponse(BaseModel):
+    id: int
+    code: str
+    raison_sociale: str
+    type: TypeTiers
+    email: Optional[str]
+    telephone: Optional[str]
+    adresse: Optional[str]
+    siret: Optional[str]
+    compte_client_id: Optional[int]
+    compte_fournisseur_id: Optional[int]
+    is_active: bool
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
