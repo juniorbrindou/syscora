@@ -1,0 +1,43 @@
+
+[1m[0;36m╔══════════════════════════════════════════╗[0m
+[1m[0;36m║     🚀  DÉPLOIEMENT SYSCORA              ║[0m
+[1m[0;36m║     04/06/2026 15:58:31                ║[0m
+[1m[0;36m╚══════════════════════════════════════════╝[0m
+
+[1m[0;36m━━━ ÉTAPE 1/5 — Pull Git (branche: main) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[15:58:32][0m Commit actuel : 7ea5e2ab1fcd8ff3b249cbc7ef07c72e66b07705
+[0;34m[15:58:35][0m Nouveau commit  : 7ea5e2ab1fcd8ff3b249cbc7ef07c72e66b07705
+[1;33m[15:58:35] ⚠ Aucune modification détectée dans le code. Le déploiement continue quand même.[0m
+[0;32m[15:58:35] ✓ Pull terminé[0m
+
+[1m[0;36m━━━ ÉTAPE 2/5 — Build des images Docker (backend + frontend) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[15:58:35][0m Build de l'image backend (FastAPI)...
+[0;32m[15:58:38] ✓ Backend buildé[0m
+[0;34m[15:58:38][0m Build de l'image frontend (Angular + Nginx)...
+[0;32m[15:58:41] ✓ Frontend buildé[0m
+
+[1m[0;36m━━━ ÉTAPE 3/5 — Migrations Alembic ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[15:58:41][0m Démarrage temporaire de l'API pour les migrations...
+[0;34m[15:58:45][0m Attente que l'API soit prête...
+[0;34m[15:58:51][0m État actuel des migrations :
+[0;34m[15:58:55][0m Application des nouvelles migrations (alembic upgrade head)...
+[0;32m[15:58:57] ✓ Migrations appliquées avec succès[0m
+
+[1m[0;36m━━━ ÉTAPE 4/5 — Redémarrage des containers ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[15:58:57][0m Redémarrage de tous les services...
+[0;34m[15:59:02][0m Attente du démarrage des services (10s)...
+[0;32m[15:59:12] ✓ Containers redémarrés[0m
+
+[1m[0;36m━━━ ÉTAPE 5/5 — Vérification ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m
+[0;34m[15:59:12][0m État des containers Docker :
+[0;34m[15:59:12][0m Test de l'API backend...
+[1;33m[15:59:12] ⚠ API backend répond HTTP 404 (vérifiez les logs : docker compose logs api)[0m
+[0;34m[15:59:12][0m Test du frontend...
+[0;32m[15:59:12] ✓ Frontend OK (HTTP 200)[0m
+
+[1m[0;32m╔══════════════════════════════════════════╗[0m
+[1m[0;32m║   ✅  DÉPLOIEMENT TERMINÉ AVEC SUCCÈS   ║[0m
+[1m[0;32m║   🌐  https://syscora.brindoujunior.com ║[0m
+[1m[0;32m╚══════════════════════════════════════════╝[0m
+[0;34m📄 Log archivé : /var/www/syscora/syscora_dev/logs/deploy_2026-06-04_15-58-31.log[0m
+
