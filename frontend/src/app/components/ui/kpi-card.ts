@@ -93,7 +93,8 @@ import { NgClass } from '@angular/common';
     }
 
     .kpi-value {
-      font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+      font-family: var(--font-ui, 'DM Sans', system-ui, sans-serif);
+      font-variant-numeric: tabular-nums;
       font-size: 26px;
       font-weight: 500;
       color: var(--text-primary, #1A1714);

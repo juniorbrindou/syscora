@@ -380,14 +380,16 @@ code.mono {
 
 /* ── Montants ───────────────────────────────────────────────── */
 .amount-debit {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 500;
   color: var(--danger);
 }
 
 .amount-credit {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 500;
   color: var(--success);
