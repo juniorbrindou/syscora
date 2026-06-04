@@ -17,6 +17,8 @@ from router_comptes import router as comptes_router
 from router_dashboard import router as dashboard_router
 from router_ecritures import router as ecritures_router
 from router_analytique import router as analytique_router
+from router_lettrage import router as lettrage_router
+from router_paiements import router as paiements_router
 from router_periodes import router as periodes_router
 from router_rapports import router as rapports_router
 from router_tresorerie import router as tresorerie_router
@@ -328,6 +330,8 @@ app.include_router(budget_router, prefix=API_PREFIX)
 app.include_router(tresorerie_router, prefix=API_PREFIX)
 app.include_router(periodes_router, prefix=API_PREFIX)
 app.include_router(rapports_router, prefix=API_PREFIX)
+app.include_router(lettrage_router, prefix=API_PREFIX)
+app.include_router(paiements_router, prefix=API_PREFIX)
 
 
 @app.get("/")
