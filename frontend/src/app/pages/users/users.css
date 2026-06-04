@@ -61,7 +61,8 @@
 }
 
 .stat-value {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 26px;
   font-weight: 500;
   color: var(--text-primary);

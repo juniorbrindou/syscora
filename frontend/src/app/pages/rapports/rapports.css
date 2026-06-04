@@ -54,7 +54,8 @@
 .year-input {
   width: 96px;
   padding: 7px 10px;
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 15px;
   font-weight: 500;
   color: var(--text-primary);
@@ -286,7 +287,7 @@
   border-radius: 4px;
   background: var(--gold);
   color: #0E0E12;
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 600;
   display: flex;
@@ -355,7 +356,8 @@
 
 .cell-amount {
   text-align: right;
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -433,7 +435,8 @@
 }
 
 .total-value {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 19px;
   font-weight: 500;
   color: var(--text-primary);
@@ -502,7 +505,8 @@
 }
 
 .resultat-net-value {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.03em;

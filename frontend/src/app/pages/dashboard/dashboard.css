@@ -82,7 +82,8 @@
 }
 
 .kpi-value {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 24px;
   font-weight: 500;
   color: var(--text-primary);
@@ -207,7 +208,8 @@
 .badge--primary-dark { background: var(--gold-light); color: var(--gold-dark); }
 
 .amount-debit {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 500;
   color: var(--danger);
@@ -215,7 +217,8 @@
 }
 
 .amount-credit {
-  font-family: var(--font-display);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
   font-size: 14px;
   font-weight: 500;
   color: var(--success);
