@@ -1,6 +1,7 @@
 /* ── Page Rapports ────────────────────────────────────────────────────────── */
 .rapports-page {
   animation: page-in 0.3s ease both;
+  min-width: 0;
 }
 
 @keyframes page-in {
@@ -15,6 +16,7 @@
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 28px;
+  min-width: 0;
 }
 
 .header-eyebrow {
@@ -31,6 +33,7 @@
   display: flex;
   align-items: flex-end;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 /* Contrôle année */
@@ -98,6 +101,8 @@
   gap: 0;
   margin-bottom: 28px;
   position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tab-bar-rule {
@@ -211,6 +216,7 @@
   border-radius: 6px;
   overflow: hidden;
   animation: sheet-in 0.25s ease both;
+  min-width: 0;
 }
 
 @keyframes sheet-in {
@@ -236,6 +242,7 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
+  min-width: 0;
 }
 
 .rapport-meta-year {
@@ -302,6 +309,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  min-width: 700px;
 }
 
 .ledger-table thead tr {
@@ -439,7 +447,7 @@
 
 .resultat-columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .resultat-col {
@@ -549,6 +557,7 @@
   max-width: 600px;
   width: 100%;
   animation: sheet-in 0.25s ease both;
+  min-width: 0;
 }
 
 .fec-icon {
@@ -638,3 +647,138 @@
 }
 
 .btn-download:hover { background: var(--gold-dark); }
+
+@media (max-width: 900px) {
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .header-controls {
+    width: 100%;
+  }
+
+  .year-control {
+    flex: 1 1 120px;
+  }
+
+  .year-input,
+  .btn-generate {
+    width: 100%;
+  }
+
+  .rapport-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .rapport-meta-title {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .classe-block,
+  .resultat-col {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .balance-totals {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .totals-grid {
+    width: 100%;
+  }
+
+  .total-cell {
+    padding: 0 14px;
+  }
+
+  .resultat-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .resultat-col {
+    border-right: none;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .resultat-col:last-child {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .tab-bar {
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    padding: 9px 12px;
+  }
+
+  .tab-bar-rule {
+    display: none;
+  }
+
+  .classe-header {
+    padding-inline: 16px;
+  }
+
+  .balance-totals,
+  .totals-grid,
+  .resultat-net,
+  .fec-card,
+  .fec-specs {
+    flex-direction: column;
+  }
+
+  .totals-grid,
+  .fec-specs {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .total-cell {
+    width: 100%;
+    padding: 0;
+  }
+
+  .total-divider {
+    width: 100%;
+    height: 1px;
+  }
+
+  .resultat-net {
+    align-items: flex-start;
+    padding: 18px 16px;
+  }
+
+  .resultat-net-value {
+    width: 100%;
+    text-align: left;
+    font-size: 24px;
+  }
+
+  .fec-section {
+    padding: 20px 0;
+  }
+
+  .fec-card {
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .btn-download {
+    justify-content: center;
+    width: 100%;
+  }
+}

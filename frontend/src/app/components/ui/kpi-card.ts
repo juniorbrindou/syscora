@@ -89,7 +89,7 @@ import { NgClass } from '@angular/common';
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-tertiary, #A89D93);
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     .kpi-value {
@@ -99,7 +99,7 @@ import { NgClass } from '@angular/common';
       color: var(--text-primary, #1A1714);
       letter-spacing: -0.02em;
       line-height: 1.1;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     .kpi-value--success { color: var(--success, #166534); }
@@ -109,6 +109,16 @@ import { NgClass } from '@angular/common';
       font-size: 11px;
       color: var(--text-tertiary, #A89D93);
       margin-top: 1px;
+    }
+
+    @media (max-width: 560px) {
+      .kpi-card {
+        padding: 16px;
+      }
+
+      .kpi-value {
+        font-size: 23px;
+      }
     }
   `]
 })

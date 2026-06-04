@@ -228,17 +228,18 @@ interface LigneForm {
   `,
   styles: [`
     /* ── Layout ──────────────────────────────────────────────────── */
-    .page-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
     .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
 
-    .filters-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+    .filters-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .filters-bar .form-control { flex: 1 1 190px; }
     .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
     .form-control:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
     textarea.form-control { resize: vertical; }
 
     /* ── Card / Table ─────────────────────────────────────────────── */
-    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 0; }
     .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
     .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
     .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
@@ -279,6 +280,7 @@ interface LigneForm {
              z-index: 101; animation: slideIn .2s; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideIn { from { transform: translate(-50%,-48%); opacity: 0; } to { transform: translate(-50%,-50%); opacity: 1; } }
+    @keyframes slideInMobile { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
     .modal-header { display: flex; justify-content: space-between; align-items: center;
                     padding: 1.25rem 1.5rem; border-bottom: 1px solid #f3f4f6; }
@@ -299,7 +301,7 @@ interface LigneForm {
     .section-title { display: flex; justify-content: space-between; align-items: center;
                      font-size: 0.85rem; font-weight: 700; color: #374151;
                      margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #6366f1; }
-    .lignes-table-wrapper { overflow-x: auto; }
+    .lignes-table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     .lignes-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     .lignes-table th { background: #f9fafb; padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
                        text-transform: uppercase; color: #6b7280; border-bottom: 1px solid #e5e7eb; text-align: left; }
@@ -324,6 +326,77 @@ interface LigneForm {
 
     .alert-error { margin-top: 1rem; padding: 0.75rem 1rem; background: #fee2e2;
                    border-left: 4px solid #ef4444; border-radius: 4px; font-size: 0.875rem; color: #991b1b; }
+
+    @media (max-width: 760px) {
+      .page-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .page-header .btn,
+      .filters-bar .form-control {
+        width: 100%;
+      }
+
+      .card {
+        padding: 1rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .table {
+        min-width: 860px;
+      }
+
+      .pagination,
+      .modal-footer,
+      .section-title {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .pagination .btn,
+      .modal-footer .btn,
+      .section-title .btn {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .modal {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        width: auto;
+        max-height: none;
+        transform: none;
+        animation: slideInMobile .2s;
+      }
+
+      .modal-header,
+      .modal-body,
+      .modal-footer {
+        padding-inline: 1rem;
+      }
+
+      .form-row {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .lignes-table {
+        min-width: 760px;
+      }
+
+      .totaux {
+        align-items: stretch;
+      }
+
+      .total-row {
+        gap: 1rem;
+        justify-content: space-between;
+      }
+    }
   `],
 })
 export class FacturesPage implements OnInit {

@@ -1,14 +1,14 @@
 /* ── Page ─────────────────────────────────────────────────────── */
-.page { display: flex; flex-direction: column; gap: 24px; }
+.page { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 
-.page-header { display: flex; align-items: flex-start; justify-content: space-between; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .page-header h1 { margin: 0; }
 .page-subtitle { margin-top: 5px; font-size: 13.5px; color: var(--text-secondary); }
 
 /* ── KPI Grid ─────────────────────────────────────────────────── */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -103,8 +103,9 @@
 /* ── Graphiques ───────────────────────────────────────────────── */
 .charts-row {
   display: grid;
-  grid-template-columns: 1fr 360px;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 360px);
   gap: 14px;
+  min-width: 0;
 }
 
 @media (max-width: 1100px) {
@@ -117,6 +118,7 @@
   border-radius: 5px;
   padding: 20px;
   height: 100%;
+  min-width: 0;
 }
 
 .card-header {
@@ -148,7 +150,10 @@
   border-bottom: 1px solid var(--border-light);
 }
 
-.table-wrapper { overflow-x: auto; }
+.table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 .data-table {
   width: 100%;
@@ -232,4 +237,52 @@
   font-style: italic;
   font-family: var(--font-display);
   font-size: 15px;
+}
+
+@media (max-width: 760px) {
+  .page {
+    gap: 18px;
+  }
+
+  .page-header {
+    flex-direction: column;
+  }
+
+  .kpi-grid {
+    gap: 10px;
+  }
+
+  .kpi-card {
+    padding: 16px;
+  }
+
+  .kpi-label,
+  .kpi-value {
+    white-space: normal;
+  }
+
+  .charts-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .card-header,
+  .table-card .card-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+  }
+
+  .chart-area {
+    height: 220px;
+  }
+
+  .data-table {
+    min-width: 760px;
+  }
+
+  .libelle-text {
+    max-width: 180px;
+  }
 }

@@ -3,6 +3,7 @@
   display: flex;
   height: 100vh;
   overflow: hidden;
+  min-width: 0;
 }
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
@@ -402,8 +403,123 @@
   background: var(--bg-app);
   padding: 36px 40px;
   transition: none;
+  min-width: 0;
 }
 
 .main-area::-webkit-scrollbar { width: 6px; }
 .main-area::-webkit-scrollbar-track { background: transparent; }
 .main-area::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+@media (max-width: 900px) {
+  .shell {
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .sidebar,
+  .shell.collapsed .sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    min-width: 0;
+    max-height: 48dvh;
+    border-right: none;
+    border-bottom: 1px solid var(--sidebar-border);
+  }
+
+  .sidebar-brand {
+    padding: 12px 14px 10px;
+  }
+
+  .brand-text,
+  .shell.collapsed .brand-text {
+    width: auto;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .collapse-btn {
+    display: none;
+  }
+
+  .sidebar-nav {
+    flex: 0 1 auto;
+    flex-direction: row;
+    gap: 6px;
+    padding: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .nav-group {
+    display: flex;
+    gap: 6px;
+    margin-top: 0;
+  }
+
+  .nav-section-label,
+  .nav-spacer,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .nav-item,
+  .nav-sub-item {
+    flex: 0 0 auto;
+    gap: 7px;
+    padding: 8px 10px !important;
+    border-left: none;
+    border-bottom: 2px solid transparent;
+  }
+
+  .nav-item.active {
+    border-left-color: transparent;
+    border-bottom-color: var(--gold);
+  }
+
+  .nav-label,
+  .shell.collapsed .nav-label {
+    flex: 0 0 auto;
+    max-width: 150px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .shell.collapsed .nav-item::after,
+  .shell.collapsed .logout-btn::after {
+    content: none;
+  }
+
+  .main-area {
+    overflow: visible;
+    padding: 24px;
+  }
+}
+
+@media (max-width: 560px) {
+  .sidebar {
+    max-height: 52dvh;
+  }
+
+  .sidebar-brand {
+    padding-inline: 12px;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .main-area {
+    padding: 18px 14px 24px;
+  }
+
+  .nav-label,
+  .shell.collapsed .nav-label {
+    max-width: 112px;
+  }
+}
