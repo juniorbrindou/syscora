@@ -119,9 +119,22 @@ def _seed_db():
                 db.add(e)
             db.flush()
 
-        # Plan Comptable Général — seeding idempotent
-        if not db.query(models.ClasseComptable).first():
+        # Paramètre plan actif — seeding idempotent
+        if not db.query(models.GlobalSetting).filter(models.GlobalSetting.key == "plan_comptable").first():
+            db.add(models.GlobalSetting(key="plan_comptable", value=models.PlanComptable.PCG))
+            db.flush()
+
+        # Plan Comptable Général (PCG) — seeding idempotent
+        if not db.query(models.ClasseComptable).filter(
+            models.ClasseComptable.chart_of_accounts == models.PlanComptable.PCG
+        ).first():
             _seed_pcg(db)
+
+        # Plan Comptable SYSCOHADA — seeding idempotent
+        if not db.query(models.ClasseComptable).filter(
+            models.ClasseComptable.chart_of_accounts == models.PlanComptable.SYSCOHADA
+        ).first():
+            _seed_syscohada(db)
 
         # Journaux comptables — seeding idempotent
         if not db.query(models.Journal).first():
@@ -152,7 +165,7 @@ def _seed_pcg(db):
     ]
     classe_objs = {}
     for num, lib in classes:
-        c = models.ClasseComptable(numero=num, libelle=lib)
+        c = models.ClasseComptable(numero=num, libelle=lib, chart_of_accounts=models.PlanComptable.PCG)
         db.add(c)
         classe_objs[num] = c
     db.flush()
@@ -223,6 +236,117 @@ def _seed_pcg(db):
             libelle=libelle,
             type=type_cg,
             classe_id=classe_objs[classe_num].id,
+            chart_of_accounts=models.PlanComptable.PCG,
+        )
+        db.add(cg)
+    db.flush()
+
+
+def _seed_syscohada(db):
+    """Seed le Plan Comptable SYSCOHADA (révisé 2017, classes 1–8)."""
+    classes = [
+        (1, "Comptes de ressources durables"),
+        (2, "Comptes d'actif immobilisé"),
+        (3, "Comptes de stocks"),
+        (4, "Comptes de tiers"),
+        (5, "Comptes de trésorerie"),
+        (6, "Comptes de charges des activités ordinaires"),
+        (7, "Comptes de produits des activités ordinaires"),
+        (8, "Autres charges et autres produits"),
+    ]
+    classe_objs = {}
+    for num, lib in classes:
+        c = models.ClasseComptable(numero=num, libelle=lib, chart_of_accounts=models.PlanComptable.SYSCOHADA)
+        db.add(c)
+        classe_objs[num] = c
+    db.flush()
+
+    comptes_syscohada = [
+        # Classe 1 — Ressources durables
+        ("101", "Capital social", models.TypeCompteGeneral.PASSIF, 1),
+        ("104", "Primes liées au capital social", models.TypeCompteGeneral.PASSIF, 1),
+        ("111", "Réserve légale", models.TypeCompteGeneral.PASSIF, 1),
+        ("129", "Report à nouveau (solde débiteur)", models.TypeCompteGeneral.ACTIF, 1),
+        ("161", "Emprunts et dettes financières", models.TypeCompteGeneral.PASSIF, 1),
+        ("18",  "Dettes de financement", models.TypeCompteGeneral.PASSIF, 1),
+        # Classe 2 — Actif immobilisé
+        ("211", "Terrains", models.TypeCompteGeneral.ACTIF, 2),
+        ("212", "Agencements et aménagements de terrains", models.TypeCompteGeneral.ACTIF, 2),
+        ("213", "Bâtiments", models.TypeCompteGeneral.ACTIF, 2),
+        ("231", "Matériel et outillages industriels", models.TypeCompteGeneral.ACTIF, 2),
+        ("232", "Matériel de transport", models.TypeCompteGeneral.ACTIF, 2),
+        ("234", "Matériel et mobilier de bureau", models.TypeCompteGeneral.ACTIF, 2),
+        ("244", "Matériel informatique", models.TypeCompteGeneral.ACTIF, 2),
+        ("28",  "Amortissements", models.TypeCompteGeneral.ACTIF, 2),
+        # Classe 3 — Stocks
+        ("31",  "Marchandises", models.TypeCompteGeneral.ACTIF, 3),
+        ("32",  "Matières premières et fournitures liées", models.TypeCompteGeneral.ACTIF, 3),
+        ("35",  "Produits finis", models.TypeCompteGeneral.ACTIF, 3),
+        ("37",  "En-cours", models.TypeCompteGeneral.ACTIF, 3),
+        # Classe 4 — Tiers
+        ("401", "Fournisseurs d'exploitation", models.TypeCompteGeneral.PASSIF, 4),
+        ("402", "Fournisseurs d'immobilisations", models.TypeCompteGeneral.PASSIF, 4),
+        ("411", "Clients", models.TypeCompteGeneral.ACTIF, 4),
+        ("412", "Clients effets à recevoir", models.TypeCompteGeneral.ACTIF, 4),
+        ("421", "Personnel — rémunérations dues", models.TypeCompteGeneral.PASSIF, 4),
+        ("431", "Organismes sociaux — cotisations", models.TypeCompteGeneral.PASSIF, 4),
+        ("441", "État — impôts et taxes à payer", models.TypeCompteGeneral.PASSIF, 4),
+        ("4431","TVA facturée (collectée)", models.TypeCompteGeneral.PASSIF, 4),
+        ("4451","TVA récupérable sur achats", models.TypeCompteGeneral.ACTIF, 4),
+        ("471", "Débiteurs divers", models.TypeCompteGeneral.ACTIF, 4),
+        ("472", "Créditeurs divers", models.TypeCompteGeneral.PASSIF, 4),
+        # Classe 5 — Trésorerie
+        ("521", "Banques", models.TypeCompteGeneral.ACTIF, 5),
+        ("531", "Caisse siège social", models.TypeCompteGeneral.ACTIF, 5),
+        ("551", "Dépôts et cautionnements", models.TypeCompteGeneral.ACTIF, 5),
+        # Classe 6 — Charges
+        ("601", "Achats de marchandises", models.TypeCompteGeneral.CHARGE, 6),
+        ("602", "Achats de matières premières", models.TypeCompteGeneral.CHARGE, 6),
+        ("604", "Achats stockés autres approvisionnements", models.TypeCompteGeneral.CHARGE, 6),
+        ("605", "Autres achats", models.TypeCompteGeneral.CHARGE, 6),
+        ("611", "Transports sur achats", models.TypeCompteGeneral.CHARGE, 6),
+        ("621", "Sous-traitance générale", models.TypeCompteGeneral.CHARGE, 6),
+        ("622", "Locations et charges locatives", models.TypeCompteGeneral.CHARGE, 6),
+        ("623", "Redevances de crédit-bail", models.TypeCompteGeneral.CHARGE, 6),
+        ("624", "Entretien, réparations et maintenance", models.TypeCompteGeneral.CHARGE, 6),
+        ("625", "Primes d'assurance", models.TypeCompteGeneral.CHARGE, 6),
+        ("626", "Études, recherches et documentation", models.TypeCompteGeneral.CHARGE, 6),
+        ("627", "Publicité, publications, relations publiques", models.TypeCompteGeneral.CHARGE, 6),
+        ("628", "Frais de télécommunications", models.TypeCompteGeneral.CHARGE, 6),
+        ("631", "Frais bancaires", models.TypeCompteGeneral.CHARGE, 6),
+        ("641", "Impôts et taxes directs", models.TypeCompteGeneral.CHARGE, 6),
+        ("642", "Taxes sur chiffre d'affaires — non récupérables", models.TypeCompteGeneral.CHARGE, 6),
+        ("661", "Rémunérations directes versées au personnel", models.TypeCompteGeneral.CHARGE, 6),
+        ("663", "Indemnités forfaitaires versées au personnel", models.TypeCompteGeneral.CHARGE, 6),
+        ("664", "Charges sociales", models.TypeCompteGeneral.CHARGE, 6),
+        ("681", "Dotations aux amortissements", models.TypeCompteGeneral.CHARGE, 6),
+        ("697", "Impôt sur le résultat", models.TypeCompteGeneral.CHARGE, 6),
+        # Classe 7 — Produits
+        ("701", "Ventes de marchandises", models.TypeCompteGeneral.PRODUIT, 7),
+        ("702", "Ventes de produits finis", models.TypeCompteGeneral.PRODUIT, 7),
+        ("703", "Ventes de produits en cours", models.TypeCompteGeneral.PRODUIT, 7),
+        ("705", "Travaux facturés", models.TypeCompteGeneral.PRODUIT, 7),
+        ("706", "Services vendus", models.TypeCompteGeneral.PRODUIT, 7),
+        ("707", "Produits accessoires", models.TypeCompteGeneral.PRODUIT, 7),
+        ("741", "Subventions d'exploitation reçues", models.TypeCompteGeneral.PRODUIT, 7),
+        ("754", "Ristournes et rabais obtenus", models.TypeCompteGeneral.PRODUIT, 7),
+        ("771", "Revenus des créances et valeurs mobilières", models.TypeCompteGeneral.PRODUIT, 7),
+        ("781", "Reprises de provisions", models.TypeCompteGeneral.PRODUIT, 7),
+        # Classe 8 — Autres charges / produits
+        ("81",  "Valeurs comptables des cessions d'immobilisations", models.TypeCompteGeneral.CHARGE, 8),
+        ("82",  "Produits des cessions d'immobilisations", models.TypeCompteGeneral.PRODUIT, 8),
+        ("83",  "Charges hors activités ordinaires", models.TypeCompteGeneral.CHARGE, 8),
+        ("84",  "Produits hors activités ordinaires", models.TypeCompteGeneral.PRODUIT, 8),
+        ("89",  "Impôt sur le résultat hors activités ordinaires", models.TypeCompteGeneral.CHARGE, 8),
+    ]
+
+    for numero, libelle, type_cg, classe_num in comptes_syscohada:
+        cg = models.CompteGeneral(
+            numero=numero,
+            libelle=libelle,
+            type=type_cg,
+            classe_id=classe_objs[classe_num].id,
+            chart_of_accounts=models.PlanComptable.SYSCOHADA,
         )
         db.add(cg)
     db.flush()
