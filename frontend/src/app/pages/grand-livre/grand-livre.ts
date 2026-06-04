@@ -132,9 +132,9 @@ import { EcritureGL, Journal, CompteGeneral } from '../../models';
     </div>
   `,
   styles: [`
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; }
+    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; min-width: 0; }
     .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
@@ -142,7 +142,7 @@ import { EcritureGL, Journal, CompteGeneral } from '../../models';
     .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
     .lignes-section { background: #f9fafb; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
     .lignes-section h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; }
-    .ligne-ecriture { display: grid; grid-template-columns: 1fr 120px 120px 40px; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
+    .ligne-ecriture { display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px 40px; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
     .compte-select { font-size: 0.8rem; }
     .montant-input { text-align: right; }
     .equilibre { font-size: 0.85rem; padding: 0.5rem; border-radius: 4px; margin-top: 0.5rem; }
@@ -158,7 +158,7 @@ import { EcritureGL, Journal, CompteGeneral } from '../../models';
     .badge--success { background: #d1fae5; color: #065f46; }
     .badge--danger { background: #fee2e2; color: #991b1b; }
     .detail-row { background: #f9fafb; }
-    .filter-bar { margin-bottom: 1rem; display: flex; gap: 0.5rem; }
+    .filter-bar { margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
     .btn-primary { background: #3b82f6; color: white; }
@@ -170,6 +170,56 @@ import { EcritureGL, Journal, CompteGeneral } from '../../models';
     .alert-danger { background: #fee2e2; color: #991b1b; }
     .mb-4 { margin-bottom: 1.5rem; }
     .mt-2 { margin-top: 0.5rem; }
+
+    @media (max-width: 760px) {
+      .page-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .card {
+        padding: 1rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .form-row,
+      .ligne-ecriture {
+        grid-template-columns: 1fr;
+      }
+
+      .ligne-ecriture {
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .ligne-ecriture .btn-danger {
+        width: 100%;
+      }
+
+      .filter-bar,
+      .filter-bar .form-control,
+      .page-header .btn,
+      form > .btn-primary {
+        width: 100%;
+      }
+
+      .table {
+        min-width: 760px;
+      }
+
+      .table--nested {
+        min-width: 520px;
+      }
+
+      .pagination {
+        flex-wrap: wrap;
+      }
+
+      .pagination .btn {
+        flex: 1 1 140px;
+      }
+    }
   `],
 })
 export class GrandLivrePage implements OnInit {

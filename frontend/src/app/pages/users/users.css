@@ -3,7 +3,7 @@
 /* ── Stats cards ──────────────────────────────────────────────── */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -79,6 +79,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+  min-width: 0;
 }
 
 .search-input-wrapper {
@@ -168,6 +169,7 @@
   padding: 12px 20px;
   border-top: 1px solid var(--border-light);
   background: var(--bg-app);
+  gap: 12px;
 }
 
 .pagination-info { font-size: 12px; color: var(--text-secondary); }
@@ -184,4 +186,48 @@
   color: var(--warning);
   font-size: 13px;
   line-height: 1.5;
+}
+
+@media (max-width: 760px) {
+  .stats-grid {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .filters-card {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  .search-input-wrapper {
+    max-width: none;
+  }
+
+  .filter-dropdowns,
+  .select-wrapper,
+  .select-wrapper select {
+    width: 100%;
+  }
+
+  .data-table {
+    min-width: 780px;
+  }
+
+  .pagination-footer {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  .pagination-buttons {
+    width: 100%;
+  }
+
+  .pagination-buttons button {
+    flex: 1;
+  }
 }

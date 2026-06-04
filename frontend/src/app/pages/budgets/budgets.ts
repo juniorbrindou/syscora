@@ -95,23 +95,23 @@ import { Budget, BudgetVsReel } from '../../models';
     </div>
   `,
   styles: [`
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .layout { display: grid; grid-template-columns: 280px 1fr; gap: 1rem; }
+    .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1rem; min-width: 0; }
     .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
     .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
     .budget-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-radius: 6px; cursor: pointer; margin-bottom: 0.5rem; border: 2px solid transparent; }
     .budget-item:hover { background: #f9fafb; }
     .budget-item--selected { border-color: #3b82f6; background: #eff6ff; }
-    .budget-item__main { display: flex; flex-direction: column; gap: 0.25rem; }
+    .budget-item__main { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
     .budget-item__name { font-weight: 600; font-size: 0.875rem; }
     .budget-item__meta { font-size: 0.75rem; color: #6b7280; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 500; }
     .badge--active { background: #d1fae5; color: #065f46; }
     .badge--locked { background: #fef3c7; color: #92400e; }
-    .comparaison-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .comparaison-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
     .comparaison-header h2 { font-size: 1rem; font-weight: 700; margin: 0; }
-    .totaux { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .totaux { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
     .total-card { background: #f9fafb; border-radius: 6px; padding: 1rem; text-align: center; }
     .total-card--ok { background: #d1fae5; }
     .total-card--nok { background: #fee2e2; }
@@ -132,6 +132,25 @@ import { Budget, BudgetVsReel } from '../../models';
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
     .btn-primary { background: #3b82f6; color: white; }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .budgets-list { min-width: 0; }
+      .budget-item { gap: 0.75rem; }
+    }
+
+    @media (max-width: 640px) {
+      .page-header,
+      .comparaison-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .card { padding: 1rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .totaux { grid-template-columns: 1fr; gap: 0.75rem; }
+      .table { min-width: 680px; }
+      .btn { justify-content: center; width: 100%; }
+    }
   `],
 })
 export class BudgetsPage implements OnInit {

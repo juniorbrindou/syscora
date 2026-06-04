@@ -1,7 +1,7 @@
 /* ── Page ─────────────────────────────────────────────────────── */
-.page { display: flex; flex-direction: column; gap: 22px; }
+.page { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 
-.page-header { display: flex; align-items: flex-start; justify-content: space-between; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .page-subtitle { margin-top: 4px; font-size: 13px; color: var(--text-secondary); }
 
 /* ── Table card ───────────────────────────────────────────────── */
@@ -10,9 +10,13 @@
   border: 1px solid var(--border-color);
   border-radius: 5px;
   overflow: hidden;
+  min-width: 0;
 }
 
-.table-wrapper { overflow-x: auto; }
+.table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
 
 .data-table { width: 100%; border-collapse: collapse; }
 
@@ -178,6 +182,9 @@
   border-radius: 6px;
   width: 100%;
   max-width: 460px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 24px 64px -12px rgba(14,14,18,0.22);
   animation: slideModal 0.22s cubic-bezier(0.16,1,0.3,1);
 }
@@ -213,6 +220,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  overflow-y: auto;
 }
 
 .field-group { display: flex; flex-direction: column; gap: 5px; }
@@ -267,4 +275,137 @@
   border-radius: 3px;
   color: var(--danger);
   font-size: 13px;
+}
+
+/* ── Formulaire écritures ────────────────────────────────────── */
+.form-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  padding: 22px;
+  min-width: 0;
+}
+
+.form-title {
+  margin-bottom: 16px;
+}
+
+.ecriture-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-row:has(.field-group--small) {
+  grid-template-columns: minmax(150px, 1fr) minmax(180px, 1fr) minmax(92px, 0.45fr);
+}
+
+.field-group--wide {
+  grid-column: span 1;
+}
+
+.field-group--small {
+  min-width: 0;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+.compte-info {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  max-width: 260px;
+}
+
+.compte-libelle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .page-header .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .table-card {
+    margin-inline: -2px;
+  }
+
+  .data-table {
+    min-width: 620px;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 9px 12px;
+  }
+
+  .modal-backdrop {
+    align-items: flex-start;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .modal {
+    max-width: none;
+    max-height: none;
+  }
+
+  .modal-header {
+    padding: 16px 16px 12px;
+  }
+
+  .modal-form {
+    padding: 16px;
+  }
+
+  .modal-actions,
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .modal-actions .btn-primary,
+  .modal-actions .btn-secondary,
+  .form-actions .btn-primary,
+  .form-actions .btn-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .form-card {
+    padding: 16px;
+  }
+
+  .form-row,
+  .form-row:has(.field-group--small) {
+    grid-template-columns: 1fr;
+  }
+
+  .compte-info {
+    max-width: 220px;
+  }
 }

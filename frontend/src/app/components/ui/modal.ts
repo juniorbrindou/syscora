@@ -40,10 +40,13 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
       border-radius: 12px;
       width: 100%;
       max-width: 480px;
+      max-height: calc(100dvh - 32px);
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
       animation: slideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       border: 1px solid rgba(229, 231, 235, 0.8);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
     .modal-header {
@@ -81,6 +84,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 
     .modal-content {
       padding: 20px 24px 24px;
+      overflow-y: auto;
     }
 
     @keyframes fadeIn {
@@ -91,6 +95,27 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
     @keyframes slideDown {
       from { transform: translateY(-12px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
+    }
+
+    @media (max-width: 560px) {
+      .modal-backdrop {
+        align-items: flex-start;
+        padding: 10px;
+        overflow-y: auto;
+      }
+
+      .modal {
+        max-width: none;
+        max-height: none;
+      }
+
+      .modal-header {
+        padding: 16px 16px 12px;
+      }
+
+      .modal-content {
+        padding: 16px;
+      }
     }
   `]
 })

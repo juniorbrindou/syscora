@@ -30,6 +30,7 @@
   position: fixed;
   inset: 0;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* ══════════════════════════════════════════════════════
@@ -221,6 +222,7 @@
   align-items: center;
   justify-content: center;
   padding: 48px 40px;
+  min-width: 0;
 }
 
 .form-card {
@@ -407,12 +409,30 @@
     display: none;
   }
   .login-right {
+    align-items: flex-start;
     padding: 40px 24px;
   }
 }
 
 @media (max-width: 480px) {
+  .login-right {
+    padding: 28px 16px;
+  }
+
   .form-card {
     max-width: 100%;
+  }
+
+  .form-header {
+    margin-bottom: 28px;
+  }
+
+  .form-header h2 {
+    font-size: 29px;
+  }
+
+  .field-group input,
+  .btn-submit {
+    height: 44px;
   }
 }

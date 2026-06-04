@@ -99,15 +99,16 @@ import { Tiers, TypeTiers } from '../../models';
     </div>
   `,
   styles: [`
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); min-width: 0; }
     .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
     .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
-    .filters-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; }
+    .filters-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .filters-bar .form-control { min-width: 180px; flex: 1; }
     .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
     .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
     .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
@@ -127,6 +128,44 @@ import { Tiers, TypeTiers } from '../../models';
     .alert { padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; }
     .alert-danger { background: #fee2e2; color: #991b1b; }
     .mb-4 { margin-bottom: 1.5rem; }
+
+    @media (max-width: 760px) {
+      .page-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .page-header .btn {
+        width: 100%;
+      }
+
+      .card {
+        padding: 1rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .filters-bar,
+      .filters-bar .form-control {
+        width: 100%;
+      }
+
+      .table {
+        min-width: 760px;
+      }
+
+      .pagination {
+        flex-wrap: wrap;
+      }
+
+      .pagination .btn {
+        flex: 1 1 140px;
+      }
+    }
   `],
 })
 export class TiersPage implements OnInit {

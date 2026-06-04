@@ -31,6 +31,7 @@ declare var echarts: any;
       flex-direction: column;
       height: 100%;
       width: 100%;
+      min-width: 0;
     }
 
     .card-header {
@@ -61,11 +62,27 @@ declare var echarts: any;
       flex: 1;
       width: 100%;
       position: relative;
+      min-width: 0;
     }
 
     .chart-area {
       height: 280px;
       width: 100%;
+    }
+
+    @media (max-width: 560px) {
+      .chart-card {
+        padding: 16px;
+      }
+
+      .card-header {
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+      }
+
+      .chart-area {
+        height: 220px;
+      }
     }
   `]
 })
