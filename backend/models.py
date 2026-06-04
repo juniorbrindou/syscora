@@ -322,3 +322,62 @@ class LigneFacture(Base):
 
     facture = relationship("Facture", back_populates="lignes")
     taux_tva = relationship("TauxTVA")
+
+
+# ── Répartition Analytique ────────────────────────────────────────────────────
+
+class RepartitionAnalytique(Base):
+    __tablename__ = "repartitions_analytiques"
+
+    id = Column(Integer, primary_key=True, index=True)
+    ecriture_id = Column(Integer, ForeignKey("ecritures_analytiques.id"), unique=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    ecriture = relationship("EcritureAnalytique")
+    lignes = relationship("RepartitionLigne", back_populates="repartition", cascade="all, delete-orphan")
+
+
+class RepartitionLigne(Base):
+    __tablename__ = "repartition_lignes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    repartition_id = Column(Integer, ForeignKey("repartitions_analytiques.id"), nullable=False)
+    axe_id = Column(Integer, ForeignKey("axes_analytiques.id"), nullable=False)
+    section_id = Column(Integer, ForeignKey("sections_analytiques.id"), nullable=True)
+    pourcentage = Column(Numeric(5, 2), nullable=False)
+    montant_reparti = Column(Numeric(15, 2), nullable=False)
+
+    repartition = relationship("RepartitionAnalytique", back_populates="lignes")
+    axe = relationship("AxeAnalytique")
+    section = relationship("SectionAnalytique")
+
+
+# ── Budget ────────────────────────────────────────────────────────────────────
+
+class Budget(Base):
+    __tablename__ = "budgets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    libelle = Column(String(200), nullable=False)
+    exercice = Column(Integer, nullable=False)
+    type = Column(String(20), default="ANNUEL", nullable=False)  # ANNUEL|TRIMESTRIEL|MENSUEL
+    is_locked = Column(Boolean, default=False, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    lignes = relationship("LigneBudget", back_populates="budget", cascade="all, delete-orphan")
+
+
+class LigneBudget(Base):
+    __tablename__ = "lignes_budget"
+
+    id = Column(Integer, primary_key=True, index=True)
+    budget_id = Column(Integer, ForeignKey("budgets.id"), nullable=False)
+    compte_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=False)
+    axe_id = Column(Integer, ForeignKey("axes_analytiques.id"), nullable=True)
+    montant_prevu = Column(Numeric(15, 2), nullable=False)
+    notes = Column(Text, nullable=True)
+
+    budget = relationship("Budget", back_populates="lignes")
+    compte = relationship("CompteGeneral")
+    axe = relationship("AxeAnalytique")
