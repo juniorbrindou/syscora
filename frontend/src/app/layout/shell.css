@@ -214,6 +214,7 @@
   flex: 1;
   overflow-y: auto;
   background: var(--bg-app);
+  padding: 36px 40px;
 }
 
 .main-area::-webkit-scrollbar { width: 6px; }

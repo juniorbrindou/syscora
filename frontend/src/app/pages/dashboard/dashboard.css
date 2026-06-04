@@ -1,5 +1,5 @@
 /* ── Page ─────────────────────────────────────────────────────── */
-.page { padding: 36px 40px; display: flex; flex-direction: column; gap: 24px; }
+.page { display: flex; flex-direction: column; gap: 24px; }
 
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; }
 .page-header h1 { margin: 0; }
