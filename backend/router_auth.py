@@ -16,6 +16,13 @@ from permissions import Permission, PermissionChecker
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
+def _as_utc(dt):
+    from datetime import timezone
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
 @router.post("/login", response_model=schemas.ApiResponse[schemas.Token], dependencies=[Depends(rate_limit_login)])
 def login(
     request: schemas.LoginRequest,
@@ -275,7 +282,7 @@ def reset_password(
         )
 
     now = datetime.now(timezone.utc)
-    if reset_token.expires_at < now:
+    if _as_utc(reset_token.expires_at) < now:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Jeton de réinitialisation expiré"
@@ -312,7 +319,7 @@ def verify_email(
     if not token_row:
         raise HTTPException(status_code=400, detail="Lien de vérification invalide ou déjà utilisé")
 
-    if token_row.expires_at < datetime.now(timezone.utc):
+    if _as_utc(token_row.expires_at) < datetime.now(timezone.utc):
         raise HTTPException(status_code=400, detail="Lien de vérification expiré")
 
     user = db.query(models.User).filter(models.User.id == token_row.user_id).first()
