@@ -148,7 +148,27 @@ class TestFacturationPdf:
         )
         assert audit is not None
         assert "Export PDF" in audit.details
-        assert audit.action == "UPDATE"
+        assert audit.action.value == "EXPORT"
+
+    def test_pdf_reflects_db_parametres(self, api_client, auth_headers, facture_emise_2_lignes, db):
+        from models import ParametresSociete
+        from pdf_service import generate_facture_pdf, get_societe_config
+
+        db.merge(ParametresSociete(
+            id=1,
+            nom="Société PDF Test SA",
+            adresse="1 rue du Test\n75001 Paris",
+            siret="11122233344455",
+            tva_intracom="FR11122233344",
+            logo_url=None,
+        ))
+        db.commit()
+
+        societe = get_societe_config(db)
+        assert societe["nom"] == "Société PDF Test SA"
+        pdf_bytes = generate_facture_pdf(facture_emise_2_lignes, societe)
+        assert pdf_bytes[:4] == b"%PDF"
+        assert len(pdf_bytes) > 1024
 
     def test_pdf_brouillon_no_audit(self, api_client, auth_headers, facture_brouillon, db):
         from models import AuditLog

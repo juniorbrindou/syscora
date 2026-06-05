@@ -45,6 +45,7 @@ class ActionAudit(str, enum.Enum):
     DELETE = "DELETE"
     LOGIN = "LOGIN"
     LOGOUT = "LOGOUT"
+    EXPORT = "EXPORT"
 
 
 class TypeCompteGeneral(str, enum.Enum):

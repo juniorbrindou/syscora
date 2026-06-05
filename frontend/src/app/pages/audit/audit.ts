@@ -6,7 +6,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 
 const RESOURCE_TYPES = [
   '', 'User', 'Facture', 'PeriodeComptable', 'Budget', 'EcritureGrandLivre',
-  'Tiers', 'RapprochementBancaire', 'CompteBancaire', 'RevisionBudget',
+  'Tiers', 'RapprochementBancaire', 'CompteBancaire', 'RevisionBudget', 'Rapport', 'PlanComptable',
 ];
 
 @Component({
@@ -95,6 +95,7 @@ const RESOURCE_TYPES = [
     .badge--delete { background: #fee2e2; color: #991b1b; }
     .badge--login { background: #ede9fe; color: #5b21b6; }
     .badge--logout { background: #f3f4f6; color: #374151; }
+    .badge--export { background: #fef3c7; color: #92400e; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -144,7 +145,7 @@ export class AuditPage implements OnInit {
   actionBadge(action: string): string {
     const map: Record<string, string> = {
       CREATE: 'badge--create', UPDATE: 'badge--update', DELETE: 'badge--delete',
-      LOGIN: 'badge--login', LOGOUT: 'badge--logout',
+      LOGIN: 'badge--login', LOGOUT: 'badge--logout', EXPORT: 'badge--export',
     };
     return map[action] ?? '';
   }

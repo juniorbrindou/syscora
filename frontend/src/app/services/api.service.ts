@@ -12,7 +12,12 @@ import {
   CompteBancaire, CompteBancaireCreateRequest, TransactionBancaire, ImportBancaireResult,
   RapprochementSuggestionsResponse, RapprochementAutoResponse,
   PeriodeComptable, PeriodeComptableCreateRequest, RevisionBudget, RevisionBudgetCreateRequest,
-  Paiement, PaiementCreateRequest, Bilan, PlanComptableInfo,
+  Paiement, PaiementCreateRequest, Bilan, PlanComptableInfo, PlanComptableUpdateRequest,
+  ParametresSociete, ParametresSocieteUpdate,
+  LigneNonLettree, LettrageCreateRequest, LettrageResponse,
+  SectionAnalytique, SectionCreateRequest, SectionUpdateRequest,
+  RepartitionAnalytique, RepartitionCreateRequest,
+  CompteGeneralCreateRequest, CompteGeneralUpdateRequest, TauxTVACreateRequest,
 } from '../models';
 
 const API = '/api';
@@ -407,5 +412,91 @@ export class ApiService {
 
   reouvrirPeriode(id: number, motif: string): Observable<PeriodeComptable> {
     return this.http.patch<ApiResponse<PeriodeComptable>>(`${API}/periodes/${id}/reouvrir`, { motif }).pipe(map(r => r.data));
+  }
+
+  // ── Paramètres société ─────────────────────────────────────────────────────
+
+  getParametresSociete(): Observable<ParametresSociete> {
+    return this.http.get<ApiResponse<ParametresSociete>>(`${API}/parametres-societe`).pipe(map(r => r.data));
+  }
+
+  updateParametresSociete(payload: ParametresSocieteUpdate): Observable<ParametresSociete> {
+    return this.http.put<ApiResponse<ParametresSociete>>(`${API}/parametres-societe`, payload).pipe(map(r => r.data));
+  }
+
+  // ── Lettrage GL ────────────────────────────────────────────────────────────
+
+  getLignesNonLettrees(
+    compteId: number,
+    skip = 0,
+    limit = 100,
+    includeLettrees = false,
+  ): Observable<PaginatedResponse<LigneNonLettree>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit).set('include_lettrees', includeLettrees);
+    return this.http.get<PaginatedResponse<LigneNonLettree>>(
+      `${API}/comptes-generaux/${compteId}/non-lettrees`,
+      { params },
+    );
+  }
+
+  creerLettrage(payload: LettrageCreateRequest): Observable<LettrageResponse> {
+    return this.http.post<ApiResponse<LettrageResponse>>(`${API}/lettrage`, payload).pipe(map(r => r.data));
+  }
+
+  supprimerLettrage(compteId: number, lettre: string): Observable<void> {
+    const params = new HttpParams().set('compte_id', compteId).set('lettre', lettre);
+    return this.http.delete<ApiResponse<void>>(`${API}/lettrage`, { params }).pipe(map(() => undefined));
+  }
+
+  // ── Sections analytiques ───────────────────────────────────────────────────
+
+  getSections(skip = 0, limit = 100, axeId?: number): Observable<PaginatedResponse<SectionAnalytique>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (axeId) params = params.set('axe_id', axeId);
+    return this.http.get<PaginatedResponse<SectionAnalytique>>(`${API}/sections`, { params });
+  }
+
+  createSection(payload: SectionCreateRequest): Observable<SectionAnalytique> {
+    return this.http.post<ApiResponse<SectionAnalytique>>(`${API}/sections`, payload).pipe(map(r => r.data));
+  }
+
+  updateSection(id: number, payload: SectionUpdateRequest): Observable<SectionAnalytique> {
+    return this.http.put<ApiResponse<SectionAnalytique>>(`${API}/sections/${id}`, payload).pipe(map(r => r.data));
+  }
+
+  deleteSection(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/sections/${id}`).pipe(map(() => undefined));
+  }
+
+  // ── Répartitions analytiques ───────────────────────────────────────────────
+
+  getRepartitionByEcriture(ecritureId: number): Observable<RepartitionAnalytique> {
+    return this.http.get<ApiResponse<RepartitionAnalytique>>(`${API}/repartitions/${ecritureId}`).pipe(map(r => r.data));
+  }
+
+  createRepartition(payload: RepartitionCreateRequest): Observable<RepartitionAnalytique> {
+    return this.http.post<ApiResponse<RepartitionAnalytique>>(`${API}/repartitions`, payload).pipe(map(r => r.data));
+  }
+
+  deleteRepartition(repartitionId: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/repartitions/${repartitionId}`).pipe(map(() => undefined));
+  }
+
+  // ── PCG admin ──────────────────────────────────────────────────────────────
+
+  setPlanComptable(payload: PlanComptableUpdateRequest): Observable<PlanComptableInfo> {
+    return this.http.put<ApiResponse<PlanComptableInfo>>(`${API}/pcg/plan`, payload).pipe(map(r => r.data));
+  }
+
+  createCompteGeneral(payload: CompteGeneralCreateRequest): Observable<CompteGeneral> {
+    return this.http.post<ApiResponse<CompteGeneral>>(`${API}/pcg/comptes`, payload).pipe(map(r => r.data));
+  }
+
+  updateCompteGeneral(id: number, payload: CompteGeneralUpdateRequest): Observable<CompteGeneral> {
+    return this.http.put<ApiResponse<CompteGeneral>>(`${API}/pcg/comptes/${id}`, payload).pipe(map(r => r.data));
+  }
+
+  createTauxTVA(payload: TauxTVACreateRequest): Observable<TauxTVA> {
+    return this.http.post<ApiResponse<TauxTVA>>(`${API}/pcg/tva`, payload).pipe(map(r => r.data));
   }
 }
