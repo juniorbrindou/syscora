@@ -18,6 +18,7 @@ load_dotenv()
 
 ENV = os.getenv("ENV", "development").lower()
 SECRET_KEY = os.getenv("SECRET_KEY")
+_TRUST_PROXY_HEADERS = os.getenv("TRUST_PROXY_HEADERS", "false").lower() == "true"
 
 if ENV == "production":
     if not SECRET_KEY or SECRET_KEY == "syscora-super-secret-key-change-this-in-production-2024":
@@ -168,34 +169,50 @@ class InMemoryRateLimiter:
         self.history[ip].append(now)
 
 
-# Instantiates login rate limiter: max 5 attempts per 60 seconds
 login_rate_limiter = InMemoryRateLimiter(
     requests_limit=5,
     window_seconds=60,
     detail="Trop de tentatives de connexion. Veuillez réessayer plus tard.",
 )
-
-# Instantiates resend-verification rate limiter: max 3 attempts per 300 seconds
 resend_verification_rate_limiter = InMemoryRateLimiter(
     requests_limit=3,
     window_seconds=300,
     detail="Trop de demandes de renvoi. Veuillez réessayer dans quelques minutes.",
 )
+forgot_password_rate_limiter = InMemoryRateLimiter(
+    requests_limit=3,
+    window_seconds=300,
+    detail="Trop de demandes de réinitialisation. Veuillez réessayer dans quelques minutes.",
+)
+token_auth_rate_limiter = InMemoryRateLimiter(
+    requests_limit=5,
+    window_seconds=60,
+    detail="Trop de tentatives. Veuillez réessayer plus tard.",
+)
+
+
+def _get_client_ip(request: Request) -> str:
+    """Retourne l'IP client : X-Forwarded-For uniquement si TRUST_PROXY_HEADERS=true."""
+    if _TRUST_PROXY_HEADERS:
+        forwarded = request.headers.get("X-Forwarded-For")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
 
 
 def rate_limit_login(request: Request) -> None:
-    """Dependency helper to enforce rate limiting on login endpoint."""
-    ip = request.headers.get("X-Forwarded-For") or request.client.host if request.client else "unknown"
-    if "," in ip:
-        ip = ip.split(",")[0].strip()
-    login_rate_limiter.check(ip)
+    login_rate_limiter.check(_get_client_ip(request))
 
 
 def rate_limit_resend_verification(request: Request) -> None:
-    """Dependency helper to enforce rate limiting on resend-verification endpoint."""
-    ip = request.headers.get("X-Forwarded-For") or request.client.host if request.client else "unknown"
-    if "," in ip:
-        ip = ip.split(",")[0].strip()
-    resend_verification_rate_limiter.check(ip)
+    resend_verification_rate_limiter.check(_get_client_ip(request))
+
+
+def rate_limit_forgot_password(request: Request) -> None:
+    forgot_password_rate_limiter.check(_get_client_ip(request))
+
+
+def rate_limit_token_auth(request: Request) -> None:
+    token_auth_rate_limiter.check(_get_client_ip(request))
 
 
