@@ -7,6 +7,7 @@ export type SensEcriture = 'DEBIT' | 'CREDIT';
 export type TypeCompteGeneral = 'ACTIF' | 'PASSIF' | 'CHARGE' | 'PRODUIT' | 'BILAN';
 export type TypeJournal = 'ACHATS' | 'VENTES' | 'BANQUE' | 'CAISSE' | 'OPERATIONS_DIVERSES';
 export type TypeTiers = 'CLIENT' | 'FOURNISSEUR' | 'LES_DEUX';
+export type PlanComptableCode = 'PCG' | 'SYSCOHADA';
 
 // ── API Wrappers ──────────────────────────────────────────────────────────────
 
@@ -103,7 +104,46 @@ export interface Facture {
 export interface LigneBudget { id: number; compte_id: number; axe_id?: number; montant_prevu: number; notes?: string; compte?: CompteGeneral; axe?: AxeAnalytique; }
 export interface Budget { id: number; libelle: string; exercice: number; type: string; is_locked: boolean; user_id: number; created_at: string; lignes: LigneBudget[]; }
 export interface BudgetVsReelItem { compte_id: number; compte_numero: string; compte_libelle: string; montant_prevu: number; montant_realise: number; ecart: number; taux_realisation?: number; }
-export interface BudgetVsReel { budget_id: number; exercice: number; lignes: BudgetVsReelItem[]; total_prevu: number; total_realise: number; ecart_total: number; }
+export interface BudgetComparaisonMeta {
+  approximation_analytique: boolean;
+  exercice_debut: string;
+  exercice_fin: string;
+}
+export interface BudgetVsReel { budget_id: number; exercice: number; lignes: BudgetVsReelItem[]; total_prevu: number; total_realise: number; ecart_total: number; meta?: BudgetComparaisonMeta; }
+export interface LigneRevisionBudget {
+  id: number;
+  revision_id: number;
+  ligne_budget_id?: number;
+  compte_id: number;
+  axe_id?: number;
+  montant_avant: number;
+  montant_apres: number;
+  action: 'MODIFICATION' | 'AJOUT' | 'SUPPRESSION';
+}
+export interface RevisionBudget {
+  id: number;
+  budget_id: number;
+  numero: string;
+  libelle: string;
+  commentaire?: string;
+  statut: 'BROUILLON' | 'VALIDEE' | 'ANNULEE';
+  user_id: number;
+  validated_at?: string;
+  created_at: string;
+  lignes: LigneRevisionBudget[];
+}
+export interface LigneRevisionBudgetCreate {
+  ligne_budget_id?: number;
+  compte_id: number;
+  axe_id?: number;
+  montant_apres: number;
+  action: 'MODIFICATION' | 'AJOUT' | 'SUPPRESSION';
+}
+export interface RevisionBudgetCreateRequest {
+  libelle: string;
+  commentaire?: string;
+  lignes: LigneRevisionBudgetCreate[];
+}
 
 // ── Rapports ──────────────────────────────────────────────────────────────────
 
@@ -112,6 +152,8 @@ export interface Balance { exercice: number; date_debut: string; date_fin: strin
 
 export interface ResultatLigne { compte_numero: string; compte_libelle: string; montant: number; }
 export interface Resultat { exercice: number; charges: ResultatLigne[]; produits: ResultatLigne[]; total_charges: number; total_produits: number; resultat_net: number; }
+export interface BilanSection { libelle: string; lignes: ResultatLigne[]; total: number; }
+export interface Bilan { exercice: number; actif: BilanSection[]; passif: BilanSection[]; total_actif: number; total_passif: number; }
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 
@@ -149,6 +191,26 @@ export interface CompteBancaire {
   compte_gl_id: number;
   is_active: boolean;
   compte_gl?: CompteGeneral;
+}
+
+export interface Paiement {
+  id: number;
+  facture_id: number;
+  montant: number;
+  date_paiement: string;
+  mode: 'VIREMENT' | 'CHEQUE' | 'ESPECES' | 'CARTE' | string;
+  compte_bancaire_id?: number;
+  ecriture_gl_id?: number;
+  reference?: string;
+  created_at: string;
+}
+
+export interface PaiementCreateRequest {
+  montant: number;
+  date_paiement: string;
+  mode: 'VIREMENT' | 'CHEQUE' | 'ESPECES' | 'CARTE' | string;
+  compte_bancaire_id: number;
+  reference?: string;
 }
 
 export interface TransactionBancaire {
@@ -202,4 +264,35 @@ export interface RapprochementAutoResponse {
   matched: number;
   skipped: number;
   details: RapprochementAutoDetail[];
+}
+
+// ── Périodes comptables ──────────────────────────────────────────────────────
+
+export interface PeriodeComptable {
+  id: number;
+  libelle: string;
+  exercice: number;
+  mois_debut: number;
+  mois_fin: number;
+  is_closed: boolean;
+  closed_at?: string;
+  closed_by_id?: number;
+}
+
+export interface PeriodeComptableCreateRequest {
+  libelle: string;
+  exercice: number;
+  mois_debut: number;
+  mois_fin: number;
+}
+
+// ── Plan comptable ───────────────────────────────────────────────────────────
+
+export interface PlanComptableInfo {
+  plan: PlanComptableCode;
+  libelle: string;
+  version?: string;
+  locale?: string;
+  numero_pattern?: string;
+  seed_version?: number;
 }

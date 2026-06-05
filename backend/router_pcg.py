@@ -19,7 +19,7 @@ PLAN_LIBELLES = {
 def _compte_numero_existe(db: Session, numero: str, plan: models.PlanComptable, exclude_id: int | None = None) -> bool:
     q = db.query(models.CompteGeneral).filter(
         models.CompteGeneral.numero == numero,
-        models.CompteGeneral.chart_of_accounts == plan,
+        models.CompteGeneral.chart_of_accounts == plan.value,
     )
     if exclude_id:
         q = q.filter(models.CompteGeneral.id != exclude_id)
@@ -103,7 +103,7 @@ def list_classes(
     plan = plan or get_active_plan(db)
     classes = (
         db.query(models.ClasseComptable)
-        .filter(models.ClasseComptable.chart_of_accounts == plan)
+        .filter(models.ClasseComptable.chart_of_accounts == plan.value)
         .order_by(models.ClasseComptable.numero)
         .all()
     )
@@ -127,7 +127,7 @@ def list_comptes_generaux(
     q = (
         db.query(models.CompteGeneral)
         .options(joinedload(models.CompteGeneral.classe))
-        .filter(models.CompteGeneral.chart_of_accounts == plan)
+        .filter(models.CompteGeneral.chart_of_accounts == plan.value)
         .order_by(models.CompteGeneral.numero)
     )
     if classe_id:
@@ -160,7 +160,7 @@ def create_compte_general(
 
     classe = db.query(models.ClasseComptable).filter(
         models.ClasseComptable.id == data.classe_id,
-        models.ClasseComptable.chart_of_accounts == plan,
+        models.ClasseComptable.chart_of_accounts == plan.value,
     ).first()
     if not classe:
         raise HTTPException(status_code=404, detail="Classe comptable introuvable dans ce plan")

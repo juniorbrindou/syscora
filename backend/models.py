@@ -256,6 +256,18 @@ class GlobalSetting(Base):
     updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
 
 
+class ParametresSociete(Base):
+    __tablename__ = "parametres_societe"
+
+    id = Column(Integer, primary_key=True, default=1)
+    nom = Column(String(200), nullable=False)
+    adresse = Column(Text, nullable=False)
+    siret = Column(String(14), nullable=False)
+    tva_intracom = Column(String(20), nullable=False)
+    logo_url = Column(String(500), nullable=True)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+
 # ── Plan Comptable (PCG / SYSCOHADA) ─────────────────────────────────────────
 
 class ChartRegistry(Base):

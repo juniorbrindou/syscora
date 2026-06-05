@@ -1,3 +1,5 @@
+import logging
+import time
 import uuid
 from contextlib import asynccontextmanager
 
@@ -11,6 +13,7 @@ import models
 import schemas
 from auth import hash_password
 from database import Base, SessionLocal, engine
+from logging_config import configure_logging
 from router_auth import router as auth_router
 from router_axes import router as axes_router
 from router_comptes import router as comptes_router
@@ -29,6 +32,7 @@ from router_grand_livre import router as grand_livre_router
 from router_me import router as me_router
 from router_menu import router as menu_router
 from router_pcg import router as pcg_router
+from router_parametres_societe import router as parametres_societe_router
 from router_tiers import router as tiers_router
 from router_users import router as users_router
 from seeders import seed_all
@@ -44,6 +48,18 @@ _HTTP_ERROR_CODES: dict[int, str] = {
     429: "TOO_MANY_REQUESTS",
     500: "INTERNAL_SERVER_ERROR",
 }
+
+configure_logging()
+logger = logging.getLogger("syscora.api")
+
+
+def _request_trace_id(request: Request) -> str:
+    trace_id = getattr(request.state, "trace_id", None)
+    if trace_id:
+        return trace_id
+    trace_id = str(uuid.uuid4())
+    request.state.trace_id = trace_id
+    return trace_id
 
 
 def _seed_db():
@@ -152,13 +168,49 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+    trace_id = _request_trace_id(request)
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        duration_ms = round((time.perf_counter() - started) * 1000, 2)
+        logger.exception(
+            "request failed",
+            extra={
+                "trace_id": trace_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": status.HTTP_500_INTERNAL_SERVER_ERROR,
+                "duration_ms": duration_ms,
+            },
+        )
+        raise
+
+    duration_ms = round((time.perf_counter() - started) * 1000, 2)
+    logger.info(
+        "request completed",
+        extra={
+            "trace_id": trace_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": response.status_code,
+            "duration_ms": duration_ms,
+        },
+    )
+    response.headers["X-Trace-Id"] = trace_id
+    return response
+
+
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    trace = _request_trace_id(request)
     error_code = _HTTP_ERROR_CODES.get(exc.status_code, "HTTP_ERROR")
     body = schemas.ErrorResponse(
         message=str(exc.detail),
         error=schemas.ErrorDetail(code=error_code, detail=f"HTTP {exc.status_code}"),
-        trace_id=str(uuid.uuid4()),
+        trace_id=trace,
     )
     return JSONResponse(
         status_code=exc.status_code,
@@ -169,6 +221,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    trace = _request_trace_id(request)
     errors = exc.errors()
     first = errors[0] if errors else {}
     field = " → ".join(str(loc) for loc in first.get("loc", []))
@@ -177,14 +230,14 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     body = schemas.ErrorResponse(
         message=human_msg,
         error=schemas.ErrorDetail(code="VALIDATION_ERROR", detail=str(errors)),
-        trace_id=str(uuid.uuid4()),
+        trace_id=trace,
     )
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=body.model_dump())
 
 
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
-    trace = str(uuid.uuid4())
+    trace = _request_trace_id(request)
     body = schemas.ErrorResponse(
         message="Une erreur interne est survenue. Veuillez réessayer ou contacter le support.",
         error=schemas.ErrorDetail(code="INTERNAL_SERVER_ERROR", detail=str(exc)),
@@ -203,6 +256,7 @@ app.include_router(dashboard_router, prefix=API_PREFIX)
 app.include_router(menu_router, prefix=API_PREFIX)
 app.include_router(users_router, prefix=API_PREFIX)
 app.include_router(pcg_router, prefix=API_PREFIX)
+app.include_router(parametres_societe_router, prefix=API_PREFIX)
 app.include_router(grand_livre_router, prefix=API_PREFIX)
 app.include_router(tiers_router, prefix=API_PREFIX)
 app.include_router(facturation_router, prefix=API_PREFIX)

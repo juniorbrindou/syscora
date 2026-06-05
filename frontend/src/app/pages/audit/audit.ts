@@ -80,7 +80,7 @@ const RESOURCE_TYPES = [
     .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
     .filters-bar { margin-bottom: 1rem; max-width: 320px; }
     .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
-    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); overflow-x: auto; }
+    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); overflow-x: auto; }
     .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; min-width: 900px; }
     .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
     .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }

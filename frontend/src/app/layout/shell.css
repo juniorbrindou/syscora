@@ -534,6 +534,7 @@
   }
 
   .sidebar-nav {
+    display: none;
     flex: 0 1 auto;
     flex-direction: row;
     gap: 6px;
@@ -541,6 +542,10 @@
     overflow-x: auto;
     overflow-y: hidden;
     scrollbar-width: thin;
+  }
+
+  .sidebar.mobile-open .sidebar-nav {
+    display: flex;
   }
 
   .nav-group {
