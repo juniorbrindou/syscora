@@ -15,6 +15,7 @@ from difflib import SequenceMatcher
 from sqlalchemy.orm import Session, joinedload
 
 import models
+from plan_compte_service import get_active_plan, get_compte
 
 DEFAULT_MONTANT_TOLERANCE = Decimal("0.01")
 DATE_TOLERANCE_DAYS = 3
@@ -192,8 +193,27 @@ def compute_suggestions(
     date_fin: str | None = None,
     montant_tolerance: Decimal = DEFAULT_MONTANT_TOLERANCE,
 ) -> tuple[list[MatchSuggestion], int, int]:
+    target_compte_id = compte.compte_gl_id
+    plan = None
+    compte_gl = db.query(models.CompteGeneral).filter(models.CompteGeneral.id == compte.compte_gl_id).first()
+    if compte_gl:
+        try:
+            plan = models.PlanComptable(compte_gl.chart_of_accounts)
+        except ValueError:
+            plan = None
+    if not plan:
+        plan = get_active_plan(db)
+    compte_banque_cfg = get_compte(
+        db,
+        models.PlanCompteRole.BANQUE,
+        plan=plan,
+        required=False,
+    )
+    if compte_banque_cfg:
+        target_compte_id = compte_banque_cfg.id
+
     txs = get_unmatched_transactions(db, compte.id, date_debut=date_debut, date_fin=date_fin)
-    lignes = get_unmatched_lignes(db, compte.compte_gl_id, date_debut=date_debut, date_fin=date_fin)
+    lignes = get_unmatched_lignes(db, target_compte_id, date_debut=date_debut, date_fin=date_fin)
 
     pairs: list[MatchSuggestion] = []
     for tx in txs:

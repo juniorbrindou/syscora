@@ -645,9 +645,11 @@
   font-size: 13px;
   font-weight: 500;
   border-radius: 4px;
+  border: none;
   text-decoration: none;
   letter-spacing: 0.02em;
   transition: background 0.15s;
+  cursor: pointer;
 }
 
 .btn-download:hover { background: var(--gold-dark); }

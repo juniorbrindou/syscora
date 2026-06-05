@@ -103,12 +103,20 @@ def update_user(
     if not db_user:
         raise HTTPException(status_code=404, detail="Utilisateur introuvable")
 
+    update_data = user_data.model_dump(exclude_none=True)
+
+    if "role" in update_data and current_user.role != models.RoleEnum.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Seul un administrateur peut modifier le rôle d'un utilisateur",
+        )
+
     # Email uniqueness check if changed
     if user_data.email and user_data.email != db_user.email:
         if db.query(models.User).filter(models.User.email == user_data.email).first():
             raise HTTPException(status_code=400, detail="Cet email est déjà utilisé par un autre compte")
 
-    for field, value in user_data.model_dump(exclude_none=True).items():
+    for field, value in update_data.items():
         setattr(db_user, field, value)
 
     log_audit(
@@ -191,10 +199,28 @@ def set_user_permissions(
     if not db_user:
         raise HTTPException(status_code=404, detail="Utilisateur introuvable")
 
+    if user_id == current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Vous ne pouvez pas modifier vos propres permissions",
+        )
+    if db_user.role == models.RoleEnum.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Les permissions d'un administrateur ne peuvent pas être modifiées",
+        )
+
+    # Containment : on ne peut octroyer que des permissions que l'on possède soi-même
+    granter_permissions = get_effective_permissions(current_user, db)
     valid_permissions = {p.value for p in Permission}
     for override in data.overrides:
         if override.permission not in valid_permissions:
             raise HTTPException(status_code=400, detail=f"Permission inconnue : {override.permission}")
+        if override.granted and Permission(override.permission) not in granter_permissions:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Vous ne pouvez pas octroyer une permission que vous ne possédez pas : {override.permission}",
+            )
 
     # Supprimer toutes les surcharges existantes et remplacer
     db.query(models.UserPermission).filter(models.UserPermission.user_id == user_id).delete()

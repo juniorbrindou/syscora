@@ -2,7 +2,10 @@ import hashlib
 import re
 from decimal import Decimal, InvalidOperation
 from typing import Optional, Union
-from xml.etree import ElementTree as ET
+from xml.etree.ElementTree import Element, ParseError, tostring
+
+import defusedxml.common
+from defusedxml.ElementTree import fromstring as _safe_fromstring
 
 from import_bancaire.service import ImportParseError, ParsedTransactionRow
 
@@ -107,7 +110,7 @@ def _local_name(tag: str) -> str:
     return tag.split("}", 1)[-1].upper()
 
 
-def _find_text(parent: ET.Element, name: str) -> str:
+def _find_text(parent: Element, name: str) -> str:
     for child in parent.iter():
         if _local_name(child.tag) == name and child.text:
             return child.text.strip()
@@ -115,7 +118,7 @@ def _find_text(parent: ET.Element, name: str) -> str:
 
 
 def _parse_ofx_xml(content: str) -> list[ParsedTransactionRow]:
-    root = ET.fromstring(content)
+    root = _safe_fromstring(content)
     stmt_nodes = [node for node in root.iter() if _local_name(node.tag) == "STMTTRN"]
     if not stmt_nodes:
         return []
@@ -132,7 +135,7 @@ def _parse_ofx_xml(content: str) -> list[ParsedTransactionRow]:
             "NAME": _find_text(node, "NAME"),
             "MEMO": _find_text(node, "MEMO"),
         }
-        block = ET.tostring(node, encoding="unicode")
+        block = tostring(node, encoding="unicode")
         rows.append(_row_from_tags(tags, block, index))
     return rows
 
@@ -146,11 +149,16 @@ def parse_ofx(content: Union[str, bytes]) -> list[ParsedTransactionRow]:
     if not re.search(r"<OFX\b|<STMTTRN\b", text, re.IGNORECASE):
         raise ImportParseError("Format OFX invalide : balises attendues introuvables")
 
+    is_xml = bool(re.match(r"\s*<\?xml", text, re.IGNORECASE))
+
     try:
         rows = _parse_ofx_xml(text)
         if rows:
             return rows
-    except ET.ParseError:
-        pass
+    except defusedxml.common.DefusedXmlException as exc:
+        raise ImportParseError("Fichier OFX XML rejeté : contenu XML non autorisé") from exc
+    except ParseError:
+        if is_xml:
+            raise ImportParseError("Fichier OFX XML invalide")
 
     return _parse_ofx_sgml(text)

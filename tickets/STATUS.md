@@ -8,20 +8,17 @@ Dernière mise à jour : 2026-06-05
 ## Prochain ticket
 
 ```
-ID:     TICKET-014
-Fichier: tickets/TICKET-014-ui-pdf-factures.md
+ID:     TICKET-017
+Fichier: tickets/TICKET-017-ui-rapprochement-bancaire.md
 Phase:  3 — Frontend
 ```
 
-## Backlog actif (22 tickets)
+## Backlog actif (20 tickets)
 
 | Ordre | ID | Phase | Titre | Priorité | Statut | Assigné à | Traité par |
 |---|---|---|---|---|---|---|---|
-| 1 | [014](./TICKET-014-ui-pdf-factures.md) | 3 | UI PDF factures | P1 | ouvert | — | — |
-| 2 | [015](./TICKET-015-ui-audit-log.md) | 3 | UI journal audit | P1 | ouvert | — | — |
-| 3 | [016](./TICKET-016-ui-tresorerie.md) | 3 | UI trésorerie | P1 | ouvert | — | — |
-| 4 | [017](./TICKET-017-ui-rapprochement-bancaire.md) | 3 | UI rapprochement | P2 | ouvert | — | — |
-| 5 | [018](./TICKET-018-ui-periodes-comptables.md) | 3 | UI périodes | P2 | ouvert | — | — |
+| 1 | [017](./TICKET-017-ui-rapprochement-bancaire.md) | 3 | UI rapprochement | P2 | ouvert | — | — |
+| 3 | [018](./TICKET-018-ui-periodes-comptables.md) | 3 | UI périodes | P2 | ouvert | — | — |
 | 6 | [019](./TICKET-019-ui-revisions-budget.md) | 3 | UI révisions budget | P2 | ouvert | — | — |
 | 7 | [020](./TICKET-020-ui-paiements-factures.md) | 3 | UI paiements | P2 | ouvert | — | — |
 | 8 | [021](./TICKET-021-dashboard-echarts.md) | 3 | Dashboard ECharts | P2 | ouvert | — | — |
@@ -39,6 +36,7 @@ Phase:  3 — Frontend
 | 20 | [034](./TICKET-034-chart-syscohada-v1-yaml.md) | 5 | Chart SYSCOHADA V1 | P1 | ouvert | — | — |
 | 21 | [035](./TICKET-035-plan-compte-config.md) | 5 | PlanCompteConfig | P1 | ouvert | — | — |
 | 22 | [036](./TICKET-036-regles-metier-plan-aware.md) | 5 | Règles plan-aware | P2 | ouvert | — | — |
+| 23 | [037](./TICKET-037-ui-sidebar-retractable.md) | 3 | Sidebar rétractable | P2 | ouvert | — | — |
 
 ## Archives
 
@@ -46,12 +44,16 @@ Phase:  3 — Frontend
 |---|---|---|
 | Phase 1 Core | 011–013 | [DAM/](./DAM/) |
 | Phase 2 backend | 001–010 | [DAM/](./DAM/) (commit `5409aa1`) |
+| Phase 3 (début) | 014–016 | [DAM/](./DAM/) |
 | Phase 4 (début) | 025 | [DAM/](./DAM/) |
 
 ## Journal
 
 | Date | Action |
 |---|---|
+| 2026-06-05 | TICKET-016 terminé — UI trésorerie (comptes, transactions, import) |
+| 2026-06-05 | TICKET-015 terminé — UI journal audit admin |
+| 2026-06-05 | TICKET-014 terminé — bouton PDF factures |
 | 2026-06-05 | TICKET-013 + 025 terminés — auth frontend + pytest stable (144 tests) |
 | 2026-06-05 | Épic Phase 5 — tickets 031–036 plans PCG/SYSCOHADA + ARCHITECTURE |
 | 2026-06-05 | TICKET-011 terminé — migration 0006 + doc déploiement |

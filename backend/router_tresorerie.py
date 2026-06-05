@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session, joinedload
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
-from auth import get_current_user
 from database import get_db
 from import_bancaire import ImportParseError, import_transactions, parse_csv, parse_mt940, parse_ofx
 from matching_service import (
@@ -19,6 +18,7 @@ from matching_service import (
     run_auto_rapprochement,
     score_match,
 )
+from plan_compte_service import get_active_plan, get_compte
 from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Trésorerie"])
@@ -28,6 +28,8 @@ _IMPORT_EXTENSIONS = {
     "ofx": (".ofx",),
     "mt940": (".940", ".sta", ".txt"),
 }
+
+_MAX_IMPORT_FILE_SIZE = 10 * 1024 * 1024  # 10 Mo
 
 
 async def _run_bank_import(
@@ -49,7 +51,12 @@ async def _run_bank_import(
             detail=f"Le fichier doit être au format {', '.join(allowed)}",
         )
 
-    content = await file.read()
+    content = await file.read(_MAX_IMPORT_FILE_SIZE + 1)
+    if len(content) > _MAX_IMPORT_FILE_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Le fichier dépasse la taille maximale autorisée (10 Mo)",
+        )
     try:
         if fmt == "csv":
             rows = parse_csv(content, compte_id)
@@ -85,7 +92,7 @@ class CompteBancaireCreate(BaseModel):
     libelle: str
     iban: Optional[str] = None
     bic: Optional[str] = None
-    compte_gl_id: int  # Lié à un compte 512xxx du grand livre
+    compte_gl_id: int  # Lié au compte banque du plan actif
 
 
 class CompteBancaireResponse(BaseModel):
@@ -159,7 +166,7 @@ class RapprochementAutoResponse(BaseModel):
 @router.get("/comptes-bancaires", response_model=schemas.ApiResponse[list[CompteBancaireResponse]])
 def list_comptes_bancaires(
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
 ):
     comptes = db.query(models.CompteBancaire).filter(models.CompteBancaire.is_active == True).all()
     return schemas.ApiResponse(data=[CompteBancaireResponse.model_validate(c) for c in comptes])
@@ -177,8 +184,15 @@ def create_compte_bancaire(
     compte_gl = db.query(models.CompteGeneral).filter(models.CompteGeneral.id == data.compte_gl_id).first()
     if not compte_gl:
         raise HTTPException(status_code=404, detail="Compte général introuvable")
-    if not compte_gl.numero.startswith("5"):
-        raise HTTPException(status_code=400, detail="Le compte GL doit être un compte de classe 5 (financier)")
+    active_plan = get_active_plan(db)
+    compte_banque_cfg = get_compte(
+        db,
+        models.PlanCompteRole.BANQUE,
+        plan=active_plan,
+        required=False,
+    )
+    if compte_banque_cfg and compte_gl.chart_of_accounts != compte_banque_cfg.chart_of_accounts:
+        raise HTTPException(status_code=400, detail="Le compte GL doit appartenir au plan actif")
 
     cb = models.CompteBancaire(**data.model_dump())
     db.add(cb)
@@ -196,7 +210,7 @@ def list_transactions(
     limit: int = Query(50, ge=1, le=200),
     is_reconciled: bool = Query(None),
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
 ):
     if not db.query(models.CompteBancaire).filter(models.CompteBancaire.id == compte_id).first():
         raise HTTPException(status_code=404, detail="Compte bancaire introuvable")
@@ -272,9 +286,9 @@ def rapprochement_suggestions(
     compte_id: int,
     data: RapprochementSuggestionsRequest,
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
 ):
-    """Propose des rapprochements entre transactions et lignes GL compte 512."""
+    """Propose des rapprochements entre transactions et lignes GL banque."""
     compte = _get_compte_bancaire(db, compte_id)
     suggestions, unmatched_tx, unmatched_lg = compute_suggestions(
         db,
@@ -360,7 +374,7 @@ def reconcilier_transaction(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
 ):
-    """Rapproche manuellement une transaction bancaire avec une ligne GL compte 512."""
+    """Rapproche manuellement une transaction bancaire avec une ligne GL banque."""
     tx = db.query(models.TransactionBancaire).filter(models.TransactionBancaire.id == tx_id).first()
     if not tx:
         raise HTTPException(status_code=404, detail="Transaction introuvable")
@@ -384,7 +398,7 @@ def reconcilier_transaction(
     if ligne.compte_id != compte.compte_gl_id:
         raise HTTPException(
             status_code=400,
-            detail="La ligne GL ne correspond pas au compte 512 du compte bancaire",
+            detail="La ligne GL ne correspond pas au compte banque du compte bancaire",
         )
 
     if db.query(models.RapprochementBancaire).filter(

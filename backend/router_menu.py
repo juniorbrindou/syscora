@@ -21,6 +21,8 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "factures":            Permission.FACTURES_READ,
     "budget":              Permission.BUDGETS_READ,
     "budgets":             Permission.BUDGETS_READ,
+    "tresorerie":          Permission.TRESORERIE_READ,
+    "periodes":            Permission.PERIODES_READ,
     "rapports":            Permission.RAPPORTS_READ,
     "rapports-comptables": Permission.RAPPORTS_READ,
     "settings":            Permission.COMPTES_READ,
@@ -28,6 +30,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "comptes":             Permission.COMPTES_READ,
     "axes":                Permission.AXES_READ,
     "users":               Permission.USERS_READ,
+    "audit":               Permission.AUDIT_READ,
 }
 
 # Associe chaque ref à la permission d'écriture pour can_write
@@ -37,6 +40,8 @@ _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "tiers":       Permission.TIERS_WRITE,
     "factures":    Permission.FACTURES_WRITE,
     "budgets":     Permission.BUDGETS_WRITE,
+    "tresorerie":  Permission.TRESORERIE_WRITE,
+    "periodes":    Permission.PERIODES_WRITE,
     "pcg":         Permission.PCG_WRITE,
     "comptes":     Permission.COMPTES_WRITE,
     "axes":        Permission.AXES_WRITE,
@@ -90,8 +95,15 @@ MASTER_MENUS = [
         ],
     },
     {
-        "label": "Rapports",
+        "label": "Trésorerie",
         "order": 5,
+        "uri": "/tresorerie",
+        "icon": "landmark",
+        "ref": "tresorerie",
+    },
+    {
+        "label": "Rapports",
+        "order": 6,
         "icon": "chart-pie",
         "ref": "rapports",
         "sub_menu": [
@@ -100,14 +112,16 @@ MASTER_MENUS = [
     },
     {
         "label": "Paramétrage",
-        "order": 6,
+        "order": 7,
         "icon": "settings",
         "ref": "settings",
         "sub_menu": [
             {"label": "Plan Comptable (PCG)", "uri": "/pcg",     "icon": "list",     "ref": "pcg"},
+            {"label": "Périodes comptables",  "uri": "/periodes","icon": "calendar", "ref": "periodes"},
             {"label": "Comptes analytiques",  "uri": "/comptes", "icon": "list",     "ref": "comptes"},
             {"label": "Axes analytiques",     "uri": "/axes",    "icon": "category", "ref": "axes"},
-            {"label": "Utilisateurs",         "uri": "/users",   "icon": "users",    "ref": "users"},
+            {"label": "Utilisateurs",         "uri": "/users",        "icon": "users",        "ref": "users"},
+            {"label": "Journal d'audit",      "uri": "/admin/audit",  "icon": "list-ordered", "ref": "audit"},
         ],
     },
 ]

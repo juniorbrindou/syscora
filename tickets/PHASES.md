@@ -1,6 +1,6 @@
-# Roadmap tickets — Phases 1 à 4
+# Roadmap tickets — Phases 1 à 5
 
-Plan de travail post–Phase 2 backend (archivée dans [DAM/](./DAM/)).  
+Plan de travail post–Phase 2 backend (terminée et archivée dans [DAM/](./DAM/)).  
 **Backlog actif :** [STATUS.md](./STATUS.md)
 
 ## Vue par phase
@@ -8,11 +8,11 @@ Plan de travail post–Phase 2 backend (archivée dans [DAM/](./DAM/)).
 | Phase | Objectif | Tickets | Priorité dominante |
 |---|---|---|---|
 | **1 — Core & auth** | BDD alignée, emails, parcours auth complet | [011](./TICKET-011-migration-email-verified.md) → [013](./TICKET-013-auth-frontend-e2e.md) | P1 |
-| **3 — Frontend** | Brancher l’UI sur les APIs backend livrées | [014](./TICKET-014-ui-pdf-factures.md) → [024](./TICKET-024-ux-permissions-dark-responsive.md) | P1–P2 |
+| **3 — Frontend (en cours)** | Brancher l’UI sur les APIs backend livrées | [014](./TICKET-014-ui-pdf-factures.md) → [024](./TICKET-024-ux-permissions-dark-responsive.md) | P1–P2 |
 | **4 — Qualité & ops** | Tests stables, CI, observabilité | [025](./TICKET-025-pytest-conftest-stable.md) → [027](./TICKET-027-logs-structure.md) | P2 |
 | **Backend polish** | Finesse métier restante | [028](./TICKET-028-parametres-societe.md), [029](./TICKET-029-budget-analytique-complet.md) | P3 |
 | **Documentation** | Roadmap repo à jour | [030](./TICKET-030-sync-documentation-roadmap.md) | P3 |
-| **5 — Plans comptables** | PCG + SYSCOHADA structurés, seeders, config métier | [031](./TICKET-031-modele-registre-plans-comptables.md) → [036](./TICKET-036-regles-metier-plan-aware.md) | P1–P2 |
+| **5 — Plans comptables (démarrée)** | PCG + SYSCOHADA structurés, seeders, config métier | [031](./TICKET-031-modele-registre-plans-comptables.md) → [036](./TICKET-036-regles-metier-plan-aware.md) | P1–P2 |
 
 ## Ordre d'exécution recommandé
 
@@ -70,18 +70,18 @@ Les tickets Phase 3 consomment les APIs livrées en Phase 2 :
 
 ## Déploiement migrations (PostgreSQL)
 
-Chaîne Alembic : `0001` → `0002` → (`0003`→`0004`→`0005` **et** `0ccdeae0814c`) → **`0006`** (fusion + `users.is_email_verified`).
+Chaîne Alembic : `0001` → `0002` → (`0003`→`0004`→`0005` **et** `0ccdeae0814c`) → `0006` → `0007` → `0008` → **`0009`**.
 
 ```powershell
 cd backend
 # Vérifier l'état
 python -m alembic current
-python -m alembic heads          # doit afficher une seule tête : 0006
+python -m alembic heads          # doit afficher une seule tête : 0009
 
 # Appliquer toutes les migrations
 python -m alembic upgrade head
 
-# Rollback de la dernière migration (TICKET-011)
+# Rollback de la dernière migration
 python -m alembic downgrade -1
 ```
 

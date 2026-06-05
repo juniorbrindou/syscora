@@ -1,0 +1,23 @@
+code: PCG
+libelle: Plan Comptable Général (France)
+version: "2025-01"
+locale: fr-FR
+numero_pattern: "^\\d{6}$"
+is_builtin: true
+is_active: true
+classes:
+  - numero: 1
+    libelle: Comptes de capitaux
+  - numero: 2
+    libelle: Comptes d'immobilisations
+  - numero: 3
+    libelle: Comptes de stocks et en-cours
+  - numero: 4
+    libelle: Comptes de tiers
+  - numero: 5
+    libelle: Comptes financiers
+  - numero: 6
+    libelle: Comptes de charges
+  - numero: 7
+    libelle: Comptes de produits
+

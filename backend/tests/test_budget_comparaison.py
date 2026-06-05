@@ -229,3 +229,42 @@ class TestBudgetComparaisonApi:
         ligne_axe = next(l for l in data["lignes"] if l["montant_prevu"] == "2000.00")
         assert Decimal(ligne_axe["montant_realise"]) == Decimal("800")
         assert data["meta"]["approximation_analytique"] is False
+
+    def test_ventilation_analytique_via_compte_id_sans_approximation(
+        self, api_client, auth_headers, db, admin_user, sample_axe, sample_compte_analytique,
+        compte_charge, budget_2026,
+    ):
+        # Cas cible TICKET-029: le mapping se fait via compte_id analytique,
+        # même si le code analytique ne matche pas le numéro du compte général.
+        sample_compte_analytique.code = "ANA-DIVERS"
+        db.commit()
+
+        ecriture_ana = models.EcritureAnalytique(
+            reference="ANA-BUD-002",
+            date_ecriture=datetime(2026, 4, 1, tzinfo=timezone.utc),
+            libelle="Ventilation 100% via compte_id",
+            montant=500.0,
+            sens=models.SensEcriture.DEBIT,
+            compte_id=sample_compte_analytique.id,
+            axe_id=sample_axe.id,
+            user_id=admin_user.id,
+        )
+        db.add(ecriture_ana)
+        db.flush()
+        repartition = models.RepartitionAnalytique(ecriture_id=ecriture_ana.id)
+        db.add(repartition)
+        db.flush()
+        db.add(models.RepartitionLigne(
+            repartition_id=repartition.id,
+            axe_id=sample_axe.id,
+            pourcentage=Decimal("100"),
+            montant_reparti=Decimal("500"),
+        ))
+        db.commit()
+
+        resp = api_client.get(f"/api/budgets/{budget_2026.id}/comparaison", headers=auth_headers)
+        assert resp.status_code == 200
+        data = resp.json()["data"]
+        ligne_axe = next(l for l in data["lignes"] if l["montant_prevu"] == "2000.00")
+        assert Decimal(ligne_axe["montant_realise"]) == Decimal("500")
+        assert data["meta"]["approximation_analytique"] is False

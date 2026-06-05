@@ -1,0 +1,214 @@
+import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal } from '@angular/core';
+import { DecimalPipe, NgClass } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../services/api.service';
+import { AuthService } from '../../services/auth.service';
+import { CompteBancaire, RapprochementAutoResponse, RapprochementSuggestion } from '../../models';
+import { getApiErrorMessage } from '../../utils/api-error';
+
+@Component({
+  selector: 'app-rapprochement-panel',
+  standalone: true,
+  imports: [FormsModule, DecimalPipe, NgClass],
+  template: `
+    @if (!compte) {
+      <div class="card empty-card"><p>Sélectionnez un compte bancaire.</p></div>
+    } @else {
+      <div class="card mb-4">
+        <div class="panel-header">
+          <h2>Rapprochement — {{ compte.libelle }}</h2>
+          @if (canWrite()) {
+            <div class="actions">
+              <button class="btn btn-secondary btn-sm" (click)="loadSuggestions()" [disabled]="loading()">↻ Suggestions</button>
+              <button class="btn btn-secondary btn-sm" (click)="runDryRun()" [disabled]="loading() || !canWrite()">Preview (dry run)</button>
+              <button class="btn btn-primary btn-sm" (click)="runExecute()" [disabled]="loading() || !canWrite()">Exécuter auto</button>
+            </div>
+          }
+        </div>
+
+        @if (error()) { <div class="alert-error">{{ error() }}</div> }
+        @if (message()) { <div class="alert-success">{{ message() }}</div> }
+
+        @if (dryRunResult()) {
+          <div class="dry-run-summary">
+            <strong>Simulation :</strong> {{ dryRunResult()!.matched }} rapprochement(s), {{ dryRunResult()!.skipped }} ignoré(s)
+          </div>
+        }
+
+        @if (loading()) { <p class="empty">Chargement…</p> }
+        @else if (suggestions().length === 0 && !dryRunResult()) {
+          <p class="empty">Aucune suggestion. Cliquez sur « Suggestions ».</p>
+        } @else if (suggestions().length) {
+          <p class="meta">{{ unmatchedTx() }} transaction(s) sans match · {{ unmatchedLg() }} ligne(s) GL sans match</p>
+          <table class="table">
+            <thead>
+              <tr><th>Tx ID</th><th>Ligne GL</th><th>Score</th><th>Critères</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (s of suggestions(); track s.transaction_id + '-' + s.ligne_ecriture_id) {
+                <tr>
+                  <td class="mono">#{{ s.transaction_id }}</td>
+                  <td class="mono">#{{ s.ligne_ecriture_id }}</td>
+                  <td><span class="badge badge--score">{{ s.score | number:'1.0-0' }}%</span></td>
+                  <td>{{ s.criteres.join(', ') }}</td>
+                  <td>
+                    @if (canWrite()) {
+                      <button class="btn btn-secondary btn-sm" (click)="reconcilierManuel(s)">Valider</button>
+                      <button class="btn btn-secondary btn-sm" (click)="reconcilierForce(s)">Forcer</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      @if (canWrite()) {
+        <div class="card">
+          <h3 class="card-title">Rapprochement manuel</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Transaction ID</label>
+              <input type="number" class="form-control" [(ngModel)]="manualTxId" />
+            </div>
+            <div class="form-group">
+              <label>Ligne GL ID</label>
+              <input type="number" class="form-control" [(ngModel)]="manualLigneId" />
+            </div>
+          </div>
+          <button class="btn btn-primary" (click)="reconcilierManuelIds(false)">Rapprocher</button>
+          <button class="btn btn-secondary" (click)="reconcilierManuelIds(true)">Forcer montant</button>
+        </div>
+      }
+    }
+  `,
+  styles: [`
+    .card { background: var(--surface-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .mb-4 { margin-bottom: 1rem; }
+    .panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+    .panel-header h2 { margin: 0; font-size: 1.1rem; }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    .table th, .table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle, #f3f4f6); text-align: left; }
+    .mono { font-family: monospace; font-size: 0.8rem; }
+    .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
+    .badge--score { background: #dbeafe; color: #1e40af; }
+    .meta { font-size: 0.85rem; color: #6b7280; margin-bottom: 0.75rem; }
+    .empty, .empty-card { text-align: center; color: #6b7280; padding: 1rem; }
+    .dry-run-summary { margin-top: 0.75rem; padding: 0.75rem; background: #eff6ff; border-radius: 6px; font-size: 0.875rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.875rem; margin-bottom: 0.25rem; }
+    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; margin-right: 0.5rem; }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .alert-error { padding: 0.75rem; background: #fee2e2; color: #991b1b; border-radius: 6px; margin-bottom: 0.75rem; }
+    .alert-success { padding: 0.75rem; background: #d1fae5; color: #065f46; border-radius: 6px; margin-bottom: 0.75rem; }
+    .card-title { font-size: 1rem; font-weight: 600; margin: 0 0 1rem; }
+  `],
+})
+export class RapprochementPanelComponent implements OnChanges {
+  @Input({ required: true }) compte: CompteBancaire | null = null;
+
+  private api = inject(ApiService);
+  private auth = inject(AuthService);
+
+  suggestions = signal<RapprochementSuggestion[]>([]);
+  unmatchedTx = signal(0);
+  unmatchedLg = signal(0);
+  dryRunResult = signal<RapprochementAutoResponse | null>(null);
+  loading = signal(false);
+  error = signal('');
+  message = signal('');
+  manualTxId = 0;
+  manualLigneId = 0;
+
+  canWrite = computed(() => this.auth.user()?.permissions?.includes('tresorerie.write') ?? false);
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['compte']) {
+      this.suggestions.set([]);
+      this.dryRunResult.set(null);
+      this.error.set('');
+      this.message.set('');
+    }
+  }
+
+  loadSuggestions(): void {
+    if (!this.compte) return;
+    this.loading.set(true);
+    this.error.set('');
+    this.api.getRapprochementSuggestions(this.compte.id).subscribe({
+      next: (data) => {
+        this.suggestions.set(data.suggestions);
+        this.unmatchedTx.set(data.unmatched_transactions);
+        this.unmatchedLg.set(data.unmatched_lignes);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(getApiErrorMessage(err, 'Impossible de charger les suggestions.'));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  runDryRun(): void {
+    this.runAuto(true);
+  }
+
+  runExecute(): void {
+    if (!confirm('Exécuter le rapprochement automatique ?')) return;
+    this.runAuto(false);
+  }
+
+  private runAuto(dryRun: boolean): void {
+    if (!this.compte) return;
+    this.loading.set(true);
+    this.error.set('');
+    this.api.runRapprochementAuto(this.compte.id, { score_min: 90, dry_run: dryRun }).subscribe({
+      next: (data) => {
+        this.dryRunResult.set(data);
+        this.message.set(`${data.matched} rapprochement(s)${dryRun ? ' (simulation)' : ''}`);
+        this.loading.set(false);
+        if (!dryRun) this.loadSuggestions();
+      },
+      error: (err) => {
+        this.error.set(getApiErrorMessage(err, 'Rapprochement auto impossible.'));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  reconcilierManuel(s: RapprochementSuggestion): void {
+    this.reconcilier(s.transaction_id, s.ligne_ecriture_id, false);
+  }
+
+  reconcilierForce(s: RapprochementSuggestion): void {
+    this.reconcilier(s.transaction_id, s.ligne_ecriture_id, true);
+  }
+
+  reconcilierManuelIds(force: boolean): void {
+    if (!this.manualTxId || !this.manualLigneId) return;
+    this.reconcilier(this.manualTxId, this.manualLigneId, force);
+  }
+
+  private reconcilier(txId: number, ligneId: number, force: boolean): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.reconcilierTransaction(txId, ligneId, force).subscribe({
+      next: () => {
+        this.message.set('Transaction rapprochée.');
+        this.loading.set(false);
+        this.loadSuggestions();
+      },
+      error: (err) => {
+        this.error.set(getApiErrorMessage(err, 'Rapprochement manuel impossible.'));
+        this.loading.set(false);
+      },
+    });
+  }
+}

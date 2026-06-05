@@ -8,7 +8,9 @@ from audit_service import get_client_ip, log_audit
 from auth import get_current_user
 from database import get_db
 from facturation_comptable import trouver_facture_par_ecriture
+from gl_validation import assert_lignes_plan_actif
 from periode_service import assert_date_ecriture_autorisee
+from plan_compte_service import get_active_plan
 from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Grand Livre"])
@@ -95,6 +97,8 @@ def create_ecriture_gl(
         raise HTTPException(status_code=404, detail="Journal introuvable ou inactif")
 
     assert_date_ecriture_autorisee(db, data.date_ecriture)
+    active_plan = get_active_plan(db)
+    assert_lignes_plan_actif(db, [ligne.compte_id for ligne in data.lignes], active_plan)
 
     for ligne in data.lignes:
         if not db.query(models.CompteGeneral).filter(models.CompteGeneral.id == ligne.compte_id, models.CompteGeneral.is_active == True).first():

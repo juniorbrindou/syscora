@@ -11,17 +11,24 @@ aussi l'entrée d'audit — comportement souhaité pour la cohérence transactio
 """
 from __future__ import annotations
 
+import os
+
 from fastapi import Request
 from sqlalchemy.orm import Session
 
 from models import ActionAudit, AuditLog
 
+# X-Forwarded-For est falsifiable par n'importe quel client.
+# N'activer que derrière un reverse-proxy de confiance (nginx, traefik…).
+_TRUST_PROXY_HEADERS = os.getenv("TRUST_PROXY_HEADERS", "false").lower() == "true"
+
 
 def get_client_ip(request: Request) -> str | None:
-    """Extrait l'adresse IP client (X-Forwarded-For ou connexion directe)."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    """Retourne l'IP réelle : X-Forwarded-For uniquement si TRUST_PROXY_HEADERS=true."""
+    if _TRUST_PROXY_HEADERS:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
     if request.client:
         return request.client.host
     return None

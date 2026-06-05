@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from sqlalchemy import case, func
+from sqlalchemy import and_, case, func, or_
 from sqlalchemy.orm import Session
 
 import models
@@ -65,13 +65,30 @@ def aggregate_realise_by_compte(
     }
 
 
-def _compte_analytique_match(numero_gl: str):
-    """Filtre les comptes analytiques correspondant au compte général budgeté."""
-    return models.CompteAnalytique.code.startswith(numero_gl)
+def _compte_analytique_filter(compte_general_id: int, numero_gl: str):
+    """
+    Filtre les comptes analytiques correspondant au compte général budgeté.
+
+    Priorité :
+    1) id analytique == compte_id budgétaire (quand les référentiels sont alignés),
+    2) code analytique exact,
+    3) fallback historique par préfixe.
+    """
+    return or_(
+        models.EcritureAnalytique.compte_id == compte_general_id,
+        and_(
+            models.EcritureAnalytique.compte_id == models.CompteAnalytique.id,
+            or_(
+                models.CompteAnalytique.code == numero_gl,
+                models.CompteAnalytique.code.startswith(numero_gl),
+            ),
+        ),
+    )
 
 
 def aggregate_realise_by_axe(
     db: Session,
+    compte_general_id: int,
     numero_compte: str,
     axe_id: int,
     debut: datetime,
@@ -109,7 +126,7 @@ def aggregate_realise_by_axe(
             models.RepartitionLigne.axe_id == axe_id,
             models.EcritureAnalytique.date_ecriture >= debut,
             models.EcritureAnalytique.date_ecriture <= fin,
-            _compte_analytique_match(numero_compte),
+            _compte_analytique_filter(compte_general_id, numero_compte),
         )
         .one()
     )
@@ -132,7 +149,14 @@ def compute_realise(
     if ligne_budget.axe_id is None:
         return RealiseResult(montant=compte_realise, approximation=False)
 
-    axe_realise = aggregate_realise_by_axe(db, numero, ligne_budget.axe_id, debut, fin)
+    axe_realise = aggregate_realise_by_axe(
+        db,
+        ligne_budget.compte_id,
+        numero,
+        ligne_budget.axe_id,
+        debut,
+        fin,
+    )
     if axe_realise is not None:
         return RealiseResult(montant=axe_realise, approximation=False)
 

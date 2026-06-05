@@ -13,6 +13,7 @@ from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from sqlalchemy.orm import Session
 
 if TYPE_CHECKING:
     import models
@@ -31,6 +32,26 @@ def get_societe_from_env() -> dict:
         ),
         "siret": os.getenv("SOCIETE_SIRET", "123 456 789 00012"),
         "tva": os.getenv("SOCIETE_TVA", "FR12345678901"),
+    }
+
+
+def get_societe_config(db: Session | None = None) -> dict:
+    fallback = get_societe_from_env()
+    if db is None:
+        return fallback
+
+    from models import ParametresSociete
+
+    params = db.query(ParametresSociete).filter(ParametresSociete.id == 1).first()
+    if not params:
+        return fallback
+
+    return {
+        "nom": params.nom or fallback["nom"],
+        "adresse": params.adresse or fallback["adresse"],
+        "siret": params.siret or fallback["siret"],
+        "tva": params.tva_intracom or fallback["tva"],
+        "logo_url": params.logo_url,
     }
 
 
