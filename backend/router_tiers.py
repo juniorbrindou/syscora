@@ -3,8 +3,10 @@ from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from auth import get_current_user
 from database import get_db
+from facturation_comptable import creer_comptes_auxiliaires_tiers
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/tiers", tags=["Tiers"])
 
@@ -47,6 +49,8 @@ def create_tiers(
 
     tiers = models.Tiers(**data.model_dump())
     db.add(tiers)
+    db.flush()
+    creer_comptes_auxiliaires_tiers(db, tiers)
     db.commit()
     db.refresh(tiers)
     return schemas.ApiResponse(
@@ -99,7 +103,7 @@ def update_tiers(
 def delete_tiers(
     tiers_id: int,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.TIERS_DELETE)),
 ):
     tiers = db.query(models.Tiers).filter(models.Tiers.id == tiers_id).first()
     if not tiers:

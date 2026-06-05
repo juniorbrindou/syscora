@@ -3,10 +3,23 @@ from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import get_current_user, hash_password, require_admin, verify_password
+from audit_service import log_audit
+from auth import get_current_user, hash_password, verify_password
 from database import get_db
+from permissions import Permission, PermissionChecker, ROLE_PERMISSIONS, get_effective_permissions
 
 router = APIRouter(tags=["Mon Profil"])
+
+
+@router.get("/me", response_model=schemas.ApiResponse[schemas.UserResponse])
+def get_me(
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    effective = get_effective_permissions(current_user, db)
+    data = schemas.UserResponse.model_validate(current_user)
+    data.permissions = sorted(p.value for p in effective)
+    return schemas.ApiResponse[schemas.UserResponse](data=data)
 
 
 @router.put("/me", response_model=schemas.ApiResponse[schemas.UserResponse])
@@ -23,10 +36,16 @@ def update_profile(
     if data.full_name is not None:
         current_user.full_name = data.full_name
 
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="User",
+        resource_id=str(current_user.id),
+        details="Mise à jour du profil",
+    )
     db.commit()
     db.refresh(current_user)
-
-    _audit(db, current_user, models.ActionAudit.UPDATE, "User", str(current_user.id), "Mise à jour du profil")
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(current_user),
         message="Profil mis à jour avec succès",
@@ -43,9 +62,15 @@ def change_own_password(
         raise HTTPException(status_code=400, detail="Mot de passe actuel incorrect")
 
     current_user.hashed_password = hash_password(data.new_password)
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="User",
+        resource_id=str(current_user.id),
+        details="Changement de mot de passe",
+    )
     db.commit()
-
-    _audit(db, current_user, models.ActionAudit.UPDATE, "User", str(current_user.id), "Changement de mot de passe")
     return schemas.ApiResponse[None](message="Mot de passe modifié avec succès")
 
 
@@ -55,7 +80,7 @@ def list_audit_logs(
     limit: int = Query(50, ge=1, le=200),
     resource_type: str = Query(None),
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.AUDIT_READ)),
 ):
     q = db.query(models.AuditLog).order_by(models.AuditLog.created_at.desc())
     if resource_type:
@@ -74,24 +99,3 @@ def list_audit_logs(
         data=results,
         meta=schemas.PaginationMeta(total=total, skip=skip, limit=limit),
     )
-
-
-def _audit(
-    db: Session,
-    user: models.User,
-    action: models.ActionAudit,
-    resource_type: str,
-    resource_id: str,
-    details: str = None,
-    ip: str = None,
-):
-    log = models.AuditLog(
-        user_id=user.id,
-        action=action,
-        resource_type=resource_type,
-        resource_id=resource_id,
-        details=details,
-        ip_address=ip,
-    )
-    db.add(log)
-    db.commit()

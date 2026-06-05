@@ -1,15 +1,20 @@
-from datetime import datetime, timezone, date
+from datetime import datetime
 from decimal import Decimal
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import Response
 from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel, field_validator
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from audit_service import get_client_ip, log_audit
+from auth import get_current_user
+from facturation_comptable import generer_ecritures_comptables, supprimer_ecriture_facture
 from database import get_db
+from pdf_service import generate_facture_pdf, get_societe_from_env
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/factures", tags=["Facturation"])
 
@@ -79,10 +84,12 @@ class FactureResponse(BaseModel):
     total_ht: Decimal
     total_tva: Decimal
     total_ttc: Decimal
+    ecriture_gl_id: Optional[int] = None
     user_id: int
     created_at: datetime
     tiers: Optional[schemas.TiersResponse] = None
     lignes: List[LigneFactureResponse] = []
+    ecriture: Optional[schemas.EcritureGLResponse] = None
 
     model_config = {"from_attributes": True}
 
@@ -125,6 +132,7 @@ def list_factures(
 @router.post("", response_model=schemas.ApiResponse[FactureResponse], status_code=status.HTTP_201_CREATED)
 def create_facture(
     data: FactureCreate,
+    http_request: Request,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -186,6 +194,15 @@ def create_facture(
         )
         db.add(ligne)
 
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.CREATE,
+        resource_type="Facture",
+        resource_id=str(facture.id),
+        details=f"Création facture {numero}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     db.refresh(facture)
 
@@ -204,8 +221,61 @@ def create_facture(
 @router.get("/{facture_id}", response_model=schemas.ApiResponse[FactureResponse])
 def get_facture(
     facture_id: int,
+    include: Optional[str] = Query(None, description="Relations à inclure, ex. ecriture"),
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
+):
+    options = [
+        joinedload(models.Facture.tiers),
+        joinedload(models.Facture.lignes).joinedload(models.LigneFacture.taux_tva),
+    ]
+    if include and "ecriture" in include:
+        options.append(
+            joinedload(models.Facture.ecriture_gl)
+            .joinedload(models.EcritureGrandLivre.journal)
+        )
+        options.append(
+            joinedload(models.Facture.ecriture_gl)
+            .joinedload(models.EcritureGrandLivre.lignes)
+            .joinedload(models.LigneEcriture.compte)
+        )
+
+    facture = (
+        db.query(models.Facture)
+        .options(*options)
+        .filter(models.Facture.id == facture_id)
+        .first()
+    )
+    if not facture:
+        raise HTTPException(status_code=404, detail="Facture introuvable")
+    data = FactureResponse.model_validate(facture)
+    if include and "ecriture" in include and facture.ecriture_gl:
+        data.ecriture = schemas.EcritureGLResponse.model_validate(facture.ecriture_gl)
+    return schemas.ApiResponse(data=data)
+
+
+@router.get(
+    "/{facture_id}/pdf",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {"application/pdf": {}},
+            "description": "Document PDF de la facture",
+        },
+        400: {"description": "Facture non éligible (brouillon ou annulée)"},
+        403: {"description": "Permission factures.read requise"},
+        404: {"description": "Facture introuvable"},
+    },
+    summary="Exporter une facture en PDF",
+    description=(
+        "Génère un PDF téléchargeable pour une facture au statut EMISE ou PAYEE. "
+        "Les factures en brouillon ou annulées sont refusées."
+    ),
+)
+def export_facture_pdf(
+    facture_id: int,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(PermissionChecker(Permission.FACTURES_READ)),
 ):
     facture = (
         db.query(models.Facture)
@@ -218,12 +288,30 @@ def get_facture(
     )
     if not facture:
         raise HTTPException(status_code=404, detail="Facture introuvable")
-    return schemas.ApiResponse(data=FactureResponse.model_validate(facture))
+    if facture.statut == "BROUILLON":
+        raise HTTPException(
+            status_code=400,
+            detail="La facture doit être émise pour générer un PDF",
+        )
+    if facture.statut == "ANNULEE":
+        raise HTTPException(
+            status_code=400,
+            detail="Impossible de générer un PDF pour une facture annulée",
+        )
+
+    pdf_bytes = generate_facture_pdf(facture, get_societe_from_env())
+    filename = f"{facture.numero}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.patch("/{facture_id}/emettre", response_model=schemas.ApiResponse[FactureResponse])
 def emettre_facture(
     facture_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -240,11 +328,19 @@ def emettre_facture(
     if factura.statut != "BROUILLON":
         raise HTTPException(status_code=400, detail=f"La facture est déjà en statut '{factura.statut}'")
 
+    generer_ecritures_comptables(db, factura, current_user)
     factura.statut = "EMISE"
     db.flush()
 
-    _generer_ecritures_comptables(db, factura, current_user)
-
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="Facture",
+        resource_id=str(factura.id),
+        details=f"Émission facture {factura.numero}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     db.refresh(factura)
     result = (
@@ -262,15 +358,29 @@ def emettre_facture(
 @router.patch("/{facture_id}/annuler", response_model=schemas.ApiResponse[None])
 def annuler_facture(
     facture_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.FACTURES_DELETE)),
 ):
     facture = db.query(models.Facture).filter(models.Facture.id == facture_id).first()
     if not facture:
         raise HTTPException(status_code=404, detail="Facture introuvable")
     if facture.statut == "ANNULEE":
         raise HTTPException(status_code=400, detail="Facture déjà annulée")
+    if facture.statut == "PAYEE":
+        raise HTTPException(status_code=400, detail="Impossible d'annuler une facture payée")
+    if facture.statut == "EMISE":
+        supprimer_ecriture_facture(db, facture)
     facture.statut = "ANNULEE"
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.DELETE,
+        resource_type="Facture",
+        resource_id=str(facture_id),
+        details=f"Annulation facture {facture.numero}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     return schemas.ApiResponse[None](message="Facture annulée")
 
@@ -284,102 +394,3 @@ def _next_numero(db: Session, type_facture: str, date: datetime) -> str:
         models.Facture.numero.like(f"F-{prefix}-{year}-%")
     ).count()
     return f"F-{prefix}-{year}-{count + 1:04d}"
-
-
-def _generer_ecritures_comptables(db: Session, facture: "models.Facture", user: models.User):
-    """
-    Génère les écritures GL automatiquement à l'émission d'une facture.
-
-    Vente : Débit 411xxx (Client) / Crédit 7xxx (Produit) + 445700 (TVA collectée)
-    Achat : Débit 6xxx (Charge) + 445660 (TVA déductible) / Crédit 401xxx (Fournisseur)
-    """
-    journal_code = "VTE" if facture.type == "VENTE" else "ACH"
-    journal = db.query(models.Journal).filter(models.Journal.code == journal_code).first()
-    if not journal:
-        return  # Journal non configuré, on passe sans erreur
-
-    if facture.type == "VENTE":
-        compte_tiers = db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == "411000").first()
-        compte_tva = db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == "445700").first()
-        compte_produit_default = db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == "706000").first()
-    else:
-        compte_tiers = db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == "401000").first()
-        compte_tva = db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == "445660").first()
-        compte_produit_default = db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == "607000").first()
-
-    if not all([compte_tiers, compte_tva, compte_produit_default, journal]):
-        return
-
-    # Référence écriture
-    count = db.query(models.EcritureGrandLivre).filter(
-        models.EcritureGrandLivre.reference.like(f"GL-{journal_code}-%")
-    ).count()
-    reference = f"GL-{journal_code}-{facture.date_facture.strftime('%Y%m%d')}-{count + 1:04d}"
-
-    ecriture = models.EcritureGrandLivre(
-        reference=reference,
-        date_ecriture=facture.date_facture,
-        libelle=f"Facture {facture.numero}",
-        journal_id=journal.id,
-        user_id=user.id,
-    )
-    db.add(ecriture)
-    db.flush()
-
-    lignes = []
-    if facture.type == "VENTE":
-        # Débit client (TTC)
-        lignes.append(models.LigneEcriture(
-            ecriture_id=ecriture.id,
-            compte_id=compte_tiers.id,
-            libelle=f"Facture {facture.numero} — Client",
-            debit=facture.total_ttc,
-            credit=Decimal("0"),
-        ))
-        # Crédit produit (HT)
-        lignes.append(models.LigneEcriture(
-            ecriture_id=ecriture.id,
-            compte_id=compte_produit_default.id,
-            libelle=f"Facture {facture.numero} — Prestation HT",
-            debit=Decimal("0"),
-            credit=facture.total_ht,
-        ))
-        # Crédit TVA
-        if facture.total_tva > 0:
-            lignes.append(models.LigneEcriture(
-                ecriture_id=ecriture.id,
-                compte_id=compte_tva.id,
-                libelle=f"Facture {facture.numero} — TVA collectée",
-                debit=Decimal("0"),
-                credit=facture.total_tva,
-            ))
-    else:  # ACHAT
-        # Débit charge (HT)
-        lignes.append(models.LigneEcriture(
-            ecriture_id=ecriture.id,
-            compte_id=compte_produit_default.id,
-            libelle=f"Facture {facture.numero} — Charge HT",
-            debit=facture.total_ht,
-            credit=Decimal("0"),
-        ))
-        # Débit TVA déductible
-        if facture.total_tva > 0:
-            lignes.append(models.LigneEcriture(
-                ecriture_id=ecriture.id,
-                compte_id=compte_tva.id,
-                libelle=f"Facture {facture.numero} — TVA déductible",
-                debit=facture.total_tva,
-                credit=Decimal("0"),
-            ))
-        # Crédit fournisseur (TTC)
-        lignes.append(models.LigneEcriture(
-            ecriture_id=ecriture.id,
-            compte_id=compte_tiers.id,
-            libelle=f"Facture {facture.numero} — Fournisseur",
-            debit=Decimal("0"),
-            credit=facture.total_ttc,
-        ))
-
-    for l in lignes:
-        db.add(l)
-    db.flush()

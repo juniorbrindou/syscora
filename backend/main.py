@@ -23,6 +23,7 @@ from router_periodes import router as periodes_router
 from router_rapports import router as rapports_router
 from router_tresorerie import router as tresorerie_router
 from router_budget import router as budget_router
+from router_revision_budget import router as revision_budget_router
 from router_facturation import router as facturation_router
 from router_grand_livre import router as grand_livre_router
 from router_me import router as me_router
@@ -55,6 +56,7 @@ def _seed_db():
                 full_name="Administrateur Syscora",
                 hashed_password=hash_password("Admin@2024"),
                 role=models.RoleEnum.ADMIN,
+                is_email_verified=True,
             )
             db.add(admin)
             db.flush()
@@ -451,6 +453,7 @@ app.include_router(tiers_router, prefix=API_PREFIX)
 app.include_router(facturation_router, prefix=API_PREFIX)
 app.include_router(analytique_router, prefix=API_PREFIX)
 app.include_router(budget_router, prefix=API_PREFIX)
+app.include_router(revision_budget_router, prefix=API_PREFIX)
 app.include_router(tresorerie_router, prefix=API_PREFIX)
 app.include_router(periodes_router, prefix=API_PREFIX)
 app.include_router(rapports_router, prefix=API_PREFIX)

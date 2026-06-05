@@ -1,14 +1,24 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status, BackgroundTasks
+import secrets
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status, BackgroundTasks, Request
 from sqlalchemy.orm import Session
 from typing import List
 
 import models
 import schemas
 import email_service
-from auth import require_admin, hash_password
+from audit_service import get_client_ip, log_audit
+from auth import hash_password
 from database import get_db
+from permissions import (
+    Permission, PermissionChecker, ROLE_PERMISSIONS, get_effective_permissions
+)
 
 router = APIRouter(prefix="/users", tags=["Administration des Utilisateurs"])
+
+_require_users_read  = Depends(PermissionChecker(Permission.USERS_READ))
+_require_users_write = Depends(PermissionChecker(Permission.USERS_WRITE))
 
 
 @router.get("", response_model=schemas.PaginatedResponse[schemas.UserResponse])
@@ -16,7 +26,7 @@ def list_users(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    _=_require_users_read,
 ):
     q = db.query(models.User).order_by(models.User.created_at.desc())
     total = q.count()
@@ -31,8 +41,9 @@ def list_users(
 def create_user(
     user_data: schemas.UserCreate,
     background_tasks: BackgroundTasks,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.USERS_WRITE)),
 ):
     if db.query(models.User).filter(models.User.email == user_data.email).first():
         raise HTTPException(status_code=400, detail="Cet email est déjà utilisé")
@@ -43,22 +54,40 @@ def create_user(
         hashed_password=hash_password(user_data.password),
         role=user_data.role,
         is_active=True,
+        is_email_verified=False,
     )
     db.add(user)
     db.commit()
     db.refresh(user)
 
-    # Déclencher l'envoi de l'email en arrière-plan
+    token = secrets.token_urlsafe(32)
+    db.add(models.EmailVerificationToken(
+        user_id=user.id,
+        token=token,
+        expires_at=datetime.now(timezone.utc) + timedelta(hours=48),
+    ))
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.CREATE,
+        resource_type="User",
+        resource_id=str(user.id),
+        details=f"Création utilisateur {user.email}",
+        ip_address=get_client_ip(http_request),
+    )
+    db.commit()
+
     background_tasks.add_task(
-        email_service.send_welcome_email, 
-        user.email, 
-        user.full_name, 
-        user_data.password
+        email_service.send_verification_email,
+        user.email,
+        user.full_name,
+        token,
+        user_data.password,
     )
 
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(user),
-        message="Utilisateur créé avec succès",
+        message="Utilisateur créé. Un email de vérification a été envoyé.",
     )
 
 
@@ -66,8 +95,9 @@ def create_user(
 def update_user(
     user_id: int,
     user_data: schemas.UserUpdate,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.USERS_WRITE)),
 ):
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not db_user:
@@ -81,6 +111,15 @@ def update_user(
     for field, value in user_data.model_dump(exclude_none=True).items():
         setattr(db_user, field, value)
 
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="User",
+        resource_id=str(user_id),
+        details=f"Mise à jour utilisateur {db_user.email}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     db.refresh(db_user)
     return schemas.ApiResponse[schemas.UserResponse](
@@ -93,13 +132,100 @@ def update_user(
 def reset_password(
     user_id: int,
     reset_data: schemas.PasswordReset,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _=Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.USERS_WRITE)),
 ):
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not db_user:
         raise HTTPException(status_code=404, detail="Utilisateur introuvable")
 
     db_user.hashed_password = hash_password(reset_data.new_password)
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="User",
+        resource_id=str(user_id),
+        details=f"Réinitialisation mot de passe {db_user.email}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     return schemas.ApiResponse[None](message="Mot de passe réinitialisé avec succès")
+
+
+@router.get("/{user_id}/permissions", response_model=schemas.ApiResponse[schemas.UserPermissionsResponse])
+def get_user_permissions(
+    user_id: int,
+    db: Session = Depends(get_db),
+    _=_require_users_read,
+):
+    db_user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+
+    role_perms = ROLE_PERMISSIONS.get(db_user.role, set())
+    overrides = db.query(models.UserPermission).filter(models.UserPermission.user_id == user_id).all()
+    effective = get_effective_permissions(db_user, db)
+
+    return schemas.ApiResponse[schemas.UserPermissionsResponse](
+        data=schemas.UserPermissionsResponse(
+            user_id=user_id,
+            role=db_user.role,
+            role_permissions=sorted(p.value for p in role_perms),
+            overrides=[schemas.PermissionOverride(permission=o.permission, granted=o.granted) for o in overrides],
+            effective_permissions=sorted(p.value for p in effective),
+        )
+    )
+
+
+@router.put("/{user_id}/permissions", response_model=schemas.ApiResponse[schemas.UserPermissionsResponse])
+def set_user_permissions(
+    user_id: int,
+    data: schemas.UserPermissionsUpdate,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.USERS_WRITE)),
+):
+    db_user = db.query(models.User).filter(models.User.id == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+
+    valid_permissions = {p.value for p in Permission}
+    for override in data.overrides:
+        if override.permission not in valid_permissions:
+            raise HTTPException(status_code=400, detail=f"Permission inconnue : {override.permission}")
+
+    # Supprimer toutes les surcharges existantes et remplacer
+    db.query(models.UserPermission).filter(models.UserPermission.user_id == user_id).delete()
+    for override in data.overrides:
+        db.add(models.UserPermission(
+            user_id=user_id,
+            permission=override.permission,
+            granted=override.granted,
+        ))
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="User",
+        resource_id=str(user_id),
+        details=f"Modification permissions utilisateur {db_user.email}",
+        ip_address=get_client_ip(http_request),
+    )
+    db.commit()
+
+    role_perms = ROLE_PERMISSIONS.get(db_user.role, set())
+    overrides_saved = db.query(models.UserPermission).filter(models.UserPermission.user_id == user_id).all()
+    effective = get_effective_permissions(db_user, db)
+
+    return schemas.ApiResponse[schemas.UserPermissionsResponse](
+        data=schemas.UserPermissionsResponse(
+            user_id=user_id,
+            role=db_user.role,
+            role_permissions=sorted(p.value for p in role_perms),
+            overrides=[schemas.PermissionOverride(permission=o.permission, granted=o.granted) for o in overrides_saved],
+            effective_permissions=sorted(p.value for p in effective),
+        ),
+        message="Permissions mises à jour avec succès",
+    )

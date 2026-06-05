@@ -1,13 +1,20 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, field_validator
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from audit_service import get_client_ip, log_audit
+from auth import get_current_user
 from database import get_db
+from periode_service import (
+    find_closed_later_periode,
+    periode_bounds,
+    unlock_ecritures_periode,
+)
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/periodes", tags=["Périodes Comptables"])
 
@@ -48,6 +55,10 @@ class PeriodeResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class PeriodeReouvrirRequest(BaseModel):
+    motif: str = Field(..., min_length=10, description="Motif documenté de la réouverture (min. 10 caractères)")
+
+
 # ── Routes ────────────────────────────────────────────────────────────────────
 
 @router.get("", response_model=schemas.PaginatedResponse[PeriodeResponse])
@@ -76,7 +87,7 @@ def list_periodes(
 def create_periode(
     data: PeriodeCreate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.PERIODES_WRITE)),
 ):
     if data.mois_debut > data.mois_fin:
         raise HTTPException(status_code=400, detail="Le mois de début doit être ≤ au mois de fin")
@@ -103,8 +114,9 @@ def create_periode(
 @router.patch("/{periode_id}/cloturer", response_model=schemas.ApiResponse[PeriodeResponse])
 def cloturer_periode(
     periode_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.PERIODES_WRITE)),
 ):
     """
     Clôture une période comptable.
@@ -117,11 +129,7 @@ def cloturer_periode(
         raise HTTPException(status_code=400, detail="Période déjà clôturée")
 
     from datetime import date
-    debut = datetime(periode.exercice, periode.mois_debut, 1, tzinfo=timezone.utc)
-    if periode.mois_fin == 12:
-        fin = datetime(periode.exercice, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
-    else:
-        fin = datetime(periode.exercice, periode.mois_fin + 1, 1, tzinfo=timezone.utc)
+    debut, fin = periode_bounds(periode)
 
     # Verrouiller toutes les écritures GL dans cette période
     ecritures = db.query(models.EcritureGrandLivre).filter(
@@ -138,11 +146,69 @@ def cloturer_periode(
     periode.closed_at = datetime.now(timezone.utc)
     periode.closed_by_id = current_user.id
 
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="PeriodeComptable",
+        resource_id=str(periode_id),
+        details=f"Clôture période {periode.libelle} — {count} écriture(s) verrouillée(s)",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     db.refresh(periode)
     return schemas.ApiResponse(
         data=PeriodeResponse.model_validate(periode),
         message=f"Période clôturée — {count} écriture(s) verrouillée(s)",
+    )
+
+
+@router.patch("/{periode_id}/reouvrir", response_model=schemas.ApiResponse[PeriodeResponse])
+def reouvrir_periode(
+    periode_id: int,
+    body: PeriodeReouvrirRequest,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.PERIODES_WRITE)),
+):
+    """
+    Réouvre une période comptable clôturée.
+    Déverrouille les écritures GL de la plage et remet is_closed à False.
+    Refusé si une période ultérieure du même exercice est encore clôturée.
+    """
+    periode = db.query(models.PeriodeComptable).filter(models.PeriodeComptable.id == periode_id).first()
+    if not periode:
+        raise HTTPException(status_code=404, detail="Période introuvable")
+    if not periode.is_closed:
+        raise HTTPException(status_code=400, detail="Période déjà ouverte")
+
+    later_closed = find_closed_later_periode(db, periode)
+    if later_closed:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Impossible de réouvrir : la période « {later_closed.libelle} » est encore clôturée",
+        )
+
+    count = unlock_ecritures_periode(db, periode)
+
+    periode.is_closed = False
+    periode.closed_at = None
+    periode.closed_by_id = None
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="PeriodeComptable",
+        resource_id=str(periode_id),
+        details=f"Réouverture période {periode.libelle} — motif: {body.motif} — {count} écriture(s) déverrouillée(s)",
+        ip_address=get_client_ip(http_request),
+    )
+    db.commit()
+    db.refresh(periode)
+    return schemas.ApiResponse(
+        data=PeriodeResponse.model_validate(periode),
+        message=f"Période réouverte — {count} écriture(s) déverrouillée(s)",
     )
 
 

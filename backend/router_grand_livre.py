@@ -1,11 +1,15 @@
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from audit_service import get_client_ip, log_audit
+from auth import get_current_user
 from database import get_db
+from facturation_comptable import trouver_facture_par_ecriture
+from periode_service import assert_date_ecriture_autorisee
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Grand Livre"])
 
@@ -25,7 +29,7 @@ def list_journaux(
 def create_journal(
     data: schemas.JournalCreate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
 ):
     if db.query(models.Journal).filter(models.Journal.code == data.code).first():
         raise HTTPException(status_code=400, detail="Ce code journal existe déjà")
@@ -82,12 +86,15 @@ def list_ecritures_gl(
 @router.post("/grand-livre", response_model=schemas.ApiResponse[schemas.EcritureGLResponse], status_code=status.HTTP_201_CREATED)
 def create_ecriture_gl(
     data: schemas.EcritureGLCreate,
+    http_request: Request,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
     journal = db.query(models.Journal).filter(models.Journal.id == data.journal_id, models.Journal.is_active == True).first()
     if not journal:
         raise HTTPException(status_code=404, detail="Journal introuvable ou inactif")
+
+    assert_date_ecriture_autorisee(db, data.date_ecriture)
 
     for ligne in data.lignes:
         if not db.query(models.CompteGeneral).filter(models.CompteGeneral.id == ligne.compte_id, models.CompteGeneral.is_active == True).first():
@@ -114,6 +121,15 @@ def create_ecriture_gl(
         )
         db.add(ligne)
 
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.CREATE,
+        resource_type="EcritureGrandLivre",
+        resource_id=str(ecriture.id),
+        details=f"Création écriture {reference}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     db.refresh(ecriture)
 
@@ -149,20 +165,33 @@ def get_ecriture_gl(
     )
     if not ecriture:
         raise HTTPException(status_code=404, detail="Écriture introuvable")
-    return schemas.ApiResponse(data=schemas.EcritureGLResponse.model_validate(ecriture))
+    data = schemas.EcritureGLResponse.model_validate(ecriture)
+    data.facture_id = trouver_facture_par_ecriture(db, ecriture_id)
+    return schemas.ApiResponse(data=data)
 
 
 @router.delete("/grand-livre/{ecriture_id}", response_model=schemas.ApiResponse[None])
 def delete_ecriture_gl(
     ecriture_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
 ):
     ecriture = db.query(models.EcritureGrandLivre).filter(models.EcritureGrandLivre.id == ecriture_id).first()
     if not ecriture:
         raise HTTPException(status_code=404, detail="Écriture introuvable")
     if ecriture.is_locked:
         raise HTTPException(status_code=400, detail="Cette écriture est verrouillée (période clôturée)")
+    ref = ecriture.reference
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.DELETE,
+        resource_type="EcritureGrandLivre",
+        resource_id=str(ecriture_id),
+        details=f"Suppression écriture {ref}",
+        ip_address=get_client_ip(http_request),
+    )
     db.delete(ecriture)
     db.commit()
     return schemas.ApiResponse[None](message="Écriture supprimée")
@@ -171,12 +200,22 @@ def delete_ecriture_gl(
 @router.patch("/grand-livre/{ecriture_id}/lock", response_model=schemas.ApiResponse[None])
 def lock_ecriture_gl(
     ecriture_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
 ):
     ecriture = db.query(models.EcritureGrandLivre).filter(models.EcritureGrandLivre.id == ecriture_id).first()
     if not ecriture:
         raise HTTPException(status_code=404, detail="Écriture introuvable")
     ecriture.is_locked = True
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="EcritureGrandLivre",
+        resource_id=str(ecriture_id),
+        details=f"Verrouillage écriture {ecriture.reference}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     return schemas.ApiResponse[None](message="Écriture verrouillée")

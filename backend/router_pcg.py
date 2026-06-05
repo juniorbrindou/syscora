@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from auth import get_current_user
 from database import get_db
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Plan Comptable"])
 
@@ -57,7 +58,7 @@ def get_plan_actif(
 def set_plan_actif(
     data: schemas.PlanComptableUpdate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.PCG_WRITE)),
 ):
     setting = db.query(models.GlobalSetting).filter(
         models.GlobalSetting.key == "plan_comptable"
@@ -132,7 +133,7 @@ def list_comptes_generaux(
 def create_compte_general(
     data: schemas.CompteGeneralCreate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.PCG_WRITE)),
 ):
     plan = data.chart_of_accounts or _get_active_plan(db)
 
@@ -180,7 +181,7 @@ def update_compte_general(
     compte_id: int,
     data: schemas.CompteGeneralUpdate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.PCG_WRITE)),
 ):
     compte = db.query(models.CompteGeneral).filter(models.CompteGeneral.id == compte_id).first()
     if not compte:
@@ -211,7 +212,7 @@ def list_taux_tva(
 def create_taux_tva(
     data: schemas.TauxTVACreate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.PCG_WRITE)),
 ):
     tva = models.TauxTVA(**data.model_dump())
     db.add(tva)

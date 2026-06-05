@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from auth import get_current_user
 from database import get_db
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Analytique Avancée"])
 
@@ -72,7 +73,7 @@ def update_section(
 def delete_section(
     section_id: int,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.ANALYTIQUE_WRITE)),
 ):
     section = db.query(models.SectionAnalytique).filter(models.SectionAnalytique.id == section_id).first()
     if not section:
@@ -206,7 +207,7 @@ def get_repartition(
 def delete_repartition(
     repartition_id: int,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.ANALYTIQUE_WRITE)),
 ):
     repartition = db.query(models.RepartitionAnalytique).filter(models.RepartitionAnalytique.id == repartition_id).first()
     if not repartition:

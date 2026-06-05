@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     Boolean, Column, DateTime, Enum as SQLEnum,
-    Float, ForeignKey, Integer, String, Text, Numeric
+    Float, ForeignKey, Integer, String, Text, Numeric, UniqueConstraint
 )
 from sqlalchemy.orm import relationship
 
@@ -85,11 +85,13 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     role = Column(SQLEnum(RoleEnum), default=RoleEnum.COMPTABLE, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
+    is_email_verified = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
     ecritures = relationship("EcritureAnalytique", back_populates="user")
     audit_logs = relationship("AuditLog", back_populates="user")
     ecritures_gl = relationship("EcritureGrandLivre", back_populates="user")
+    permission_overrides = relationship("UserPermission", back_populates="user", cascade="all, delete-orphan")
 
 
 class AuditLog(Base):
@@ -129,6 +131,34 @@ class PasswordResetToken(Base):
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
     user = relationship("User")
+
+
+class EmailVerificationToken(Base):
+    __tablename__ = "email_verification_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    token = Column(String(255), unique=True, index=True, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    is_used = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    user = relationship("User")
+
+
+class UserPermission(Base):
+    """Surcharge individuelle de permission (grant ou revoke) par rapport aux defaults du rôle."""
+    __tablename__ = "user_permissions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    permission = Column(String(100), nullable=False)
+    granted = Column(Boolean, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    user = relationship("User", back_populates="permission_overrides")
+
+    __table_args__ = (UniqueConstraint("user_id", "permission", name="uq_user_permission"),)
 
 
 # ── Comptabilité Analytique ───────────────────────────────────────────────────
@@ -291,6 +321,7 @@ class LigneEcriture(Base):
 
     ecriture = relationship("EcritureGrandLivre", back_populates="lignes")
     compte = relationship("CompteGeneral", back_populates="lignes_ecriture")
+    rapprochement_bancaire = relationship("RapprochementBancaire", back_populates="ligne_ecriture", uselist=False)
 
 
 # ── Tiers (clients & fournisseurs) ────────────────────────────────────────────
@@ -308,11 +339,13 @@ class Tiers(Base):
     siret = Column(String(14), nullable=True)
     compte_client_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
     compte_fournisseur_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
+    compte_auxiliaire_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
     compte_client = relationship("CompteGeneral", foreign_keys=[compte_client_id], back_populates="tiers_client")
     compte_fournisseur = relationship("CompteGeneral", foreign_keys=[compte_fournisseur_id], back_populates="tiers_fournisseur")
+    compte_auxiliaire = relationship("CompteGeneral", foreign_keys=[compte_auxiliaire_id])
     factures = relationship("Facture", back_populates="tiers")
 
 
@@ -333,12 +366,14 @@ class Facture(Base):
     total_ht = Column(Numeric(15, 2), default=0, nullable=False)
     total_tva = Column(Numeric(15, 2), default=0, nullable=False)
     total_ttc = Column(Numeric(15, 2), default=0, nullable=False)
+    ecriture_gl_id = Column(Integer, ForeignKey("ecritures_grand_livre.id"), nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
     tiers = relationship("Tiers", back_populates="factures")
     lignes = relationship("LigneFacture", back_populates="facture", cascade="all, delete-orphan")
     paiements = relationship("Paiement", back_populates="facture")
+    ecriture_gl = relationship("EcritureGrandLivre", foreign_keys=[ecriture_gl_id])
 
 
 class LigneFacture(Base):
@@ -400,6 +435,7 @@ class Budget(Base):
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
     lignes = relationship("LigneBudget", back_populates="budget", cascade="all, delete-orphan")
+    revisions = relationship("RevisionBudget", back_populates="budget", cascade="all, delete-orphan")
 
 
 class LigneBudget(Base):
@@ -413,6 +449,56 @@ class LigneBudget(Base):
     notes = Column(Text, nullable=True)
 
     budget = relationship("Budget", back_populates="lignes")
+    compte = relationship("CompteGeneral")
+    axe = relationship("AxeAnalytique")
+
+
+class StatutRevisionBudget(str, enum.Enum):
+    BROUILLON = "BROUILLON"
+    VALIDEE = "VALIDEE"
+    ANNULEE = "ANNULEE"
+
+
+class ActionLigneRevision(str, enum.Enum):
+    MODIFICATION = "MODIFICATION"
+    AJOUT = "AJOUT"
+    SUPPRESSION = "SUPPRESSION"
+
+
+class RevisionBudget(Base):
+    __tablename__ = "revisions_budget"
+
+    id = Column(Integer, primary_key=True, index=True)
+    budget_id = Column(Integer, ForeignKey("budgets.id"), nullable=False)
+    numero = Column(String(50), nullable=False)
+    libelle = Column(String(200), nullable=False)
+    commentaire = Column(Text, nullable=True)
+    statut = Column(String(20), default=StatutRevisionBudget.BROUILLON.value, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    validated_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    budget = relationship("Budget", back_populates="revisions")
+    user = relationship("User")
+    lignes = relationship("LigneRevisionBudget", back_populates="revision", cascade="all, delete-orphan")
+
+    __table_args__ = (UniqueConstraint("budget_id", "numero", name="uq_revision_budget_numero"),)
+
+
+class LigneRevisionBudget(Base):
+    __tablename__ = "lignes_revision_budget"
+
+    id = Column(Integer, primary_key=True, index=True)
+    revision_id = Column(Integer, ForeignKey("revisions_budget.id"), nullable=False)
+    ligne_budget_id = Column(Integer, ForeignKey("lignes_budget.id"), nullable=True)
+    compte_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=False)
+    axe_id = Column(Integer, ForeignKey("axes_analytiques.id"), nullable=True)
+    montant_avant = Column(Numeric(15, 2), nullable=False)
+    montant_apres = Column(Numeric(15, 2), nullable=False)
+    action = Column(String(20), nullable=False)
+
+    revision = relationship("RevisionBudget", back_populates="lignes")
+    ligne_budget = relationship("LigneBudget")
     compte = relationship("CompteGeneral")
     axe = relationship("AxeAnalytique")
 
@@ -435,6 +521,11 @@ class CompteBancaire(Base):
     transactions = relationship("TransactionBancaire", back_populates="compte_bancaire")
 
 
+class ModeRapprochement(str, enum.Enum):
+    AUTO = "AUTO"
+    MANUEL = "MANUEL"
+
+
 class TransactionBancaire(Base):
     __tablename__ = "transactions_bancaires"
 
@@ -452,6 +543,28 @@ class TransactionBancaire(Base):
 
     compte_bancaire = relationship("CompteBancaire", back_populates="transactions")
     ecriture_gl = relationship("EcritureGrandLivre")
+    rapprochement = relationship("RapprochementBancaire", back_populates="transaction", uselist=False)
+
+
+class RapprochementBancaire(Base):
+    """Pivot transaction bancaire ↔ ligne GL compte 512 (Option A TICKET-006)."""
+    __tablename__ = "rapprochements_bancaires"
+    __table_args__ = (
+        UniqueConstraint("transaction_id", name="uq_rapprochement_transaction"),
+        UniqueConstraint("ligne_ecriture_id", name="uq_rapprochement_ligne"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    transaction_id = Column(Integer, ForeignKey("transactions_bancaires.id"), nullable=False)
+    ligne_ecriture_id = Column(Integer, ForeignKey("lignes_ecriture.id"), nullable=False)
+    score = Column(Float, nullable=True)
+    mode = Column(SQLEnum(ModeRapprochement), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    transaction = relationship("TransactionBancaire", back_populates="rapprochement")
+    ligne_ecriture = relationship("LigneEcriture", back_populates="rapprochement_bancaire")
+    user = relationship("User")
 
 
 # ── Période Comptable ─────────────────────────────────────────────────────────
