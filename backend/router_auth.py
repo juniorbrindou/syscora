@@ -8,7 +8,8 @@ import schemas
 from audit_service import get_client_ip, log_audit
 from auth import (
     create_access_token, create_refresh_token, get_current_user, hash_password, verify_password,
-    http_bearer, blacklist_token, rate_limit_login, rate_limit_resend_verification
+    http_bearer, blacklist_token, rate_limit_login, rate_limit_resend_verification,
+    rate_limit_forgot_password, rate_limit_token_auth,
 )
 from database import get_db
 from permissions import Permission, PermissionChecker
@@ -224,7 +225,7 @@ def logout(
     return schemas.ApiResponse[None](message="Déconnexion réussie")
 
 
-@router.post("/forgot-password", response_model=schemas.ApiResponse[None])
+@router.post("/forgot-password", response_model=schemas.ApiResponse[None], dependencies=[Depends(rate_limit_forgot_password)])
 def forgot_password(
     request: schemas.ForgotPasswordRequest,
     background_tasks: BackgroundTasks,
@@ -262,7 +263,7 @@ def forgot_password(
     )
 
 
-@router.post("/reset-password", response_model=schemas.ApiResponse[None])
+@router.post("/reset-password", response_model=schemas.ApiResponse[None], dependencies=[Depends(rate_limit_token_auth)])
 def reset_password(
     request: schemas.ResetPasswordRequest,
     db: Session = Depends(get_db),
@@ -304,7 +305,7 @@ def reset_password(
     )
 
 
-@router.post("/verify-email", response_model=schemas.ApiResponse[None])
+@router.post("/verify-email", response_model=schemas.ApiResponse[None], dependencies=[Depends(rate_limit_token_auth)])
 def verify_email(
     request: schemas.VerifyEmailRequest,
     db: Session = Depends(get_db),

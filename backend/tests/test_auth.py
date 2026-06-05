@@ -123,6 +123,31 @@ class TestResendVerification:
         assert "Retry-After" in resp.headers
 
 
+class TestForgotPasswordRateLimit:
+    def test_forgot_password_rate_limited(self, client):
+        for _ in range(3):
+            client.post("/api/auth/forgot-password", json={"email": "quelconque@test.com"})
+        resp = client.post("/api/auth/forgot-password", json={"email": "quelconque@test.com"})
+        assert resp.status_code == 429
+        assert "Retry-After" in resp.headers
+
+
+class TestTokenAuthRateLimit:
+    def test_reset_password_rate_limited(self, client):
+        for _ in range(5):
+            client.post("/api/auth/reset-password", json={"token": "fake", "new_password": "X@12345"})
+        resp = client.post("/api/auth/reset-password", json={"token": "fake", "new_password": "X@12345"})
+        assert resp.status_code == 429
+        assert "Retry-After" in resp.headers
+
+    def test_verify_email_rate_limited(self, client):
+        for _ in range(5):
+            client.post("/api/auth/verify-email", json={"token": "fake"})
+        resp = client.post("/api/auth/verify-email", json={"token": "fake"})
+        assert resp.status_code == 429
+        assert "Retry-After" in resp.headers
+
+
 class TestMe:
     def test_get_me(self, client, auth_headers, admin_user):
         resp = client.get("/api/auth/me", headers=auth_headers)

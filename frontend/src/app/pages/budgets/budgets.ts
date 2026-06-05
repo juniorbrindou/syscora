@@ -20,7 +20,10 @@ import { Budget, BudgetVsReel } from '../../models';
             <div class="budget-item" [class.budget-item--selected]="selectedBudget()?.id === b.id" (click)="selectBudget(b)">
               <div class="budget-item__main">
                 <span class="budget-item__name">{{ b.libelle }}</span>
-                <span class="budget-item__meta">{{ b.exercice }} — {{ b.type }}</span>
+                <div class="budget-item__meta">
+                  <span class="budget-item__exercice">{{ b.exercice }}</span>
+                  <span class="badge" [ngClass]="typeBadgeClass(b.type)">{{ typeLabel(b.type) }}</span>
+                </div>
               </div>
               <span class="badge" [class.badge--locked]="b.is_locked" [class.badge--active]="!b.is_locked">
                 {{ b.is_locked ? 'Verrouillé' : 'Actif' }}
@@ -37,7 +40,14 @@ import { Budget, BudgetVsReel } from '../../models';
         @if (selectedBudget()) {
           <div class="card">
             <div class="comparaison-header">
-              <h2>{{ selectedBudget()!.libelle }} — Comparaison Budget/Réalisé</h2>
+              <div class="comparaison-title">
+                <h2>{{ selectedBudget()!.libelle }}</h2>
+                <div class="comparaison-meta">
+                  <span class="budget-item__exercice">{{ selectedBudget()!.exercice }}</span>
+                  <span class="badge" [ngClass]="typeBadgeClass(selectedBudget()!.type)">{{ typeLabel(selectedBudget()!.type) }}</span>
+                  <span class="comparaison-subtitle">Comparaison Budget/Réalisé</span>
+                </div>
+              </div>
               <button class="btn btn-primary btn-sm" (click)="loadComparaison()">↻ Actualiser</button>
             </div>
 
@@ -105,10 +115,17 @@ import { Budget, BudgetVsReel } from '../../models';
     .budget-item--selected { border-color: #3b82f6; background: #eff6ff; }
     .budget-item__main { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
     .budget-item__name { font-weight: 600; font-size: 0.875rem; }
-    .budget-item__meta { font-size: 0.75rem; color: #6b7280; }
+    .budget-item__meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .budget-item__exercice { font-size: 0.75rem; color: #6b7280; font-weight: 500; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 500; }
     .badge--active { background: #d1fae5; color: #065f46; }
     .badge--locked { background: #fef3c7; color: #92400e; }
+    .badge--annuel { background: #dbeafe; color: #1e40af; }
+    .badge--trimestriel { background: #ede9fe; color: #5b21b6; }
+    .badge--mensuel { background: #fce7f3; color: #9d174d; }
+    .comparaison-title h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+    .comparaison-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.35rem; }
+    .comparaison-subtitle { font-size: 0.8rem; color: #6b7280; }
     .comparaison-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
     .comparaison-header h2 { font-size: 1rem; font-weight: 700; margin: 0; }
     .totaux { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
@@ -177,5 +194,21 @@ export class BudgetsPage implements OnInit {
       next: c => { this.comparaison.set(c); this.loading.set(false); },
       error: () => { this.loading.set(false); },
     });
+  }
+
+  typeBadgeClass(type: string): string {
+    return {
+      ANNUEL: 'badge--annuel',
+      TRIMESTRIEL: 'badge--trimestriel',
+      MENSUEL: 'badge--mensuel',
+    }[type] ?? 'badge--annuel';
+  }
+
+  typeLabel(type: string): string {
+    return {
+      ANNUEL: 'Annuel',
+      TRIMESTRIEL: 'Trimestriel',
+      MENSUEL: 'Mensuel',
+    }[type] ?? type;
   }
 }
