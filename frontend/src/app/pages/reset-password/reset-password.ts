@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
+import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
   selector: 'app-reset-password',
@@ -54,8 +55,8 @@ export class ResetPasswordPage implements OnInit {
           this.router.navigate(['/login']);
         }, 3000);
       },
-      error: (err: any) => {
-        this.error.set(err.error?.detail ?? 'Jeton invalide, expiré, ou erreur serveur.');
+      error: (err: unknown) => {
+        this.error.set(getApiErrorMessage(err, 'Jeton invalide, expiré, ou erreur serveur.'));
         this.loading.set(false);
       },
     });

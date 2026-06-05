@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
+import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
   selector: 'app-verify-email',
@@ -30,9 +31,9 @@ export class VerifyEmailPage implements OnInit {
         this.state.set('success');
         setTimeout(() => this.router.navigate(['/login']), 3000);
       },
-      error: (err: any) => {
+      error: (err: unknown) => {
         this.state.set('error');
-        this.errorMsg.set(err.error?.message ?? 'Lien invalide, expiré ou déjà utilisé.');
+        this.errorMsg.set(getApiErrorMessage(err, 'Lien invalide, expiré ou déjà utilisé.'));
       },
     });
   }

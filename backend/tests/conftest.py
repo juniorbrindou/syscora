@@ -4,7 +4,7 @@ Fixtures partagées pour tous les tests Syscora.
 Stratégie :
 - Base SQLite en mémoire (pas de PostgreSQL requis en CI)
 - Chaque test obtient une session isolée via transaction rollback
-- Client HTTP TestClient FastAPI sans démarrer de serveur réel
+- Client HTTP TestClient sans seed PostgreSQL (lifespan neutralisé)
 """
 import pytest
 from fastapi.testclient import TestClient
@@ -52,7 +52,10 @@ def reset_rate_limiter():
 
 
 @pytest.fixture()
-def client(db):
+def client(db, monkeypatch):
+    """Client HTTP sans appel à _seed_db (évite PostgreSQL au lifespan)."""
+    monkeypatch.setattr("main._seed_db", lambda: None)
+
     def override_get_db():
         try:
             yield db
@@ -66,6 +69,12 @@ def client(db):
 
 
 @pytest.fixture()
+def api_client(client):
+    """Alias de client pour les tests API hérités des tickets Phase 2."""
+    return client
+
+
+@pytest.fixture()
 def admin_user(db):
     user = models.User(
         email="test_admin@syscora.com",
@@ -73,6 +82,7 @@ def admin_user(db):
         hashed_password=hash_password("Admin@2024"),
         role=models.RoleEnum.ADMIN,
         is_active=True,
+        is_email_verified=True,
     )
     db.add(user)
     db.commit()
@@ -88,6 +98,23 @@ def comptable_user(db):
         hashed_password=hash_password("Test@1234"),
         role=models.RoleEnum.COMPTABLE,
         is_active=True,
+        is_email_verified=True,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+@pytest.fixture()
+def unverified_user(db):
+    user = models.User(
+        email="unverified@syscora.com",
+        full_name="Non vérifié",
+        hashed_password=hash_password("Test@1234"),
+        role=models.RoleEnum.COMPTABLE,
+        is_active=True,
+        is_email_verified=False,
     )
     db.add(user)
     db.commit()
