@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session, joinedload
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
-from auth import get_current_user
 from database import get_db
 from import_bancaire import ImportParseError, import_transactions, parse_csv, parse_mt940, parse_ofx
 from matching_service import (
@@ -159,7 +158,7 @@ class RapprochementAutoResponse(BaseModel):
 @router.get("/comptes-bancaires", response_model=schemas.ApiResponse[list[CompteBancaireResponse]])
 def list_comptes_bancaires(
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
 ):
     comptes = db.query(models.CompteBancaire).filter(models.CompteBancaire.is_active == True).all()
     return schemas.ApiResponse(data=[CompteBancaireResponse.model_validate(c) for c in comptes])
@@ -196,7 +195,7 @@ def list_transactions(
     limit: int = Query(50, ge=1, le=200),
     is_reconciled: bool = Query(None),
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
 ):
     if not db.query(models.CompteBancaire).filter(models.CompteBancaire.id == compte_id).first():
         raise HTTPException(status_code=404, detail="Compte bancaire introuvable")
@@ -272,7 +271,7 @@ def rapprochement_suggestions(
     compte_id: int,
     data: RapprochementSuggestionsRequest,
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
 ):
     """Propose des rapprochements entre transactions et lignes GL compte 512."""
     compte = _get_compte_bancaire(db, compte_id)
