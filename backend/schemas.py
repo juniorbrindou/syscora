@@ -8,7 +8,7 @@ from gl_validation import assert_ecriture_equilibree
 
 from models import (
     ActionAudit, PlanComptable, RoleEnum, SensEcriture, TypeAxe, TypeCompte,
-    TypeCompteGeneral, TypeJournal, TypeTiers,
+    TypeCompteGeneral, TypeJournal, TypeTiers, PlanCompteRole, SystemAccountRole,
 )
 
 T = TypeVar("T")
@@ -349,6 +349,10 @@ class GlobalSettingResponse(BaseModel):
 class PlanComptableResponse(BaseModel):
     plan: PlanComptable
     libelle: str
+    version: Optional[str] = None
+    locale: Optional[str] = None
+    numero_pattern: Optional[str] = None
+    seed_version: Optional[int] = None
 
 
 class PlanComptableUpdate(BaseModel):
@@ -370,12 +374,22 @@ class CompteGeneralCreate(BaseModel):
     type: TypeCompteGeneral
     classe_id: int
     chart_of_accounts: Optional[PlanComptable] = None  # None → hérite du plan actif
+    parent_id: Optional[int] = None
+    niveau: Optional[int] = 3
+    is_collectif: bool = False
+    allow_manual_entry: bool = True
+    system_role: Optional[SystemAccountRole] = None
 
 
 class CompteGeneralUpdate(BaseModel):
     libelle: Optional[str] = None
     type: Optional[TypeCompteGeneral] = None
     is_active: Optional[bool] = None
+    parent_id: Optional[int] = None
+    niveau: Optional[int] = None
+    is_collectif: Optional[bool] = None
+    allow_manual_entry: Optional[bool] = None
+    system_role: Optional[SystemAccountRole] = None
 
 
 class CompteGeneralResponse(BaseModel):
@@ -387,6 +401,11 @@ class CompteGeneralResponse(BaseModel):
     is_active: bool
     created_at: datetime
     chart_of_accounts: PlanComptable
+    parent_id: Optional[int] = None
+    niveau: int
+    is_collectif: bool
+    allow_manual_entry: bool
+    system_role: Optional[SystemAccountRole] = None
     classe: Optional[ClasseComptableResponse] = None
 
     model_config = {"from_attributes": True}
@@ -411,6 +430,20 @@ class TauxTVAResponse(BaseModel):
     is_active: bool
 
     model_config = {"from_attributes": True}
+
+
+class PlanCompteConfigItemResponse(BaseModel):
+    id: int
+    role: PlanCompteRole
+    chart_code: PlanComptable
+    compte_general_id: int
+    numero: str
+    libelle: str
+
+
+class PlanCompteConfigResponse(BaseModel):
+    plan: PlanComptable
+    items: List[PlanCompteConfigItemResponse]
 
 
 # ── Grand Livre (double-entry) ────────────────────────────────────────────────

@@ -18,6 +18,7 @@ from matching_service import (
     run_auto_rapprochement,
     score_match,
 )
+from plan_compte_service import get_active_plan, get_compte
 from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Trésorerie"])
@@ -91,7 +92,7 @@ class CompteBancaireCreate(BaseModel):
     libelle: str
     iban: Optional[str] = None
     bic: Optional[str] = None
-    compte_gl_id: int  # Lié à un compte 512xxx du grand livre
+    compte_gl_id: int  # Lié au compte banque du plan actif
 
 
 class CompteBancaireResponse(BaseModel):
@@ -183,8 +184,15 @@ def create_compte_bancaire(
     compte_gl = db.query(models.CompteGeneral).filter(models.CompteGeneral.id == data.compte_gl_id).first()
     if not compte_gl:
         raise HTTPException(status_code=404, detail="Compte général introuvable")
-    if not compte_gl.numero.startswith("5"):
-        raise HTTPException(status_code=400, detail="Le compte GL doit être un compte de classe 5 (financier)")
+    active_plan = get_active_plan(db)
+    compte_banque_cfg = get_compte(
+        db,
+        models.PlanCompteRole.BANQUE,
+        plan=active_plan,
+        required=False,
+    )
+    if compte_banque_cfg and compte_gl.chart_of_accounts != compte_banque_cfg.chart_of_accounts:
+        raise HTTPException(status_code=400, detail="Le compte GL doit appartenir au plan actif")
 
     cb = models.CompteBancaire(**data.model_dump())
     db.add(cb)
@@ -280,7 +288,7 @@ def rapprochement_suggestions(
     db: Session = Depends(get_db),
     _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
 ):
-    """Propose des rapprochements entre transactions et lignes GL compte 512."""
+    """Propose des rapprochements entre transactions et lignes GL banque."""
     compte = _get_compte_bancaire(db, compte_id)
     suggestions, unmatched_tx, unmatched_lg = compute_suggestions(
         db,
@@ -366,7 +374,7 @@ def reconcilier_transaction(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
 ):
-    """Rapproche manuellement une transaction bancaire avec une ligne GL compte 512."""
+    """Rapproche manuellement une transaction bancaire avec une ligne GL banque."""
     tx = db.query(models.TransactionBancaire).filter(models.TransactionBancaire.id == tx_id).first()
     if not tx:
         raise HTTPException(status_code=404, detail="Transaction introuvable")
@@ -390,7 +398,7 @@ def reconcilier_transaction(
     if ligne.compte_id != compte.compte_gl_id:
         raise HTTPException(
             status_code=400,
-            detail="La ligne GL ne correspond pas au compte 512 du compte bancaire",
+            detail="La ligne GL ne correspond pas au compte banque du compte bancaire",
         )
 
     if db.query(models.RapprochementBancaire).filter(
