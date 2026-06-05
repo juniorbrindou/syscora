@@ -16,6 +16,7 @@ Tickets **terminés** (traités et commités). Ne pas modifier sauf correction d
 | 012 | [Email SMTP](./TICKET-012-email-service-smtp.md) | Cursor Agent | 2026-06-05 |
 | 013 | [Auth frontend E2E](./TICKET-013-auth-frontend-e2e.md) | Cursor Agent | 2026-06-05 |
 | 025 | [Pytest stable](./TICKET-025-pytest-conftest-stable.md) | Cursor Agent | 2026-06-05 |
+| 014 | [UI PDF factures](./TICKET-014-ui-pdf-factures.md) | Cursor Agent | 2026-06-05 |
 | 001 | [Export PDF](./TICKET-001-export-pdf-factures.md) | Cursor Agent | 2026-06-05 |
 | 002 | [Audit log](./TICKET-002-audit-log-transversal.md) | Cursor Agent | 2026-06-05 |
 | 003 | [Blocage période](./TICKET-003-blocage-periode-cloturee.md) | Cursor Agent | 2026-06-05 |
