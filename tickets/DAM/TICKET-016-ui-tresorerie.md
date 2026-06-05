@@ -4,14 +4,14 @@
 |---|---|
 | **Phase** | 3 — Frontend |
 | **Priorité** | P1 — Critique |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Trésorerie |
 | **Effort estimé** | L (5–8 j) |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
-| **Dépendances** | TICKET-013 ; backend [DAM/005](./DAM/TICKET-005-import-ofx-mt940.md) |
+| **Assigné à** | Cursor Agent |
+| **Assigné le** | 2026-06-05 |
+| **Traité par** | Cursor Agent |
+| **Traité le** | 2026-06-05 |
+| **Dépendances** | TICKET-013 ; backend [DAM/005](./TICKET-005-import-ofx-mt940.md) |
 
 ## Objectif
 
@@ -26,10 +26,10 @@ Pages trésorerie absentes aujourd’hui : comptes bancaires, liste transactions
 
 ## Critères d'acceptation
 
-- [ ] Routes Angular + lazy load
-- [ ] Méthodes API dans `api.service.ts` pour tous endpoints trésorerie
-- [ ] Import affiche résumé post-upload
-- [ ] Permission `tresorerie.read` / `tresorerie.write` respectées
+- [x] Routes Angular + lazy load
+- [x] Méthodes API dans `api.service.ts` pour tous endpoints trésorerie
+- [x] Import affiche résumé post-upload
+- [x] Permission `tresorerie.read` / `tresorerie.write` respectées
 
 ## Fichiers impactés
 

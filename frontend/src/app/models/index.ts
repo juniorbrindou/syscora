@@ -137,3 +137,69 @@ export interface LigneFactureCreate { designation: string; quantite: number; pri
 export interface FactureCreateRequest { tiers_id: number; type: string; date_facture: string; date_echeance?: string; lignes: LigneFactureCreate[]; }
 export interface LigneBudgetCreate { compte_id: number; axe_id?: number; montant_prevu: number; notes?: string; }
 export interface BudgetCreateRequest { libelle: string; exercice: number; type: string; lignes: LigneBudgetCreate[]; }
+
+// ── Trésorerie ────────────────────────────────────────────────────────────────
+
+export interface CompteBancaire {
+  id: number;
+  code: string;
+  libelle: string;
+  iban?: string;
+  bic?: string;
+  compte_gl_id: number;
+  is_active: boolean;
+  compte_gl?: CompteGeneral;
+}
+
+export interface TransactionBancaire {
+  id: number;
+  compte_bancaire_id: number;
+  date_operation: string;
+  date_valeur?: string;
+  libelle: string;
+  montant: number;
+  sens: 'DEBIT' | 'CREDIT';
+  reference_banque?: string;
+  is_reconciled: boolean;
+  ecriture_gl_id?: number;
+}
+
+export interface ImportBancaireResult {
+  imported: number;
+  skipped: number;
+  errors: string[];
+}
+
+export interface CompteBancaireCreateRequest {
+  code: string;
+  libelle: string;
+  iban?: string;
+  bic?: string;
+  compte_gl_id: number;
+}
+
+export interface RapprochementSuggestion {
+  transaction_id: number;
+  ligne_ecriture_id: number;
+  score: number;
+  criteres: string[];
+}
+
+export interface RapprochementSuggestionsResponse {
+  suggestions: RapprochementSuggestion[];
+  unmatched_transactions: number;
+  unmatched_lignes: number;
+}
+
+export interface RapprochementAutoDetail {
+  transaction_id: number;
+  ligne_ecriture_id: number;
+  score: number;
+  status: string;
+}
+
+export interface RapprochementAutoResponse {
+  matched: number;
+  skipped: number;
+  details: RapprochementAutoDetail[];
+}

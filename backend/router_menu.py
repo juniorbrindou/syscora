@@ -21,6 +21,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "factures":            Permission.FACTURES_READ,
     "budget":              Permission.BUDGETS_READ,
     "budgets":             Permission.BUDGETS_READ,
+    "tresorerie":          Permission.TRESORERIE_READ,
     "rapports":            Permission.RAPPORTS_READ,
     "rapports-comptables": Permission.RAPPORTS_READ,
     "settings":            Permission.COMPTES_READ,
@@ -38,6 +39,7 @@ _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "tiers":       Permission.TIERS_WRITE,
     "factures":    Permission.FACTURES_WRITE,
     "budgets":     Permission.BUDGETS_WRITE,
+    "tresorerie":  Permission.TRESORERIE_WRITE,
     "pcg":         Permission.PCG_WRITE,
     "comptes":     Permission.COMPTES_WRITE,
     "axes":        Permission.AXES_WRITE,
@@ -91,8 +93,15 @@ MASTER_MENUS = [
         ],
     },
     {
-        "label": "Rapports",
+        "label": "Trésorerie",
         "order": 5,
+        "uri": "/tresorerie",
+        "icon": "landmark",
+        "ref": "tresorerie",
+    },
+    {
+        "label": "Rapports",
+        "order": 6,
         "icon": "chart-pie",
         "ref": "rapports",
         "sub_menu": [
@@ -101,7 +110,7 @@ MASTER_MENUS = [
     },
     {
         "label": "Paramétrage",
-        "order": 6,
+        "order": 7,
         "icon": "settings",
         "ref": "settings",
         "sub_menu": [
