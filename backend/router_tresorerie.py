@@ -28,6 +28,8 @@ _IMPORT_EXTENSIONS = {
     "mt940": (".940", ".sta", ".txt"),
 }
 
+_MAX_IMPORT_FILE_SIZE = 10 * 1024 * 1024  # 10 Mo
+
 
 async def _run_bank_import(
     compte_id: int,
@@ -48,7 +50,12 @@ async def _run_bank_import(
             detail=f"Le fichier doit être au format {', '.join(allowed)}",
         )
 
-    content = await file.read()
+    content = await file.read(_MAX_IMPORT_FILE_SIZE + 1)
+    if len(content) > _MAX_IMPORT_FILE_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Le fichier dépasse la taille maximale autorisée (10 Mo)",
+        )
     try:
         if fmt == "csv":
             rows = parse_csv(content, compte_id)
