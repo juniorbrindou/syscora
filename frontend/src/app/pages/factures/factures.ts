@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { Facture, Tiers, TauxTVA } from '../../models';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
+import { getApiErrorMessage } from '../../utils/api-error';
 
 interface LigneForm {
   designation: string;
@@ -47,6 +48,10 @@ interface LigneForm {
       </select>
     </div>
 
+    @if (pageMessage()) {
+      <div class="alert-error page-alert" role="alert">{{ pageMessage() }}</div>
+    }
+
     <!-- ── Tableau ─────────────────────────────────────────────── -->
     <div class="card">
       @if (factures().length === 0) {
@@ -78,6 +83,11 @@ interface LigneForm {
                 <td class="actions">
                   @if (f.statut === 'BROUILLON') {
                     <button class="btn btn-success btn-sm" (click)="emettre(f)">Émettre</button>
+                  }
+                  @if (canDownloadPdf(f)) {
+                    <button class="btn btn-secondary btn-sm" (click)="downloadPdf(f)" [disabled]="pdfLoadingId() === f.id">
+                      @if (pdfLoadingId() === f.id) { … } @else { PDF }
+                    </button>
                   }
                 </td>
               </tr>
@@ -261,7 +271,7 @@ interface LigneForm {
 
     /* ── Pagination / Actions ─────────────────────────────────────── */
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
-    .actions { white-space: nowrap; }
+    .actions { white-space: nowrap; display: flex; gap: 0.35rem; flex-wrap: wrap; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: opacity .15s; display: inline-flex; align-items: center; gap: .4rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: #6366f1; color: white; }
@@ -326,6 +336,7 @@ interface LigneForm {
 
     .alert-error { margin-top: 1rem; padding: 0.75rem 1rem; background: #fee2e2;
                    border-left: 4px solid #ef4444; border-radius: 4px; font-size: 0.875rem; color: #991b1b; }
+    .page-alert { margin-bottom: 1rem; margin-top: 0; }
 
     @media (max-width: 760px) {
       .page-header {
@@ -408,6 +419,8 @@ export class FacturesPage implements OnInit {
   skip     = signal(0);
   typeFilter   = signal('');
   statutFilter = signal('');
+  pageMessage = signal('');
+  pdfLoadingId = signal<number | null>(null);
   readonly limit = 20;
 
   // ── Données référentielles ────────────────────────────────────
@@ -468,6 +481,42 @@ export class FacturesPage implements OnInit {
   // ── Action Émettre ─────────────────────────────────────────────
   emettre(f: Facture): void {
     this.api.emettreFacture(f.id).subscribe(() => this.load());
+  }
+
+  canDownloadPdf(f: Facture): boolean {
+    return f.statut === 'EMISE' || f.statut === 'PAYEE';
+  }
+
+  downloadPdf(f: Facture): void {
+    this.pageMessage.set('');
+    this.pdfLoadingId.set(f.id);
+    this.api.downloadFacturePdf(f.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${f.numero}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+        this.pdfLoadingId.set(null);
+      },
+      error: (err: unknown) => {
+        this.pdfLoadingId.set(null);
+        const blob = (err as { error?: Blob })?.error;
+        if (blob instanceof Blob) {
+          blob.text().then((text) => {
+            try {
+              const body = JSON.parse(text);
+              this.pageMessage.set(body.message ?? 'Impossible de télécharger le PDF.');
+            } catch {
+              this.pageMessage.set('Impossible de télécharger le PDF.');
+            }
+          });
+        } else {
+          this.pageMessage.set(getApiErrorMessage(err, 'Impossible de télécharger le PDF.'));
+        }
+      },
+    });
   }
 
   // ── Formulaire de création ─────────────────────────────────────

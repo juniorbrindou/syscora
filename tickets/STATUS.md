@@ -8,18 +8,17 @@ Dernière mise à jour : 2026-06-05
 ## Prochain ticket
 
 ```
-ID:     TICKET-014
-Fichier: tickets/TICKET-014-ui-pdf-factures.md
+ID:     TICKET-015
+Fichier: tickets/TICKET-015-ui-audit-log.md
 Phase:  3 — Frontend
 ```
 
-## Backlog actif (22 tickets)
+## Backlog actif (21 tickets)
 
 | Ordre | ID | Phase | Titre | Priorité | Statut | Assigné à | Traité par |
 |---|---|---|---|---|---|---|---|
-| 1 | [014](./TICKET-014-ui-pdf-factures.md) | 3 | UI PDF factures | P1 | ouvert | — | — |
-| 2 | [015](./TICKET-015-ui-audit-log.md) | 3 | UI journal audit | P1 | ouvert | — | — |
-| 3 | [016](./TICKET-016-ui-tresorerie.md) | 3 | UI trésorerie | P1 | ouvert | — | — |
+| 1 | [015](./TICKET-015-ui-audit-log.md) | 3 | UI journal audit | P1 | ouvert | — | — |
+| 2 | [016](./TICKET-016-ui-tresorerie.md) | 3 | UI trésorerie | P1 | ouvert | — | — |
 | 4 | [017](./TICKET-017-ui-rapprochement-bancaire.md) | 3 | UI rapprochement | P2 | ouvert | — | — |
 | 5 | [018](./TICKET-018-ui-periodes-comptables.md) | 3 | UI périodes | P2 | ouvert | — | — |
 | 6 | [019](./TICKET-019-ui-revisions-budget.md) | 3 | UI révisions budget | P2 | ouvert | — | — |
@@ -46,12 +45,13 @@ Phase:  3 — Frontend
 |---|---|---|
 | Phase 1 Core | 011–013 | [DAM/](./DAM/) |
 | Phase 2 backend | 001–010 | [DAM/](./DAM/) (commit `5409aa1`) |
-| Phase 4 (début) | 025 | [DAM/](./DAM/) |
+| Phase 3 (début) | 014 | [DAM/](./DAM/) |
 
 ## Journal
 
 | Date | Action |
 |---|---|
+| 2026-06-05 | TICKET-014 terminé — bouton PDF factures |
 | 2026-06-05 | TICKET-013 + 025 terminés — auth frontend + pytest stable (144 tests) |
 | 2026-06-05 | Épic Phase 5 — tickets 031–036 plans PCG/SYSCOHADA + ARCHITECTURE |
 | 2026-06-05 | TICKET-011 terminé — migration 0006 + doc déploiement |

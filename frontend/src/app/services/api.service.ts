@@ -190,6 +190,10 @@ export class ApiService {
     return this.http.patch<ApiResponse<void>>(`${API}/factures/${id}/annuler`, {}).pipe(map(() => undefined));
   }
 
+  downloadFacturePdf(id: number): Observable<Blob> {
+    return this.http.get(`${API}/factures/${id}/pdf`, { responseType: 'blob' });
+  }
+
   // ── Budget ────────────────────────────────────────────────────────────────
 
   getBudgets(exercice?: number): Observable<PaginatedResponse<Budget>> {
