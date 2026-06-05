@@ -4,13 +4,13 @@
 |---|---|
 | **Phase** | 3 — Frontend |
 | **Priorité** | P3 — Amélioration |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Facturation |
 | **Effort estimé** | S (0,5–1 j) |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Cursor Agent |
+| **Assigné le** | 2026-06-05 |
+| **Traité par** | Cursor Agent |
+| **Traité le** | 2026-06-05 |
 | **Dépendances** | TICKET-014 (PDF factures) — aucune hard |
 
 ## Contexte
@@ -89,7 +89,7 @@ Segmented control horizontal à 2 options :
 
 - Implémentation dans `factures.ts` (+ styles locaux ou composant réutilisable si pertinent).
 - Test manuel : créer une facture Vente et une facture Achat, vérifier numéro/type en liste.
-- Ticket marqué `terminé` et archivé dans `tickets/DAM/` après validation.
+- Ticket marqué `terminé` et archivé dans `tickets/Epic 1/` après validation.
 
 ## Fichiers impactés
 

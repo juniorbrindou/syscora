@@ -11,7 +11,7 @@
 | **Assigné le** | — |
 | **Traité par** | — |
 | **Traité le** | — |
-| **Dépendances** | TICKET-013 ; backend [DAM/003](./DAM/TICKET-003-blocage-periode-cloturee.md), [DAM/010](./DAM/TICKET-010-reouverture-periode-comptable.md) |
+| **Dépendances** | TICKET-013 ; backend [TICKET-003](./TICKET-003-blocage-periode-cloturee.md), [TICKET-010](./TICKET-010-reouverture-periode-comptable.md) |
 
 ## Objectif
 

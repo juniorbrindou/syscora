@@ -244,11 +244,29 @@ interface LigneForm {
           <!-- Ligne 1 : Type + Tiers -->
           <div class="form-row">
             <div class="form-group">
-              <label>Type *</label>
-              <select class="form-control" [(ngModel)]="form.type">
-                <option value="VENTE">Vente</option>
-                <option value="ACHAT">Achat</option>
-              </select>
+              <label id="facture-type-label">Type *</label>
+              <div class="type-segment" role="group" aria-labelledby="facture-type-label">
+                <button
+                  type="button"
+                  class="type-segment__btn type-segment__btn--vente"
+                  role="radio"
+                  [attr.aria-checked]="form.type === 'VENTE'"
+                  [class.type-segment__btn--active]="form.type === 'VENTE'"
+                  (click)="setFormType('VENTE')"
+                  (keydown)="onTypeSegmentKeydown($event, 'VENTE')">
+                  Vente
+                </button>
+                <button
+                  type="button"
+                  class="type-segment__btn type-segment__btn--achat"
+                  role="radio"
+                  [attr.aria-checked]="form.type === 'ACHAT'"
+                  [class.type-segment__btn--active]="form.type === 'ACHAT'"
+                  (click)="setFormType('ACHAT')"
+                  (keydown)="onTypeSegmentKeydown($event, 'ACHAT')">
+                  Achat
+                </button>
+              </div>
             </div>
             <div class="form-group flex-2">
               <label class="label-with-action">
@@ -396,6 +414,45 @@ interface LigneForm {
     .badge { padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
     .badge--vente { background: #dbeafe; color: #1e40af; }
     .badge--achat { background: #fef3c7; color: #92400e; }
+
+    .type-segment { display: flex; gap: 0.5rem; }
+    .type-segment__btn {
+      flex: 1;
+      min-height: 38px;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      font-family: inherit;
+      transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+    }
+    .type-segment__btn--vente:not(.type-segment__btn--active) {
+      background: transparent;
+      color: #1e40af;
+      border-color: #93c5fd;
+    }
+    .type-segment__btn--vente.type-segment__btn--active {
+      background: #dbeafe;
+      color: #1e40af;
+      box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.18);
+    }
+    .type-segment__btn--achat:not(.type-segment__btn--active) {
+      background: transparent;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .type-segment__btn--achat.type-segment__btn--active {
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: 0 0 0 2px rgba(146, 64, 14, 0.18);
+    }
+    .type-segment__btn:hover:not(.type-segment__btn--active) { filter: brightness(0.97); }
+    .type-segment__btn:focus-visible {
+      outline: 2px solid #6366f1;
+      outline-offset: 2px;
+    }
     .badge--brouillon { background: #f3f4f6; color: #6b7280; }
     .badge--emise { background: #dbeafe; color: #1e40af; }
     .badge--payee { background: #d1fae5; color: #065f46; }
@@ -444,7 +501,7 @@ interface LigneForm {
     .section-title { display: flex; justify-content: space-between; align-items: center;
                      font-size: 0.85rem; font-weight: 700; color: #374151;
                      margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #6366f1; }
-    .lignes-table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .lignes-table-wrapper { overflow: visible; }
     .lignes-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     .lignes-table th { background: #f9fafb; padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
                        text-transform: uppercase; color: #6b7280; border-bottom: 1px solid #e5e7eb; text-align: left; }
@@ -795,6 +852,20 @@ export class FacturesPage implements OnInit {
   }
 
   closeForm(): void { this.showForm.set(false); }
+
+  setFormType(type: 'VENTE' | 'ACHAT'): void {
+    this.form.type = type;
+  }
+
+  onTypeSegmentKeydown(event: KeyboardEvent, current: 'VENTE' | 'ACHAT'): void {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.form.type = current === 'VENTE' ? 'ACHAT' : 'VENTE';
+    } else if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      this.setFormType(current);
+    }
+  }
 
   addLigne(): void {
     this.form.lignes.push({

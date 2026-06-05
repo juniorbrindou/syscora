@@ -71,9 +71,24 @@ MASTER_MENUS = [
         "icon": "book",
         "ref": "comptabilite",
         "sub_menu": [
-            {"label": "Grand Livre",          "uri": "/grand-livre", "icon": "list-ordered", "ref": "grand-livre"},
-            {"label": "Écritures analytiques", "uri": "/ecritures",   "icon": "receipt",       "ref": "ecritures"},
-            {"label": "Tiers",                 "uri": "/tiers",       "icon": "users",          "ref": "tiers"},
+            {
+                "label": "Grand Livre",
+                "uri": "/grand-livre",
+                "icon": "list-ordered",
+                "ref": "grand-livre"
+            },
+            {
+                "label": "Écritures analytiques",
+                "uri": "/ecritures",
+                "icon": "receipt",
+                "ref": "ecritures"
+            },
+            {
+                "label": "Tiers",
+                "uri": "/tiers",
+                "icon": "users",
+                "ref": "tiers"
+            },
         ],
     },
     {
@@ -82,7 +97,12 @@ MASTER_MENUS = [
         "icon": "file-invoice",
         "ref": "facturation",
         "sub_menu": [
-            {"label": "Factures", "uri": "/factures", "icon": "receipt", "ref": "factures"},
+            {
+                "label": "Factures",
+                "uri": "/factures",
+                "icon": "receipt",
+                "ref": "factures"
+            },
         ],
     },
     {
@@ -91,7 +111,12 @@ MASTER_MENUS = [
         "icon": "target",
         "ref": "budget",
         "sub_menu": [
-            {"label": "Suivi budgétaire", "uri": "/budgets", "icon": "chart-bar", "ref": "budgets"},
+            {
+                "label": "Suivi budgétaire",
+                "uri": "/budgets",
+                "icon": "chart-bar",
+                "ref": "budgets"
+            },
         ],
     },
     {
@@ -107,7 +132,12 @@ MASTER_MENUS = [
         "icon": "chart-pie",
         "ref": "rapports",
         "sub_menu": [
-            {"label": "Balance & Résultat", "uri": "/rapports", "icon": "file-chart", "ref": "rapports-comptables"},
+            {
+                "label": "Balance & Résultat",
+                "uri": "/rapports",
+                "icon": "file-chart",
+                "ref": "rapports-comptables"
+            },
         ],
     },
     {
@@ -116,12 +146,42 @@ MASTER_MENUS = [
         "icon": "settings",
         "ref": "settings",
         "sub_menu": [
-            {"label": "Plan Comptable (PCG)", "uri": "/pcg",     "icon": "list",     "ref": "pcg"},
-            {"label": "Périodes comptables",  "uri": "/periodes","icon": "calendar", "ref": "periodes"},
-            {"label": "Comptes analytiques",  "uri": "/comptes", "icon": "list",     "ref": "comptes"},
-            {"label": "Axes analytiques",     "uri": "/axes",    "icon": "category", "ref": "axes"},
-            {"label": "Utilisateurs",         "uri": "/users",        "icon": "users",        "ref": "users"},
-            {"label": "Journal d'audit",      "uri": "/admin/audit",  "icon": "list-ordered", "ref": "audit"},
+            {
+                "label": "Plan Comptable (PCG)",
+                "uri": "/pcg",
+                "icon": "list",
+                "ref": "pcg"
+            },
+            {
+                "label": "Périodes comptables",
+                "uri": "/periodes",
+                "icon": "calendar",
+                "ref": "periodes"
+            },
+            {
+                "label": "Comptes analytiques",
+                "uri": "/comptes",
+                "icon": "list",
+                "ref": "comptes"
+            },
+            {
+                "label": "Axes analytiques",
+                "uri": "/axes",
+                "icon": "category",
+                "ref": "axes"
+            },
+            {
+                "label": "Utilisateurs",
+                "uri": "/users",
+                "icon": "users",
+                "ref": "users"
+            },
+            {
+                "label": "Journal d'audit",
+                "uri": "/admin/audit",
+                "icon": "list-ordered",
+                "ref": "audit"
+            },
         ],
     },
 ]

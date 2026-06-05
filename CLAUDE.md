@@ -121,7 +121,7 @@ On s'en inspire fonctionnellement, mais on adapte à FastAPI + PostgreSQL + Angu
 - Focus : migration auth, email verification, stabilisation E2E frontend auth
 
 ### Phase 2 — Module Comptabilité Backend
-- Terminée (archivée dans `tickets/DAM/`)
+- Terminée (archivée dans `tickets/Epic 1/`)
 - Livrables backend principaux en place : PCG, grand livre, tiers, facturation, analytique, budget, trésorerie, périodes, rapports
 
 ### Phase 3 — Frontend Angular

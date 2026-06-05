@@ -11,7 +11,7 @@
 | **Assigné le** | 2026-06-05 |
 | **Traité par** | Cursor Agent |
 | **Traité le** | 2026-06-05 |
-| **Dépendances** | TICKET-013 ; backend DAM/001 |
+| **Dépendances** | TICKET-013 ; backend TICKET-001 |
 
 ## Critères d'acceptation
 
