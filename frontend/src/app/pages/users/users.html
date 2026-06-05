@@ -174,10 +174,9 @@
     </div>
 
     @if (!editUser()) {
-      <div class="field-group">
-        <label>Mot de passe initial <span class="required">*</span></label>
-        <input type="password" formControlName="password" placeholder="Minimum 6 caracteres" />
-      </div>
+      <p class="modal-notice-banner" style="margin: 0;">
+        Un email d'activation sera envoyé. L'utilisateur définira son mot de passe via le lien sécurisé.
+      </p>
     }
 
     <div class="modal-actions" style="margin-top: 20px;">

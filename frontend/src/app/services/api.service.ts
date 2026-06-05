@@ -8,7 +8,7 @@ import {
   BudgetVsReel,   CompteAnalytique, CompteCreateRequest, CompteGeneral, ClasseComptable,
   EcritureAnalytique, EcritureCreateRequest, EcritureGL, EcritureGLCreate, EvolutionItem,
   Facture, FactureCreateRequest, Journal, KPIs, MenuItem, PaginatedResponse, RepartitionItem, Resultat,
-  TauxTVA, Tiers, TiersCreateRequest, Token, User, AuditLog,
+  TauxTVA, Tiers, TiersCreateRequest, Token, LoginResponse, User, AuditLog,
   CompteBancaire, CompteBancaireCreateRequest, TransactionBancaire, ImportBancaireResult,
   RapprochementSuggestionsResponse, RapprochementAutoResponse,
   PeriodeComptable, PeriodeComptableCreateRequest, RevisionBudget, RevisionBudgetCreateRequest,
@@ -28,8 +28,8 @@ export class ApiService {
 
   // ── Auth ──────────────────────────────────────────────────────────────────
 
-  login(email: string, password: string): Observable<Token> {
-    return this.http.post<ApiResponse<Token>>(`${API}/auth/login`, { email, password }).pipe(
+  login(email: string, password: string): Observable<LoginResponse> {
+    return this.http.post<ApiResponse<LoginResponse>>(`${API}/auth/login`, { email, password }).pipe(
       map(res => res.data)
     );
   }
@@ -46,8 +46,12 @@ export class ApiService {
     );
   }
 
-  verifyEmail(token: string): Observable<void> {
-    return this.http.post<ApiResponse<void>>(`${API}/auth/verify-email`, { token }).pipe(
+  verifyEmail(token: string, newPassword?: string): Observable<void> {
+    const body: { token: string; new_password?: string } = { token };
+    if (newPassword) {
+      body.new_password = newPassword;
+    }
+    return this.http.post<ApiResponse<void>>(`${API}/auth/verify-email`, body).pipe(
       map(() => undefined)
     );
   }

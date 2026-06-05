@@ -45,9 +45,25 @@ npm start
 
 ### Option 3 - Docker Compose
 
+Copiez `.env.example` vers `.env` et définissez des secrets forts (`POSTGRES_PASSWORD`, `SECRET_KEY`, `ADMIN_INITIAL_PASSWORD` en production).
+
 ```bash
 docker-compose up -d --build
 ```
+
+> **Dev local Angular** : `frontend/proxy.conf.json` sert uniquement au `ng serve` local (proxy `/api` → backend). En production, nginx reverse-proxy les appels API.
+
+## Configuration sécurité
+
+| Variable | Description |
+|---|---|
+| `ENV` | `development` ou `production` (désactive OpenAPI, masque erreurs 500) |
+| `CORS_ORIGINS` | Origines autorisées (virgules), jamais `*` avec cookies |
+| `ALLOWED_HOSTS` | Hôtes TrustedHost en production |
+| `ADMIN_INITIAL_PASSWORD` | Mot de passe admin initial **obligatoire** en prod au premier boot |
+| `EXPOSE_ERROR_DETAILS` | `true` pour détails 422/500 en dev uniquement |
+
+Voir `.env.example` pour la liste complète.
 
 ## Qualité et CI
 

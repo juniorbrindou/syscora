@@ -3,6 +3,7 @@ import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 
+from config import TRUST_PROXY_HEADERS
 from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status, Cookie, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -18,7 +19,7 @@ load_dotenv()
 
 ENV = os.getenv("ENV", "development").lower()
 SECRET_KEY = os.getenv("SECRET_KEY")
-_TRUST_PROXY_HEADERS = os.getenv("TRUST_PROXY_HEADERS", "false").lower() == "true"
+_TRUST_PROXY_HEADERS = TRUST_PROXY_HEADERS
 
 if ENV == "production":
     if not SECRET_KEY or SECRET_KEY == "syscora-super-secret-key-change-this-in-production-2024":
@@ -189,6 +190,11 @@ token_auth_rate_limiter = InMemoryRateLimiter(
     window_seconds=60,
     detail="Trop de tentatives. Veuillez réessayer plus tard.",
 )
+refresh_rate_limiter = InMemoryRateLimiter(
+    requests_limit=10,
+    window_seconds=60,
+    detail="Trop de demandes de rafraîchissement. Veuillez réessayer plus tard.",
+)
 
 
 def _get_client_ip(request: Request) -> str:
@@ -214,5 +220,9 @@ def rate_limit_forgot_password(request: Request) -> None:
 
 def rate_limit_token_auth(request: Request) -> None:
     token_auth_rate_limiter.check(_get_client_ip(request))
+
+
+def rate_limit_refresh(request: Request) -> None:
+    refresh_rate_limiter.check(_get_client_ip(request))
 
 

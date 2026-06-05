@@ -8,10 +8,14 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import models
 import schemas
+from admin_seed import ADMIN_EMAIL, ADMIN_FULL_NAME, resolve_admin_initial_password
 from auth import hash_password
+from config import ALLOWED_HOSTS, CORS_ORIGINS, EXPOSE_ERROR_DETAILS, IS_PRODUCTION
+from csrf import CSRFMiddleware
 from database import Base, SessionLocal, engine
 from logging_config import configure_logging
 from router_auth import router as auth_router
@@ -68,10 +72,11 @@ def _seed_db():
     try:
         # Admin user
         if not db.query(models.User).first():
+            admin_password = resolve_admin_initial_password()
             admin = models.User(
-                email="admin@syscora.com",
-                full_name="Administrateur Syscora",
-                hashed_password=hash_password("Admin@2024"),
+                email=ADMIN_EMAIL,
+                full_name=ADMIN_FULL_NAME,
+                hashed_password=hash_password(admin_password),
                 role=models.RoleEnum.ADMIN,
                 is_email_verified=True,
             )
@@ -157,14 +162,22 @@ app = FastAPI(
     description="API de comptabilité analytique Syscora",
     version="2.0.0",
     lifespan=lifespan,
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
 )
+
+if IS_PRODUCTION:
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
+
+app.add_middleware(CSRFMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-CSRF-Token", "X-Requested-With"],
 )
 
 
@@ -227,9 +240,12 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     field = " → ".join(str(loc) for loc in first.get("loc", []))
     msg = first.get("msg", "Données invalides")
     human_msg = f"Champ '{field}' : {msg}" if field else msg
+    error_detail = schemas.ErrorDetail(code="VALIDATION_ERROR")
+    if EXPOSE_ERROR_DETAILS:
+        error_detail.detail = str(errors)
     body = schemas.ErrorResponse(
         message=human_msg,
-        error=schemas.ErrorDetail(code="VALIDATION_ERROR", detail=str(errors)),
+        error=error_detail,
         trace_id=trace,
     )
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=body.model_dump())
@@ -238,9 +254,13 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
     trace = _request_trace_id(request)
+    logger.exception("Unhandled exception", extra={"trace_id": trace})
+    error_detail = schemas.ErrorDetail(code="INTERNAL_SERVER_ERROR")
+    if EXPOSE_ERROR_DETAILS:
+        error_detail.detail = str(exc)
     body = schemas.ErrorResponse(
         message="Une erreur interne est survenue. Veuillez réessayer ou contacter le support.",
-        error=schemas.ErrorDetail(code="INTERNAL_SERVER_ERROR", detail=str(exc)),
+        error=error_detail,
         trace_id=trace,
     )
     return JSONResponse(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, content=body.model_dump())

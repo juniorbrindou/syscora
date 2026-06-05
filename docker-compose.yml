@@ -9,7 +9,13 @@ services:
     ports:
       - "8005:8000"
     environment:
-      - DATABASE_URL=postgresql://syscora_user:syscora_pass@db:5432/syscora
+      - DATABASE_URL=${DATABASE_URL:-postgresql://syscora_user:syscora_pass@db:5432/syscora}
+      - ENV=${ENV:-development}
+      - SECRET_KEY=${SECRET_KEY:-syscora-dev-secret-change-in-production}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200,http://localhost:8085}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1,api,syscora.brindoujunior.com}
+      - ADMIN_INITIAL_PASSWORD=${ADMIN_INITIAL_PASSWORD:-}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:8085}
     depends_on:
       db:
         condition: service_healthy
@@ -30,13 +36,13 @@ services:
     container_name: syscora_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: syscora_user
-      POSTGRES_PASSWORD: syscora_pass
-      POSTGRES_DB: syscora
+      POSTGRES_USER: ${POSTGRES_USER:-syscora_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-syscora_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-syscora}
     volumes:
       - syscora_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U syscora_user -d syscora"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-syscora_user} -d ${POSTGRES_DB:-syscora}"]
       interval: 5s
       timeout: 5s
       retries: 5

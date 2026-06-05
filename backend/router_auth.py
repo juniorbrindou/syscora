@@ -8,9 +8,11 @@ import schemas
 from audit_service import get_client_ip, log_audit
 from auth import (
     create_access_token, create_refresh_token, get_current_user, hash_password, verify_password,
-    http_bearer, blacklist_token, rate_limit_login, rate_limit_resend_verification,
+    http_bearer, blacklist_token, rate_limit_login, rate_limit_refresh,
+    rate_limit_resend_verification,
     rate_limit_forgot_password, rate_limit_token_auth,
 )
+from csrf import clear_csrf_cookie, set_csrf_cookie
 from database import get_db
 from permissions import Permission, PermissionChecker
 
@@ -24,7 +26,7 @@ def _as_utc(dt):
     return dt.astimezone(timezone.utc)
 
 
-@router.post("/login", response_model=schemas.ApiResponse[schemas.Token], dependencies=[Depends(rate_limit_login)])
+@router.post("/login", response_model=schemas.ApiResponse[schemas.LoginResponse], dependencies=[Depends(rate_limit_login)])
 def login(
     request: schemas.LoginRequest,
     response: Response,
@@ -66,6 +68,7 @@ def login(
         samesite="lax",
         secure=True if ENV == "production" else False,
     )
+    set_csrf_cookie(response)
 
     log_audit(
         db,
@@ -78,8 +81,8 @@ def login(
         commit=True,
     )
 
-    token_data = schemas.Token(access_token=token, user=schemas.UserResponse.model_validate(user))
-    return schemas.ApiResponse[schemas.Token](data=token_data)
+    login_data = schemas.LoginResponse(user=schemas.UserResponse.model_validate(user))
+    return schemas.ApiResponse[schemas.LoginResponse](data=login_data)
 
 
 @router.post(
@@ -92,6 +95,8 @@ def register(
     db: Session = Depends(get_db),
     _: models.User = Depends(PermissionChecker(Permission.USERS_WRITE)),
 ):
+    if not user_data.password:
+        raise HTTPException(status_code=400, detail="Mot de passe requis pour l'inscription directe")
     if db.query(models.User).filter(models.User.email == user_data.email).first():
         raise HTTPException(status_code=400, detail="Cet email est déjà utilisé")
     user = models.User(
@@ -116,7 +121,7 @@ def me(current_user: models.User = Depends(get_current_user)):
     )
 
 
-@router.post("/refresh", response_model=schemas.ApiResponse[None])
+@router.post("/refresh", response_model=schemas.ApiResponse[None], dependencies=[Depends(rate_limit_refresh)])
 def refresh(
     response: Response,
     refresh_token: Optional[str] = Cookie(None),
@@ -182,6 +187,7 @@ def refresh(
         samesite="lax",
         secure=True if ENV == "production" else False,
     )
+    set_csrf_cookie(response)
 
     return schemas.ApiResponse[None](message="Jeton rafraîchi avec succès")
 
@@ -210,6 +216,7 @@ def logout(
 
     response.delete_cookie("access_token")
     response.delete_cookie("refresh_token")
+    clear_csrf_cookie(response)
 
     log_audit(
         db,
@@ -328,10 +335,17 @@ def verify_email(
         raise HTTPException(status_code=400, detail="Utilisateur introuvable ou désactivé")
 
     user.is_email_verified = True
+    if request.new_password:
+        user.hashed_password = hash_password(request.new_password)
     token_row.is_used = True
     db.commit()
 
-    return schemas.ApiResponse[None](message="Email vérifié avec succès. Vous pouvez maintenant vous connecter.")
+    message = (
+        "Email vérifié et mot de passe défini. Vous pouvez maintenant vous connecter."
+        if request.new_password
+        else "Email vérifié avec succès. Vous pouvez maintenant vous connecter."
+    )
+    return schemas.ApiResponse[None](message=message)
 
 
 @router.post("/resend-verification", response_model=schemas.ApiResponse[None], dependencies=[Depends(rate_limit_resend_verification)])

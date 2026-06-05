@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { getApiErrorMessage } from '../../utils/api-error';
@@ -6,7 +7,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 @Component({
   selector: 'app-verify-email',
   standalone: true,
-  imports: [RouterLink],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './verify-email.html',
   styleUrl: './verify-email.css',
 })
@@ -14,9 +15,16 @@ export class VerifyEmailPage implements OnInit {
   private api    = inject(ApiService);
   private route  = inject(ActivatedRoute);
   private router = inject(Router);
+  private fb     = inject(FormBuilder);
 
-  state = signal<'loading' | 'success' | 'error'>('loading');
+  state = signal<'form' | 'loading' | 'success' | 'error'>('form');
   errorMsg = signal('');
+  token = signal('');
+
+  form = this.fb.group({
+    new_password: ['', [Validators.required, Validators.minLength(8)]],
+    confirm_password: ['', Validators.required],
+  });
 
   ngOnInit(): void {
     const token = this.route.snapshot.queryParams['token'];
@@ -25,8 +33,22 @@ export class VerifyEmailPage implements OnInit {
       this.errorMsg.set('Lien de vérification invalide ou manquant.');
       return;
     }
+    this.token.set(token);
+  }
 
-    this.api.verifyEmail(token).subscribe({
+  submit(): void {
+    if (this.form.invalid || !this.token()) return;
+
+    const { new_password, confirm_password } = this.form.value;
+    if (new_password !== confirm_password) {
+      this.errorMsg.set('Les mots de passe ne correspondent pas.');
+      return;
+    }
+
+    this.state.set('loading');
+    this.errorMsg.set('');
+
+    this.api.verifyEmail(this.token(), new_password!).subscribe({
       next: () => {
         this.state.set('success');
         setTimeout(() => this.router.navigate(['/login']), 3000);

@@ -46,12 +46,13 @@ def _seed_tva(db: Session) -> None:
 def _seed_admin_user(db: Session) -> None:
     if db.query(models.User).first():
         return
+    from admin_seed import ADMIN_EMAIL, ADMIN_FULL_NAME, resolve_admin_initial_password
     from auth import hash_password
 
     admin = models.User(
-        email="admin@syscora.com",
-        full_name="Administrateur Syscora",
-        hashed_password=hash_password("Admin@2024"),
+        email=ADMIN_EMAIL,
+        full_name=ADMIN_FULL_NAME,
+        hashed_password=hash_password(resolve_admin_initial_password()),
         role=models.RoleEnum.ADMIN,
         is_email_verified=True,
     )
