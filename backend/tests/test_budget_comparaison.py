@@ -3,47 +3,9 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 import pytest
-from fastapi.testclient import TestClient
 
 import models
 from budget_service import montant_realise_sign
-from database import get_db
-from main import app
-
-
-@pytest.fixture()
-def api_client(db, monkeypatch):
-    """Client HTTP sans seed PostgreSQL au démarrage (lifespan)."""
-    monkeypatch.setattr("main._seed_db", lambda: None)
-
-    def override_get_db():
-        try:
-            yield db
-        finally:
-            pass
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app, raise_server_exceptions=True) as client:
-        yield client
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture()
-def verified_admin(db, admin_user):
-    admin_user.is_email_verified = True
-    db.commit()
-    db.refresh(admin_user)
-    return admin_user
-
-
-@pytest.fixture()
-def auth_headers(api_client, verified_admin):
-    resp = api_client.post(
-        "/api/auth/login",
-        json={"email": verified_admin.email, "password": "Admin@2024"},
-    )
-    assert resp.status_code == 200
-    return {"Authorization": f"Bearer {resp.json()['data']['access_token']}"}
 
 
 @pytest.fixture()
@@ -132,12 +94,12 @@ def _creer_ecriture_gl(
 
 
 @pytest.fixture()
-def budget_2026(db, verified_admin, compte_charge, compte_produit, sample_axe):
+def budget_2026(db, admin_user, compte_charge, compte_produit, sample_axe):
     budget = models.Budget(
         libelle="Budget test 2026",
         exercice=2026,
         type="ANNUEL",
-        user_id=verified_admin.id,
+        user_id=admin_user.id,
     )
     db.add(budget)
     db.flush()
@@ -172,11 +134,11 @@ class TestMontantRealiseSign:
 
 class TestBudgetComparaisonApi:
     def test_ecriture_verrouillee_incluse(
-        self, api_client, auth_headers, db, verified_admin, sample_journal,
+        self, api_client, auth_headers, db, admin_user, sample_journal,
         compte_charge, compte_banque, budget_2026,
     ):
         _creer_ecriture_gl(
-            db, verified_admin, sample_journal,
+            db, admin_user, sample_journal,
             [(compte_charge, Decimal("1000"), Decimal("0")), (compte_banque, Decimal("0"), Decimal("1000"))],
             is_locked=True,
         )
@@ -189,11 +151,11 @@ class TestBudgetComparaisonApi:
         assert Decimal(charge_lignes[0]["montant_realise"]) == Decimal("1000")
 
     def test_compte_charge_debit_realise(
-        self, api_client, auth_headers, db, verified_admin, sample_journal,
+        self, api_client, auth_headers, db, admin_user, sample_journal,
         compte_charge, compte_banque, budget_2026,
     ):
         _creer_ecriture_gl(
-            db, verified_admin, sample_journal,
+            db, admin_user, sample_journal,
             [(compte_charge, Decimal("1000"), Decimal("0")), (compte_banque, Decimal("0"), Decimal("1000"))],
         )
 
@@ -203,11 +165,11 @@ class TestBudgetComparaisonApi:
         assert Decimal(ligne["montant_realise"]) == Decimal("1000")
 
     def test_compte_produit_credit_realise(
-        self, api_client, auth_headers, db, verified_admin, sample_journal,
+        self, api_client, auth_headers, db, admin_user, sample_journal,
         compte_produit, compte_banque, budget_2026,
     ):
         _creer_ecriture_gl(
-            db, verified_admin, sample_journal,
+            db, admin_user, sample_journal,
             [(compte_banque, Decimal("500"), Decimal("0")), (compte_produit, Decimal("0"), Decimal("500"))],
         )
 
@@ -232,7 +194,7 @@ class TestBudgetComparaisonApi:
         assert data["meta"]["approximation_analytique"] is True
 
     def test_ventilation_analytique_sans_approximation(
-        self, api_client, auth_headers, db, verified_admin, sample_axe, sample_compte_analytique,
+        self, api_client, auth_headers, db, admin_user, sample_axe, sample_compte_analytique,
         compte_charge, budget_2026,
     ):
         sample_compte_analytique.code = compte_charge.numero
@@ -246,7 +208,7 @@ class TestBudgetComparaisonApi:
             sens=models.SensEcriture.DEBIT,
             compte_id=sample_compte_analytique.id,
             axe_id=sample_axe.id,
-            user_id=verified_admin.id,
+            user_id=admin_user.id,
         )
         db.add(ecriture_ana)
         db.flush()
