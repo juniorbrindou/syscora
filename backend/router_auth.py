@@ -8,7 +8,7 @@ import schemas
 from audit_service import get_client_ip, log_audit
 from auth import (
     create_access_token, create_refresh_token, get_current_user, hash_password, verify_password,
-    http_bearer, blacklist_token, rate_limit_login
+    http_bearer, blacklist_token, rate_limit_login, rate_limit_resend_verification
 )
 from database import get_db
 from permissions import Permission, PermissionChecker
@@ -333,7 +333,7 @@ def verify_email(
     return schemas.ApiResponse[None](message="Email vérifié avec succès. Vous pouvez maintenant vous connecter.")
 
 
-@router.post("/resend-verification", response_model=schemas.ApiResponse[None])
+@router.post("/resend-verification", response_model=schemas.ApiResponse[None], dependencies=[Depends(rate_limit_resend_verification)])
 def resend_verification(
     request: schemas.ResendVerificationRequest,
     background_tasks: BackgroundTasks,

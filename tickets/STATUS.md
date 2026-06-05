@@ -19,7 +19,7 @@ Phase:  3 — Frontend
 |---|---|---|---|---|---|---|---|
 | 1 | [016](./TICKET-016-ui-tresorerie.md) | 3 | UI trésorerie | P1 | ouvert | — | — |
 | 2 | [017](./TICKET-017-ui-rapprochement-bancaire.md) | 3 | UI rapprochement | P2 | ouvert | — | — |
-| 5 | [018](./TICKET-018-ui-periodes-comptables.md) | 3 | UI périodes | P2 | ouvert | — | — |
+| 3 | [018](./TICKET-018-ui-periodes-comptables.md) | 3 | UI périodes | P2 | ouvert | — | — |
 | 6 | [019](./TICKET-019-ui-revisions-budget.md) | 3 | UI révisions budget | P2 | ouvert | — | — |
 | 7 | [020](./TICKET-020-ui-paiements-factures.md) | 3 | UI paiements | P2 | ouvert | — | — |
 | 8 | [021](./TICKET-021-dashboard-echarts.md) | 3 | Dashboard ECharts | P2 | ouvert | — | — |

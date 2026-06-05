@@ -409,7 +409,11 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
         error=schemas.ErrorDetail(code=error_code, detail=f"HTTP {exc.status_code}"),
         trace_id=str(uuid.uuid4()),
     )
-    return JSONResponse(status_code=exc.status_code, content=body.model_dump())
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=body.model_dump(),
+        headers=dict(exc.headers) if exc.headers else None,
+    )
 
 
 @app.exception_handler(RequestValidationError)
