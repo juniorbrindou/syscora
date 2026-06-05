@@ -7,6 +7,9 @@ import models
 from database import get_db
 from auth import get_current_user
 
+# SEC-014 : l'autorisation repose sur PermissionChecker (rôle + permissions).
+# Les routes /{id} ne vérifient pas l'ownership objet individuel (modèle mono-tenant).
+
 
 class Permission(str, enum.Enum):
     DASHBOARD_READ    = "dashboard.read"

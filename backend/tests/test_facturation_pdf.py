@@ -197,7 +197,7 @@ class TestFacturationPdf:
             "/api/auth/login",
             json={"email": comptable_user.email, "password": "Test@1234"},
         )
-        token = login.json()["data"]["access_token"]
+        token = login.cookies.get("access_token")
         headers = {"Authorization": f"Bearer {token}"}
 
         resp = api_client.get(

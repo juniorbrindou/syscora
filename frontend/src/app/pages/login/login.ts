@@ -38,8 +38,8 @@ export class LoginPage {
 
     const { email, password } = this.form.value;
     this.api.login(email!, password!).subscribe({
-      next: (token: any) => {
-        this.auth.saveSession(token);
+      next: (session) => {
+        this.auth.saveSession(session);
         this.loading.set(false);
         this.router.navigate(['/dashboard']);
       },

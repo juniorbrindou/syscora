@@ -19,31 +19,23 @@ Dernière mise à jour : 2026-06-05
 ## Prochain ticket
 
 ```
-TICKET-066 — CORS allowlist (sécurité P1)
+TICKET-064 — E2E frontend + CI (qualité P2)
 ```
 
 ---
 
-## Backlog actif Epic 2 (10 tickets)
+## Backlog actif Epic 2 (2 tickets)
 
 | Ordre | ID | Axe | Titre | Priorité | Statut |
 |---|---|---|---|---|---|
-| 1 | 066 | Sécurité | [CORS allowlist](./TICKET-066-sec-cors-allowlist.md) | P1 | ouvert |
-| 2 | 067 | Sécurité | [Masquer erreurs internes](./TICKET-067-sec-masquer-erreurs-internes.md) | P1 | ouvert |
-| 3 | 068 | Sécurité | [CSRF auth cookies](./TICKET-068-sec-csrf-cookies-auth.md) | P1 | ouvert |
-| 4 | 069 | Sécurité | [JWT hors corps réponse](./TICKET-069-sec-jwt-hors-corps-reponse.md) | P1 | ouvert |
-| 5 | 070 | Sécurité | [Seed admin sécurisé](./TICKET-070-sec-seed-admin-securise.md) | P1 | ouvert |
-| 6 | 071 | Sécurité | [MDP clair email création](./TICKET-071-sec-mdp-clair-email-creation.md) | P1 | ouvert |
-| 7 | 072 | Sécurité | [Durcissement backend API](./TICKET-072-sec-durcissement-backend-api.md) | P2 | ouvert |
-| 8 | 073 | Sécurité | [Durcissement frontend & infra](./TICKET-073-sec-durcissement-frontend-infra.md) | P2 | ouvert |
-| 9 | 064 | Qualité | [E2E frontend + CI](./TICKET-064-tests-e2e-ci-frontend.md) | P2 | ouvert |
-| 10 | 065 | Qualité | [Validation SYSCOHADA E2E](./TICKET-065-validation-syscohada-e2e.md) | P2 | ouvert |
+| 1 | 064 | Qualité | [E2E frontend + CI](./TICKET-064-tests-e2e-ci-frontend.md) | P2 | ouvert |
+| 2 | 065 | Qualité | [Validation SYSCOHADA E2E](./TICKET-065-validation-syscohada-e2e.md) | P2 | ouvert |
 
-**Compteur Epic 2 : 10 tickets ouverts** (064–065, 066–073) · **22 tickets livrés** (042–063)
+**Compteur Epic 2 : 2 tickets ouverts** (064–065) · **30 tickets livrés** (042–073)
 
 ---
 
-## Archives Epic 2 (042–063)
+## Archives Epic 2 (042–073)
 
 | Lot | Tickets | Emplacement |
 |---|---|---|
@@ -53,6 +45,7 @@ TICKET-066 — CORS allowlist (sécurité P1)
 | Matrice audit | 051–056 | [Epic 2/](./Epic%202/) |
 | Analytique avancée | 057–059 | [Epic 2/](./Epic%202/) |
 | Admin PCG | 060–063 | [Epic 2/](./Epic%202/) |
+| Sécurité | 066–073 | [Epic 2/](./Epic%202/) |
 
 ---
 
@@ -60,5 +53,6 @@ TICKET-066 — CORS allowlist (sécurité P1)
 
 | Date | Action |
 |---|---|
+| 2026-06-05 | **Lot sécurité Epic 2** — tickets 066–073 livrés (CORS, CSRF, cookies JWT, seed admin, emails, durcissement API/infra) |
 | 2026-06-05 | **Lot Epic 2 axes 1–6** — tickets 042–063 livrés (doc, param. société, lettrage, audit, analytique, PCG) |
 | 2026-06-05 | **Epic 1 clôturé** — tag `v1.0.0` |

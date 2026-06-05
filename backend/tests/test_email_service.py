@@ -65,12 +65,11 @@ def test_dev_mode_does_not_log_sensitive_email_content(monkeypatch, caplog):
             "dev@test.com",
             "Dev",
             "tok-dev",
-            temp_password="TempSecret99!",
         )
 
     messages = " ".join(r.message for r in caplog.records)
     assert "SMTP non configuré" in messages
     assert "corps non journalisé" in messages
     assert "tok-dev" not in messages
-    assert "TempSecret99!" not in messages
+    assert "Mot de passe" not in messages
     assert "Corps texte" not in messages

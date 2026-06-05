@@ -47,11 +47,12 @@ def create_user(
 ):
     if db.query(models.User).filter(models.User.email == user_data.email).first():
         raise HTTPException(status_code=400, detail="Cet email est déjà utilisé")
-        
+
+    initial_password = user_data.password or secrets.token_urlsafe(32)
     user = models.User(
         email=user_data.email,
         full_name=user_data.full_name,
-        hashed_password=hash_password(user_data.password),
+        hashed_password=hash_password(initial_password),
         role=user_data.role,
         is_active=True,
         is_email_verified=False,
@@ -82,12 +83,11 @@ def create_user(
         user.email,
         user.full_name,
         token,
-        user_data.password,
     )
 
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(user),
-        message="Utilisateur créé. Un email de vérification a été envoyé.",
+        message="Utilisateur créé. Un email d'activation avec lien sécurisé a été envoyé.",
     )
 
 

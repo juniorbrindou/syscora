@@ -28,7 +28,6 @@ def _frontend_link(path: str, token: str) -> str:
 
 def _send_multipart(to_email: str, subject: str, text: str, html: str) -> None:
     if not _smtp_configured():
-        # Ne jamais journaliser le corps : tokens, mots de passe temporaires, etc.
         logger.warning(
             "SMTP non configuré — simulation d'envoi à %s | sujet: %s (corps non journalisé)",
             to_email,
@@ -53,68 +52,47 @@ def _send_multipart(to_email: str, subject: str, text: str, html: str) -> None:
         logger.exception("Erreur envoi email à %s", to_email)
 
 
-def send_welcome_email(to_email: str, full_name: str, password: str) -> None:
-    """Email de bienvenue avec identifiants (création manuelle admin)."""
+def send_welcome_email(to_email: str, full_name: str) -> None:
+    """Email de bienvenue sans identifiants — l'utilisateur active son compte via lien."""
     text = f"""Bonjour {full_name},
 
-Votre compte Syscora a été créé avec succès.
-Voici vos identifiants pour vous connecter :
-
-Email : {to_email}
-Mot de passe : {password}
-
-Nous vous recommandons de modifier ce mot de passe dès votre première connexion.
+Votre compte Syscora a été créé.
+Ouvrez le lien d'activation reçu par email pour définir votre mot de passe et accéder à la plateforme.
 
 L'équipe Syscora
 """
     html = f"""<html><body>
 <p>Bonjour <strong>{full_name}</strong>,</p>
-<p>Votre compte Syscora a été créé avec succès.</p>
-<ul>
-  <li><strong>Email :</strong> {to_email}</li>
-  <li><strong>Mot de passe :</strong> {password}</li>
-</ul>
-<p><em>Modifiez ce mot de passe dès votre première connexion.</em></p>
+<p>Votre compte Syscora a été créé.</p>
+<p>Ouvrez le <strong>lien d'activation</strong> reçu par email pour définir votre mot de passe.</p>
 <p>L'équipe Syscora</p>
 </body></html>"""
-    _send_multipart(to_email, "Bienvenue sur Syscora - Vos accès", text, html)
+    _send_multipart(to_email, "Bienvenue sur Syscora", text, html)
 
 
 def send_verification_email(
     to_email: str,
     full_name: str,
     token: str,
-    temp_password: str | None = None,
 ) -> None:
-    """Email d'activation de compte."""
+    """Email d'activation de compte — aucun secret en clair."""
     verify_url = _frontend_link("/verify-email", token)
-
-    credentials_text = ""
-    credentials_html = ""
-    if temp_password:
-        credentials_text = f"\nEmail : {to_email}\nMot de passe temporaire : {temp_password}\n"
-        credentials_html = f"""<p>Vos identifiants :</p>
-<ul>
-  <li><strong>Email :</strong> {to_email}</li>
-  <li><strong>Mot de passe temporaire :</strong> {temp_password}</li>
-</ul>"""
 
     text = f"""Bonjour {full_name},
 
-Activez votre compte Syscora en ouvrant ce lien :
+Activez votre compte Syscora et définissez votre mot de passe en ouvrant ce lien :
 
 {verify_url}
 
 Ce lien est valable 48 heures.
-{credentials_text}
+
 L'équipe Syscora
 """
     html = f"""<html><body>
 <p>Bonjour <strong>{full_name}</strong>,</p>
-<p>Activez votre compte :</p>
+<p>Activez votre compte et choisissez votre mot de passe :</p>
 <p><a href="{verify_url}">{verify_url}</a></p>
 <p><em>Ce lien est valable 48 heures.</em></p>
-{credentials_html}
 <p>L'équipe Syscora</p>
 </body></html>"""
     _send_multipart(to_email, "Syscora — Activez votre compte", text, html)
