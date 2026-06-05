@@ -27,6 +27,27 @@ export interface LoginResponse { user: User; }
 /** @deprecated JWT transporté uniquement via cookie HttpOnly */
 export interface Token { access_token: string; token_type: string; user: User; }
 
+// ── Multi-tenant ──────────────────────────────────────────────────────────────
+
+export interface TenantInfo {
+  slug: string;
+  name: string;
+  plan: 'PCG' | 'SYSCOHADA';
+  status: 'active' | 'suspended' | 'trial' | 'archived';
+}
+
+export interface TenantListResponse {
+  tenants: TenantInfo[];
+}
+
+export interface TenantInfoResponse {
+  slug: string;
+  name: string;
+  plan: 'PCG' | 'SYSCOHADA';
+  status: string;
+  expires_at?: string | null;
+}
+
 // ── Audit ─────────────────────────────────────────────────────────────────────
 
 export type ActionAudit = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'EXPORT';

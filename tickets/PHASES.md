@@ -1,7 +1,8 @@
-# Roadmap tickets — Epic 1 (livré) & Epic 2 (actif)
+# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (actif)
 
 **Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (tickets 001–041, tag `v1.0.0`).  
-**Epic 2 — Complétion produit post-MVP** : backlog actif → [STATUS.md](./STATUS.md)
+**Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (tickets 042–073, tag `v2.0.0`).  
+**Epic 3 — Entreprise & montée en charge** : backlog actif → [STATUS.md](./STATUS.md) · [Epic 3/](./Epic%203/)
 
 ## Epic 1 — MVP v1.0.0 (livré)
 
@@ -80,13 +81,91 @@ Les tickets Epic 2 consomment les APIs livrées en Epic 1 :
 | 057–059 | `router_analytique.py`, comptes/axes existants |
 | 060–063 | `router_pcg.py` (031–036) |
 
+## Epic 3 — Entreprise & montée en charge v3.0.0 (backlog actif)
+
+Version cible : **v3.0.0**. Architecture → [Epic 3/ARCHITECTURE-MULTITENANT.md](./Epic%203/ARCHITECTURE-MULTITENANT.md).
+
+| Phase | Axe | Tickets | Focus |
+|---|---|---|---|
+| **1 — Fondation tenant** | Master DB + Registry + Auth | 074–080 | Table Tenant, JWT étendu, middleware routing, CLI admin |
+| **2 — Isolation données** | Refactoring backend + migrations | 081–088 | Engine factory, seeders, 21 routers, tests isolation |
+| **3 — Frontend multi-tenant** | UI tenant-aware | 089–094 | Login sélecteur, intercepteur, SuperAdmin, wizard |
+| **4 — Industrialisation prod** | Rate limit, logs, backup, déploiement | 095–101 | Redis, Prometheus, Docker prod, runbook, tag v3.0.0 |
+
+### Ordre d'exécution recommandé (Epic 3)
+
+```mermaid
+flowchart TD
+    T074[074 Architecture doc]
+    T075[075 Master DB Tenant]
+    T076[076 TenantRegistry service]
+    T077[077 Auth JWT tenant_slug]
+    T078[078 Middleware TenantRouter]
+    T079[079 Repository fichiers tenant]
+    T080[080 CLI admin tenant]
+    T081[081 Refactor database.py factory]
+    T082[082 Refactor seeders par tenant]
+    T083[083 Refactor 21 routers]
+    T084[084 Refactor services fichiers/emails]
+    T085[085 Migration Alembic per-tenant]
+    T086[086 Migration données Tenant 1]
+    T087[087 Tests isolation]
+    T088[088 Tests E2E Playwright]
+    T089[089 Login sélecteur tenant]
+    T090[090 Intercepteur Angular]
+    T091[091 SuperAdmin dashboard]
+    T092[092 Wizard création tenant]
+    T093[093 Paramètres société tenant]
+    T094[094 Indicateur tenant shell]
+    T095[095 Rate limit Redis]
+    T096[096 Logs tenant_slug]
+    T097[097 Backup par tenant]
+    T098[098 Docker Compose prod]
+    T099[099 Documentation runbook]
+    T100[100 Prometheus métriques]
+    T101[101 Tag v3.0.0]
+
+    T074 --> T075 --> T076 --> T077 --> T078
+    T075 --> T079
+    T076 --> T080
+    T078 --> T081 --> T082 --> T083
+    T079 --> T084
+    T083 --> T084
+    T083 --> T085 --> T086 --> T087 --> T088
+    T077 --> T089 --> T090 --> T091 --> T092
+    T090 --> T093
+    T090 --> T094
+    T095 --> T096
+    T079 --> T097
+    T095 --> T098
+    T097 --> T099
+    T098 --> T099
+    T096 --> T100
+    T088 --> T101
+    T092 --> T101
+    T099 --> T101
+    T100 --> T101
+```
+
+### Dépendances Epic 2 → Epic 3
+
+| Ticket Epic 3 | Base Epic 2 réutilisée |
+|---|---|
+| 077–078 | `auth.py` JWT + cookies (066–069) |
+| 083 | 21 routers existants (042–063) |
+| 084 | `pdf_service.py` (001), `email_service.py` |
+| 085 | Migrations Alembic 0001–0010 |
+| 088 | Suite Playwright CI (064–065) |
+| 095 | Rate limiting in-memory (auth.py) |
+
 ## Statistiques
 
 | État | Nombre |
 |---|---|
 | Epic 1 archivé (001–041) | 41 |
-| Epic 2 backlog actif (042–065) | 24 |
-| **Total roadmap** | **65** |
+| Epic 2 archivé (042–073) | 32 |
+| Epic 3 backlog actif (074–101) | 28 |
+| **Total roadmap** | **101** |
 
 ## Déploiement migrations (PostgreSQL)
 

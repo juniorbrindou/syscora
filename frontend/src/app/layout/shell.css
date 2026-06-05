@@ -299,6 +299,57 @@
   flex-shrink: 0;
 }
 
+/* ── Tenant badge ── */
+.tenant-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  background: rgba(26, 86, 219, 0.08);
+  border: 1px solid rgba(26, 86, 219, 0.15);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: opacity 0.12s;
+}
+
+.shell.collapsed .tenant-badge {
+  justify-content: center;
+  padding: 6px;
+}
+
+.tenant-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  flex-shrink: 0;
+}
+
+.tenant-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sidebar-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.tenant-plan {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(26, 86, 219, 0.8);
+  white-space: nowrap;
+}
+
+.shell.collapsed .tenant-name,
+.shell.collapsed .tenant-plan {
+  display: none;
+}
+
 .user-card {
   display: flex;
   align-items: center;

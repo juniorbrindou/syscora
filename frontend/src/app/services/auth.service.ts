@@ -3,19 +3,22 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { LoginResponse, User, ApiResponse } from '../models';
+import { LoginResponse, User, ApiResponse, TenantInfo } from '../models';
+import { TenantStoreService } from './tenant-store.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
+  private tenantStore = inject(TenantStoreService);
   private _user = signal<User | null>(null);
 
   readonly user = this._user.asReadonly();
 
   constructor(private router: Router) {}
 
-  saveSession(response: LoginResponse): void {
+  saveSession(response: LoginResponse, tenant: TenantInfo): void {
     this._user.set(response.user);
+    this.tenantStore.setTenant(tenant);
   }
 
   updateUser(user: User): void {
@@ -29,6 +32,7 @@ export class AuthService {
     });
 
     this._user.set(null);
+    this.tenantStore.clearTenant();
     this.router.navigate(['/login']);
   }
 
