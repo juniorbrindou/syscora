@@ -28,6 +28,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "comptes":             Permission.COMPTES_READ,
     "axes":                Permission.AXES_READ,
     "users":               Permission.USERS_READ,
+    "audit":               Permission.AUDIT_READ,
 }
 
 # Associe chaque ref à la permission d'écriture pour can_write
@@ -107,7 +108,8 @@ MASTER_MENUS = [
             {"label": "Plan Comptable (PCG)", "uri": "/pcg",     "icon": "list",     "ref": "pcg"},
             {"label": "Comptes analytiques",  "uri": "/comptes", "icon": "list",     "ref": "comptes"},
             {"label": "Axes analytiques",     "uri": "/axes",    "icon": "category", "ref": "axes"},
-            {"label": "Utilisateurs",         "uri": "/users",   "icon": "users",    "ref": "users"},
+            {"label": "Utilisateurs",         "uri": "/users",        "icon": "users",        "ref": "users"},
+            {"label": "Journal d'audit",      "uri": "/admin/audit",  "icon": "list-ordered", "ref": "audit"},
         ],
     },
 ]
