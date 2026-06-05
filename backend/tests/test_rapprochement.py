@@ -238,6 +238,63 @@ class TestSuggestions:
         assert data["unmatched_transactions"] == 2
         assert data["unmatched_lignes"] == 2
 
+    def test_suggestions_refuse_sans_permission_tresorerie_read(
+        self, api_client, comptable_headers, comptable_user, compte_bancaire, jeu_rapprochement, db
+    ):
+        db.add(
+            models.UserPermission(
+                user_id=comptable_user.id,
+                permission="tresorerie.read",
+                granted=False,
+            )
+        )
+        db.commit()
+
+        resp = api_client.post(
+            f"/api/comptes-bancaires/{compte_bancaire.id}/rapprochement/suggestions",
+            headers=comptable_headers,
+            json={},
+        )
+        assert resp.status_code == 403
+
+    def test_suggestions_utilisent_compte_banque_configure(
+        self, api_client, auth_headers, compte_bancaire, jeu_rapprochement, classe_financiere, db
+    ):
+        compte_cfg = models.CompteGeneral(
+            numero="512999",
+            libelle="Compte banque configuré sans lignes",
+            type=models.TypeCompteGeneral.ACTIF,
+            classe_id=classe_financiere.id,
+        )
+        db.add(compte_cfg)
+        db.flush()
+        registry = models.ChartRegistry(
+            code=models.PlanComptable.PCG.value,
+            libelle="PCG",
+            version="v1",
+            locale="fr-FR",
+            numero_pattern="^\\d{6}$",
+            seed_version=1,
+        )
+        db.add(registry)
+        db.flush()
+        db.add(
+            models.PlanCompteConfig(
+                chart_registry_id=registry.id,
+                role=models.PlanCompteRole.BANQUE,
+                compte_general_id=compte_cfg.id,
+            )
+        )
+        db.commit()
+
+        resp = api_client.post(
+            f"/api/comptes-bancaires/{compte_bancaire.id}/rapprochement/suggestions",
+            headers=auth_headers,
+            json={},
+        )
+        assert resp.status_code == 200
+        assert resp.json()["data"]["suggestions"] == []
+
 
 class TestAutoRapprochement:
     def test_auto_match_score_min_90(

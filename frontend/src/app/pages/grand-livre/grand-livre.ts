@@ -1,13 +1,15 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { EcritureGL, Journal, CompteGeneral } from '../../models';
+import { SearchableSelectComponent } from '../../components/ui/searchable-select';
 
 @Component({
   selector: 'app-grand-livre',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NgClass],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NgClass, FormsModule, SearchableSelectComponent],
   template: `
     <div class="page-header">
       <h1>Grand Livre</h1>
@@ -44,12 +46,15 @@ import { EcritureGL, Journal, CompteGeneral } from '../../models';
             <div formArrayName="lignes">
               @for (lg of lignesArray.controls; track $index; let i = $index) {
                 <div [formGroupName]="i" class="ligne-ecriture">
-                  <select formControlName="compte_id" class="form-control compte-select">
-                    <option value="">— Compte —</option>
-                    @for (c of comptes(); track c.id) {
-                      <option [value]="c.id">{{ c.numero }} {{ c.libelle }}</option>
-                    }
-                  </select>
+                  <app-searchable-select
+                    class="compte-select"
+                    [options]="compteOptions()"
+                    [allowClear]="false"
+                    placeholder="— Compte —"
+                    [ngModel]="lignesArray.at(i).get('compte_id')?.value"
+                    [ngModelOptions]="{ standalone: true }"
+                    (valueChange)="setLigneCompte(i, $event)"
+                  />
                   <input type="number" formControlName="debit" class="form-control montant-input" placeholder="Débit" min="0" step="0.01" />
                   <input type="number" formControlName="credit" class="form-control montant-input" placeholder="Crédit" min="0" step="0.01" />
                   <button type="button" class="btn btn-danger btn-sm" (click)="removeLigne(i)" [disabled]="lignesArray.length <= 2">✕</button>
@@ -134,7 +139,7 @@ import { EcritureGL, Journal, CompteGeneral } from '../../models';
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; min-width: 0; }
+    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; min-width: 0; }
     .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
@@ -245,6 +250,7 @@ export class GrandLivrePage implements OnInit {
   });
 
   get lignesArray() { return this.form.get('lignes') as FormArray; }
+  compteOptions = signal<{ value: number; label: string; sub: string }[]>([]);
 
   newLigne() {
     return this.fb.group({ compte_id: [null as number | null, Validators.required], debit: [0], credit: [0] });
@@ -252,7 +258,14 @@ export class GrandLivrePage implements OnInit {
 
   ngOnInit(): void {
     this.api.getJournaux().subscribe(j => this.journaux.set(j));
-    this.api.getComptesGeneraux({ limit: 500 }).subscribe(r => this.comptes.set(r.data));
+    this.api.getComptesGeneraux({ limit: 500 }).subscribe(r => {
+      this.comptes.set(r.data);
+      this.compteOptions.set(r.data.map(c => ({
+        value: c.id,
+        label: `${c.numero} — ${c.libelle}`,
+        sub: c.type,
+      })));
+    });
     this.load();
   }
 
@@ -263,6 +276,9 @@ export class GrandLivrePage implements OnInit {
 
   addLigne(): void { this.lignesArray.push(this.newLigne()); }
   removeLigne(i: number): void { this.lignesArray.removeAt(i); }
+  setLigneCompte(i: number, value: string | number | null): void {
+    this.lignesArray.at(i).get('compte_id')?.setValue(value ? Number(value) : null);
+  }
 
   totalDebit(): number { return this.lignesArray.value.reduce((s: number, l: any) => s + (Number(l.debit) || 0), 0); }
   totalCredit(): number { return this.lignesArray.value.reduce((s: number, l: any) => s + (Number(l.credit) || 0), 0); }

@@ -13,7 +13,7 @@ from sqlalchemy.orm import sessionmaker
 
 from database import Base, get_db
 from main import app
-from auth import hash_password, login_rate_limiter
+from auth import hash_password, login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter
 import models
 
 SQLALCHEMY_TEST_URL = "sqlite:///:memory:"
@@ -45,10 +45,12 @@ def db():
 
 @pytest.fixture(autouse=True)
 def reset_rate_limiter():
-    """Vide l'historique du rate limiter entre chaque test."""
-    login_rate_limiter.history.clear()
+    """Vide l'historique des rate limiters entre chaque test."""
+    for limiter in (login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter):
+        limiter.history.clear()
     yield
-    login_rate_limiter.history.clear()
+    for limiter in (login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter):
+        limiter.history.clear()
 
 
 @pytest.fixture()

@@ -1,0 +1,428 @@
+- numero: "101000"
+  libelle: Capital social
+  type: PASSIF
+  classe: 1
+  system_role: CAPITAL
+- numero: "106000"
+  libelle: Réserves
+  type: PASSIF
+  classe: 1
+- numero: "110000"
+  libelle: Report à nouveau
+  type: PASSIF
+  classe: 1
+- numero: "120000"
+  libelle: Résultat de l'exercice
+  type: PASSIF
+  classe: 1
+  system_role: RESULTAT
+- numero: "129000"
+  libelle: Résultat de l'exercice (perte)
+  type: ACTIF
+  classe: 1
+- numero: "164000"
+  libelle: Emprunts établissements de crédit
+  type: PASSIF
+  classe: 1
+- numero: "168000"
+  libelle: Autres emprunts et dettes assimilées
+  type: PASSIF
+  classe: 1
+
+- numero: "205000"
+  libelle: Concessions et droits similaires
+  type: ACTIF
+  classe: 2
+- numero: "211000"
+  libelle: Terrains
+  type: ACTIF
+  classe: 2
+- numero: "213000"
+  libelle: Constructions
+  type: ACTIF
+  classe: 2
+- numero: "215000"
+  libelle: Installations techniques matériel
+  type: ACTIF
+  classe: 2
+- numero: "218000"
+  libelle: Autres immobilisations corporelles
+  type: ACTIF
+  classe: 2
+- numero: "261000"
+  libelle: Titres de participation
+  type: ACTIF
+  classe: 2
+- numero: "280000"
+  libelle: Amortissements des immobilisations
+  type: ACTIF
+  classe: 2
+  is_collectif: true
+
+- numero: "310000"
+  libelle: Matières premières
+  type: ACTIF
+  classe: 3
+- numero: "320000"
+  libelle: Autres approvisionnements
+  type: ACTIF
+  classe: 3
+- numero: "355000"
+  libelle: Produits finis
+  type: ACTIF
+  classe: 3
+- numero: "370000"
+  libelle: Stocks de marchandises
+  type: ACTIF
+  classe: 3
+- numero: "390000"
+  libelle: Dépréciations des stocks
+  type: ACTIF
+  classe: 3
+
+- numero: "401000"
+  libelle: Fournisseurs
+  type: PASSIF
+  classe: 4
+  is_collectif: true
+  system_role: FOURNISSEUR
+- numero: "401100"
+  libelle: Fournisseurs France
+  type: PASSIF
+  classe: 4
+  parent_numero: "401000"
+- numero: "401200"
+  libelle: Fournisseurs UE
+  type: PASSIF
+  classe: 4
+  parent_numero: "401000"
+- numero: "404000"
+  libelle: Fournisseurs d'immobilisations
+  type: PASSIF
+  classe: 4
+- numero: "408000"
+  libelle: Fournisseurs factures non parvenues
+  type: PASSIF
+  classe: 4
+- numero: "409000"
+  libelle: Fournisseurs débiteurs
+  type: ACTIF
+  classe: 4
+- numero: "411000"
+  libelle: Clients
+  type: ACTIF
+  classe: 4
+  is_collectif: true
+  system_role: CLIENT
+- numero: "411100"
+  libelle: Clients France
+  type: ACTIF
+  classe: 4
+  parent_numero: "411000"
+- numero: "411200"
+  libelle: Clients export
+  type: ACTIF
+  classe: 4
+  parent_numero: "411000"
+- numero: "416000"
+  libelle: Clients douteux
+  type: ACTIF
+  classe: 4
+- numero: "418000"
+  libelle: Clients produits à recevoir
+  type: ACTIF
+  classe: 4
+- numero: "421000"
+  libelle: Personnel rémunérations dues
+  type: PASSIF
+  classe: 4
+- numero: "425000"
+  libelle: Personnel avances et acomptes
+  type: ACTIF
+  classe: 4
+- numero: "431000"
+  libelle: Sécurité sociale
+  type: PASSIF
+  classe: 4
+- numero: "437000"
+  libelle: Organismes sociaux autres
+  type: PASSIF
+  classe: 4
+- numero: "441000"
+  libelle: État subventions à recevoir
+  type: ACTIF
+  classe: 4
+- numero: "442000"
+  libelle: État impôts et taxes recouvrables
+  type: ACTIF
+  classe: 4
+- numero: "444000"
+  libelle: État impôt sur les bénéfices
+  type: PASSIF
+  classe: 4
+- numero: "445620"
+  libelle: TVA déductible sur immobilisations
+  type: ACTIF
+  classe: 4
+- numero: "445660"
+  libelle: TVA déductible sur achats
+  type: ACTIF
+  classe: 4
+  system_role: TVA_DEDUCTIBLE
+- numero: "445700"
+  libelle: TVA collectée
+  type: PASSIF
+  classe: 4
+  system_role: TVA_COLLECTEE
+- numero: "451000"
+  libelle: Groupe
+  type: PASSIF
+  classe: 4
+- numero: "455000"
+  libelle: Associés comptes courants
+  type: PASSIF
+  classe: 4
+- numero: "467000"
+  libelle: Autres comptes débiteurs ou créditeurs
+  type: PASSIF
+  classe: 4
+
+- numero: "503000"
+  libelle: Actions
+  type: ACTIF
+  classe: 5
+- numero: "507000"
+  libelle: Bons du Trésor
+  type: ACTIF
+  classe: 5
+- numero: "511000"
+  libelle: Valeurs à l'encaissement
+  type: ACTIF
+  classe: 5
+- numero: "512000"
+  libelle: Banques
+  type: ACTIF
+  classe: 5
+  is_collectif: true
+  system_role: BANQUE
+- numero: "512100"
+  libelle: Banque principale
+  type: ACTIF
+  classe: 5
+  parent_numero: "512000"
+- numero: "512200"
+  libelle: Banque secondaire
+  type: ACTIF
+  classe: 5
+  parent_numero: "512000"
+- numero: "514000"
+  libelle: Chèques postaux
+  type: ACTIF
+  classe: 5
+- numero: "515000"
+  libelle: Caisse d'épargne
+  type: ACTIF
+  classe: 5
+- numero: "518000"
+  libelle: Intérêts courus
+  type: ACTIF
+  classe: 5
+- numero: "530000"
+  libelle: Caisse
+  type: ACTIF
+  classe: 5
+  system_role: CAISSE
+- numero: "580000"
+  libelle: Virements internes
+  type: ACTIF
+  classe: 5
+
+- numero: "601000"
+  libelle: Achats de matières premières
+  type: CHARGE
+  classe: 6
+- numero: "602000"
+  libelle: Achats d'autres approvisionnements
+  type: CHARGE
+  classe: 6
+- numero: "603000"
+  libelle: Variations des stocks
+  type: CHARGE
+  classe: 6
+- numero: "604000"
+  libelle: Achats d'études et prestations
+  type: CHARGE
+  classe: 6
+- numero: "606000"
+  libelle: Achats non stockés
+  type: CHARGE
+  classe: 6
+- numero: "607000"
+  libelle: Achats de marchandises
+  type: CHARGE
+  classe: 6
+- numero: "608000"
+  libelle: Frais accessoires d'achats
+  type: CHARGE
+  classe: 6
+- numero: "611000"
+  libelle: Sous-traitance générale
+  type: CHARGE
+  classe: 6
+- numero: "613000"
+  libelle: Locations
+  type: CHARGE
+  classe: 6
+- numero: "614000"
+  libelle: Charges locatives
+  type: CHARGE
+  classe: 6
+- numero: "615000"
+  libelle: Entretien et réparations
+  type: CHARGE
+  classe: 6
+- numero: "616000"
+  libelle: Primes d'assurance
+  type: CHARGE
+  classe: 6
+- numero: "618000"
+  libelle: Documentation générale
+  type: CHARGE
+  classe: 6
+- numero: "621000"
+  libelle: Personnel extérieur
+  type: CHARGE
+  classe: 6
+- numero: "622000"
+  libelle: Rémunérations intermédiaires
+  type: CHARGE
+  classe: 6
+- numero: "623000"
+  libelle: Publicité publications
+  type: CHARGE
+  classe: 6
+- numero: "624000"
+  libelle: Transports de biens
+  type: CHARGE
+  classe: 6
+- numero: "625000"
+  libelle: Déplacements missions
+  type: CHARGE
+  classe: 6
+- numero: "626000"
+  libelle: Frais postaux télécom
+  type: CHARGE
+  classe: 6
+- numero: "627000"
+  libelle: Services bancaires assimilés
+  type: CHARGE
+  classe: 6
+- numero: "628000"
+  libelle: Divers
+  type: CHARGE
+  classe: 6
+- numero: "631000"
+  libelle: Impôts taxes salaires
+  type: CHARGE
+  classe: 6
+- numero: "635000"
+  libelle: Autres impôts taxes
+  type: CHARGE
+  classe: 6
+- numero: "641000"
+  libelle: Rémunérations du personnel
+  type: CHARGE
+  classe: 6
+- numero: "645000"
+  libelle: Charges de sécurité sociale
+  type: CHARGE
+  classe: 6
+- numero: "651000"
+  libelle: Redevances pour concessions
+  type: CHARGE
+  classe: 6
+- numero: "661000"
+  libelle: Charges d'intérêts
+  type: CHARGE
+  classe: 6
+- numero: "671000"
+  libelle: Charges exceptionnelles gestion
+  type: CHARGE
+  classe: 6
+- numero: "678000"
+  libelle: Autres charges exceptionnelles
+  type: CHARGE
+  classe: 6
+- numero: "681000"
+  libelle: Dotations aux amortissements
+  type: CHARGE
+  classe: 6
+
+- numero: "701000"
+  libelle: Ventes de produits finis
+  type: PRODUIT
+  classe: 7
+- numero: "702000"
+  libelle: Ventes de produits intermédiaires
+  type: PRODUIT
+  classe: 7
+- numero: "703000"
+  libelle: Ventes de produits résiduels
+  type: PRODUIT
+  classe: 7
+- numero: "704000"
+  libelle: Travaux
+  type: PRODUIT
+  classe: 7
+- numero: "706000"
+  libelle: Prestations de services
+  type: PRODUIT
+  classe: 7
+- numero: "707000"
+  libelle: Ventes de marchandises
+  type: PRODUIT
+  classe: 7
+- numero: "708000"
+  libelle: Produits activités annexes
+  type: PRODUIT
+  classe: 7
+- numero: "709000"
+  libelle: Rabais remises ristournes accordés
+  type: PRODUIT
+  classe: 7
+- numero: "740000"
+  libelle: Subventions d'exploitation
+  type: PRODUIT
+  classe: 7
+- numero: "754000"
+  libelle: Ristournes obtenues
+  type: PRODUIT
+  classe: 7
+- numero: "758000"
+  libelle: Produits divers de gestion
+  type: PRODUIT
+  classe: 7
+- numero: "761000"
+  libelle: Produits de participations
+  type: PRODUIT
+  classe: 7
+- numero: "762000"
+  libelle: Produits autres immobilisations financières
+  type: PRODUIT
+  classe: 7
+- numero: "765000"
+  libelle: Escomptes obtenus
+  type: PRODUIT
+  classe: 7
+- numero: "771000"
+  libelle: Produits exceptionnels gestion
+  type: PRODUIT
+  classe: 7
+- numero: "775000"
+  libelle: Produits cessions éléments actif
+  type: PRODUIT
+  classe: 7
+- numero: "781000"
+  libelle: Reprises sur amortissements
+  type: PRODUIT
+  classe: 7

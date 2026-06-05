@@ -88,3 +88,36 @@ class TestEcrituresGL:
         assert resp.status_code == 200
         assert "data" in resp.json()
         assert "meta" in resp.json()
+
+    def test_create_ecriture_refuse_compte_autre_plan(
+        self, client, auth_headers, sample_journal, sample_classe, db
+    ):
+        from models import CompteGeneral, TypeCompteGeneral, GlobalSetting
+        db.add(GlobalSetting(key="plan_comptable", value="PCG"))
+        compte_pcg = CompteGeneral(
+            numero="607200",
+            libelle="Charge PCG",
+            type=TypeCompteGeneral.CHARGE,
+            classe_id=sample_classe.id,
+            chart_of_accounts="PCG",
+        )
+        compte_sys = CompteGeneral(
+            numero="621",
+            libelle="Charge SYS",
+            type=TypeCompteGeneral.CHARGE,
+            classe_id=sample_classe.id,
+            chart_of_accounts="SYSCOHADA",
+        )
+        db.add_all([compte_pcg, compte_sys])
+        db.commit()
+        payload = {
+            "date_ecriture": "2026-01-31T00:00:00Z",
+            "libelle": "Mix plans",
+            "journal_id": sample_journal.id,
+            "lignes": [
+                {"compte_id": compte_pcg.id, "debit": 100.0, "credit": 0},
+                {"compte_id": compte_sys.id, "debit": 0, "credit": 100.0},
+            ],
+        }
+        resp = client.post("/api/grand-livre", headers=auth_headers, json=payload)
+        assert resp.status_code == 422

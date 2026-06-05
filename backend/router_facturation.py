@@ -13,7 +13,7 @@ from audit_service import get_client_ip, log_audit
 from auth import get_current_user
 from facturation_comptable import generer_ecritures_comptables, supprimer_ecriture_facture
 from database import get_db
-from pdf_service import generate_facture_pdf, get_societe_from_env
+from pdf_service import generate_facture_pdf, get_societe_config
 from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/factures", tags=["Facturation"])
@@ -299,7 +299,7 @@ def export_facture_pdf(
             detail="Impossible de générer un PDF pour une facture annulée",
         )
 
-    pdf_bytes = generate_facture_pdf(facture, get_societe_from_env())
+    pdf_bytes = generate_facture_pdf(facture, get_societe_config(db))
     filename = f"{facture.numero}.pdf"
     return Response(
         content=pdf_bytes,

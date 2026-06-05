@@ -18,6 +18,7 @@ load_dotenv()
 
 ENV = os.getenv("ENV", "development").lower()
 SECRET_KEY = os.getenv("SECRET_KEY")
+_TRUST_PROXY_HEADERS = os.getenv("TRUST_PROXY_HEADERS", "false").lower() == "true"
 
 if ENV == "production":
     if not SECRET_KEY or SECRET_KEY == "syscora-super-secret-key-change-this-in-production-2024":
@@ -144,9 +145,10 @@ def blacklist_token(token: str, db: Session) -> None:
 
 
 class InMemoryRateLimiter:
-    def __init__(self, requests_limit: int, window_seconds: int):
+    def __init__(self, requests_limit: int, window_seconds: int, detail: str = "Trop de tentatives. Veuillez réessayer plus tard."):
         self.requests_limit = requests_limit
         self.window_seconds = window_seconds
+        self.detail = detail
         # Maps IP to list of request timestamps
         self.history: dict[str, list[float]] = defaultdict(list)
 
@@ -160,22 +162,57 @@ class InMemoryRateLimiter:
             retry_after = int(self.window_seconds - (now - oldest))
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+                detail=self.detail,
                 headers={"Retry-After": str(retry_after)}
             )
 
         self.history[ip].append(now)
 
 
-# Instantiates login rate limiter: max 5 attempts per 60 seconds
-login_rate_limiter = InMemoryRateLimiter(requests_limit=5, window_seconds=60)
+login_rate_limiter = InMemoryRateLimiter(
+    requests_limit=5,
+    window_seconds=60,
+    detail="Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+)
+resend_verification_rate_limiter = InMemoryRateLimiter(
+    requests_limit=3,
+    window_seconds=300,
+    detail="Trop de demandes de renvoi. Veuillez réessayer dans quelques minutes.",
+)
+forgot_password_rate_limiter = InMemoryRateLimiter(
+    requests_limit=3,
+    window_seconds=300,
+    detail="Trop de demandes de réinitialisation. Veuillez réessayer dans quelques minutes.",
+)
+token_auth_rate_limiter = InMemoryRateLimiter(
+    requests_limit=5,
+    window_seconds=60,
+    detail="Trop de tentatives. Veuillez réessayer plus tard.",
+)
+
+
+def _get_client_ip(request: Request) -> str:
+    """Retourne l'IP client : X-Forwarded-For uniquement si TRUST_PROXY_HEADERS=true."""
+    if _TRUST_PROXY_HEADERS:
+        forwarded = request.headers.get("X-Forwarded-For")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
 
 
 def rate_limit_login(request: Request) -> None:
-    """Dependency helper to enforce rate limiting on login endpoint."""
-    ip = request.headers.get("X-Forwarded-For") or request.client.host if request.client else "unknown"
-    if "," in ip:
-        ip = ip.split(",")[0].strip()
-    login_rate_limiter.check(ip)
+    login_rate_limiter.check(_get_client_ip(request))
+
+
+def rate_limit_resend_verification(request: Request) -> None:
+    resend_verification_rate_limiter.check(_get_client_ip(request))
+
+
+def rate_limit_forgot_password(request: Request) -> None:
+    forgot_password_rate_limiter.check(_get_client_ip(request))
+
+
+def rate_limit_token_auth(request: Request) -> None:
+    token_auth_rate_limiter.check(_get_client_ip(request))
 
 

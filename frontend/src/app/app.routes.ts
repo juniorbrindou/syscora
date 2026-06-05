@@ -62,6 +62,14 @@ export const routes: Routes = [
         path: 'budgets',
         loadComponent: () => import('./pages/budgets/budgets').then((m) => m.BudgetsPage),
       },
+      {
+        path: 'periodes',
+        loadComponent: () => import('./pages/periodes/periodes').then((m) => m.PeriodesPage),
+      },
+      {
+        path: 'tresorerie',
+        loadComponent: () => import('./pages/tresorerie/tresorerie').then((m) => m.TresoreriePage),
+      },
       // ── Rapports ─────────────────────────────────────────────────────────
       {
         path: 'rapports',
@@ -72,6 +80,15 @@ export const routes: Routes = [
         path: 'users',
         loadComponent: () => import('./pages/users/users').then((m) => m.UsersPage),
         canActivate: [adminGuard],
+      },
+      {
+        path: 'admin/audit',
+        loadComponent: () => import('./pages/audit/audit').then((m) => m.AuditPage),
+        canActivate: [adminGuard],
+      },
+      {
+        path: 'pcg',
+        loadComponent: () => import('./pages/pcg/pcg').then((m) => m.PcgPage),
       },
       {
         path: 'profile',
