@@ -68,8 +68,10 @@ Voir `.env.example` pour la liste complète.
 ## Qualité et CI
 
 - Tests backend : `cd backend && pytest`
+- Tests unitaires frontend : `cd frontend && npm run test:ci`
+- Tests E2E (Playwright) : `cd frontend && npm run e2e` — démarre API (SQLite) + `ng serve` automatiquement ; admin E2E : `admin@syscora.com` / `Admin@2024` via `ADMIN_INITIAL_PASSWORD`
 - Build frontend : `cd frontend && npm run build`
-- CI GitHub Actions : workflow `backend` (pytest) + `frontend` (build)
+- CI GitHub Actions : pytest + `npm test` + build + job Playwright E2E
 
 ## État projet
 

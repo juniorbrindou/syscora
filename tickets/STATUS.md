@@ -1,7 +1,7 @@
 # Statut d'exécution — backlog actif
 
 > **Epic 1** (001–041) : livré — tag **`v1.0.0`** · [Epic 1/](./Epic%201/)  
-> **Epic 2** (042+) : backlog actif ci-dessous · Plan → [PHASES.md](./PHASES.md)
+> **Epic 2** (042–073) : livré · Plan → [PHASES.md](./PHASES.md)
 
 Dernière mise à jour : 2026-06-05
 
@@ -16,22 +16,13 @@ Dernière mise à jour : 2026-06-05
 
 ---
 
-## Prochain ticket
+## Epic 2 — Complétion post-MVP v2.0.0 (livré)
 
-```
-TICKET-064 — E2E frontend + CI (qualité P2)
-```
-
----
-
-## Backlog actif Epic 2 (2 tickets)
-
-| Ordre | ID | Axe | Titre | Priorité | Statut |
-|---|---|---|---|---|---|
-| 1 | 064 | Qualité | [E2E frontend + CI](./TICKET-064-tests-e2e-ci-frontend.md) | P2 | ouvert |
-| 2 | 065 | Qualité | [Validation SYSCOHADA E2E](./TICKET-065-validation-syscohada-e2e.md) | P2 | ouvert |
-
-**Compteur Epic 2 : 2 tickets ouverts** (064–065) · **30 tickets livrés** (042–073)
+| Élément | Détail |
+|---|---|
+| **Version cible** | `v2.0.0` |
+| **Tickets** | 042–073 archivés dans [Epic 2/](./Epic%202/) |
+| **Compteur** | **32 tickets livrés** · **0 ticket ouvert** |
 
 ---
 
@@ -45,6 +36,7 @@ TICKET-064 — E2E frontend + CI (qualité P2)
 | Matrice audit | 051–056 | [Epic 2/](./Epic%202/) |
 | Analytique avancée | 057–059 | [Epic 2/](./Epic%202/) |
 | Admin PCG | 060–063 | [Epic 2/](./Epic%202/) |
+| Qualité E2E / SYSCOHADA | 064–065 | [Epic 2/](./Epic%202/) |
 | Sécurité | 066–073 | [Epic 2/](./Epic%202/) |
 
 ---
@@ -53,6 +45,7 @@ TICKET-064 — E2E frontend + CI (qualité P2)
 
 | Date | Action |
 |---|---|
-| 2026-06-05 | **Lot sécurité Epic 2** — tickets 066–073 livrés (CORS, CSRF, cookies JWT, seed admin, emails, durcissement API/infra) |
-| 2026-06-05 | **Lot Epic 2 axes 1–6** — tickets 042–063 livrés (doc, param. société, lettrage, audit, analytique, PCG) |
+| 2026-06-05 | **Epic 2 clôturé** — tickets 064–065 (Playwright E2E CI, validation SYSCOHADA pytest) |
+| 2026-06-05 | **Lot sécurité Epic 2** — tickets 066–073 livrés |
+| 2026-06-05 | **Lot Epic 2 axes 1–6** — tickets 042–063 livrés |
 | 2026-06-05 | **Epic 1 clôturé** — tag `v1.0.0` |
