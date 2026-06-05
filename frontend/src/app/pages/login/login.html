@@ -84,6 +84,24 @@
         }
       }
 
+      <!-- ── Sélecteur de société (multi-tenant) ── -->
+      @if (showTenantSelector()) {
+        <div class="tenant-selector">
+          <p class="tenant-selector-label">Sélectionnez votre société :</p>
+          @for (tenant of tenants(); track tenant.slug) {
+            <button type="button" class="tenant-btn" (click)="selectTenant(tenant)">
+              <span class="tenant-name">{{ tenant.name }}</span>
+              <span class="tenant-badge" [class.badge-syscohada]="tenant.plan === 'SYSCOHADA'">
+                {{ tenant.plan }}
+              </span>
+            </button>
+          }
+          <button type="button" class="btn-back" (click)="showTenantSelector.set(false)">
+            ← Retour
+          </button>
+        </div>
+      } @else {
+
       <form [formGroup]="form" (ngSubmit)="submit()" class="login-form" autocomplete="on">
 
         <div class="field-group">
@@ -114,6 +132,8 @@
         </button>
 
       </form>
+
+      } <!-- end @if showTenantSelector -->
 
     </div>
   </div>

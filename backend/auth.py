@@ -2,6 +2,7 @@ import os
 import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 from config import TRUST_PROXY_HEADERS
 from dotenv import load_dotenv
@@ -10,7 +11,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
-from typing import Optional
 
 import models
 from database import get_db
@@ -47,15 +47,15 @@ def hash_password(password: str) -> str:
     return pwd_context.hash(password)
 
 
-def create_access_token(user_id: int) -> str:
+def create_access_token(user_id: int, tenant_slug: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    payload = {"sub": str(user_id), "exp": expire, "type": "access"}
+    payload = {"sub": str(user_id), "tenant": tenant_slug, "exp": expire, "type": "access"}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def create_refresh_token(user_id: int) -> str:
+def create_refresh_token(user_id: int, tenant_slug: str) -> str:
     expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
-    payload = {"sub": str(user_id), "exp": expire, "type": "refresh"}
+    payload = {"sub": str(user_id), "tenant": tenant_slug, "exp": expire, "type": "refresh"}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
@@ -81,7 +81,6 @@ def get_current_user(
 
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        # Prevent token type confusion: refresh tokens cannot be used as access tokens
         if payload.get("type") == "refresh":
             raise credentials_exception
 
@@ -92,7 +91,6 @@ def get_current_user(
     except (JWTError, ValueError):
         raise credentials_exception
 
-    # Check if token is blacklisted
     is_blacklisted = db.query(models.BlacklistedToken).filter(
         models.BlacklistedToken.token == token
     ).first()
@@ -105,6 +103,25 @@ def get_current_user(
     return user
 
 
+def get_current_tenant_slug(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(http_bearer),
+    access_token: Optional[str] = Cookie(None),
+) -> Optional[str]:
+    """Dépendance légère : retourne le tenant_slug du JWT sans vérification DB."""
+    token = None
+    if credentials:
+        token = credentials.credentials
+    elif access_token:
+        token = access_token
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload.get("tenant")
+    except JWTError:
+        return None
+
+
 def require_admin(current_user: models.User = Depends(get_current_user)) -> models.User:
     if current_user.role != models.RoleEnum.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Accès administrateur requis")
@@ -112,7 +129,6 @@ def require_admin(current_user: models.User = Depends(get_current_user)) -> mode
 
 
 class RoleChecker:
-    """FastAPI dependency to verify if current user has one of the allowed roles."""
     def __init__(self, *allowed_roles: models.RoleEnum):
         self.allowed_roles = allowed_roles
 
@@ -126,7 +142,6 @@ class RoleChecker:
 
 
 def blacklist_token(token: str, db: Session) -> None:
-    """Decodes the JWT to find its expiration, and records it in database."""
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         exp = payload.get("exp")
@@ -137,7 +152,6 @@ def blacklist_token(token: str, db: Session) -> None:
     except JWTError:
         expires_at = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
 
-    # Check if already blacklisted
     exists = db.query(models.BlacklistedToken).filter(models.BlacklistedToken.token == token).first()
     if not exists:
         db_token = models.BlacklistedToken(token=token, expires_at=expires_at)
@@ -145,17 +159,83 @@ def blacklist_token(token: str, db: Session) -> None:
         db.commit()
 
 
+class RedisRateLimiter:
+    """Rate limiter Redis (sliding window via ZADD/ZREMRANGEBYSCORE).
+
+    Utilisé en production si REDIS_URL est défini.
+    Fallback transparent vers InMemoryRateLimiter si Redis est indisponible.
+    """
+
+    def __init__(self, requests_limit: int, window_seconds: int, detail: str, key_prefix: str):
+        self.requests_limit = requests_limit
+        self.window_seconds = window_seconds
+        self.detail = detail
+        self.key_prefix = key_prefix
+        self._client = None
+        self._fallback: "InMemoryRateLimiter | None" = None
+        self._init_redis()
+
+    def _init_redis(self) -> None:
+        redis_url = os.getenv("REDIS_URL")
+        if not redis_url:
+            return
+        try:
+            import redis as _redis
+            self._client = _redis.from_url(redis_url, decode_responses=True, socket_connect_timeout=2)
+            self._client.ping()
+        except Exception:
+            self._client = None
+
+    def check(self, ip: str) -> None:
+        if self._client is None:
+            if self._fallback is None:
+                self._fallback = InMemoryRateLimiter(
+                    self.requests_limit, self.window_seconds, self.detail
+                )
+            self._fallback.check(ip)
+            return
+
+        key = f"rl:{self.key_prefix}:{ip}"
+        now = time.time()
+        window_start = now - self.window_seconds
+
+        try:
+            pipe = self._client.pipeline()
+            pipe.zremrangebyscore(key, "-inf", window_start)
+            pipe.zadd(key, {str(now): now})
+            pipe.zcard(key)
+            pipe.expire(key, self.window_seconds + 1)
+            _, _, count, _ = pipe.execute()
+        except Exception:
+            return
+
+        if count > self.requests_limit:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=self.detail,
+                headers={"Retry-After": str(self.window_seconds)},
+            )
+
+    # Compatibilité avec les tests qui appellent .history.clear()
+    class _FakeHistory:
+        def clear(self): pass
+
+    @property
+    def history(self):
+        if self._fallback:
+            return self._fallback.history
+        return self._FakeHistory()
+
+
 class InMemoryRateLimiter:
     def __init__(self, requests_limit: int, window_seconds: int, detail: str = "Trop de tentatives. Veuillez réessayer plus tard."):
         self.requests_limit = requests_limit
         self.window_seconds = window_seconds
         self.detail = detail
-        # Maps IP to list of request timestamps
         self.history: dict[str, list[float]] = defaultdict(list)
 
     def check(self, ip: str) -> None:
         now = time.time()
-        # Keep only timestamps that fall within the sliding window
         self.history[ip] = [t for t in self.history[ip] if now - t < self.window_seconds]
 
         if len(self.history[ip]) >= self.requests_limit:
@@ -170,35 +250,39 @@ class InMemoryRateLimiter:
         self.history[ip].append(now)
 
 
-login_rate_limiter = InMemoryRateLimiter(
+login_rate_limiter = RedisRateLimiter(
     requests_limit=5,
     window_seconds=60,
     detail="Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+    key_prefix="login",
 )
-resend_verification_rate_limiter = InMemoryRateLimiter(
+resend_verification_rate_limiter = RedisRateLimiter(
     requests_limit=3,
     window_seconds=300,
     detail="Trop de demandes de renvoi. Veuillez réessayer dans quelques minutes.",
+    key_prefix="resend",
 )
-forgot_password_rate_limiter = InMemoryRateLimiter(
+forgot_password_rate_limiter = RedisRateLimiter(
     requests_limit=3,
     window_seconds=300,
     detail="Trop de demandes de réinitialisation. Veuillez réessayer dans quelques minutes.",
+    key_prefix="forgot",
 )
-token_auth_rate_limiter = InMemoryRateLimiter(
+token_auth_rate_limiter = RedisRateLimiter(
     requests_limit=5,
     window_seconds=60,
     detail="Trop de tentatives. Veuillez réessayer plus tard.",
+    key_prefix="token_auth",
 )
-refresh_rate_limiter = InMemoryRateLimiter(
+refresh_rate_limiter = RedisRateLimiter(
     requests_limit=10,
     window_seconds=60,
     detail="Trop de demandes de rafraîchissement. Veuillez réessayer plus tard.",
+    key_prefix="refresh",
 )
 
 
 def _get_client_ip(request: Request) -> str:
-    """Retourne l'IP client : X-Forwarded-For uniquement si TRUST_PROXY_HEADERS=true."""
     if _TRUST_PROXY_HEADERS:
         forwarded = request.headers.get("X-Forwarded-For")
         if forwarded:
@@ -224,5 +308,3 @@ def rate_limit_token_auth(request: Request) -> None:
 
 def rate_limit_refresh(request: Request) -> None:
     refresh_rate_limiter.check(_get_client_ip(request))
-
-

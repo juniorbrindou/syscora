@@ -4,6 +4,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '../services/auth.service';
 import { ApiService } from '../services/api.service';
 import { ThemeService } from '../services/theme.service';
+import { TenantStoreService } from '../services/tenant-store.service';
 import { User, MenuItem } from '../models';
 
 // ── Icônes SVG (Lucide style, 16×16 viewport, stroke) ─────────────────────
@@ -38,13 +39,15 @@ const SIDEBAR_COLLAPSED_KEY = 'syscora_sidebar_collapsed';
   styleUrl: './shell.css',
 })
 export class Shell implements OnInit {
-  private auth    = inject(AuthService);
-  private api     = inject(ApiService);
-  private san     = inject(DomSanitizer);
-  private themeS  = inject(ThemeService);
+  private auth       = inject(AuthService);
+  private api        = inject(ApiService);
+  private san        = inject(DomSanitizer);
+  private themeS     = inject(ThemeService);
+  private tenantStore = inject(TenantStoreService);
 
-  user      = signal<User | null>(null);
-  menus     = signal<MenuItem[]>([]);
+  user         = signal<User | null>(null);
+  currentTenant = this.tenantStore.currentTenant;
+  menus        = signal<MenuItem[]>([]);
   collapsed = signal(this._loadCollapsed());
   mobileNavOpen = signal(false);
   theme     = this.themeS.theme;

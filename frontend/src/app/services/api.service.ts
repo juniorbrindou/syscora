@@ -28,10 +28,22 @@ export class ApiService {
 
   // ── Auth ──────────────────────────────────────────────────────────────────
 
-  login(email: string, password: string): Observable<LoginResponse> {
-    return this.http.post<ApiResponse<LoginResponse>>(`${API}/auth/login`, { email, password }).pipe(
-      map(res => res.data)
-    );
+  login(email: string, password: string, tenantSlug?: string): Observable<any> {
+    const body: any = { email, password };
+    if (tenantSlug) body.tenant_slug = tenantSlug;
+    return this.http.post<any>(`${API}/auth/login`, body);
+  }
+
+  loginWithTenant(email: string, password: string, tenantSlug: string): Observable<any> {
+    return this.http.post<any>(`${API}/auth/login`, { email, password, tenant_slug: tenantSlug });
+  }
+
+  switchTenant(tenantSlug: string): Observable<any> {
+    return this.http.post<any>(`${API}/auth/switch-tenant`, { tenant_slug: tenantSlug });
+  }
+
+  getTenantInfo(): Observable<any> {
+    return this.http.get<any>(`${API}/me/tenant-info`);
   }
 
   forgotPassword(email: string): Observable<void> {
@@ -64,6 +76,31 @@ export class ApiService {
 
   getMe(): Observable<User> {
     return this.http.get<ApiResponse<User>>(`${API}/auth/me`).pipe(map(r => r.data));
+  }
+
+  // ── SuperAdmin ────────────────────────────────────────────────────────────
+
+  getSuperadminTenants(): Observable<any> {
+    return this.http.get<any>(`${API}/superadmin/tenants`);
+  }
+
+  getSuperadminTenant(slug: string): Observable<any> {
+    return this.http.get<any>(`${API}/superadmin/tenants/${slug}`);
+  }
+
+  createSuperadminTenant(payload: {
+    name: string; slug: string; plan: string;
+    admin_email: string; admin_password: string; demo_data: boolean;
+  }): Observable<any> {
+    return this.http.post<any>(`${API}/superadmin/tenants`, payload);
+  }
+
+  suspendTenant(slug: string): Observable<any> {
+    return this.http.put<any>(`${API}/superadmin/tenants/${slug}/suspend`, {});
+  }
+
+  activateTenant(slug: string): Observable<any> {
+    return this.http.put<any>(`${API}/superadmin/tenants/${slug}/activate`, {});
   }
 
   getAuditLogs(skip = 0, limit = 50, resourceType?: string): Observable<PaginatedResponse<AuditLog>> {

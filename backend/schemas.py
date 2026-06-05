@@ -50,9 +50,34 @@ class ErrorResponse(BaseModel):
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 
+class TenantInfo(BaseModel):
+    slug: str
+    name: str
+    plan: str
+    status: str
+
+
+class TenantListResponse(BaseModel):
+    """Retourné quand un user multi-tenant ne précise pas son tenant au login."""
+    tenants: list[TenantInfo]
+
+
 class LoginRequest(BaseModel):
     email: str
     password: str
+    tenant_slug: Optional[str] = None
+
+
+class SwitchTenantRequest(BaseModel):
+    tenant_slug: str
+
+
+class TenantInfoResponse(BaseModel):
+    slug: str
+    name: str
+    plan: str
+    status: str
+    expires_at: Optional[datetime] = None
 
 
 def _validate_password_strength(v: str | None) -> str | None:

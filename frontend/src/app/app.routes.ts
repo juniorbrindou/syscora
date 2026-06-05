@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
+// superAdminGuard sera implémenté dans TICKET-091
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -108,6 +109,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfilePage),
       },
     ],
+  },
+  // ── SuperAdmin (hors guards tenant) ─────────────────────────────────────────
+  // TODO TICKET-091 : ajouter superAdminGuard quand auth superadmin sera prête
+  {
+    path: 'superadmin',
+    loadComponent: () =>
+      import('./pages/superadmin/superadmin').then((m) => m.SuperAdminPage),
   },
   { path: '**', redirectTo: '/dashboard' },
 ];

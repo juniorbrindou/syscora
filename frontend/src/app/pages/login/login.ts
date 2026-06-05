@@ -3,12 +3,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
+import { TenantInfo, TenantListResponse, LoginResponse } from '../../models';
 import { getApiErrorMessage, isEmailNotVerifiedError } from '../../utils/api-error';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, CommonModule],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -29,27 +31,68 @@ export class LoginPage {
   resendLoading = signal(false);
   resendSuccess = signal(false);
 
+  // Multi-tenant : sélecteur de société
+  tenants = signal<TenantInfo[]>([]);
+  showTenantSelector = signal(false);
+
   submit(): void {
     if (this.form.invalid) return;
     this.loading.set(true);
     this.error.set('');
     this.emailNotVerified.set(false);
     this.resendSuccess.set(false);
+    this.showTenantSelector.set(false);
 
     const { email, password } = this.form.value;
     this.api.login(email!, password!).subscribe({
-      next: (session) => {
-        this.auth.saveSession(session);
+      next: (res: any) => {
         this.loading.set(false);
-        this.router.navigate(['/dashboard']);
+        // Cas multi-tenant : le backend retourne une liste de sociétés
+        if (res?.data?.tenants) {
+          const list = (res.data as TenantListResponse).tenants;
+          if (list.length === 0) {
+            this.error.set('Aucune société accessible. Contactez votre administrateur.');
+            return;
+          }
+          this.tenants.set(list);
+          this.showTenantSelector.set(true);
+          return;
+        }
+        // Cas mono-tenant ou déjà résolu
+        if (res?.data?.user) {
+          const loginResp = res.data as LoginResponse;
+          const tenant: TenantInfo = { slug: 'default', name: 'Société', plan: 'PCG', status: 'active' };
+          this.auth.saveSession(loginResp, tenant);
+          this.router.navigate(['/dashboard']);
+        }
       },
       error: (err: unknown) => {
         if (isEmailNotVerifiedError(err)) {
           this.emailNotVerified.set(true);
-          this.error.set('Votre email n\'est pas encore vérifié. Consultez votre boîte mail.');
+          this.error.set("Votre email n'est pas encore vérifié. Consultez votre boîte mail.");
         } else {
           this.error.set(getApiErrorMessage(err, 'Erreur de connexion. Vérifiez vos identifiants.'));
         }
+        this.loading.set(false);
+      },
+    });
+  }
+
+  selectTenant(tenant: TenantInfo): void {
+    this.loading.set(true);
+    this.error.set('');
+
+    const { email, password } = this.form.value;
+    this.api.loginWithTenant(email!, password!, tenant.slug).subscribe({
+      next: (res: any) => {
+        this.loading.set(false);
+        if (res?.data?.user) {
+          this.auth.saveSession(res.data as LoginResponse, tenant);
+          this.router.navigate(['/dashboard']);
+        }
+      },
+      error: (err: unknown) => {
+        this.error.set(getApiErrorMessage(err, 'Connexion échouée. Veuillez réessayer.'));
         this.loading.set(false);
       },
     });

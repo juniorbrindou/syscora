@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie, BackgroundTasks, Request
 from fastapi.security import HTTPAuthorizationCredentials
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 from typing import Optional
 
 import models
@@ -14,6 +14,7 @@ from auth import (
 )
 from csrf import clear_csrf_cookie, set_csrf_cookie
 from database import get_db
+from master_database import get_master_db
 from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -26,12 +27,91 @@ def _as_utc(dt):
     return dt.astimezone(timezone.utc)
 
 
-@router.post("/login", response_model=schemas.ApiResponse[schemas.LoginResponse], dependencies=[Depends(rate_limit_login)])
+def _set_auth_cookies(response: Response, token: str, refresh_token: str) -> None:
+    from auth import ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS, ENV
+    secure = ENV == "production"
+    response.set_cookie(
+        key="access_token", value=token, httponly=True,
+        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        expires=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        samesite="lax", secure=secure,
+    )
+    response.set_cookie(
+        key="refresh_token", value=refresh_token, httponly=True,
+        max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
+        expires=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
+        samesite="lax", secure=secure,
+    )
+    set_csrf_cookie(response)
+
+
+@router.post("/login", dependencies=[Depends(rate_limit_login)])
 def login(
     request: schemas.LoginRequest,
     response: Response,
     http_request: Request,
-    db: Session = Depends(get_db),
+    master_db: Session = Depends(get_master_db),
+):
+    import master_models as mm
+    from tenant_registry import tenant_registry
+
+    # Cas 1 : pas de tenant_slug → retourne la liste des sociétés pour cet email
+    if not request.tenant_slug:
+        maps = (
+            master_db.query(mm.UserTenantMap)
+            .filter(mm.UserTenantMap.email == request.email)
+            .join(mm.Tenant)
+            .all()
+        )
+        if not maps:
+            # Compatibilité mono-tenant dev : aucune map → tente la DB fallback
+            from database import _FallbackSession
+            db = _FallbackSession()
+            try:
+                return _login_in_db(db, request, response, http_request, "default")
+            finally:
+                db.close()
+
+        tenants = [
+            schemas.TenantInfo(
+                slug=m.tenant.slug,
+                name=m.tenant.name,
+                plan=m.tenant.plan.value,
+                status=m.tenant.status.value,
+            )
+            for m in maps
+            if m.tenant.status == mm.TenantStatus.ACTIVE
+        ]
+        if len(tenants) == 1:
+            # Un seul tenant actif : login direct sans sélecteur
+            tenant_slug = tenants[0].slug
+        else:
+            # Multi-tenant : le client doit choisir
+            return schemas.ApiResponse[schemas.TenantListResponse](
+                success=True,
+                data=schemas.TenantListResponse(tenants=tenants),
+                message="Sélectionnez votre société pour continuer",
+            )
+    else:
+        tenant_slug = request.tenant_slug
+
+    # Cas 2 : tenant_slug fourni → authentification dans la DB tenant
+    tenant = tenant_registry.get_tenant(tenant_slug, master_db)
+    engine = tenant_registry.get_engine(tenant_slug)
+    TenantSession = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+    db = TenantSession()
+    try:
+        return _login_in_db(db, request, response, http_request, tenant_slug)
+    finally:
+        db.close()
+
+
+def _login_in_db(
+    db: Session,
+    request: schemas.LoginRequest,
+    response: Response,
+    http_request: Request,
+    tenant_slug: str,
 ):
     user = db.query(models.User).filter(models.User.email == request.email).first()
     if not user or not verify_password(request.password, user.hashed_password):
@@ -46,29 +126,10 @@ def login(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="EMAIL_NOT_VERIFIED",
         )
-    token = create_access_token(user.id)
-    refresh_token = create_refresh_token(user.id)
 
-    from auth import ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS, ENV
-    response.set_cookie(
-        key="access_token",
-        value=token,
-        httponly=True,
-        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        expires=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        samesite="lax",
-        secure=True if ENV == "production" else False,
-    )
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token,
-        httponly=True,
-        max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        expires=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        samesite="lax",
-        secure=True if ENV == "production" else False,
-    )
-    set_csrf_cookie(response)
+    token = create_access_token(user.id, tenant_slug)
+    refresh_token = create_refresh_token(user.id, tenant_slug)
+    _set_auth_cookies(response, token, refresh_token)
 
     log_audit(
         db,
@@ -76,7 +137,7 @@ def login(
         action=models.ActionAudit.LOGIN,
         resource_type="User",
         resource_id=str(user.id),
-        details=f"Connexion réussie ({user.email})",
+        details=f"Connexion réussie ({user.email}) tenant={tenant_slug}",
         ip_address=get_client_ip(http_request),
         commit=True,
     )
@@ -94,6 +155,8 @@ def register(
     user_data: schemas.UserCreate,
     db: Session = Depends(get_db),
     _: models.User = Depends(PermissionChecker(Permission.USERS_WRITE)),
+    master_db: Session = Depends(get_master_db),
+    http_request: Request = None,
 ):
     if not user_data.password:
         raise HTTPException(status_code=400, detail="Mot de passe requis pour l'inscription directe")
@@ -108,6 +171,13 @@ def register(
     db.add(user)
     db.commit()
     db.refresh(user)
+
+    # Enregistre le mapping email → tenant dans la master DB
+    tenant_slug = getattr(http_request.state, "tenant_slug", None) if http_request else None
+    if tenant_slug:
+        from seeders.master_seed import register_user_tenant
+        register_user_tenant(master_db, user_data.email, tenant_slug)
+
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(user),
         message="Utilisateur créé avec succès",
@@ -121,11 +191,57 @@ def me(current_user: models.User = Depends(get_current_user)):
     )
 
 
+@router.post("/switch-tenant", response_model=schemas.ApiResponse[schemas.LoginResponse])
+def switch_tenant(
+    body: schemas.SwitchTenantRequest,
+    response: Response,
+    current_user: models.User = Depends(get_current_user),
+    master_db: Session = Depends(get_master_db),
+):
+    """Émet un nouveau JWT pour un autre tenant accessible à l'utilisateur courant."""
+    import master_models as mm
+    from tenant_registry import tenant_registry
+
+    # Vérifie que cet user a bien accès au tenant cible
+    user_map = (
+        master_db.query(mm.UserTenantMap)
+        .filter(
+            mm.UserTenantMap.email == current_user.email,
+            mm.UserTenantMap.tenant_slug == body.tenant_slug,
+        )
+        .first()
+    )
+    if not user_map:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Vous n'avez pas accès à cette société",
+        )
+
+    tenant = tenant_registry.get_tenant(body.tenant_slug, master_db)
+    engine = tenant_registry.get_engine(body.tenant_slug)
+    TenantSession = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+    db = TenantSession()
+    try:
+        user = db.query(models.User).filter(models.User.email == current_user.email).first()
+        if not user or not user.is_active:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte introuvable dans cette société")
+
+        token = create_access_token(user.id, body.tenant_slug)
+        refresh_token = create_refresh_token(user.id, body.tenant_slug)
+        _set_auth_cookies(response, token, refresh_token)
+
+        return schemas.ApiResponse[schemas.LoginResponse](
+            data=schemas.LoginResponse(user=schemas.UserResponse.model_validate(user)),
+            message=f"Basculé vers la société '{tenant.name}'",
+        )
+    finally:
+        db.close()
+
+
 @router.post("/refresh", response_model=schemas.ApiResponse[None], dependencies=[Depends(rate_limit_refresh)])
 def refresh(
     response: Response,
     refresh_token: Optional[str] = Cookie(None),
-    db: Session = Depends(get_db),
 ):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -135,59 +251,46 @@ def refresh(
     if not refresh_token:
         raise credentials_exception
 
-    from auth import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS, ENV
+    from auth import SECRET_KEY, ALGORITHM, ENV
     from jose import JWTError, jwt
+    from sqlalchemy.orm import sessionmaker
+    from tenant_registry import tenant_registry
 
     try:
         payload = jwt.decode(refresh_token, SECRET_KEY, algorithms=[ALGORITHM])
         if payload.get("type") != "refresh":
             raise credentials_exception
         user_id_str: str = payload.get("sub")
-        if user_id_str is None:
+        tenant_slug: str = payload.get("tenant")
+        if user_id_str is None or tenant_slug is None:
             raise credentials_exception
         user_id = int(user_id_str)
     except JWTError:
         raise credentials_exception
 
-    # Check if refresh token is blacklisted
-    is_blacklisted = db.query(models.BlacklistedToken).filter(
-        models.BlacklistedToken.token == refresh_token
-    ).first()
-    if is_blacklisted:
-        raise credentials_exception
+    # Ouvre la session tenant pour vérifier blacklist + user
+    engine = tenant_registry.get_engine(tenant_slug)
+    TenantSession = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+    db = TenantSession()
+    try:
+        is_blacklisted = db.query(models.BlacklistedToken).filter(
+            models.BlacklistedToken.token == refresh_token
+        ).first()
+        if is_blacklisted:
+            raise credentials_exception
 
-    # Get user
-    user = db.query(models.User).filter(models.User.id == user_id).first()
-    if not user or not user.is_active:
-        raise credentials_exception
+        user = db.query(models.User).filter(models.User.id == user_id).first()
+        if not user or not user.is_active:
+            raise credentials_exception
 
-    # Token Rotation: Blacklist the old refresh token!
-    blacklist_token(refresh_token, db)
+        # Rotation : blackliste l'ancien refresh token
+        blacklist_token(refresh_token, db)
 
-    # Generate new tokens
-    new_access_token = create_access_token(user.id)
-    new_refresh_token = create_refresh_token(user.id)
-
-    # Set new cookies
-    response.set_cookie(
-        key="access_token",
-        value=new_access_token,
-        httponly=True,
-        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        expires=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        samesite="lax",
-        secure=True if ENV == "production" else False,
-    )
-    response.set_cookie(
-        key="refresh_token",
-        value=new_refresh_token,
-        httponly=True,
-        max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        expires=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 3600,
-        samesite="lax",
-        secure=True if ENV == "production" else False,
-    )
-    set_csrf_cookie(response)
+        new_access = create_access_token(user.id, tenant_slug)
+        new_refresh = create_refresh_token(user.id, tenant_slug)
+        _set_auth_cookies(response, new_access, new_refresh)
+    finally:
+        db.close()
 
     return schemas.ApiResponse[None](message="Jeton rafraîchi avec succès")
 
@@ -210,7 +313,6 @@ def logout(
 
     if token:
         blacklist_token(token, db)
-
     if refresh_token:
         blacklist_token(refresh_token, db)
 
@@ -247,7 +349,6 @@ def forgot_password(
         token = secrets.token_urlsafe(32)
         expires_at = datetime.now(timezone.utc) + timedelta(minutes=30)
 
-        # Enregistrer en BDD
         reset_token = models.PasswordResetToken(
             user_id=user.id,
             token=token,
@@ -257,7 +358,6 @@ def forgot_password(
         db.add(reset_token)
         db.commit()
 
-        # Envoi d'email en arrière-plan
         background_tasks.add_task(
             email_service.send_password_reset_email,
             user.email,
@@ -363,7 +463,6 @@ def resend_verification(
         token = secrets.token_urlsafe(32)
         expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
 
-        # Invalider les anciens tokens non utilisés
         db.query(models.EmailVerificationToken).filter(
             models.EmailVerificationToken.user_id == user.id,
             models.EmailVerificationToken.is_used == False,
@@ -383,7 +482,6 @@ def resend_verification(
             token,
         )
 
-    # Réponse neutre pour ne pas révéler si l'email existe
     return schemas.ApiResponse[None](
         message="Si cette adresse est associée à un compte non vérifié, un nouvel email a été envoyé."
     )
