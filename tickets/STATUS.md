@@ -48,7 +48,7 @@ Dernière mise à jour : 2026-06-05
 |---|---|
 | **Version cible** | `v3.0.0` |
 | **Tickets** | 074–101 dans [Epic 3/](./Epic%203/) |
-| **Compteur** | **26 tickets livrés** · **2 tickets ouverts** (088 E2E Playwright, 101 tag v3.0.0) |
+| **Compteur** | **28 tickets livrés** · **0 ticket ouvert** · tag `v3.0.0` |
 | **Architecture** | [Epic 3/ARCHITECTURE-MULTITENANT.md](./Epic%203/ARCHITECTURE-MULTITENANT.md) |
 
 ### Phase 1 — Fondation tenant (074–080)
@@ -74,7 +74,7 @@ Dernière mise à jour : 2026-06-05
 | 085 | Migration DB : initialisation schéma per-tenant via Alembic | L | ✅ livré |
 | 086 | Migration données existantes → Tenant 1 | M | ✅ livré |
 | 087 | Tests isolation : vérification cross-tenant impossible | M | ✅ livré |
-| 088 | Tests E2E Playwright : scénarios multi-tenant | M | ouvert |
+| 088 | Tests E2E Playwright : scénarios multi-tenant | M | ✅ livré |
 
 ### Phase 3 — Frontend multi-tenant (089–094)
 
@@ -97,7 +97,7 @@ Dernière mise à jour : 2026-06-05
 | 098 | Docker Compose production multi-tenant | M | ✅ livré |
 | 099 | Documentation déploiement + runbook opérationnel | M | ✅ livré |
 | 100 | Observabilité : métriques Prometheus par tenant | M | ✅ livré |
-| 101 | Tag v3.0.0 & release GitHub | S | ouvert |
+| 101 | Tag v3.0.0 & release GitHub | S | ✅ livré |
 
 ---
 
@@ -105,7 +105,7 @@ Dernière mise à jour : 2026-06-05
 
 | Date | Action |
 |---|---|
-| 2026-06-05 | **Epic 3 phases 1–4 complètes (sauf 088, 101)** — 26/28 tickets livrés, tag v3.0.0 en attente |
+| 2026-06-05 | **Epic 3 clôturé** — 28/28 tickets livrés, tag `v3.0.0` posé |
 | 2026-06-05 | **Epic 3 ouvert** — 28 tickets (074–101) créés, architecture multi-tenant validée |
 | 2026-06-05 | **Epic 2 clôturé** — tickets 064–065 (Playwright E2E CI, validation SYSCOHADA pytest) |
 | 2026-06-05 | **Lot sécurité Epic 2** — tickets 066–073 livrés |
