@@ -71,6 +71,17 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           <span>{{ error() }}</span>
         </div>
+        @if (emailNotVerified()) {
+          @if (resendSuccess()) {
+            <div class="alert-info" role="status">
+              Email de vérification renvoyé. Vérifiez votre boîte mail.
+            </div>
+          } @else {
+            <button type="button" class="btn-resend" (click)="resendVerification()" [disabled]="resendLoading()">
+              @if (resendLoading()) { Envoi… } @else { Renvoyer l'email de vérification }
+            </button>
+          }
+        }
       }
 
       <form [formGroup]="form" (ngSubmit)="submit()" class="login-form" autocomplete="on">

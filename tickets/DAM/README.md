@@ -4,7 +4,7 @@ Tickets **terminés** (traités et commités). Ne pas modifier sauf correction d
 
 | Phase | Tickets | Commit |
 |---|---|---|
-| Phase 1 Core (début) | [011](./TICKET-011-migration-email-verified.md) | — |
+| Phase 1 Core (début) | [011](./TICKET-011-migration-email-verified.md) … [012](./TICKET-012-email-service-smtp.md) | — |
 | Phase 2 Backend (comptabilité) | [001](./TICKET-001-export-pdf-factures.md) … [010](./TICKET-010-reouverture-periode-comptable.md) | `5409aa1` |
 
 ## Index
@@ -12,6 +12,7 @@ Tickets **terminés** (traités et commités). Ne pas modifier sauf correction d
 | ID | Fichier | Traité par | Traité le |
 |---|---|---|---|
 | 011 | [Migration BDD](./TICKET-011-migration-email-verified.md) | Cursor Agent | 2026-06-05 |
+| 012 | [Email SMTP](./TICKET-012-email-service-smtp.md) | Cursor Agent | 2026-06-05 |
 | 001 | [Export PDF](./TICKET-001-export-pdf-factures.md) | Cursor Agent | 2026-06-05 |
 | 002 | [Audit log](./TICKET-002-audit-log-transversal.md) | Cursor Agent | 2026-06-05 |
 | 003 | [Blocage période](./TICKET-003-blocage-periode-cloturee.md) | Cursor Agent | 2026-06-05 |

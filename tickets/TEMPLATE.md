@@ -2,6 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
+| **Phase** | 1 / 3 / 4 / polish / doc |
 | **Priorité** | P1 / P2 / P3 |
 | **Statut** | ouvert |
 | **Module** | … |

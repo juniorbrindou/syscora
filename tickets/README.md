@@ -10,6 +10,7 @@ tickets/
 ├── TEMPLATE.md            ← modèle nouveau ticket
 ├── AGENT.md               ← playbook agent
 ├── PROMPT-LANCEMENT.md
+├── PHASES.md              ← roadmap phases 1–4
 ├── TICKET-NNN-*.md        ← tickets en cours (racine)
 └── DAM/                   ← Done Archive Module (tickets terminés)
     ├── README.md
@@ -26,7 +27,8 @@ tickets/
 | Fichier | Rôle |
 |---|---|
 | [STATUS.md](./STATUS.md) | Backlog actif uniquement |
-| [DAM/README.md](./DAM/README.md) | Index des tickets archivés |
+| [PHASES.md](./PHASES.md) | Roadmap phases 1–4 + ordre recommandé |
+| [DAM/README.md](./DAM/README.md) | Index tickets archivés (Phase 2) |
 | [AGENT.md](./AGENT.md) | Playbook, décisions produit |
 | [PROMPT-LANCEMENT.md](./PROMPT-LANCEMENT.md) | Prompts copier-coller |
 | [../.cursor/rules/tickets-workflow.mdc](../.cursor/rules/tickets-workflow.mdc) | Règle Cursor |
@@ -53,17 +55,21 @@ tickets/
 
 ## Phase 2 backend — archivée (DAM)
 
-10 tickets terminés (commit `5409aa1`) : [DAM/README.md](./DAM/README.md).
+10 tickets terminés : [DAM/README.md](./DAM/README.md) (commit `5409aa1`).
 
-## Phase 3 frontend — à créer
+## Phases 1, 3, 4 — backlog actif
 
-Nouveaux tickets à placer à la **racine** `tickets/` tant qu'ils ne sont pas terminés :
+**20 tickets** (011–030) : voir [PHASES.md](./PHASES.md) et [STATUS.md](./STATUS.md).
 
-- Aperçu / téléchargement PDF facture
-- Journal d'audit (UI)
-- Upload OFX/MT940 + rapprochement (UI)
-- Révisions budgétaires (UI)
-- Graphique budget vs réalisé
+| Phase | Tickets | Focus |
+|---|---|---|
+| **1** | 011–013 | BDD, email SMTP, auth UI |
+| **3** | 014–024 | Frontend (PDF, audit, trésorerie, budgets, rapports, UX) |
+| **4** | 025–027 | Tests, CI, logs |
+| **Polish** | 028–029 | Paramètres société, budget analytique |
+| **Doc** | 030 | CLAUDE.md / README |
+
+**Prochain ticket :** [TICKET-011](./TICKET-011-migration-email-verified.md)
 
 ## Convention
 
