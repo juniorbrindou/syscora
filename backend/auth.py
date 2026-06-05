@@ -144,9 +144,10 @@ def blacklist_token(token: str, db: Session) -> None:
 
 
 class InMemoryRateLimiter:
-    def __init__(self, requests_limit: int, window_seconds: int):
+    def __init__(self, requests_limit: int, window_seconds: int, detail: str = "Trop de tentatives. Veuillez réessayer plus tard."):
         self.requests_limit = requests_limit
         self.window_seconds = window_seconds
+        self.detail = detail
         # Maps IP to list of request timestamps
         self.history: dict[str, list[float]] = defaultdict(list)
 
@@ -160,7 +161,7 @@ class InMemoryRateLimiter:
             retry_after = int(self.window_seconds - (now - oldest))
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+                detail=self.detail,
                 headers={"Retry-After": str(retry_after)}
             )
 
@@ -168,7 +169,18 @@ class InMemoryRateLimiter:
 
 
 # Instantiates login rate limiter: max 5 attempts per 60 seconds
-login_rate_limiter = InMemoryRateLimiter(requests_limit=5, window_seconds=60)
+login_rate_limiter = InMemoryRateLimiter(
+    requests_limit=5,
+    window_seconds=60,
+    detail="Trop de tentatives de connexion. Veuillez réessayer plus tard.",
+)
+
+# Instantiates resend-verification rate limiter: max 3 attempts per 300 seconds
+resend_verification_rate_limiter = InMemoryRateLimiter(
+    requests_limit=3,
+    window_seconds=300,
+    detail="Trop de demandes de renvoi. Veuillez réessayer dans quelques minutes.",
+)
 
 
 def rate_limit_login(request: Request) -> None:
@@ -177,5 +189,13 @@ def rate_limit_login(request: Request) -> None:
     if "," in ip:
         ip = ip.split(",")[0].strip()
     login_rate_limiter.check(ip)
+
+
+def rate_limit_resend_verification(request: Request) -> None:
+    """Dependency helper to enforce rate limiting on resend-verification endpoint."""
+    ip = request.headers.get("X-Forwarded-For") or request.client.host if request.client else "unknown"
+    if "," in ip:
+        ip = ip.split(",")[0].strip()
+    resend_verification_rate_limiter.check(ip)
 
 

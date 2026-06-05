@@ -115,6 +115,13 @@ class TestResendVerification:
         resp = client.post("/api/auth/resend-verification", json={"email": unverified_user.email})
         assert resp.status_code == 200
 
+    def test_resend_verification_rate_limited(self, client, unverified_user):
+        for _ in range(3):
+            client.post("/api/auth/resend-verification", json={"email": unverified_user.email})
+        resp = client.post("/api/auth/resend-verification", json={"email": unverified_user.email})
+        assert resp.status_code == 429
+        assert "Retry-After" in resp.headers
+
 
 class TestMe:
     def test_get_me(self, client, auth_headers, admin_user):
