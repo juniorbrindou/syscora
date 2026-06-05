@@ -16,21 +16,26 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "users",
-        sa.Column(
-            "is_email_verified",
-            sa.Boolean(),
-            nullable=False,
-            server_default=sa.false(),
-        ),
-    )
-    op.alter_column("users", "is_email_verified", server_default=None)
-    op.execute(
-        sa.text(
-            "UPDATE users SET is_email_verified = true WHERE role = 'admin'"
+    conn = op.get_bind()
+    inspector = sa.inspect(conn)
+    users_cols = [c["name"] for c in inspector.get_columns("users")]
+
+    if "is_email_verified" not in users_cols:
+        op.add_column(
+            "users",
+            sa.Column(
+                "is_email_verified",
+                sa.Boolean(),
+                nullable=False,
+                server_default=sa.false(),
+            ),
         )
-    )
+        op.alter_column("users", "is_email_verified", server_default=None)
+        op.execute(
+            sa.text(
+                "UPDATE users SET is_email_verified = true WHERE role::text = 'admin' OR role::text = 'ADMIN'"
+            )
+        )
 
 
 def downgrade() -> None:

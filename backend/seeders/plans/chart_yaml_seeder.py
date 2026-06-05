@@ -118,6 +118,7 @@ class YamlChartSeeder(ChartSeeder):
             else:
                 cfg.compte_general_id = compte.id
 
+        db.flush()
         ensure_plan_compte_config_from_roles(db, self.plan)
 
         if dry_run:
