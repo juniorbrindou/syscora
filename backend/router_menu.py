@@ -15,6 +15,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "dashboard":           Permission.DASHBOARD_READ,
     "comptabilite":        Permission.GRAND_LIVRE_READ,
     "grand-livre":         Permission.GRAND_LIVRE_READ,
+    "lettrage":            Permission.GRAND_LIVRE_READ,
     "ecritures":           Permission.ECRITURES_READ,
     "tiers":               Permission.TIERS_READ,
     "facturation":         Permission.FACTURES_READ,
@@ -31,11 +32,14 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "axes":                Permission.AXES_READ,
     "users":               Permission.USERS_READ,
     "audit":               Permission.AUDIT_READ,
+    "parametres-societe":  Permission.USERS_READ,
+    "sections":            Permission.ANALYTIQUE_READ,
 }
 
 # Associe chaque ref à la permission d'écriture pour can_write
 _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "grand-livre": Permission.GRAND_LIVRE_WRITE,
+    "lettrage":    Permission.GRAND_LIVRE_WRITE,
     "ecritures":   Permission.ECRITURES_WRITE,
     "tiers":       Permission.TIERS_WRITE,
     "factures":    Permission.FACTURES_WRITE,
@@ -45,6 +49,8 @@ _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "pcg":         Permission.PCG_WRITE,
     "comptes":     Permission.COMPTES_WRITE,
     "axes":        Permission.AXES_WRITE,
+    "sections":    Permission.ANALYTIQUE_WRITE,
+    "parametres-societe": Permission.USERS_WRITE,
     "users":       Permission.USERS_WRITE,
 }
 
@@ -76,6 +82,12 @@ MASTER_MENUS = [
                 "uri": "/grand-livre",
                 "icon": "list-ordered",
                 "ref": "grand-livre"
+            },
+            {
+                "label": "Lettrage",
+                "uri": "/lettrage",
+                "icon": "list-ordered",
+                "ref": "lettrage"
             },
             {
                 "label": "Écritures analytiques",
@@ -169,6 +181,18 @@ MASTER_MENUS = [
                 "uri": "/axes",
                 "icon": "category",
                 "ref": "axes"
+            },
+            {
+                "label": "Sections analytiques",
+                "uri": "/sections",
+                "icon": "category",
+                "ref": "sections"
+            },
+            {
+                "label": "Paramètres société",
+                "uri": "/parametres-societe",
+                "icon": "settings",
+                "ref": "parametres-societe"
             },
             {
                 "label": "Utilisateurs",

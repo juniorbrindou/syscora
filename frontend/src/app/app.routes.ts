@@ -42,10 +42,18 @@ export const routes: Routes = [
         path: 'axes',
         loadComponent: () => import('./pages/axes/axes').then((m) => m.AxesPage),
       },
+      {
+        path: 'sections',
+        loadComponent: () => import('./pages/sections/sections').then((m) => m.SectionsPage),
+      },
       // ── Grand Livre ───────────────────────────────────────────────────────
       {
         path: 'grand-livre',
         loadComponent: () => import('./pages/grand-livre/grand-livre').then((m) => m.GrandLivrePage),
+      },
+      {
+        path: 'lettrage',
+        loadComponent: () => import('./pages/lettrage/lettrage').then((m) => m.LettragePage),
       },
       // ── Tiers ─────────────────────────────────────────────────────────────
       {
@@ -84,6 +92,11 @@ export const routes: Routes = [
       {
         path: 'admin/audit',
         loadComponent: () => import('./pages/audit/audit').then((m) => m.AuditPage),
+        canActivate: [adminGuard],
+      },
+      {
+        path: 'parametres-societe',
+        loadComponent: () => import('./pages/parametres-societe/parametres-societe').then((m) => m.ParametresSocietePage),
         canActivate: [adminGuard],
       },
       {

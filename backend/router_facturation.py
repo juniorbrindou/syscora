@@ -303,7 +303,7 @@ def export_facture_pdf(
     log_audit(
         db,
         user_id=current_user.id,
-        action=models.ActionAudit.UPDATE,
+        action=models.ActionAudit.EXPORT,
         resource_type="Facture",
         resource_id=str(facture.id),
         details=f"Export PDF facture {facture.numero}",
