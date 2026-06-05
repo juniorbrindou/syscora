@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
+import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
   selector: 'app-forgot-password',
@@ -34,8 +35,8 @@ export class ForgotPasswordPage {
         this.success.set(true);
         this.loading.set(false);
       },
-      error: (err: any) => {
-        this.error.set(err.error?.detail ?? 'Une erreur est survenue lors de la demande.');
+      error: (err: unknown) => {
+        this.error.set(getApiErrorMessage(err, 'Une erreur est survenue lors de la demande.'));
         this.loading.set(false);
       },
     });
