@@ -24,11 +24,16 @@ export class LoginPage {
 
   loading = signal(false);
   error = signal('');
+  emailNotVerified = signal(false);
+  resendLoading = signal(false);
+  resendSuccess = signal(false);
 
   submit(): void {
     if (this.form.invalid) return;
     this.loading.set(true);
     this.error.set('');
+    this.emailNotVerified.set(false);
+    this.resendSuccess.set(false);
 
     const { email, password } = this.form.value;
     this.api.login(email!, password!).subscribe({
@@ -37,8 +42,30 @@ export class LoginPage {
         this.router.navigate(['/dashboard']);
       },
       error: (err: any) => {
-        this.error.set(err.error?.detail ?? 'Erreur de connexion. Vérifiez vos identifiants.');
+        const detail = err.error?.detail ?? '';
+        if (detail === 'EMAIL_NOT_VERIFIED') {
+          this.emailNotVerified.set(true);
+          this.error.set('Votre email n\'est pas encore vérifié. Consultez votre boîte mail.');
+        } else {
+          this.error.set(detail || 'Erreur de connexion. Vérifiez vos identifiants.');
+        }
         this.loading.set(false);
+      },
+    });
+  }
+
+  resendVerification(): void {
+    const email = this.form.get('email')?.value;
+    if (!email) return;
+    this.resendLoading.set(true);
+    this.api.resendVerification(email).subscribe({
+      next: () => {
+        this.resendSuccess.set(true);
+        this.resendLoading.set(false);
+      },
+      error: () => {
+        this.resendSuccess.set(true);
+        this.resendLoading.set(false);
       },
     });
   }

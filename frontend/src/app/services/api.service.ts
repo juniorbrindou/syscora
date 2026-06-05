@@ -37,6 +37,18 @@ export class ApiService {
     );
   }
 
+  verifyEmail(token: string): Observable<void> {
+    return this.http.post<ApiResponse<void>>(`${API}/auth/verify-email`, { token }).pipe(
+      map(() => undefined)
+    );
+  }
+
+  resendVerification(email: string): Observable<void> {
+    return this.http.post<ApiResponse<void>>(`${API}/auth/resend-verification`, { email }).pipe(
+      map(() => undefined)
+    );
+  }
+
   getMe(): Observable<User> {
     return this.http.get<ApiResponse<User>>(`${API}/auth/me`).pipe(map(r => r.data));
   }

@@ -8,19 +8,18 @@ Dernière mise à jour : 2026-06-05
 ## Prochain ticket
 
 ```
-ID:     TICKET-012
-Fichier: tickets/TICKET-012-email-service-smtp.md
+ID:     TICKET-013
+Fichier: tickets/TICKET-013-auth-frontend-e2e.md
 Phase:  1 — Core
 ```
 
-## Backlog actif (19 tickets)
+## Backlog actif (18 tickets)
 
 | Ordre | ID | Phase | Titre | Priorité | Statut | Assigné à | Traité par |
 |---|---|---|---|---|---|---|---|
-| 1 | [012](./TICKET-012-email-service-smtp.md) | 1 | Email SMTP production | P1 | ouvert | — | — |
-| 2 | [013](./TICKET-013-auth-frontend-e2e.md) | 1 | Auth frontend E2E | P1 | ouvert | — | — |
-| 3 | [025](./TICKET-025-pytest-conftest-stable.md) | 4 | Pytest / conftest stable | P2 | ouvert | — | — |
-| 4 | [014](./TICKET-014-ui-pdf-factures.md) | 3 | UI PDF factures | P1 | ouvert | — | — |
+| 1 | [013](./TICKET-013-auth-frontend-e2e.md) | 1 | Auth frontend E2E | P1 | ouvert | — | — |
+| 2 | [025](./TICKET-025-pytest-conftest-stable.md) | 4 | Pytest / conftest stable | P2 | ouvert | — | — |
+| 3 | [014](./TICKET-014-ui-pdf-factures.md) | 3 | UI PDF factures | P1 | ouvert | — | — |
 | 5 | [015](./TICKET-015-ui-audit-log.md) | 3 | UI journal audit | P1 | ouvert | — | — |
 | 7 | [016](./TICKET-016-ui-tresorerie.md) | 3 | UI trésorerie | P1 | ouvert | — | — |
 | 8 | [017](./TICKET-017-ui-rapprochement-bancaire.md) | 3 | UI rapprochement | P2 | ouvert | — | — |
@@ -41,7 +40,7 @@ Phase:  1 — Core
 
 | Phase | Tickets | Emplacement |
 |---|---|---|
-| Phase 1 Core (début) | 011 | [DAM/](./DAM/) |
+| Phase 1 Core (début) | 011–012 | [DAM/](./DAM/) |
 | Phase 2 backend | 001–010 | [DAM/](./DAM/) (commit `5409aa1`) |
 
 ## Légende
@@ -55,6 +54,7 @@ Phase:  1 — Core
 
 | Date | Action |
 |---|---|
+| 2026-06-05 | TICKET-012 terminé — email_service SMTP + tests |
 | 2026-06-05 | TICKET-011 terminé — migration 0006 + doc déploiement |
 | 2026-06-05 | Création backlog Phase 1/3/4 — tickets 011–030 + [PHASES.md](./PHASES.md) |
 | 2026-06-05 | Phase 2 archivée dans DAM |
