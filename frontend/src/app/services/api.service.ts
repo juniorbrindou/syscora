@@ -8,7 +8,7 @@ import {
   BudgetVsReel, CompteAnalytique, CompteCreateRequest, CompteGeneral, ClasseComptable,
   EcritureAnalytique, EcritureCreateRequest, EcritureGL, EcritureGLCreate, EvolutionItem,
   Facture, FactureCreateRequest, Journal, KPIs, MenuItem, PaginatedResponse, RepartitionItem, Resultat,
-  TauxTVA, Tiers, TiersCreateRequest, Token, User,
+  TauxTVA, Tiers, TiersCreateRequest, Token, User, AuditLog,
 } from '../models';
 
 const API = '/api';
@@ -51,6 +51,12 @@ export class ApiService {
 
   getMe(): Observable<User> {
     return this.http.get<ApiResponse<User>>(`${API}/auth/me`).pipe(map(r => r.data));
+  }
+
+  getAuditLogs(skip = 0, limit = 50, resourceType?: string): Observable<PaginatedResponse<AuditLog>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (resourceType) params = params.set('resource_type', resourceType);
+    return this.http.get<PaginatedResponse<AuditLog>>(`${API}/audit-logs`, { params });
   }
 
   updateMe(payload: { full_name?: string; email?: string }): Observable<User> {

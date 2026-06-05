@@ -20,8 +20,25 @@ export interface ErrorResponse { success: boolean; data: null; message: string; 
 
 export interface User {
   id: number; email: string; full_name: string; role: Role; is_active: boolean; created_at: string;
+  permissions?: string[];
 }
 export interface Token { access_token: string; token_type: string; user: User; }
+
+// ── Audit ─────────────────────────────────────────────────────────────────────
+
+export type ActionAudit = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT';
+
+export interface AuditLog {
+  id: number;
+  user_id?: number;
+  user_email?: string;
+  action: ActionAudit;
+  resource_type: string;
+  resource_id?: string;
+  details?: string;
+  ip_address?: string;
+  created_at: string;
+}
 
 // ── Analytique (existant) ─────────────────────────────────────────────────────
 
