@@ -3,42 +3,8 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-
-from database import get_db
-from main import app
 
 FIXTURES = Path(__file__).parent / "fixtures"
-
-
-@pytest.fixture()
-def api_client(db, monkeypatch):
-    """Client HTTP sans seed PostgreSQL au démarrage (lifespan)."""
-    monkeypatch.setattr("main._seed_db", lambda: None)
-
-    def override_get_db():
-        try:
-            yield db
-        finally:
-            pass
-
-    app.dependency_overrides[get_db] = override_get_db
-    with TestClient(app, raise_server_exceptions=True) as client:
-        yield client
-    app.dependency_overrides.clear()
-
-
-@pytest.fixture()
-def auth_headers(api_client, admin_user, db):
-    admin_user.is_email_verified = True
-    db.commit()
-    resp = api_client.post(
-        "/api/auth/login",
-        json={"email": admin_user.email, "password": "Admin@2024"},
-    )
-    assert resp.status_code == 200
-    token = resp.json()["data"]["access_token"]
-    return {"Authorization": f"Bearer {token}"}
 
 
 @pytest.fixture()
