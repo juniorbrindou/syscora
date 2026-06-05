@@ -57,12 +57,12 @@ send_mail_report() {
   # Corps du message
   local BODY
   BODY=$(printf '%s\n' \
-    "================================================" \
+    "======" \
     "  RAPPORT DE DEPLOIEMENT SYSCORA" \
     "  Date    : $DEPLOY_DATE" \
     "  Site    : $SITE_URL" \
     "  Statut  : $STATUS" \
-    "================================================" \
+    "======" \
     "" \
     "$HEADER" \
     "" \
@@ -201,9 +201,9 @@ else
   fi
 fi
 
-# ───────────────────
+# ────
 step "ÉTAPE 4/5 — Redémarrage des containers"
-# ───────────────────
+# ────
 
 log "Redémarrage de tous les services..."
 docker compose up -d || error "Échec du redémarrage des containers"
@@ -213,9 +213,9 @@ sleep 10
 
 success "Containers redémarrés"
 
-# ───────────────────
+# ────
 step "ÉTAPE 5/5 — Vérification"
-# ───────────────────
+# ────
 
 log "État des containers Docker :"
 docker compose ps
@@ -242,10 +242,8 @@ fi
 
 # ═════════════════════════════════════════════════════════════════════════════
 echo "" | tee -a "$LOG_FILE"
-echo -e "${BOLD}${GREEN}════════════════${NC}" | tee -a "$LOG_FILE"
-echo -e "${BOLD}${GREEN}║   ✅  DÉPLOIEMENT TERMINÉ AVEC SUCCÈS   ║${NC}" | tee -a "$LOG_FILE"
-echo -e "${BOLD}${GREEN}║   🌐  https://syscora.brindoujunior.com ║${NC}" | tee -a "$LOG_FILE"
-echo -e "${BOLD}${GREEN}════════════════${NC}" | tee -a "$LOG_FILE"
+echo -e "${BOLD}${GREEN}║   ✅  DÉPLOIEMENT TERMINÉ AVEC SUCCÈS   ${NC}" | tee -a "$LOG_FILE"
+echo -e "${BOLD}${GREEN}║   🌐  https://syscora.brindoujunior.com ${NC}" | tee -a "$LOG_FILE"
 echo -e "${BLUE}📄 Log archivé : $LOG_FILE${NC}" | tee -a "$LOG_FILE"
 echo "" | tee -a "$LOG_FILE"
 
