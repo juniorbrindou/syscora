@@ -73,6 +73,77 @@ def send_welcome_email(to_email: str, full_name: str, password: str):
         print(f"❌ Erreur lors de l'envoi de l'email à {to_email}: {e}")
 
 
+def send_verification_email(to_email: str, full_name: str, token: str, temp_password: str = None):
+    """
+    Envoie un email de vérification d'adresse email.
+    Inclut optionnellement le mot de passe temporaire si fourni (premier accès).
+    """
+    verify_url = f"https://syscora.brindoujunior.com/verify-email?token={token}"
+
+    if not SMTP_USER or not SMTP_PASSWORD:
+        print(f"⚠️ Simulation d'envoi d'email de vérification -> À: {to_email}")
+        print(f"🔗 Lien : {verify_url}")
+        return
+
+    message = MIMEMultipart("alternative")
+    message["Subject"] = "Syscora — Activez votre compte"
+    message["From"] = MAIL_FROM
+    message["To"] = to_email
+
+    credentials_block_text = f"\n    Email      : {to_email}\n    Mot de passe : {temp_password}\n" if temp_password else ""
+    credentials_block_html = f"""
+        <p>Vos identifiants de connexion :</p>
+        <ul>
+            <li><strong>Email :</strong> {to_email}</li>
+            <li><strong>Mot de passe temporaire :</strong> {temp_password}</li>
+        </ul>
+        <p><em>Modifiez ce mot de passe dès votre première connexion.</em></p>
+    """ if temp_password else ""
+
+    text = f"""
+    Bonjour {full_name},
+
+    Votre compte Syscora a été créé. Veuillez cliquer sur le lien ci-dessous pour activer votre compte :
+
+    {verify_url}
+
+    Ce lien est valable pendant 48 heures.
+    {credentials_block_text}
+    L'équipe Syscora
+    """
+
+    html = f"""
+    <html>
+      <body>
+        <p>Bonjour <strong>{full_name}</strong>,</p>
+        <p>Votre compte Syscora a été créé. Veuillez activer votre compte en cliquant sur le bouton ci-dessous :</p>
+        <p style="margin: 20px 0;">
+          <a href="{verify_url}" style="background-color: #4F46E5; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">Activer mon compte</a>
+        </p>
+        <p>Ou copiez ce lien dans votre navigateur :</p>
+        <p><a href="{verify_url}">{verify_url}</a></p>
+        <p><em>Ce lien est valable pendant 48 heures.</em></p>
+        {credentials_block_html}
+        <p>L'équipe Syscora</p>
+      </body>
+    </html>
+    """
+
+    part1 = MIMEText(text, "plain")
+    part2 = MIMEText(html, "html")
+    message.attach(part1)
+    message.attach(part2)
+
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.sendmail(MAIL_FROM, to_email, message.as_string())
+            print(f"📧 Email de vérification envoyé à {to_email}")
+    except Exception as e:
+        print(f"❌ Erreur lors de l'envoi de l'email de vérification à {to_email}: {e}")
+
+
 def send_password_reset_email(to_email: str, full_name: str, token: str):
     """
     Fonction synchrone d'envoi de lien de réinitialisation de mot de passe.

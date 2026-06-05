@@ -3,13 +3,14 @@ from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import get_current_user, RoleChecker
+from auth import get_current_user
 from database import get_db
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/axes", tags=["Axes analytiques"])
 
-# Authorization check for write operations
-require_admin_or_manager = Depends(RoleChecker(models.RoleEnum.ADMIN, models.RoleEnum.MANAGER))
+_require_write  = Depends(PermissionChecker(Permission.AXES_WRITE))
+_require_delete = Depends(PermissionChecker(Permission.AXES_DELETE))
 
 
 @router.get("", response_model=schemas.PaginatedResponse[schemas.AxeResponse])
@@ -17,7 +18,7 @@ def list_axes(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(PermissionChecker(Permission.AXES_READ)),
 ):
     q = db.query(models.AxeAnalytique).order_by(models.AxeAnalytique.code)
     total = q.count()
@@ -28,15 +29,11 @@ def list_axes(
     )
 
 
-@router.post(
-    "",
-    response_model=schemas.ApiResponse[schemas.AxeResponse],
-    status_code=status.HTTP_201_CREATED,
-)
+@router.post("", response_model=schemas.ApiResponse[schemas.AxeResponse], status_code=status.HTTP_201_CREATED)
 def create_axe(
     axe: schemas.AxeCreate,
     db: Session = Depends(get_db),
-    _=require_admin_or_manager,
+    _=_require_write,
 ):
     if db.query(models.AxeAnalytique).filter(models.AxeAnalytique.code == axe.code).first():
         raise HTTPException(status_code=400, detail="Ce code d'axe est déjà utilisé")
@@ -55,7 +52,7 @@ def update_axe(
     axe_id: int,
     axe: schemas.AxeUpdate,
     db: Session = Depends(get_db),
-    _=require_admin_or_manager,
+    _=_require_write,
 ):
     db_axe = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == axe_id).first()
     if not db_axe:
@@ -74,11 +71,10 @@ def update_axe(
 def delete_axe(
     axe_id: int,
     db: Session = Depends(get_db),
-    _=require_admin_or_manager,
+    _=_require_delete,
 ):
     db_axe = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == axe_id).first()
     if not db_axe:
         raise HTTPException(status_code=404, detail="Axe introuvable")
     db_axe.is_active = False
     db.commit()
-

@@ -10,14 +10,18 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from audit_service import get_client_ip, log_audit
+from auth import get_current_user
+from gl_validation import assert_ecriture_equilibree
+from periode_service import assert_date_ecriture_autorisee
 from database import get_db
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Paiements"])
 
@@ -87,6 +91,7 @@ def list_paiements(
 def enregistrer_paiement(
     facture_id: int,
     data: PaiementCreate,
+    http_request: Request,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -147,6 +152,15 @@ def enregistrer_paiement(
     if abs(nouveau_total - Decimal(str(facture.total_ttc))) <= Decimal("0.01"):
         facture.statut = "PAYEE"
 
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.CREATE,
+        resource_type="Paiement",
+        resource_id=str(paiement.id),
+        details=f"Paiement facture {facture.numero} — {data.montant} €",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     db.refresh(paiement)
 
@@ -160,8 +174,9 @@ def enregistrer_paiement(
 @router.delete("/paiements/{paiement_id}", response_model=schemas.ApiResponse[None])
 def supprimer_paiement(
     paiement_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.FACTURES_DELETE)),
 ):
     paiement = db.query(models.Paiement).filter(models.Paiement.id == paiement_id).first()
     if not paiement:
@@ -189,6 +204,15 @@ def supprimer_paiement(
     if facture and facture.statut == "PAYEE":
         facture.statut = "EMISE"
 
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.DELETE,
+        resource_type="Paiement",
+        resource_id=str(paiement_id),
+        details=f"Annulation paiement facture {facture.numero if facture else paiement.facture_id}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     return schemas.ApiResponse[None](message="Paiement annulé et écriture GL supprimée")
 
@@ -219,6 +243,8 @@ def _creer_ecriture_paiement(
 
     if not all([compte_gl_banque, compte_gl_tiers, journal]):
         return None
+
+    assert_date_ecriture_autorisee(db, data.date_paiement)
 
     # Référence de l'écriture
     date_str = data.date_paiement.strftime("%Y%m%d")
@@ -270,6 +296,7 @@ def _creer_ecriture_paiement(
             credit=data.montant,
         )
 
+    assert_ecriture_equilibree([lg_banque, lg_tiers])
     db.add(lg_banque)
     db.add(lg_tiers)
     db.flush()

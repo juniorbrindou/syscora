@@ -1,10 +1,56 @@
 from typing import List
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
 import models
 import schemas
 from auth import get_current_user
+from database import get_db
+from permissions import Permission, get_effective_permissions
 
 router = APIRouter(prefix="/menu", tags=["Menu"])
+
+# Associe chaque ref de menu à la permission de lecture requise
+_MENU_READ_PERMISSION: dict[str, Permission] = {
+    "dashboard":           Permission.DASHBOARD_READ,
+    "comptabilite":        Permission.GRAND_LIVRE_READ,
+    "grand-livre":         Permission.GRAND_LIVRE_READ,
+    "ecritures":           Permission.ECRITURES_READ,
+    "tiers":               Permission.TIERS_READ,
+    "facturation":         Permission.FACTURES_READ,
+    "factures":            Permission.FACTURES_READ,
+    "budget":              Permission.BUDGETS_READ,
+    "budgets":             Permission.BUDGETS_READ,
+    "rapports":            Permission.RAPPORTS_READ,
+    "rapports-comptables": Permission.RAPPORTS_READ,
+    "settings":            Permission.COMPTES_READ,
+    "pcg":                 Permission.PCG_READ,
+    "comptes":             Permission.COMPTES_READ,
+    "axes":                Permission.AXES_READ,
+    "users":               Permission.USERS_READ,
+}
+
+# Associe chaque ref à la permission d'écriture pour can_write
+_MENU_WRITE_PERMISSION: dict[str, Permission] = {
+    "grand-livre": Permission.GRAND_LIVRE_WRITE,
+    "ecritures":   Permission.ECRITURES_WRITE,
+    "tiers":       Permission.TIERS_WRITE,
+    "factures":    Permission.FACTURES_WRITE,
+    "budgets":     Permission.BUDGETS_WRITE,
+    "pcg":         Permission.PCG_WRITE,
+    "comptes":     Permission.COMPTES_WRITE,
+    "axes":        Permission.AXES_WRITE,
+    "users":       Permission.USERS_WRITE,
+}
+
+# Associe chaque ref à la permission de suppression pour can_delete
+_MENU_DELETE_PERMISSION: dict[str, Permission] = {
+    "ecritures": Permission.ECRITURES_DELETE,
+    "comptes":   Permission.COMPTES_DELETE,
+    "axes":      Permission.AXES_DELETE,
+    "tiers":     Permission.TIERS_DELETE,
+    "factures":  Permission.FACTURES_DELETE,
+}
 
 MASTER_MENUS = [
     {
@@ -13,36 +59,16 @@ MASTER_MENUS = [
         "uri": "/dashboard",
         "icon": "dashboard",
         "ref": "dashboard",
-        "roles": ["admin", "manager", "comptable"],
     },
     {
         "label": "Comptabilité",
         "order": 2,
         "icon": "book",
         "ref": "comptabilite",
-        "roles": ["admin", "manager", "comptable"],
         "sub_menu": [
-            {
-                "label": "Grand Livre",
-                "uri": "/grand-livre",
-                "icon": "list-ordered",
-                "ref": "grand-livre",
-                "roles": ["admin", "manager", "comptable"],
-            },
-            {
-                "label": "Écritures analytiques",
-                "uri": "/ecritures",
-                "icon": "receipt",
-                "ref": "ecritures",
-                "roles": ["admin", "manager", "comptable"],
-            },
-            {
-                "label": "Tiers",
-                "uri": "/tiers",
-                "icon": "users",
-                "ref": "tiers",
-                "roles": ["admin", "manager", "comptable"],
-            },
+            {"label": "Grand Livre",          "uri": "/grand-livre", "icon": "list-ordered", "ref": "grand-livre"},
+            {"label": "Écritures analytiques", "uri": "/ecritures",   "icon": "receipt",       "ref": "ecritures"},
+            {"label": "Tiers",                 "uri": "/tiers",       "icon": "users",          "ref": "tiers"},
         ],
     },
     {
@@ -50,15 +76,8 @@ MASTER_MENUS = [
         "order": 3,
         "icon": "file-invoice",
         "ref": "facturation",
-        "roles": ["admin", "manager", "comptable"],
         "sub_menu": [
-            {
-                "label": "Factures",
-                "uri": "/factures",
-                "icon": "receipt",
-                "ref": "factures",
-                "roles": ["admin", "manager", "comptable"],
-            },
+            {"label": "Factures", "uri": "/factures", "icon": "receipt", "ref": "factures"},
         ],
     },
     {
@@ -66,15 +85,8 @@ MASTER_MENUS = [
         "order": 4,
         "icon": "target",
         "ref": "budget",
-        "roles": ["admin", "manager"],
         "sub_menu": [
-            {
-                "label": "Suivi budgétaire",
-                "uri": "/budgets",
-                "icon": "chart-bar",
-                "ref": "budgets",
-                "roles": ["admin", "manager"],
-            },
+            {"label": "Suivi budgétaire", "uri": "/budgets", "icon": "chart-bar", "ref": "budgets"},
         ],
     },
     {
@@ -82,15 +94,8 @@ MASTER_MENUS = [
         "order": 5,
         "icon": "chart-pie",
         "ref": "rapports",
-        "roles": ["admin", "manager", "comptable"],
         "sub_menu": [
-            {
-                "label": "Balance & Résultat",
-                "uri": "/rapports",
-                "icon": "file-chart",
-                "ref": "rapports-comptables",
-                "roles": ["admin", "manager", "comptable"],
-            },
+            {"label": "Balance & Résultat", "uri": "/rapports", "icon": "file-chart", "ref": "rapports-comptables"},
         ],
     },
     {
@@ -98,80 +103,54 @@ MASTER_MENUS = [
         "order": 6,
         "icon": "settings",
         "ref": "settings",
-        "roles": ["admin", "manager", "comptable"],
         "sub_menu": [
-            {
-                "label": "Plan Comptable (PCG)",
-                "uri": "/pcg",
-                "icon": "list",
-                "ref": "pcg",
-                "roles": ["admin", "manager", "comptable"],
-            },
-            {
-                "label": "Comptes analytiques",
-                "uri": "/comptes",
-                "icon": "list",
-                "ref": "comptes",
-                "roles": ["admin", "manager", "comptable"],
-            },
-            {
-                "label": "Axes analytiques",
-                "uri": "/axes",
-                "icon": "category",
-                "ref": "axes",
-                "roles": ["admin", "manager", "comptable"],
-            },
-            {
-                "label": "Utilisateurs",
-                "uri": "/users",
-                "icon": "users",
-                "ref": "users",
-                "roles": ["admin"],
-            },
+            {"label": "Plan Comptable (PCG)", "uri": "/pcg",     "icon": "list",     "ref": "pcg"},
+            {"label": "Comptes analytiques",  "uri": "/comptes", "icon": "list",     "ref": "comptes"},
+            {"label": "Axes analytiques",     "uri": "/axes",    "icon": "category", "ref": "axes"},
+            {"label": "Utilisateurs",         "uri": "/users",   "icon": "users",    "ref": "users"},
         ],
     },
 ]
 
 
-def build_menu_options(ref: str, role: models.RoleEnum) -> schemas.MenuOptions:
-    is_admin = role == models.RoleEnum.ADMIN
-    is_admin_or_manager = role in [models.RoleEnum.ADMIN, models.RoleEnum.MANAGER]
-
-    write_refs = {"comptes", "axes", "grand-livre", "ecritures", "tiers", "factures", "budgets", "pcg"}
-    admin_only_refs = {"users"}
-
+def _build_menu_options(ref: str, effective: set[Permission]) -> schemas.MenuOptions:
+    write_perm  = _MENU_WRITE_PERMISSION.get(ref)
+    delete_perm = _MENU_DELETE_PERMISSION.get(ref)
     return schemas.MenuOptions(
         can_read=True,
-        can_write=is_admin if ref in admin_only_refs else (True if ref in write_refs else is_admin_or_manager),
-        can_delete=is_admin,
+        can_write=write_perm in effective if write_perm else False,
+        can_delete=delete_perm in effective if delete_perm else False,
     )
 
 
-def filter_menu_for_role(menus: list, role: models.RoleEnum) -> List[schemas.MenuItem]:
-    filtered = []
-    role_str = role.value
+def _filter_menu(menus: list, effective: set[Permission]) -> List[schemas.MenuItem]:
+    result = []
     for item in menus:
-        if role_str not in item.get("roles", []):
+        read_perm = _MENU_READ_PERMISSION.get(item["ref"])
+        if read_perm and read_perm not in effective:
             continue
+
         sub_menu_list = None
         if "sub_menu" in item:
-            sub_menu_list = filter_menu_for_role(item["sub_menu"], role)
+            sub_menu_list = _filter_menu(item["sub_menu"], effective)
             if not sub_menu_list and not item.get("uri"):
                 continue
-        options = build_menu_options(item["ref"], role)
-        menu_item = schemas.MenuItem(
+
+        result.append(schemas.MenuItem(
             label=item["label"],
             uri=item.get("uri"),
             icon=item["icon"],
             ref=item["ref"],
-            options=options,
+            options=_build_menu_options(item["ref"], effective),
             sub_menu=sub_menu_list if sub_menu_list else None,
-        )
-        filtered.append(menu_item)
-    return filtered
+        ))
+    return result
 
 
 @router.get("", response_model=schemas.ApiResponse[List[schemas.MenuItem]])
-def get_menu(current_user: models.User = Depends(get_current_user)):
-    filtered = filter_menu_for_role(MASTER_MENUS, current_user.role)
-    return schemas.ApiResponse[List[schemas.MenuItem]](data=filtered)
+def get_menu(
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    effective = get_effective_permissions(current_user, db)
+    return schemas.ApiResponse[List[schemas.MenuItem]](data=_filter_menu(MASTER_MENUS, effective))

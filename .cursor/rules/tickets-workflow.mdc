@@ -1,0 +1,65 @@
+---
+description: Traitement autonome du backlog tickets backend Syscora (Phase 2 comptabilité)
+alwaysApply: true
+---
+
+# Workflow tickets — mode autonome
+
+S'applique quand l'utilisateur demande d'implémenter un ticket, de traiter le backlog, ou utilise les prompts dans `tickets/PROMPT-LANCEMENT.md`.
+
+## Sources de vérité (lire dans cet ordre)
+
+1. `tickets/STATUS.md` — état courant et prochain ticket
+2. `tickets/AGENT.md` — playbook, décisions produit, commandes
+3. `tickets/TICKET-NNN-*.md` — spécification du ticket en cours
+4. `tickets/README.md` — ordre recommandé et dépendances
+
+## Sélection du ticket
+
+- Prendre la ligne `Statut = ouvert` la plus haute dans **Ordre d'exécution** de `tickets/STATUS.md`.
+- Ne pas sauter un ticket sauf si ses **dépendances hard** ne sont pas `terminé` (colonne Dépendances dans STATUS).
+- Une seule tâche active : marquer `en cours` avant de coder.
+
+## Cycle par ticket
+
+1. Lire le fichier ticket en entier.
+2. Branche : `feat/TICKET-NNN-court-resume` depuis la branche de travail courante.
+3. Implémenter **uniquement** le périmètre « In scope ».
+4. Appliquer les **décisions produit** de `tickets/AGENT.md` si le ticket est ambigu.
+5. Tests : `cd backend && pytest` (fichiers ciblés du ticket, puis suite si rapide).
+6. Cocher les critères d'acceptation `[x]` dans le fichier ticket.
+7. Mettre à jour `tickets/STATUS.md` (statut, branche, date, notes).
+8. **Commit autorisé** à la fin du ticket (exception explicite à la règle « commit sur demande ») :
+
+   ```
+   feat(compta): TICKET-NNN description courte
+   ```
+
+9. Passer au ticket suivant **sans demander confirmation**, sauf blocage.
+
+## Commits et PR
+
+- Un commit par ticket terminé ; ne pas mélanger plusieurs TICKET-NNN.
+- Push et PR (`gh pr create`) **uniquement** si l'utilisateur l'a demandé dans le prompt de session ou dans `tickets/PROMPT-LANCEMENT.md`.
+- Ne jamais force-push sur main/master.
+
+## Blocages — s'arrêter et informer l'utilisateur
+
+- Tests en échec après **2** tentatives de correction.
+- Dépendance système absente (PostgreSQL down, libs WeasyPrint/Cairo non installables).
+- Migration destructive ou perte de données possible sans stratégie claire.
+- Conflit git non résolvable automatiquement.
+
+Ne pas bloquer pour : choix déjà tranchés dans `tickets/AGENT.md`.
+
+## Conventions code
+
+- Réponses API : `ApiResponse[T]` / `PaginatedResponse[T]`
+- Erreurs : `HTTPException`, jamais `return {"success": false}`
+- Diff minimal, conventions existantes du repo
+- Commentaires seulement si logique métier non évidente
+
+## Langue
+
+- Commits et messages utilisateur : français.
+- Identifiants code : anglais (noms de fichiers, routes, modèles).

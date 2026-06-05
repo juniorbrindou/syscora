@@ -1,0 +1,202 @@
+"""Génération PDF des factures via ReportLab (pur Python)."""
+import io
+import os
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+import reportlab
+from dotenv import load_dotenv
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import cm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+if TYPE_CHECKING:
+    import models
+
+load_dotenv()
+
+_FONT_REGISTERED = False
+
+
+def get_societe_from_env() -> dict:
+    return {
+        "nom": os.getenv("SOCIETE_NOM", "Syscora Demo SAS"),
+        "adresse": os.getenv(
+            "SOCIETE_ADRESSE",
+            "12 rue de la Comptabilité\n75001 Paris",
+        ),
+        "siret": os.getenv("SOCIETE_SIRET", "123 456 789 00012"),
+        "tva": os.getenv("SOCIETE_TVA", "FR12345678901"),
+    }
+
+
+def _register_fonts() -> None:
+    global _FONT_REGISTERED
+    if _FONT_REGISTERED:
+        return
+    fonts_dir = os.path.join(os.path.dirname(reportlab.__file__), "fonts")
+    dejavu = os.path.join(fonts_dir, "DejaVuSans.ttf")
+    dejavu_bold = os.path.join(fonts_dir, "DejaVuSans-Bold.ttf")
+    if os.path.isfile(dejavu):
+        pdfmetrics.registerFont(TTFont("DejaVu", dejavu))
+        if os.path.isfile(dejavu_bold):
+            pdfmetrics.registerFont(TTFont("DejaVu-Bold", dejavu_bold))
+    _FONT_REGISTERED = True
+
+
+def _font_name(*, bold: bool = False) -> str:
+    _register_fonts()
+    if "DejaVu" in pdfmetrics.getRegisteredFontNames():
+        return "DejaVu-Bold" if bold else "DejaVu"
+    return "Helvetica-Bold" if bold else "Helvetica"
+
+
+def _fmt_money(value) -> str:
+    amount = Decimal(str(value))
+    formatted = f"{amount:,.2f}".replace(",", "\u00a0").replace(".", ",")
+    return f"{formatted} €"
+
+
+def _fmt_date(dt) -> str:
+    if dt is None:
+        return "—"
+    return dt.strftime("%d/%m/%Y")
+
+
+def generate_facture_pdf(facture: "models.Facture", societe: dict) -> bytes:
+    """Construit le PDF d'une facture émise ou payée."""
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+
+    styles = getSampleStyleSheet()
+    normal = ParagraphStyle(
+        "NormalFR",
+        parent=styles["Normal"],
+        fontName=_font_name(),
+        fontSize=10,
+        leading=14,
+    )
+    title = ParagraphStyle(
+        "TitleFR",
+        parent=styles["Heading1"],
+        fontName=_font_name(bold=True),
+        fontSize=16,
+        spaceAfter=12,
+    )
+    subtitle = ParagraphStyle(
+        "SubtitleFR",
+        parent=styles["Normal"],
+        fontName=_font_name(bold=True),
+        fontSize=11,
+        spaceAfter=6,
+    )
+
+    story: list = []
+
+    story.append(Paragraph(societe.get("nom", ""), title))
+    for line in (societe.get("adresse") or "").split("\n"):
+        if line.strip():
+            story.append(Paragraph(line, normal))
+    if societe.get("siret"):
+        story.append(Paragraph(f"SIRET : {societe['siret']}", normal))
+    if societe.get("tva"):
+        story.append(Paragraph(f"TVA intracommunautaire : {societe['tva']}", normal))
+
+    story.append(Spacer(1, 0.5 * cm))
+
+    type_label = "Facture de vente" if facture.type == "VENTE" else "Facture d'achat"
+    story.append(Paragraph(f"{type_label} n° {facture.numero}", subtitle))
+    story.append(Paragraph(f"Date : {_fmt_date(facture.date_facture)}", normal))
+    if facture.date_echeance:
+        story.append(Paragraph(f"Échéance : {_fmt_date(facture.date_echeance)}", normal))
+    story.append(Paragraph(f"Statut : {facture.statut}", normal))
+    if facture.reference_externe:
+        story.append(Paragraph(f"Réf. externe : {facture.reference_externe}", normal))
+
+    story.append(Spacer(1, 0.5 * cm))
+
+    tiers = facture.tiers
+    if tiers:
+        story.append(Paragraph("Tiers", subtitle))
+        story.append(Paragraph(tiers.raison_sociale, normal))
+        if tiers.adresse:
+            for line in tiers.adresse.split("\n"):
+                if line.strip():
+                    story.append(Paragraph(line, normal))
+        if tiers.siret:
+            story.append(Paragraph(f"SIRET : {tiers.siret}", normal))
+
+    story.append(Spacer(1, 0.5 * cm))
+
+    headers = ["Désignation", "Qté", "PU HT", "Montant HT", "TVA %", "Montant TTC"]
+    rows = [headers]
+    for ligne in facture.lignes:
+        taux = ligne.taux_tva.taux if ligne.taux_tva else 0
+        rows.append([
+            ligne.designation,
+            str(ligne.quantite),
+            _fmt_money(ligne.prix_unitaire_ht),
+            _fmt_money(ligne.montant_ht),
+            f"{taux:g} %",
+            _fmt_money(ligne.montant_ttc),
+        ])
+
+    table = Table(
+        rows,
+        colWidths=[6.5 * cm, 1.5 * cm, 2.5 * cm, 2.5 * cm, 1.5 * cm, 2.5 * cm],
+        repeatRows=1,
+    )
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#2F5496")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+        ("FONTNAME", (0, 0), (-1, 0), _font_name(bold=True)),
+        ("FONTNAME", (0, 1), (-1, -1), _font_name()),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F2F2F2")]),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ]))
+    story.append(table)
+
+    story.append(Spacer(1, 0.5 * cm))
+
+    totals = Table(
+        [
+            ["Total HT", _fmt_money(facture.total_ht)],
+            ["Total TVA", _fmt_money(facture.total_tva)],
+            ["Total TTC", _fmt_money(facture.total_ttc)],
+        ],
+        colWidths=[4 * cm, 3 * cm],
+        hAlign="RIGHT",
+    )
+    totals.setStyle(TableStyle([
+        ("FONTNAME", (0, 0), (-1, -1), _font_name()),
+        ("FONTNAME", (0, -1), (-1, -1), _font_name(bold=True)),
+        ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+        ("LINEABOVE", (0, -1), (-1, -1), 1, colors.black),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    story.append(totals)
+
+    if facture.notes:
+        story.append(Spacer(1, 0.5 * cm))
+        story.append(Paragraph("Notes", subtitle))
+        story.append(Paragraph(facture.notes, normal))
+
+    doc.build(story)
+    return buffer.getvalue()

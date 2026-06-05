@@ -1,18 +1,81 @@
-import csv
-import io
 from decimal import Decimal
-from typing import List, Optional
+from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
-from pydantic import BaseModel, field_validator
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status, Request
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from audit_service import get_client_ip, log_audit
+from auth import get_current_user
 from database import get_db
+from import_bancaire import ImportParseError, import_transactions, parse_csv, parse_mt940, parse_ofx
+from matching_service import (
+    DEFAULT_MONTANT_TOLERANCE,
+    apply_rapprochement,
+    compute_suggestions,
+    montant_coherent,
+    run_auto_rapprochement,
+    score_match,
+)
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Trésorerie"])
+
+_IMPORT_EXTENSIONS = {
+    "csv": (".csv",),
+    "ofx": (".ofx",),
+    "mt940": (".940", ".sta", ".txt"),
+}
+
+
+async def _run_bank_import(
+    compte_id: int,
+    file: UploadFile,
+    fmt: str,
+    db: Session,
+    current_user: models.User,
+    http_request: Request,
+) -> schemas.ApiResponse[dict]:
+    if not db.query(models.CompteBancaire).filter(models.CompteBancaire.id == compte_id).first():
+        raise HTTPException(status_code=404, detail="Compte bancaire introuvable")
+
+    filename = (file.filename or "").lower()
+    allowed = _IMPORT_EXTENSIONS[fmt]
+    if not any(filename.endswith(ext) for ext in allowed):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Le fichier doit être au format {', '.join(allowed)}",
+        )
+
+    content = await file.read()
+    try:
+        if fmt == "csv":
+            rows = parse_csv(content, compte_id)
+        elif fmt == "ofx":
+            rows = parse_ofx(content)
+        else:
+            rows = parse_mt940(content)
+    except ImportParseError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    stats = import_transactions(db, compte_id, rows)
+    label = fmt.upper()
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.CREATE,
+        resource_type="TransactionBancaire",
+        resource_id=str(compte_id),
+        details=f"Import {label} — {stats['imported']} transaction(s), {stats['skipped']} doublon(s)",
+        ip_address=get_client_ip(http_request),
+    )
+    db.commit()
+    return schemas.ApiResponse(
+        data=stats,
+        message=f"{stats['imported']} transactions importées, {stats['skipped']} doublons ignorés",
+    )
 
 
 # ── Schemas ───────────────────────────────────────────────────────────────────
@@ -53,6 +116,44 @@ class TransactionBancaireResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class RapprochementSuggestionsRequest(BaseModel):
+    date_debut: Optional[str] = None
+    date_fin: Optional[str] = None
+    montant_tolerance: Decimal = Field(default=DEFAULT_MONTANT_TOLERANCE, ge=0)
+
+
+class RapprochementSuggestionItem(BaseModel):
+    transaction_id: int
+    ligne_ecriture_id: int
+    score: float
+    criteres: list[str]
+
+
+class RapprochementSuggestionsResponse(BaseModel):
+    suggestions: list[RapprochementSuggestionItem]
+    unmatched_transactions: int
+    unmatched_lignes: int
+
+
+class RapprochementAutoRequest(BaseModel):
+    score_min: float = Field(default=90.0, ge=0, le=100)
+    dry_run: bool = False
+    montant_tolerance: Decimal = Field(default=DEFAULT_MONTANT_TOLERANCE, ge=0)
+
+
+class RapprochementAutoDetail(BaseModel):
+    transaction_id: int
+    ligne_ecriture_id: int
+    score: float
+    status: str
+
+
+class RapprochementAutoResponse(BaseModel):
+    matched: int
+    skipped: int
+    details: list[RapprochementAutoDetail]
+
+
 # ── Comptes bancaires ─────────────────────────────────────────────────────────
 
 @router.get("/comptes-bancaires", response_model=schemas.ApiResponse[list[CompteBancaireResponse]])
@@ -68,7 +169,7 @@ def list_comptes_bancaires(
 def create_compte_bancaire(
     data: CompteBancaireCreate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
 ):
     if db.query(models.CompteBancaire).filter(models.CompteBancaire.code == data.code).first():
         raise HTTPException(status_code=400, detail="Ce code compte bancaire existe déjà")
@@ -119,94 +220,201 @@ def list_transactions(
 @router.post("/comptes-bancaires/{compte_id}/import-csv", response_model=schemas.ApiResponse[dict])
 async def import_csv(
     compte_id: int,
+    http_request: Request,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
 ):
     """
     Import de relevé bancaire au format CSV.
     Format attendu: date_operation,date_valeur,libelle,montant,sens
     Séparateur: ; ou ,
     """
-    if not db.query(models.CompteBancaire).filter(models.CompteBancaire.id == compte_id).first():
+    return await _run_bank_import(compte_id, file, "csv", db, current_user, http_request)
+
+
+@router.post("/comptes-bancaires/{compte_id}/import-ofx", response_model=schemas.ApiResponse[dict])
+async def import_ofx(
+    compte_id: int,
+    http_request: Request,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
+):
+    """Import de relevé bancaire au format OFX (1.x SGML ou 2.x XML)."""
+    return await _run_bank_import(compte_id, file, "ofx", db, current_user, http_request)
+
+
+@router.post("/comptes-bancaires/{compte_id}/import-mt940", response_model=schemas.ApiResponse[dict])
+async def import_mt940(
+    compte_id: int,
+    http_request: Request,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
+):
+    """Import de relevé bancaire au format MT940 SWIFT."""
+    return await _run_bank_import(compte_id, file, "mt940", db, current_user, http_request)
+
+
+def _get_compte_bancaire(db: Session, compte_id: int) -> models.CompteBancaire:
+    compte = db.query(models.CompteBancaire).filter(models.CompteBancaire.id == compte_id).first()
+    if not compte:
         raise HTTPException(status_code=404, detail="Compte bancaire introuvable")
+    return compte
 
-    if not file.filename.endswith(".csv"):
-        raise HTTPException(status_code=400, detail="Le fichier doit être au format CSV")
 
-    content = await file.read()
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = content.decode("latin-1")
+@router.post(
+    "/comptes-bancaires/{compte_id}/rapprochement/suggestions",
+    response_model=schemas.ApiResponse[RapprochementSuggestionsResponse],
+)
+def rapprochement_suggestions(
+    compte_id: int,
+    data: RapprochementSuggestionsRequest,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(get_current_user),
+):
+    """Propose des rapprochements entre transactions et lignes GL compte 512."""
+    compte = _get_compte_bancaire(db, compte_id)
+    suggestions, unmatched_tx, unmatched_lg = compute_suggestions(
+        db,
+        compte,
+        date_debut=data.date_debut,
+        date_fin=data.date_fin,
+        montant_tolerance=data.montant_tolerance,
+    )
+    return schemas.ApiResponse(
+        data=RapprochementSuggestionsResponse(
+            suggestions=[
+                RapprochementSuggestionItem(
+                    transaction_id=s.transaction_id,
+                    ligne_ecriture_id=s.ligne_ecriture_id,
+                    score=s.score,
+                    criteres=s.criteres,
+                )
+                for s in suggestions
+            ],
+            unmatched_transactions=unmatched_tx,
+            unmatched_lignes=unmatched_lg,
+        )
+    )
 
-    reader = csv.DictReader(io.StringIO(text), delimiter=None)
-    # Auto-detect delimiter
-    sample = text[:2000]
-    delimiter = ";" if sample.count(";") > sample.count(",") else ","
-    reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
 
-    imported = 0
-    skipped = 0
-    errors = []
-
-    for i, row in enumerate(reader, start=2):
-        try:
-            ref = row.get("reference_banque", "").strip() or f"IMP-{compte_id}-{i}"
-            if db.query(models.TransactionBancaire).filter(
-                models.TransactionBancaire.reference_banque == ref,
-                models.TransactionBancaire.compte_bancaire_id == compte_id,
-            ).first():
-                skipped += 1
-                continue
-
-            montant_raw = row.get("montant", "0").replace(",", ".").replace(" ", "").replace("\xa0", "")
-            montant = abs(Decimal(montant_raw))
-            sens_raw = row.get("sens", "").strip().upper()
-            if sens_raw not in ("DEBIT", "CREDIT"):
-                sens_raw = "DEBIT" if Decimal(montant_raw) < 0 else "CREDIT"
-
-            tx = models.TransactionBancaire(
-                compte_bancaire_id=compte_id,
-                date_operation=row.get("date_operation", "").strip(),
-                date_valeur=row.get("date_valeur", "").strip() or None,
-                libelle=row.get("libelle", "").strip()[:500],
-                montant=montant,
-                sens=sens_raw,
-                reference_banque=ref,
-            )
-            db.add(tx)
-            imported += 1
-        except Exception as e:
-            errors.append(f"Ligne {i}: {e}")
-
-    db.commit()
-    return schemas.ApiResponse(data={
-        "imported": imported,
-        "skipped": skipped,
-        "errors": errors[:10],
-    }, message=f"{imported} transactions importées, {skipped} doublons ignorés")
+@router.post(
+    "/comptes-bancaires/{compte_id}/rapprochement/auto",
+    response_model=schemas.ApiResponse[RapprochementAutoResponse],
+)
+def rapprochement_auto(
+    compte_id: int,
+    data: RapprochementAutoRequest,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
+):
+    """Exécute le rapprochement automatique (score_min + montant exact)."""
+    compte = _get_compte_bancaire(db, compte_id)
+    matched, skipped, details = run_auto_rapprochement(
+        db,
+        compte,
+        score_min=data.score_min,
+        dry_run=data.dry_run,
+        montant_tolerance=data.montant_tolerance,
+        user_id=current_user.id,
+    )
+    if not data.dry_run and matched > 0:
+        log_audit(
+            db,
+            user_id=current_user.id,
+            action=models.ActionAudit.UPDATE,
+            resource_type="RapprochementBancaire",
+            resource_id=str(compte_id),
+            details=f"Rapprochement auto — {matched} match(s), {skipped} ignoré(s)",
+            ip_address=get_client_ip(http_request),
+        )
+        db.commit()
+    return schemas.ApiResponse(
+        data=RapprochementAutoResponse(
+            matched=matched,
+            skipped=skipped,
+            details=[
+                RapprochementAutoDetail(
+                    transaction_id=d.transaction_id,
+                    ligne_ecriture_id=d.ligne_ecriture_id,
+                    score=d.score,
+                    status=d.status,
+                )
+                for d in details
+            ],
+        ),
+        message=f"{matched} rapprochement(s)" + (" (simulation)" if data.dry_run else ""),
+    )
 
 
 @router.patch("/transactions/{tx_id}/reconcilier", response_model=schemas.ApiResponse[None])
 def reconcilier_transaction(
     tx_id: int,
-    ecriture_gl_id: int,
+    ligne_ecriture_id: int,
+    http_request: Request,
+    force: bool = Query(False),
+    montant_tolerance: Decimal = Query(DEFAULT_MONTANT_TOLERANCE, ge=0),
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
 ):
-    """Rapproche une transaction bancaire avec une écriture GL."""
+    """Rapproche manuellement une transaction bancaire avec une ligne GL compte 512."""
     tx = db.query(models.TransactionBancaire).filter(models.TransactionBancaire.id == tx_id).first()
     if not tx:
         raise HTTPException(status_code=404, detail="Transaction introuvable")
-    if tx.is_reconciled:
+    if tx.is_reconciled or db.query(models.RapprochementBancaire).filter(
+        models.RapprochementBancaire.transaction_id == tx_id
+    ).first():
         raise HTTPException(status_code=400, detail="Transaction déjà rapprochée")
 
-    ecriture = db.query(models.EcritureGrandLivre).filter(models.EcritureGrandLivre.id == ecriture_gl_id).first()
-    if not ecriture:
-        raise HTTPException(status_code=404, detail="Écriture GL introuvable")
+    ligne = (
+        db.query(models.LigneEcriture)
+        .options(joinedload(models.LigneEcriture.ecriture))
+        .filter(models.LigneEcriture.id == ligne_ecriture_id)
+        .first()
+    )
+    if not ligne:
+        raise HTTPException(status_code=404, detail="Ligne d'écriture introuvable")
 
-    tx.is_reconciled = True
-    tx.ecriture_gl_id = ecriture_gl_id
+    compte = tx.compte_bancaire or db.query(models.CompteBancaire).filter(
+        models.CompteBancaire.id == tx.compte_bancaire_id
+    ).first()
+    if ligne.compte_id != compte.compte_gl_id:
+        raise HTTPException(
+            status_code=400,
+            detail="La ligne GL ne correspond pas au compte 512 du compte bancaire",
+        )
+
+    if db.query(models.RapprochementBancaire).filter(
+        models.RapprochementBancaire.ligne_ecriture_id == ligne_ecriture_id
+    ).first():
+        raise HTTPException(status_code=400, detail="Ligne GL déjà rapprochée")
+
+    if not force and not montant_coherent(tx, ligne, montant_tolerance=montant_tolerance):
+        raise HTTPException(
+            status_code=400,
+            detail="Montant incohérent entre transaction et ligne GL (utiliser force=true pour forcer)",
+        )
+
+    score, _ = score_match(tx, ligne, ligne.ecriture, montant_tolerance=montant_tolerance)
+    apply_rapprochement(
+        db,
+        tx,
+        ligne,
+        score=score,
+        mode=models.ModeRapprochement.MANUEL,
+        user_id=current_user.id,
+    )
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="TransactionBancaire",
+        resource_id=str(tx_id),
+        details=f"Rapprochement manuel transaction {tx_id} ↔ ligne GL {ligne_ecriture_id}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     return schemas.ApiResponse[None](message="Transaction rapprochée avec succès")

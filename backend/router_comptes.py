@@ -3,13 +3,14 @@ from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import get_current_user, RoleChecker
+from auth import get_current_user
 from database import get_db
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/comptes", tags=["Comptes analytiques"])
 
-# Authorization check for write operations
-require_admin_or_manager = Depends(RoleChecker(models.RoleEnum.ADMIN, models.RoleEnum.MANAGER))
+_require_write  = Depends(PermissionChecker(Permission.COMPTES_WRITE))
+_require_delete = Depends(PermissionChecker(Permission.COMPTES_DELETE))
 
 
 @router.get("", response_model=schemas.PaginatedResponse[schemas.CompteResponse])
@@ -17,7 +18,7 @@ def list_comptes(
     skip: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(PermissionChecker(Permission.COMPTES_READ)),
 ):
     q = db.query(models.CompteAnalytique).order_by(models.CompteAnalytique.code)
     total = q.count()
@@ -28,15 +29,11 @@ def list_comptes(
     )
 
 
-@router.post(
-    "",
-    response_model=schemas.ApiResponse[schemas.CompteResponse],
-    status_code=status.HTTP_201_CREATED,
-)
+@router.post("", response_model=schemas.ApiResponse[schemas.CompteResponse], status_code=status.HTTP_201_CREATED)
 def create_compte(
     compte: schemas.CompteCreate,
     db: Session = Depends(get_db),
-    _=require_admin_or_manager,
+    _=_require_write,
 ):
     if db.query(models.CompteAnalytique).filter(models.CompteAnalytique.code == compte.code).first():
         raise HTTPException(status_code=400, detail="Ce code de compte est déjà utilisé")
@@ -54,7 +51,7 @@ def create_compte(
 def get_compte(
     compte_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(PermissionChecker(Permission.COMPTES_READ)),
 ):
     db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
     if not db_compte:
@@ -69,7 +66,7 @@ def update_compte(
     compte_id: int,
     compte: schemas.CompteUpdate,
     db: Session = Depends(get_db),
-    _=require_admin_or_manager,
+    _=_require_write,
 ):
     db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
     if not db_compte:
@@ -88,11 +85,10 @@ def update_compte(
 def delete_compte(
     compte_id: int,
     db: Session = Depends(get_db),
-    _=require_admin_or_manager,
+    _=_require_delete,
 ):
     db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
     if not db_compte:
         raise HTTPException(status_code=404, detail="Compte introuvable")
     db_compte.is_active = False
     db.commit()
-

@@ -1,15 +1,18 @@
 from decimal import Decimal
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from pydantic import BaseModel, field_validator
-from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from audit_service import get_client_ip, log_audit
+from budget_service import aggregate_realise_by_compte, compute_realise, exercice_bounds
+from auth import get_current_user
 from database import get_db
+from permissions import Permission, PermissionChecker
+from revision_budget_service import build_ligne_revision, next_revision_numero
 
 router = APIRouter(prefix="/budgets", tags=["Budget"])
 
@@ -79,6 +82,12 @@ class BudgetVsReelItem(BaseModel):
     taux_realisation: Optional[float]
 
 
+class BudgetComparaisonMeta(BaseModel):
+    approximation_analytique: bool
+    exercice_debut: str
+    exercice_fin: str
+
+
 class BudgetVsReelResponse(BaseModel):
     budget_id: int
     exercice: int
@@ -86,6 +95,7 @@ class BudgetVsReelResponse(BaseModel):
     total_prevu: Decimal
     total_realise: Decimal
     ecart_total: Decimal
+    meta: BudgetComparaisonMeta
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
@@ -117,6 +127,7 @@ def list_budgets(
 @router.post("", response_model=schemas.ApiResponse[BudgetResponse], status_code=status.HTTP_201_CREATED)
 def create_budget(
     data: BudgetCreate,
+    http_request: Request,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -145,6 +156,15 @@ def create_budget(
         )
         db.add(ligne)
 
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.CREATE,
+        resource_type="Budget",
+        resource_id=str(budget.id),
+        details=f"Création budget {data.libelle} ({data.exercice})",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     db.refresh(budget)
 
@@ -198,33 +218,20 @@ def budget_vs_reel(
     if not budget:
         raise HTTPException(status_code=404, detail="Budget introuvable")
 
-    from datetime import datetime, timezone
-    debut = datetime(budget.exercice, 1, 1, tzinfo=timezone.utc)
-    fin = datetime(budget.exercice, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
-
-    # Totaux réalisés par compte général depuis le grand livre
-    realises = {}
-    lignes_gl = (
-        db.query(models.LigneEcriture)
-        .join(models.EcritureGrandLivre)
-        .filter(
-            models.EcritureGrandLivre.date_ecriture >= debut,
-            models.EcritureGrandLivre.date_ecriture <= fin,
-            models.EcritureGrandLivre.is_locked == False,
-        )
-        .all()
-    )
-    for lg in lignes_gl:
-        current = realises.get(lg.compte_id, Decimal("0"))
-        realises[lg.compte_id] = current + Decimal(str(lg.debit)) - Decimal(str(lg.credit))
+    debut, fin = exercice_bounds(budget.exercice)
+    realises_by_compte = aggregate_realise_by_compte(db, debut, fin)
 
     result_lignes = []
     total_prevu = Decimal("0")
     total_realise = Decimal("0")
+    approximation_analytique = False
 
     for lb in budget.lignes:
         prevu = Decimal(str(lb.montant_prevu))
-        realise = realises.get(lb.compte_id, Decimal("0"))
+        realise_result = compute_realise(db, lb, realises_by_compte, debut, fin)
+        realise = realise_result.montant
+        if realise_result.approximation:
+            approximation_analytique = True
         ecart = realise - prevu
         taux = float(realise / prevu * 100) if prevu != 0 else None
 
@@ -247,34 +254,148 @@ def budget_vs_reel(
         total_prevu=total_prevu,
         total_realise=total_realise,
         ecart_total=total_realise - total_prevu,
+        meta=BudgetComparaisonMeta(
+            approximation_analytique=approximation_analytique,
+            exercice_debut=debut.date().isoformat(),
+            exercice_fin=fin.date().isoformat(),
+        ),
     ))
 
 
 @router.patch("/{budget_id}/lock", response_model=schemas.ApiResponse[None])
 def lock_budget(
     budget_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.BUDGETS_WRITE)),
 ):
     budget = db.query(models.Budget).filter(models.Budget.id == budget_id).first()
     if not budget:
         raise HTTPException(status_code=404, detail="Budget introuvable")
     budget.is_locked = True
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="Budget",
+        resource_id=str(budget_id),
+        details=f"Verrouillage budget {budget.libelle}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     return schemas.ApiResponse[None](message="Budget verrouillé")
+
+
+@router.get("/{budget_id}/revisions", response_model=schemas.PaginatedResponse[schemas.RevisionBudgetResponse])
+def list_revisions(
+    budget_id: int,
+    skip: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    _: models.User = Depends(get_current_user),
+):
+    budget = db.query(models.Budget).filter(models.Budget.id == budget_id).first()
+    if not budget:
+        raise HTTPException(status_code=404, detail="Budget introuvable")
+
+    q = (
+        db.query(models.RevisionBudget)
+        .filter(models.RevisionBudget.budget_id == budget_id)
+        .order_by(models.RevisionBudget.created_at.desc())
+    )
+    total = q.count()
+    items = q.options(joinedload(models.RevisionBudget.lignes)).offset(skip).limit(limit).all()
+    return schemas.PaginatedResponse[schemas.RevisionBudgetResponse](
+        data=[schemas.RevisionBudgetResponse.model_validate(r) for r in items],
+        meta=schemas.PaginationMeta(total=total, skip=skip, limit=limit),
+    )
+
+
+@router.post(
+    "/{budget_id}/revisions",
+    response_model=schemas.ApiResponse[schemas.RevisionBudgetResponse],
+    status_code=status.HTTP_201_CREATED,
+)
+def create_revision(
+    budget_id: int,
+    data: schemas.RevisionBudgetCreate,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.BUDGETS_WRITE)),
+):
+    budget = db.query(models.Budget).filter(models.Budget.id == budget_id).first()
+    if not budget:
+        raise HTTPException(status_code=404, detail="Budget introuvable")
+    if not budget.is_locked:
+        raise HTTPException(
+            status_code=400,
+            detail="Le budget doit être verrouillé pour créer une révision",
+        )
+    if not data.lignes:
+        raise HTTPException(status_code=400, detail="Au moins une ligne de révision est requise")
+
+    revision = models.RevisionBudget(
+        budget_id=budget.id,
+        numero=next_revision_numero(db, budget.id),
+        libelle=data.libelle,
+        commentaire=data.commentaire,
+        statut=models.StatutRevisionBudget.BROUILLON.value,
+        user_id=current_user.id,
+    )
+    db.add(revision)
+    db.flush()
+
+    for ligne_data in data.lignes:
+        ligne = build_ligne_revision(db, budget, ligne_data)
+        ligne.revision_id = revision.id
+        db.add(ligne)
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.CREATE,
+        resource_type="RevisionBudget",
+        resource_id=str(revision.id),
+        details=f"Création révision {revision.numero} sur budget {budget.libelle}",
+        ip_address=get_client_ip(http_request),
+    )
+    db.commit()
+    db.refresh(revision)
+
+    result = (
+        db.query(models.RevisionBudget)
+        .options(joinedload(models.RevisionBudget.lignes))
+        .filter(models.RevisionBudget.id == revision.id)
+        .first()
+    )
+    return schemas.ApiResponse(
+        data=schemas.RevisionBudgetResponse.model_validate(result),
+        message="Révision créée en brouillon",
+    )
 
 
 @router.delete("/{budget_id}", response_model=schemas.ApiResponse[None])
 def delete_budget(
     budget_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    current_user: models.User = Depends(PermissionChecker(Permission.BUDGETS_WRITE)),
 ):
     budget = db.query(models.Budget).filter(models.Budget.id == budget_id).first()
     if not budget:
         raise HTTPException(status_code=404, detail="Budget introuvable")
     if budget.is_locked:
         raise HTTPException(status_code=400, detail="Budget verrouillé, impossible de supprimer")
+    libelle = budget.libelle
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.DELETE,
+        resource_type="Budget",
+        resource_id=str(budget_id),
+        details=f"Suppression budget {libelle}",
+        ip_address=get_client_ip(http_request),
+    )
     db.delete(budget)
     db.commit()
     return schemas.ApiResponse[None](message="Budget supprimé")

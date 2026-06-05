@@ -2,7 +2,9 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Generic, List, Optional, TypeVar
 
-from pydantic import BaseModel, EmailStr, field_validator
+from pydantic import BaseModel, EmailStr, field_validator, model_validator
+
+from gl_validation import assert_ecriture_equilibree
 
 from models import (
     ActionAudit, PlanComptable, RoleEnum, SensEcriture, TypeAxe, TypeCompte,
@@ -66,7 +68,9 @@ class UserResponse(BaseModel):
     full_name: str
     role: RoleEnum
     is_active: bool
+    is_email_verified: bool = False
     created_at: datetime
+    permissions: Optional[List[str]] = None
 
     model_config = {"from_attributes": True}
 
@@ -92,6 +96,25 @@ class ProfilePasswordChange(BaseModel):
         if len(v) < 8:
             raise ValueError("Le mot de passe doit contenir au moins 8 caractères")
         return v
+
+
+# ── Permissions ──────────────────────────────────────────────────────────────
+
+class PermissionOverride(BaseModel):
+    permission: str
+    granted: bool
+
+
+class UserPermissionsResponse(BaseModel):
+    user_id: int
+    role: RoleEnum
+    role_permissions: List[str]
+    overrides: List[PermissionOverride]
+    effective_permissions: List[str]
+
+
+class UserPermissionsUpdate(BaseModel):
+    overrides: List[PermissionOverride]
 
 
 # ── Administration des Utilisateurs ───────────────────────────────────────────
@@ -125,6 +148,14 @@ class ResetPasswordRequest(BaseModel):
         if len(v) < 8:
             raise ValueError("Le mot de passe doit contenir au moins 8 caractères")
         return v
+
+
+class VerifyEmailRequest(BaseModel):
+    token: str
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
 
 
 # ── Audit Log ─────────────────────────────────────────────────────────────────
@@ -416,6 +447,12 @@ class LigneEcritureCreate(BaseModel):
     def round_montant(cls, v) -> Decimal:
         return round(Decimal(str(v)), 2)
 
+    @model_validator(mode="after")
+    def check_debit_credit_exclusifs(self):
+        if self.debit > 0 and self.credit > 0:
+            raise ValueError("Une ligne ne peut pas avoir un débit et un crédit simultanés")
+        return self
+
 
 class LigneEcritureResponse(BaseModel):
     id: int
@@ -434,20 +471,10 @@ class EcritureGLCreate(BaseModel):
     journal_id: int
     lignes: List[LigneEcritureCreate]
 
-    @field_validator("lignes")
-    @classmethod
-    def equilibre_comptable(cls, lignes: List[LigneEcritureCreate]) -> List[LigneEcritureCreate]:
-        if len(lignes) < 2:
-            raise ValueError("Une écriture comptable doit avoir au moins 2 lignes")
-        total_debit = sum(l.debit for l in lignes)
-        total_credit = sum(l.credit for l in lignes)
-        if total_debit != total_credit:
-            raise ValueError(
-                f"L'écriture n'est pas équilibrée : débit={total_debit} ≠ crédit={total_credit}"
-            )
-        if total_debit == 0:
-            raise ValueError("Le total débit/crédit ne peut pas être nul")
-        return lignes
+    @model_validator(mode="after")
+    def check_equilibre(self):
+        assert_ecriture_equilibree(self.lignes)
+        return self
 
 
 class EcritureGLResponse(BaseModel):
@@ -459,6 +486,7 @@ class EcritureGLResponse(BaseModel):
     user_id: int
     is_locked: bool
     created_at: datetime
+    facture_id: Optional[int] = None
     journal: Optional[JournalResponse] = None
     lignes: List[LigneEcritureResponse] = []
 
@@ -511,7 +539,59 @@ class TiersResponse(BaseModel):
     siret: Optional[str]
     compte_client_id: Optional[int]
     compte_fournisseur_id: Optional[int]
+    compte_auxiliaire_id: Optional[int] = None
     is_active: bool
     created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+# ── Révisions budgétaires ─────────────────────────────────────────────────────
+
+class LigneRevisionCreate(BaseModel):
+    ligne_budget_id: Optional[int] = None
+    compte_id: int
+    axe_id: Optional[int] = None
+    montant_apres: Decimal
+    action: str
+
+    @field_validator("action")
+    @classmethod
+    def action_valid(cls, v: str) -> str:
+        if v not in ("MODIFICATION", "AJOUT", "SUPPRESSION"):
+            raise ValueError("L'action doit être MODIFICATION, AJOUT ou SUPPRESSION")
+        return v
+
+
+class RevisionBudgetCreate(BaseModel):
+    libelle: str
+    commentaire: Optional[str] = None
+    lignes: List["LigneRevisionCreate"]
+
+
+class LigneRevisionResponse(BaseModel):
+    id: int
+    revision_id: int
+    ligne_budget_id: Optional[int]
+    compte_id: int
+    axe_id: Optional[int]
+    montant_avant: Decimal
+    montant_apres: Decimal
+    action: str
+
+    model_config = {"from_attributes": True}
+
+
+class RevisionBudgetResponse(BaseModel):
+    id: int
+    budget_id: int
+    numero: str
+    libelle: str
+    commentaire: Optional[str]
+    statut: str
+    user_id: int
+    validated_at: Optional[datetime]
+    created_at: datetime
+    lignes: List[LigneRevisionResponse] = []
 
     model_config = {"from_attributes": True}

@@ -15,8 +15,9 @@ from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
-from auth import get_current_user, require_admin
+from auth import get_current_user
 from database import get_db
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Lettrage"])
 
@@ -201,7 +202,7 @@ def supprimer_lettrage(
     compte_id: int,
     lettre: str,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
 ):
     """Supprime le lettrage d'un groupe de lignes (délettrage)."""
     lignes = (

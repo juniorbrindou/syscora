@@ -1,21 +1,28 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie, BackgroundTasks, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from typing import Optional
 
 import models
 import schemas
+from audit_service import get_client_ip, log_audit
 from auth import (
     create_access_token, create_refresh_token, get_current_user, hash_password, verify_password,
-    require_admin, http_bearer, blacklist_token, rate_limit_login
+    http_bearer, blacklist_token, rate_limit_login
 )
 from database import get_db
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
 @router.post("/login", response_model=schemas.ApiResponse[schemas.Token], dependencies=[Depends(rate_limit_login)])
-def login(request: schemas.LoginRequest, response: Response, db: Session = Depends(get_db)):
+def login(
+    request: schemas.LoginRequest,
+    response: Response,
+    http_request: Request,
+    db: Session = Depends(get_db),
+):
     user = db.query(models.User).filter(models.User.email == request.email).first()
     if not user or not verify_password(request.password, user.hashed_password):
         raise HTTPException(
@@ -24,6 +31,11 @@ def login(request: schemas.LoginRequest, response: Response, db: Session = Depen
         )
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte désactivé")
+    if not user.is_email_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="EMAIL_NOT_VERIFIED",
+        )
     token = create_access_token(user.id)
     refresh_token = create_refresh_token(user.id)
 
@@ -47,6 +59,17 @@ def login(request: schemas.LoginRequest, response: Response, db: Session = Depen
         secure=True if ENV == "production" else False,
     )
 
+    log_audit(
+        db,
+        user_id=user.id,
+        action=models.ActionAudit.LOGIN,
+        resource_type="User",
+        resource_id=str(user.id),
+        details=f"Connexion réussie ({user.email})",
+        ip_address=get_client_ip(http_request),
+        commit=True,
+    )
+
     token_data = schemas.Token(access_token=token, user=schemas.UserResponse.model_validate(user))
     return schemas.ApiResponse[schemas.Token](data=token_data)
 
@@ -59,7 +82,7 @@ def login(request: schemas.LoginRequest, response: Response, db: Session = Depen
 def register(
     user_data: schemas.UserCreate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(PermissionChecker(Permission.USERS_WRITE)),
 ):
     if db.query(models.User).filter(models.User.email == user_data.email).first():
         raise HTTPException(status_code=400, detail="Cet email est déjà utilisé")
@@ -158,6 +181,7 @@ def refresh(
 @router.post("/logout", response_model=schemas.ApiResponse[None])
 def logout(
     response: Response,
+    http_request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(http_bearer),
     access_token: Optional[str] = Cookie(None),
     refresh_token: Optional[str] = Cookie(None),
@@ -178,6 +202,18 @@ def logout(
 
     response.delete_cookie("access_token")
     response.delete_cookie("refresh_token")
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.LOGOUT,
+        resource_type="User",
+        resource_id=str(current_user.id),
+        details=f"Déconnexion ({current_user.email})",
+        ip_address=get_client_ip(http_request),
+        commit=True,
+    )
+
     return schemas.ApiResponse[None](message="Déconnexion réussie")
 
 
@@ -258,4 +294,74 @@ def reset_password(
 
     return schemas.ApiResponse[None](
         message="Votre mot de passe a été réinitialisé avec succès."
+    )
+
+
+@router.post("/verify-email", response_model=schemas.ApiResponse[None])
+def verify_email(
+    request: schemas.VerifyEmailRequest,
+    db: Session = Depends(get_db),
+):
+    from datetime import datetime, timezone
+
+    token_row = db.query(models.EmailVerificationToken).filter(
+        models.EmailVerificationToken.token == request.token,
+        models.EmailVerificationToken.is_used == False,
+    ).first()
+
+    if not token_row:
+        raise HTTPException(status_code=400, detail="Lien de vérification invalide ou déjà utilisé")
+
+    if token_row.expires_at < datetime.now(timezone.utc):
+        raise HTTPException(status_code=400, detail="Lien de vérification expiré")
+
+    user = db.query(models.User).filter(models.User.id == token_row.user_id).first()
+    if not user or not user.is_active:
+        raise HTTPException(status_code=400, detail="Utilisateur introuvable ou désactivé")
+
+    user.is_email_verified = True
+    token_row.is_used = True
+    db.commit()
+
+    return schemas.ApiResponse[None](message="Email vérifié avec succès. Vous pouvez maintenant vous connecter.")
+
+
+@router.post("/resend-verification", response_model=schemas.ApiResponse[None])
+def resend_verification(
+    request: schemas.ResendVerificationRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
+    import secrets
+    from datetime import datetime, timedelta, timezone
+    import email_service
+
+    user = db.query(models.User).filter(models.User.email == request.email).first()
+    if user and user.is_active and not user.is_email_verified:
+        token = secrets.token_urlsafe(32)
+        expires_at = datetime.now(timezone.utc) + timedelta(hours=48)
+
+        # Invalider les anciens tokens non utilisés
+        db.query(models.EmailVerificationToken).filter(
+            models.EmailVerificationToken.user_id == user.id,
+            models.EmailVerificationToken.is_used == False,
+        ).update({"is_used": True})
+
+        db.add(models.EmailVerificationToken(
+            user_id=user.id,
+            token=token,
+            expires_at=expires_at,
+        ))
+        db.commit()
+
+        background_tasks.add_task(
+            email_service.send_verification_email,
+            user.email,
+            user.full_name,
+            token,
+        )
+
+    # Réponse neutre pour ne pas révéler si l'email existe
+    return schemas.ApiResponse[None](
+        message="Si cette adresse est associée à un compte non vérifié, un nouvel email a été envoyé."
     )
