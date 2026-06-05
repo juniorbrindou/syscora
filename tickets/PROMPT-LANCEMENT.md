@@ -38,7 +38,7 @@ Un seul ticket. Commit si terminé. Stop après ce ticket.
 ## Prompt 3 — Ticket spécifique
 
 ```
-Implémente TICKET-00N en suivant tickets/TICKET-00N-*.md.
+Implémente TICKET-00N en suivant tickets/TICKET-00N-*.md (ou tickets/DAM/ si archivé).
 
 Workflow : .cursor/rules/tickets-workflow.mdc + tickets/AGENT.md
 Commit : feat(compta): TICKET-00N ...

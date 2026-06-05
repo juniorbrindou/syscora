@@ -4,9 +4,10 @@
 
 Pour implémenter les tickets backend Phase 2 sans intervention utilisateur :
 
-1. Lire `tickets/STATUS.md` → prochain ticket
+1. Lire `tickets/STATUS.md` → prochain ticket (racine `tickets/`, pas `DAM/`)
 2. Suivre `tickets/AGENT.md` (ordre, décisions produit, commandes)
 3. Appliquer `.cursor/rules/tickets-workflow.mdc`
+4. Tickets terminés : `tickets/DAM/`
 
 Prompts prêts à l'emploi : `tickets/PROMPT-LANCEMENT.md`
 
