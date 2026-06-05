@@ -54,14 +54,23 @@ def test_send_password_reset_email_uses_reset_path(mock_smtp):
     assert "http://localhost:4200/reset-password?token=tok-reset" in body
 
 
-def test_dev_mode_logs_without_smtp_credentials(monkeypatch, caplog):
+def test_dev_mode_does_not_log_sensitive_email_content(monkeypatch, caplog):
     monkeypatch.delenv("SMTP_USER", raising=False)
     monkeypatch.delenv("SMTP_PASSWORD", raising=False)
     email_service.SMTP_USER = None
     email_service.SMTP_PASSWORD = None
 
-    with caplog.at_level("INFO"):
-        email_service.send_verification_email("dev@test.com", "Dev", "tok-dev")
+    with caplog.at_level("WARNING"):
+        email_service.send_verification_email(
+            "dev@test.com",
+            "Dev",
+            "tok-dev",
+            temp_password="TempSecret99!",
+        )
 
-    assert any("SMTP non configuré" in r.message for r in caplog.records)
-    assert any("verify-email?token=tok-dev" in r.message for r in caplog.records)
+    messages = " ".join(r.message for r in caplog.records)
+    assert "SMTP non configuré" in messages
+    assert "corps non journalisé" in messages
+    assert "tok-dev" not in messages
+    assert "TempSecret99!" not in messages
+    assert "Corps texte" not in messages

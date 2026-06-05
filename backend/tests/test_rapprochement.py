@@ -238,6 +238,25 @@ class TestSuggestions:
         assert data["unmatched_transactions"] == 2
         assert data["unmatched_lignes"] == 2
 
+    def test_suggestions_refuse_sans_permission_tresorerie_read(
+        self, api_client, comptable_headers, comptable_user, compte_bancaire, jeu_rapprochement, db
+    ):
+        db.add(
+            models.UserPermission(
+                user_id=comptable_user.id,
+                permission="tresorerie.read",
+                granted=False,
+            )
+        )
+        db.commit()
+
+        resp = api_client.post(
+            f"/api/comptes-bancaires/{compte_bancaire.id}/rapprochement/suggestions",
+            headers=comptable_headers,
+            json={},
+        )
+        assert resp.status_code == 403
+
 
 class TestAutoRapprochement:
     def test_auto_match_score_min_90(
