@@ -116,73 +116,25 @@ On s'en inspire fonctionnellement, mais on adapte à FastAPI + PostgreSQL + Angu
 
 ## Roadmap d'implémentation
 
-### Phase 1 — Core (corrections + améliorations)
-- [ ] Corriger `router_users.py` (modifié non commité)
-- [ ] Password reset + email verification (`email_service.py` à compléter)
-- [ ] RBAC fins : permissions par fonctionnalité (pas juste le rôle)
-- [ ] Profile management : `PUT /api/me`
-- [ ] Audit log : qui a fait quoi, quand
+### Phase 1 — Core & Auth
+- En cours de finalisation (tickets 011 à 013)
+- Focus : migration auth, email verification, stabilisation E2E frontend auth
 
-### Phase 2 — Module Comptabilité (Backend)
-
-#### 2a. Plan comptable général (PCG)
-- [ ] Modèles : `ClasseComptable`, `CompteGeneral`, `TauxTVA`
-- [ ] CRUD routes + seeding du PCG français standard
-
-#### 2b. Grand livre (double-entry bookkeeping)
-- [ ] Modèles : `Journal`, `EcritureGrandLivre`, `LigneEcriture`
-- [ ] Validation : total débits == total crédits (contrainte métier)
-- [ ] Auto-génération de la référence d'écriture
-
-#### 2c. Tiers (clients & fournisseurs)
-- [ ] Modèle `Tiers` (type: CLIENT / FOURNISSEUR / LES_DEUX)
-- [ ] Liaison avec factures et écritures
-
-#### 2d. Facturation
-- [ ] Modèles : `Facture`, `LigneFacture`
-- [ ] Génération automatique d'écritures depuis une facture
-- [ ] Export PDF (WeasyPrint ou ReportLab)
-
-#### 2e. Analytique avancée
-- [ ] `SectionAnalytique` (sous-axes)
-- [ ] `RepartitionAnalytique` (ventilation % sur N axes)
-
-#### 2f. Budget
-- [ ] Modèles : `Budget`, `LigneBudget`, `RevisionBudget`
-- [ ] Service comparaison budget vs réalisé
-
-#### 2g. Trésorerie & rapprochement bancaire
-- [ ] Modèles : `CompteBancaire`, `TransactionBancaire`
-- [ ] Import : CSV, OFX, MT940
-- [ ] Rapprochement automatique
-
-#### 2h. Période comptable
-- [ ] Modèle `PeriodeComptable`
-- [ ] Clôture de période (verrouillage des écritures)
-
-#### 2i. Rapports comptables
-- [ ] Balance des comptes
-- [ ] Grand livre détaillé
-- [ ] Compte de résultat
-- [ ] Bilan simplifié
-- [ ] Export FEC (norme DGFiP)
+### Phase 2 — Module Comptabilité Backend
+- Terminée (archivée dans `tickets/DAM/`)
+- Livrables backend principaux en place : PCG, grand livre, tiers, facturation, analytique, budget, trésorerie, périodes, rapports
 
 ### Phase 3 — Frontend Angular
-- [ ] Dashboard : graphiques ECharts, KPIs dynamiques
-- [ ] Plan comptable : arborescence classes/comptes
-- [ ] Saisie d'écritures multi-lignes (débit/crédit)
-- [ ] Gestion des tiers
-- [ ] Facturation (liste, création, aperçu PDF)
-- [ ] Budget (budget vs réalisé)
-- [ ] Import bancaire (upload + matching UI)
-- [ ] Rapports (affichage + export)
-- [ ] Mode sombre + responsive mobile
+- En cours (tickets 014 à 024)
+- Focus : brancher les écrans UI sur les APIs backend déjà livrées
 
 ### Phase 4 — Infrastructure & Qualité
-- [ ] Tests backend avec pytest
-- [ ] Alembic pour migrations versionnées
-- [ ] CI/CD GitHub Actions
-- [ ] Logs structurés + monitoring
+- En cours (tickets 025 à 030)
+- Focus : tests backend stables, CI GitHub Actions, logs structurés, synchro documentation
+
+### Phase 5 — Plans comptables
+- Démarrée (tickets 031 à 036)
+- Focus : registre plans PCG/SYSCOHADA, seeders modulaires, règles métier plan-aware
 
 ---
 

@@ -165,6 +165,8 @@ backend/
 
 Règle : **aucune écriture ne référence un compte d’un autre plan** — validation au POST écriture.
 
+Règle de bascule : `PUT /pcg/plan` retourne **HTTP 409** si des écritures GL existent déjà sur le plan courant.
+
 ## Dépendances avec tickets existants
 
 | Ticket existant | Lien |

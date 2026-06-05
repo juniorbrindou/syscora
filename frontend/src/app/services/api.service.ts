@@ -11,6 +11,8 @@ import {
   TauxTVA, Tiers, TiersCreateRequest, Token, User, AuditLog,
   CompteBancaire, CompteBancaireCreateRequest, TransactionBancaire, ImportBancaireResult,
   RapprochementSuggestionsResponse, RapprochementAutoResponse,
+  PeriodeComptable, PeriodeComptableCreateRequest, RevisionBudget, RevisionBudgetCreateRequest,
+  Paiement, PaiementCreateRequest, Bilan, PlanComptableInfo,
 } from '../models';
 
 const API = '/api';
@@ -124,6 +126,10 @@ export class ApiService {
     return this.http.get<ApiResponse<ClasseComptable[]>>(`${API}/pcg/classes`).pipe(map(r => r.data));
   }
 
+  getPcgPlan(): Observable<PlanComptableInfo> {
+    return this.http.get<ApiResponse<PlanComptableInfo>>(`${API}/pcg/plan`).pipe(map(r => r.data));
+  }
+
   getComptesGeneraux(params?: { classe_id?: number; search?: string; skip?: number; limit?: number }): Observable<PaginatedResponse<CompteGeneral>> {
     let p = new HttpParams().set('limit', params?.limit ?? 200);
     if (params?.classe_id) p = p.set('classe_id', params.classe_id);
@@ -198,6 +204,18 @@ export class ApiService {
     return this.http.patch<ApiResponse<void>>(`${API}/factures/${id}/annuler`, {}).pipe(map(() => undefined));
   }
 
+  listPaiements(factureId: number): Observable<Paiement[]> {
+    return this.http.get<ApiResponse<Paiement[]>>(`${API}/factures/${factureId}/paiements`).pipe(map(r => r.data));
+  }
+
+  createPaiement(factureId: number, payload: PaiementCreateRequest): Observable<Paiement> {
+    return this.http.post<ApiResponse<Paiement>>(`${API}/factures/${factureId}/paiements`, payload).pipe(map(r => r.data));
+  }
+
+  cancelPaiement(paiementId: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/paiements/${paiementId}`).pipe(map(() => undefined));
+  }
+
   downloadFacturePdf(id: number): Observable<Blob> {
     return this.http.get(`${API}/factures/${id}/pdf`, { responseType: 'blob' });
   }
@@ -218,6 +236,27 @@ export class ApiService {
     return this.http.get<ApiResponse<BudgetVsReel>>(`${API}/budgets/${id}/comparaison`).pipe(map(r => r.data));
   }
 
+  lockBudget(id: number): Observable<void> {
+    return this.http.patch<ApiResponse<void>>(`${API}/budgets/${id}/lock`, {}).pipe(map(() => undefined));
+  }
+
+  listBudgetRevisions(id: number, skip = 0, limit = 50): Observable<PaginatedResponse<RevisionBudget>> {
+    const params = new HttpParams().set('skip', skip).set('limit', limit);
+    return this.http.get<PaginatedResponse<RevisionBudget>>(`${API}/budgets/${id}/revisions`, { params });
+  }
+
+  createBudgetRevision(id: number, payload: RevisionBudgetCreateRequest): Observable<RevisionBudget> {
+    return this.http.post<ApiResponse<RevisionBudget>>(`${API}/budgets/${id}/revisions`, payload).pipe(map(r => r.data));
+  }
+
+  validerBudgetRevision(id: number): Observable<RevisionBudget> {
+    return this.http.patch<ApiResponse<RevisionBudget>>(`${API}/revisions/${id}/valider`, {}).pipe(map(r => r.data));
+  }
+
+  annulerBudgetRevision(id: number): Observable<RevisionBudget> {
+    return this.http.patch<ApiResponse<RevisionBudget>>(`${API}/revisions/${id}/annuler`, {}).pipe(map(r => r.data));
+  }
+
   // ── Rapports ──────────────────────────────────────────────────────────────
 
   getBalance(exercice: number, mois_debut = 1, mois_fin = 12): Observable<Balance> {
@@ -227,6 +266,17 @@ export class ApiService {
 
   getResultat(exercice: number): Observable<Resultat> {
     return this.http.get<ApiResponse<Resultat>>(`${API}/rapports/resultat`, { params: new HttpParams().set('exercice', exercice) }).pipe(map(r => r.data));
+  }
+
+  getBilan(exercice: number): Observable<Bilan> {
+    return this.http.get<ApiResponse<Bilan>>(`${API}/rapports/bilan`, { params: new HttpParams().set('exercice', exercice) }).pipe(map(r => r.data));
+  }
+
+  downloadFec(exercice: number): Observable<Blob> {
+    return this.http.get(`${API}/rapports/fec`, {
+      params: new HttpParams().set('exercice', exercice),
+      responseType: 'blob',
+    });
   }
 
   getFecUrl(exercice: number): string {
@@ -337,5 +387,25 @@ export class ApiService {
     return this.http.patch<ApiResponse<void>>(`${API}/transactions/${txId}/reconcilier`, null, { params }).pipe(
       map(() => undefined),
     );
+  }
+
+  // ── Périodes comptables ────────────────────────────────────────────────────
+
+  getPeriodes(skip = 0, limit = 50, exercice?: number): Observable<PaginatedResponse<PeriodeComptable>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (exercice) params = params.set('exercice', exercice);
+    return this.http.get<PaginatedResponse<PeriodeComptable>>(`${API}/periodes`, { params });
+  }
+
+  createPeriode(payload: PeriodeComptableCreateRequest): Observable<PeriodeComptable> {
+    return this.http.post<ApiResponse<PeriodeComptable>>(`${API}/periodes`, payload).pipe(map(r => r.data));
+  }
+
+  cloturerPeriode(id: number): Observable<PeriodeComptable> {
+    return this.http.patch<ApiResponse<PeriodeComptable>>(`${API}/periodes/${id}/cloturer`, {}).pipe(map(r => r.data));
+  }
+
+  reouvrirPeriode(id: number, motif: string): Observable<PeriodeComptable> {
+    return this.http.patch<ApiResponse<PeriodeComptable>>(`${API}/periodes/${id}/reouvrir`, { motif }).pipe(map(r => r.data));
   }
 }

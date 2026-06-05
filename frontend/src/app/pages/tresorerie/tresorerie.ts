@@ -3,6 +3,7 @@ import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
+import { RapprochementPanelComponent } from './rapprochement-panel';
 import {
   CompteBancaire,
   CompteGeneral,
@@ -13,11 +14,12 @@ import { getApiErrorMessage } from '../../utils/api-error';
 
 type ReconcileFilter = '' | 'true' | 'false';
 type ImportFormat = 'csv' | 'ofx' | 'mt940';
+type TresorerieTab = 'releves' | 'rapprochement';
 
 @Component({
   selector: 'app-tresorerie',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NgClass],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NgClass, RapprochementPanelComponent],
   template: `
     <div class="page-header">
       <div>
@@ -150,59 +152,72 @@ type ImportFormat = 'csv' | 'ofx' | 'mt940';
             }
           </div>
 
-          <div class="filters-bar">
-            <select class="form-control" [value]="reconcileFilter()" (change)="onReconcileFilter($event)">
-              <option value="">Toutes les transactions</option>
-              <option value="false">Non rapprochées</option>
-              <option value="true">Rapprochées</option>
-            </select>
+          <div class="tabs">
+            <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'releves'" (click)="activeTab.set('releves')">
+              Relevés
+            </button>
+            <button class="tab-btn" [class.tab-btn--active]="activeTab() === 'rapprochement'" (click)="activeTab.set('rapprochement')">
+              Rapprochement
+            </button>
           </div>
 
-          <div class="card">
-            @if (loadingTx()) {
-              <p class="empty">Chargement des transactions…</p>
-            } @else if (transactions().length === 0) {
-              <p class="empty">Aucune transaction pour ce compte.</p>
-            } @else {
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Libellé</th>
-                    <th>Réf.</th>
-                    <th class="text-right">Montant</th>
-                    <th>Sens</th>
-                    <th>Statut</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (tx of transactions(); track tx.id) {
+          @if (activeTab() === 'releves') {
+            <div class="filters-bar">
+              <select class="form-control" [value]="reconcileFilter()" (change)="onReconcileFilter($event)">
+                <option value="">Toutes les transactions</option>
+                <option value="false">Non rapprochées</option>
+                <option value="true">Rapprochées</option>
+              </select>
+            </div>
+
+            <div class="card">
+              @if (loadingTx()) {
+                <p class="empty">Chargement des transactions…</p>
+              } @else if (transactions().length === 0) {
+                <p class="empty">Aucune transaction pour ce compte.</p>
+              } @else {
+                <table class="table">
+                  <thead>
                     <tr>
-                      <td class="nowrap">{{ tx.date_operation | date:'dd/MM/yyyy' }}</td>
-                      <td>{{ tx.libelle }}</td>
-                      <td class="mono">{{ tx.reference_banque || '—' }}</td>
-                      <td class="text-right mono">{{ tx.montant | number:'1.2-2' }} €</td>
-                      <td>
-                        <span class="badge" [ngClass]="tx.sens === 'DEBIT' ? 'badge--debit' : 'badge--credit'">
-                          {{ tx.sens }}
-                        </span>
-                      </td>
-                      <td>
-                        <span class="badge" [class.badge--ok]="tx.is_reconciled" [class.badge--pending]="!tx.is_reconciled">
-                          {{ tx.is_reconciled ? 'Rapprochée' : 'En attente' }}
-                        </span>
-                      </td>
+                      <th>Date</th>
+                      <th>Libellé</th>
+                      <th>Réf.</th>
+                      <th class="text-right">Montant</th>
+                      <th>Sens</th>
+                      <th>Statut</th>
                     </tr>
-                  }
-                </tbody>
-              </table>
-              <div class="pagination">
-                <button class="btn btn-secondary" [disabled]="txSkip() === 0" (click)="prevTxPage()">← Précédent</button>
-                <span>{{ txTotal() }} transaction(s)</span>
-                <button class="btn btn-secondary" [disabled]="txSkip() + transactions().length >= txTotal()" (click)="nextTxPage()">Suivant →</button>
-              </div>
-            }
-          </div>
+                  </thead>
+                  <tbody>
+                    @for (tx of transactions(); track tx.id) {
+                      <tr>
+                        <td class="nowrap">{{ tx.date_operation | date:'dd/MM/yyyy' }}</td>
+                        <td>{{ tx.libelle }}</td>
+                        <td class="mono">{{ tx.reference_banque || '—' }}</td>
+                        <td class="text-right mono">{{ tx.montant | number:'1.2-2' }} €</td>
+                        <td>
+                          <span class="badge" [ngClass]="tx.sens === 'DEBIT' ? 'badge--debit' : 'badge--credit'">
+                            {{ tx.sens }}
+                          </span>
+                        </td>
+                        <td>
+                          <span class="badge" [class.badge--ok]="tx.is_reconciled" [class.badge--pending]="!tx.is_reconciled">
+                            {{ tx.is_reconciled ? 'Rapprochée' : 'En attente' }}
+                          </span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                <div class="pagination">
+                  <button class="btn btn-secondary" [disabled]="txSkip() === 0" (click)="prevTxPage()">← Précédent</button>
+                  <span>{{ txTotal() }} transaction(s)</span>
+                  <button class="btn btn-secondary" [disabled]="txSkip() + transactions().length >= txTotal()" (click)="nextTxPage()">Suivant →</button>
+                </div>
+              }
+            </div>
+          } @else {
+            <app-rapprochement-panel [compte]="selectedCompte()" />
+          }
         } @else {
           <div class="card empty-card">
             <p>Sélectionnez un compte bancaire pour voir les transactions et importer un relevé.</p>
@@ -216,7 +231,7 @@ type ImportFormat = 'csv' | 'ofx' | 'mt940';
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
     .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
     .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1rem; min-width: 0; }
-    .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 0; }
+    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 0; }
     .card-title { font-size: 1rem; font-weight: 600; margin: 0 0 1rem; }
     .mb-4 { margin-bottom: 1rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -239,6 +254,9 @@ type ImportFormat = 'csv' | 'ofx' | 'mt940';
     .import-summary:not(.import-summary--ok) { background: #fffbeb; border-color: #fde68a; }
     .import-errors { margin: 0.5rem 0 0; padding-left: 1.25rem; color: #92400e; }
     .filters-bar { margin-bottom: 1rem; max-width: 280px; }
+    .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .tab-btn { border: 1px solid #d1d5db; background: var(--bg-card, white); color: #374151; border-radius: 6px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.82rem; }
+    .tab-btn--active { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; font-weight: 600; }
     .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
     .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
     .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
@@ -289,6 +307,7 @@ export class TresoreriePage implements OnInit {
   error = signal('');
   importResult = signal<ImportBancaireResult | null>(null);
   lastImportFormat = signal<ImportFormat | null>(null);
+  activeTab = signal<TresorerieTab>('releves');
 
   readonly txLimit = 50;
   canWrite = computed(() => this.auth.user()?.permissions?.includes('tresorerie.write') ?? false);
@@ -332,6 +351,7 @@ export class TresoreriePage implements OnInit {
 
   selectCompte(compte: CompteBancaire): void {
     this.selectedCompte.set(compte);
+    this.activeTab.set('releves');
     this.txSkip.set(0);
     this.importResult.set(null);
     this.loadTransactions();

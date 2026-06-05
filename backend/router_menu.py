@@ -22,6 +22,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "budget":              Permission.BUDGETS_READ,
     "budgets":             Permission.BUDGETS_READ,
     "tresorerie":          Permission.TRESORERIE_READ,
+    "periodes":            Permission.PERIODES_READ,
     "rapports":            Permission.RAPPORTS_READ,
     "rapports-comptables": Permission.RAPPORTS_READ,
     "settings":            Permission.COMPTES_READ,
@@ -40,6 +41,7 @@ _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "factures":    Permission.FACTURES_WRITE,
     "budgets":     Permission.BUDGETS_WRITE,
     "tresorerie":  Permission.TRESORERIE_WRITE,
+    "periodes":    Permission.PERIODES_WRITE,
     "pcg":         Permission.PCG_WRITE,
     "comptes":     Permission.COMPTES_WRITE,
     "axes":        Permission.AXES_WRITE,
@@ -115,6 +117,7 @@ MASTER_MENUS = [
         "ref": "settings",
         "sub_menu": [
             {"label": "Plan Comptable (PCG)", "uri": "/pcg",     "icon": "list",     "ref": "pcg"},
+            {"label": "Périodes comptables",  "uri": "/periodes","icon": "calendar", "ref": "periodes"},
             {"label": "Comptes analytiques",  "uri": "/comptes", "icon": "list",     "ref": "comptes"},
             {"label": "Axes analytiques",     "uri": "/axes",    "icon": "category", "ref": "axes"},
             {"label": "Utilisateurs",         "uri": "/users",        "icon": "users",        "ref": "users"},

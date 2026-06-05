@@ -12,6 +12,18 @@
         <input type="number" [value]="exercice()" (change)="onExercice($event)"
                class="year-input" min="2000" max="2099" />
       </div>
+      @if (tab() === 'balance') {
+        <div class="year-control">
+          <label class="control-label">Mois début</label>
+          <input type="number" [value]="moisDebut()" (change)="onMoisDebut($event)"
+                 class="year-input" min="1" max="12" />
+        </div>
+        <div class="year-control">
+          <label class="control-label">Mois fin</label>
+          <input type="number" [value]="moisFin()" (change)="onMoisFin($event)"
+                 class="year-input" min="1" max="12" />
+        </div>
+      }
       @if (tab() !== 'fec') {
         <button class="btn-generate" (click)="load()" [disabled]="loading()">
           @if (loading()) {
@@ -25,6 +37,10 @@
     </div>
   </div>
 
+  @if (error()) {
+    <div class="empty-prompt"><p>{{ error() }}</p></div>
+  }
+
   <!-- Onglets -->
   <div class="tab-bar">
     <button class="tab-btn" [class.active]="tab() === 'balance'" (click)="setTab('balance')">
@@ -34,6 +50,10 @@
     <button class="tab-btn" [class.active]="tab() === 'resultat'" (click)="setTab('resultat')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"/><line x1="18" x2="18" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="16"/></svg>
       Compte de résultat
+    </button>
+    <button class="tab-btn" [class.active]="tab() === 'bilan'" (click)="setTab('bilan')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M3 9h18"/><path d="M12 9v12"/></svg>
+      Bilan
     </button>
     <button class="tab-btn" [class.active]="tab() === 'fec'" (click)="setTab('fec')">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
@@ -240,6 +260,69 @@
     }
   }
 
+  <!-- ── BILAN ─────────────────────────────────────────────────────────────── -->
+  @if (tab() === 'bilan') {
+    @if (!generated() && !loading()) {
+      <div class="empty-prompt">
+        <p>Sélectionnez un exercice et cliquez sur <strong>Générer</strong> pour afficher le bilan.</p>
+      </div>
+    }
+    @if (loading()) { <div class="loading-bar"><span></span></div> }
+    @if (bilan()) {
+      <div class="rapport-sheet resultat-layout">
+        <div class="rapport-meta">
+          <div class="rapport-meta-title">
+            Bilan
+            <span class="rapport-meta-year">{{ bilan()!.exercice }}</span>
+          </div>
+        </div>
+        <div class="resultat-columns">
+          <div class="resultat-col">
+            <div class="resultat-col-header resultat-col-header--produits">
+              <span class="col-header-label">Actif</span><span class="col-header-rule"></span>
+            </div>
+            <table class="ledger-table">
+              <tbody>
+                @for (section of bilan()!.actif; track section.libelle) {
+                  @for (l of section.lignes; track l.compte_numero) {
+                    <tr>
+                      <td class="cell-numero mono">{{ l.compte_numero }}</td>
+                      <td class="cell-libelle">{{ l.compte_libelle }}</td>
+                      <td class="cell-amount cell-credit">{{ l.montant | number:'1.2-2' }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="resultat-col">
+            <div class="resultat-col-header resultat-col-header--charges">
+              <span class="col-header-label">Passif</span><span class="col-header-rule"></span>
+            </div>
+            <table class="ledger-table">
+              <tbody>
+                @for (section of bilan()!.passif; track section.libelle) {
+                  @for (l of section.lignes; track l.compte_numero) {
+                    <tr>
+                      <td class="cell-numero mono">{{ l.compte_numero }}</td>
+                      <td class="cell-libelle">{{ l.compte_libelle }}</td>
+                      <td class="cell-amount cell-debit">{{ l.montant | number:'1.2-2' }}</td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="resultat-net" [class.resultat-net--benefice]="bilan()!.total_actif >= bilan()!.total_passif" [class.resultat-net--perte]="bilan()!.total_actif < bilan()!.total_passif">
+          <div class="resultat-net-label">Totaux bilan</div>
+          <div class="resultat-net-value">Actif {{ bilan()!.total_actif | number:'1.2-2' }} € · Passif {{ bilan()!.total_passif | number:'1.2-2' }} €</div>
+          <div class="resultat-net-verdict">{{ bilan()!.total_actif >= bilan()!.total_passif ? 'Équilibré' : 'À vérifier' }}</div>
+        </div>
+      </div>
+    }
+  }
+
   <!-- ── EXPORT FEC ─────────────────────────────────────────────────────── -->
   @if (tab() === 'fec') {
     <div class="fec-section">
@@ -272,10 +355,10 @@
               <span class="spec-val">Article L47 A LPF</span>
             </div>
           </div>
-          <a [href]="fecUrl()" class="btn-download" download>
+          <button class="btn-download" (click)="downloadFec()" [disabled]="fecDownloading()">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            Télécharger FEC {{ exercice() }}.txt
-          </a>
+            {{ fecDownloading() ? 'Téléchargement…' : 'Télécharger FEC ' + exercice() + '.txt' }}
+          </button>
         </div>
       </div>
     </div>

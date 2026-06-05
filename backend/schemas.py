@@ -346,6 +346,33 @@ class GlobalSettingResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class ParametresSocieteBase(BaseModel):
+    nom: str
+    adresse: str
+    siret: str
+    tva_intracom: str
+    logo_url: Optional[str] = None
+
+    @field_validator("siret")
+    @classmethod
+    def siret_format(cls, v: str) -> str:
+        cleaned = v.replace(" ", "")
+        if len(cleaned) != 14 or not cleaned.isdigit():
+            raise ValueError("Le SIRET doit contenir exactement 14 chiffres")
+        return cleaned
+
+
+class ParametresSocieteUpdate(ParametresSocieteBase):
+    pass
+
+
+class ParametresSocieteResponse(ParametresSocieteBase):
+    id: int
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class PlanComptableResponse(BaseModel):
     plan: PlanComptable
     libelle: str

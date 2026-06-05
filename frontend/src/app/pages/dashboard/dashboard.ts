@@ -20,6 +20,10 @@ export class DashboardPage implements OnInit {
   evolutionData = signal<EvolutionItem[]>([]);
   repartitionData = signal<RepartitionItem[]>([]);
   loading = signal(true);
+  error = signal('');
+  chartsError = signal('');
+  emptyKpis = computed(() => !this.kpis());
+  emptyCharts = computed(() => this.evolutionData().length === 0 && this.repartitionData().length === 0);
 
   // Formatted KPI text fields computed reactively from signals
   totalChargesText = computed(() => {
@@ -43,12 +47,27 @@ export class DashboardPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.api.getKPIs().subscribe((k) => this.kpis.set(k));
-    this.api.getEcritures(0, 8).subscribe((e) => this.recentEcritures.set(e));
-    this.api.getEvolution().subscribe((ev) => this.evolutionData.set(ev));
-    this.api.getRepartition().subscribe((r) => {
-      this.repartitionData.set(r);
-      this.loading.set(false);
+    let pending = 4;
+    const done = () => {
+      pending -= 1;
+      if (pending <= 0) this.loading.set(false);
+    };
+
+    this.api.getKPIs().subscribe({
+      next: (k) => { this.kpis.set(k); done(); },
+      error: () => { this.error.set('Impossible de charger les KPIs.'); done(); },
+    });
+    this.api.getEcritures(0, 8).subscribe({
+      next: (e) => { this.recentEcritures.set(e); done(); },
+      error: () => { done(); },
+    });
+    this.api.getEvolution().subscribe({
+      next: (ev) => { this.evolutionData.set(ev); done(); },
+      error: () => { this.chartsError.set('Impossible de charger les graphiques.'); done(); },
+    });
+    this.api.getRepartition().subscribe({
+      next: (r) => { this.repartitionData.set(r); done(); },
+      error: () => { this.chartsError.set('Impossible de charger les graphiques.'); done(); },
     });
   }
 

@@ -17,6 +17,29 @@ PLAN_ROLE_TO_SYSTEM_ROLE: dict[models.PlanCompteRole, models.SystemAccountRole] 
     models.PlanCompteRole.RESULTAT: models.SystemAccountRole.RESULTAT,
 }
 
+LEGACY_ROLE_NUMBERS: dict[models.PlanComptable, dict[models.PlanCompteRole, str]] = {
+    models.PlanComptable.PCG: {
+        models.PlanCompteRole.CLIENT_COLLECTIF: "411000",
+        models.PlanCompteRole.FOURNISSEUR_COLLECTIF: "401000",
+        models.PlanCompteRole.BANQUE: "512000",
+        models.PlanCompteRole.CAISSE: "530000",
+        models.PlanCompteRole.TVA_COLLECTEE: "445700",
+        models.PlanCompteRole.TVA_DEDUCTIBLE: "445660",
+        models.PlanCompteRole.CAPITAL: "101000",
+        models.PlanCompteRole.RESULTAT: "120000",
+    },
+    models.PlanComptable.SYSCOHADA: {
+        models.PlanCompteRole.CLIENT_COLLECTIF: "411",
+        models.PlanCompteRole.FOURNISSEUR_COLLECTIF: "401",
+        models.PlanCompteRole.BANQUE: "521",
+        models.PlanCompteRole.CAISSE: "531",
+        models.PlanCompteRole.TVA_COLLECTEE: "4431",
+        models.PlanCompteRole.TVA_DEDUCTIBLE: "4451",
+        models.PlanCompteRole.CAPITAL: "101",
+        models.PlanCompteRole.RESULTAT: "129",
+    },
+}
+
 
 def get_active_plan(db: Session) -> models.PlanComptable:
     setting = db.query(models.GlobalSetting).filter(
@@ -116,6 +139,14 @@ def get_compte(
                 models.CompteGeneral.system_role == system_role,
                 models.CompteGeneral.is_active == True,  # noqa: E712
             ).first()
+        if not compte:
+            numero = LEGACY_ROLE_NUMBERS.get(current_plan, {}).get(role)
+            if numero:
+                compte = db.query(models.CompteGeneral).filter(
+                    models.CompteGeneral.chart_of_accounts == current_plan.value,
+                    models.CompteGeneral.numero == numero,
+                    models.CompteGeneral.is_active == True,  # noqa: E712
+                ).first()
         if compte and registry:
             db.add(
                 models.PlanCompteConfig(

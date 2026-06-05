@@ -7,7 +7,11 @@
   </div>
 
   <!-- Premium Metrics KPI Grid -->
-  @if (kpis()) {
+  @if (loading()) {
+    <div class="table-card"><div class="empty-row">Chargement du tableau de bord…</div></div>
+  } @else if (error()) {
+    <div class="table-card"><div class="empty-row">{{ error() }}</div></div>
+  } @else if (kpis()) {
     <div class="kpi-grid">
       <!-- Charges Card -->
       <app-kpi-card label="Total Charges" [value]="totalChargesText()" themeColor="charges" helpText="Charges opérationnelles">
@@ -34,29 +38,39 @@
         <svg kpi-icon xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
       </app-kpi-card>
     </div>
+  } @else {
+    <div class="table-card"><div class="empty-row">Aucune donnée KPI disponible.</div></div>
   }
 
   <!-- Beautiful Charts Section -->
   <div class="charts-row">
     <!-- Evolution Curve -->
     <div style="height: 100%;">
-      @if (evolutionOptions()) {
+      @if (chartsError()) {
+        <div class="table-card"><div class="empty-row">{{ chartsError() }}</div></div>
+      } @else if (evolutionOptions()) {
         <app-chart-wrapper 
           title="Évolution mensuelle des budgets" 
           subtitle="Comparatif graphique Charges vs Produits" 
           [options]="evolutionOptions()">
         </app-chart-wrapper>
+      } @else {
+        <div class="table-card"><div class="empty-row">Aucune donnée d'évolution.</div></div>
       }
     </div>
 
     <!-- Repartition Pie -->
     <div style="height: 100%;">
-      @if (repartitionOptions()) {
+      @if (chartsError()) {
+        <div class="table-card"><div class="empty-row">{{ chartsError() }}</div></div>
+      } @else if (repartitionOptions()) {
         <app-chart-wrapper 
           title="Répartition analytique" 
           subtitle="Ventilation des montants par axe d'analyse" 
           [options]="repartitionOptions()">
         </app-chart-wrapper>
+      } @else {
+        <div class="table-card"><div class="empty-row">Aucune donnée de répartition.</div></div>
       }
     </div>
   </div>
