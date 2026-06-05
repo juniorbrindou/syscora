@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
+import { getApiErrorMessage, isEmailNotVerifiedError } from '../../utils/api-error';
 
 @Component({
   selector: 'app-login',
@@ -39,15 +40,15 @@ export class LoginPage {
     this.api.login(email!, password!).subscribe({
       next: (token: any) => {
         this.auth.saveSession(token);
+        this.loading.set(false);
         this.router.navigate(['/dashboard']);
       },
-      error: (err: any) => {
-        const detail = err.error?.detail ?? '';
-        if (detail === 'EMAIL_NOT_VERIFIED') {
+      error: (err: unknown) => {
+        if (isEmailNotVerifiedError(err)) {
           this.emailNotVerified.set(true);
           this.error.set('Votre email n\'est pas encore vérifié. Consultez votre boîte mail.');
         } else {
-          this.error.set(detail || 'Erreur de connexion. Vérifiez vos identifiants.');
+          this.error.set(getApiErrorMessage(err, 'Erreur de connexion. Vérifiez vos identifiants.'));
         }
         this.loading.set(false);
       },
