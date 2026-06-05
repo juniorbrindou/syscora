@@ -19,7 +19,7 @@ Phase:  3 — Frontend
 |---|---|---|---|---|---|---|---|
 | 1 | [015](./TICKET-015-ui-audit-log.md) | 3 | UI journal audit | P1 | ouvert | — | — |
 | 2 | [016](./TICKET-016-ui-tresorerie.md) | 3 | UI trésorerie | P1 | ouvert | — | — |
-| 4 | [017](./TICKET-017-ui-rapprochement-bancaire.md) | 3 | UI rapprochement | P2 | ouvert | — | — |
+| 3 | [017](./TICKET-017-ui-rapprochement-bancaire.md) | 3 | UI rapprochement | P2 | ouvert | — | — |
 | 5 | [018](./TICKET-018-ui-periodes-comptables.md) | 3 | UI périodes | P2 | ouvert | — | — |
 | 6 | [019](./TICKET-019-ui-revisions-budget.md) | 3 | UI révisions budget | P2 | ouvert | — | — |
 | 7 | [020](./TICKET-020-ui-paiements-factures.md) | 3 | UI paiements | P2 | ouvert | — | — |
@@ -46,6 +46,7 @@ Phase:  3 — Frontend
 | Phase 1 Core | 011–013 | [DAM/](./DAM/) |
 | Phase 2 backend | 001–010 | [DAM/](./DAM/) (commit `5409aa1`) |
 | Phase 3 (début) | 014 | [DAM/](./DAM/) |
+| Phase 4 (début) | 025 | [DAM/](./DAM/) |
 
 ## Journal
 
