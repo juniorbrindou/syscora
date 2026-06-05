@@ -28,12 +28,12 @@ def _frontend_link(path: str, token: str) -> str:
 
 def _send_multipart(to_email: str, subject: str, text: str, html: str) -> None:
     if not _smtp_configured():
+        # Ne jamais journaliser le corps : tokens, mots de passe temporaires, etc.
         logger.warning(
-            "SMTP non configuré — simulation d'envoi à %s | sujet: %s",
+            "SMTP non configuré — simulation d'envoi à %s | sujet: %s (corps non journalisé)",
             to_email,
             subject,
         )
-        logger.info("Corps texte:\n%s", text.strip())
         return
 
     message = MIMEMultipart("alternative")

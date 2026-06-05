@@ -152,6 +152,25 @@ def test_import_ofx_compte_inconnu_404(api_client, auth_headers):
     assert resp.status_code == 404
 
 
+def test_parse_ofx_rejects_billion_laughs_xml():
+    from import_bancaire.ofx_parser import parse_ofx
+    from import_bancaire.service import ImportParseError
+
+    payload = b"""<?xml version="1.0"?>
+<!DOCTYPE lolz [
+ <!ENTITY lol "lol">
+ <!ENTITY lol2 "&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;&lol;">
+ <!ENTITY lol3 "&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;&lol2;">
+]>
+<OFX>
+  <BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKTRANLIST>
+    <STMTTRN><TRNAMT>-10.00</TRNAMT><DTPOSTED>20240115</DTPOSTED><FITID>1</FITID></STMTTRN>
+  </BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1>
+</OFX>"""
+    with pytest.raises(ImportParseError):
+        parse_ofx(payload)
+
+
 def test_import_csv_regression(api_client, auth_headers, compte_bancaire):
     csv_content = (
         "date_operation,date_valeur,libelle,montant,sens\n"

@@ -3,6 +3,8 @@ import re
 from decimal import Decimal, InvalidOperation
 from typing import Optional, Union
 from xml.etree.ElementTree import Element, ParseError, tostring
+
+import defusedxml.common
 from defusedxml.ElementTree import fromstring as _safe_fromstring
 
 from import_bancaire.service import ImportParseError, ParsedTransactionRow
@@ -147,11 +149,16 @@ def parse_ofx(content: Union[str, bytes]) -> list[ParsedTransactionRow]:
     if not re.search(r"<OFX\b|<STMTTRN\b", text, re.IGNORECASE):
         raise ImportParseError("Format OFX invalide : balises attendues introuvables")
 
+    is_xml = bool(re.match(r"\s*<\?xml", text, re.IGNORECASE))
+
     try:
         rows = _parse_ofx_xml(text)
         if rows:
             return rows
+    except defusedxml.common.DefusedXmlException as exc:
+        raise ImportParseError("Fichier OFX XML rejeté : contenu XML non autorisé") from exc
     except ParseError:
-        pass
+        if is_xml:
+            raise ImportParseError("Fichier OFX XML invalide")
 
     return _parse_ofx_sgml(text)
