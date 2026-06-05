@@ -62,6 +62,10 @@ export const routes: Routes = [
         path: 'budgets',
         loadComponent: () => import('./pages/budgets/budgets').then((m) => m.BudgetsPage),
       },
+      {
+        path: 'tresorerie',
+        loadComponent: () => import('./pages/tresorerie/tresorerie').then((m) => m.TresoreriePage),
+      },
       // ── Rapports ─────────────────────────────────────────────────────────
       {
         path: 'rapports',
