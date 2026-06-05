@@ -84,7 +84,7 @@ def seed_all(
                     }
                 )
                 continue
-            results.append(seeder.run(db, dry_run=False))
+            results.append(seeder.run(db, dry_run=dry_run))
         _seed_journaux(db)
         _seed_tva(db)
 

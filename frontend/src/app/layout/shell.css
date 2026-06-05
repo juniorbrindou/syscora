@@ -89,30 +89,42 @@
 .collapse-btn {
   margin-left: auto;
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: 1px solid var(--sidebar-border);
-  border-radius: 4px;
+  border-radius: 6px;
   color: #585878;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   opacity: 0;
 }
 
-.sidebar:hover .collapse-btn { opacity: 1; }
+.sidebar:hover .collapse-btn,
+.shell.collapsed .collapse-btn {
+  opacity: 1;
+}
 
 .collapse-btn:hover {
   background: var(--sidebar-hover);
   color: var(--sidebar-active-text);
 }
 
+.shell.collapsed .sidebar-brand {
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 6px 10px;
+  gap: 6px;
+}
+
 .shell.collapsed .collapse-btn {
-  opacity: 1;
   transform: rotate(180deg);
+  margin-left: 0;
 }
 
 /* ── Navigation ──────────────────────────────────────────────────────────── */
@@ -498,6 +510,11 @@
 
   .collapse-btn {
     display: none;
+  }
+
+  .shell.collapsed .sidebar {
+    width: 100%;
+    min-width: 0;
   }
 
   .mobile-actions {

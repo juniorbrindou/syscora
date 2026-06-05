@@ -41,9 +41,11 @@ export class Shell implements OnInit {
   private san     = inject(DomSanitizer);
   private themeS  = inject(ThemeService);
 
+const SIDEBAR_COLLAPSED_KEY = 'syscora_sidebar_collapsed';
+
   user      = signal<User | null>(null);
   menus     = signal<MenuItem[]>([]);
-  collapsed = signal(false);
+  collapsed = signal(this._loadCollapsed());
   mobileNavOpen = signal(false);
   theme     = this.themeS.theme;
 
@@ -54,9 +56,36 @@ export class Shell implements OnInit {
   ngOnInit(): void {
     this.user.set(this.auth.user());
     this.api.getMenu().subscribe({ next: m => this.menus.set(m), error: () => {} });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', this._onResize);
+      this._onResize();
+    }
   }
 
-  toggleSidebar(): void { this.collapsed.update(v => !v); }
+  private _loadCollapsed(): boolean {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  private _onResize = (): void => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 900 && this.collapsed()) {
+      this.collapsed.set(false);
+      localStorage.removeItem(SIDEBAR_COLLAPSED_KEY);
+    }
+  };
+
+  toggleSidebar(): void {
+    this.collapsed.update(v => {
+      const next = !v;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch { /* ignore */ }
+      return next;
+    });
+  }
   toggleMobileNav(): void { this.mobileNavOpen.update(v => !v); }
   closeMobileNav(): void { this.mobileNavOpen.set(false); }
 

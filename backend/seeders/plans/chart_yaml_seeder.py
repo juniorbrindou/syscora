@@ -5,7 +5,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 import models
-from plan_compte_service import PLAN_ROLE_TO_SYSTEM_ROLE, ensure_plan_compte_config_from_roles
+from plan_compte_service import PLAN_ROLE_TO_SYSTEM_ROLE
 from seeders.base import ChartSeeder
 from seeders.registry import upsert_registry
 from seeders.utils import read_yaml
@@ -117,8 +117,6 @@ class YamlChartSeeder(ChartSeeder):
                 )
             else:
                 cfg.compte_general_id = compte.id
-
-        ensure_plan_compte_config_from_roles(db, self.plan)
 
         if dry_run:
             db.rollback()
