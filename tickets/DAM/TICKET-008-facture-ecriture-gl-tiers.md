@@ -6,7 +6,10 @@
 | **Statut** | terminé |
 | **Module** | Facturation / Grand Livre / Tiers |
 | **Effort estimé** | M (3–5 j) |
-| **Assigné** | — |
+| **Assigné à** | Cursor Agent |
+| **Assigné le** | 2026-06-05 |
+| **Traité par** | Cursor Agent |
+| **Traité le** | 2026-06-05 |
 | **Dépendances** | TICKET-003 (recommandé), TICKET-009 (recommandé) |
 
 ## Contexte

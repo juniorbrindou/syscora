@@ -6,7 +6,10 @@
 | **Statut** | terminé |
 | **Module** | Trésorerie |
 | **Effort estimé** | L (5–8 j) |
-| **Assigné** | — |
+| **Assigné à** | Cursor Agent |
+| **Assigné le** | 2026-06-05 |
+| **Traité par** | Cursor Agent |
+| **Traité le** | 2026-06-05 |
 | **Dépendances** | TICKET-005 (recommandé) |
 
 ## Contexte

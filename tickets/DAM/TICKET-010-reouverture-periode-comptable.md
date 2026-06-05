@@ -6,7 +6,10 @@
 | **Statut** | terminé |
 | **Module** | Périodes comptables |
 | **Effort estimé** | S (1–2 j) |
-| **Assigné** | — |
+| **Assigné à** | Cursor Agent |
+| **Assigné le** | 2026-06-05 |
+| **Traité par** | Cursor Agent |
+| **Traité le** | 2026-06-05 |
 | **Dépendances** | TICKET-003 |
 
 ## Contexte

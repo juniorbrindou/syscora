@@ -20,6 +20,17 @@ Traiter les tickets dans cet ordre (colonne **Ordre** dans `STATUS.md`) :
 | 9 | TICKET-006 | TICKET-005 (recommandé, pas bloquant) |
 | 10 | TICKET-010 | TICKET-003 |
 
+## Assignation et traitement
+
+| Moment | Champs à remplir | Où |
+|---|---|---|
+| Démarrage (`en cours`) | **Assigné à**, **Assigné le** | Ticket + `STATUS.md` |
+| Livraison (`terminé`) | **Traité par**, **Traité le** | Ticket + `STATUS.md` |
+
+- **Assigné à** : responsable prévu (humain ou `Cursor Agent`).
+- **Traité par** : auteur effectif du code (peut différer si reprise).
+- Modèle vierge : [TEMPLATE.md](./TEMPLATE.md).
+
 ## Décisions produit (ne pas demander à l'utilisateur)
 
 | Sujet | Décision |
@@ -67,8 +78,8 @@ SECRET_KEY=...
 ## Checklist fin de ticket
 
 - [ ] Critères d'acceptation cochés dans `tickets/TICKET-NNN-*.md`
-- [ ] `tickets/STATUS.md` mis à jour
-- [ ] Statut ticket individuel : `Statut: terminé` dans l'en-tête du fichier ticket
+- [ ] `tickets/STATUS.md` mis à jour (statut, assignation, traitement, commit)
+- [ ] En-tête ticket : `Statut`, **Traité par**, **Traité le**
 - [ ] Commit créé avec préfixe `feat(compta): TICKET-NNN`
 - [ ] Aucun fichier secret (.env) commité
 
@@ -78,9 +89,11 @@ Après chaque ticket, modifier la ligne correspondante :
 
 ```
 | Statut | terminé |
-| Branche | feat/TICKET-NNN-... |
-| Terminé le | YYYY-MM-DD |
-| Commit | abc1234 (court hash) |
+| Assigné à | Nom ou Cursor Agent |
+| Assigné le | YYYY-MM-DD |
+| Traité par | Nom de l'auteur réel du code |
+| Traité le | YYYY-MM-DD |
+| Commit | abc1234 |
 | Notes | optionnel |
 ```
 
@@ -92,9 +105,17 @@ Dans chaque `TICKET-NNN-*.md`, table en haut :
 
 ```markdown
 | **Statut** | terminé |
+| **Assigné à** | … |
+| **Assigné le** | YYYY-MM-DD |
+| **Traité par** | … |
+| **Traité le** | YYYY-MM-DD |
 ```
 
-Valeurs : `ouvert` | `en cours` | `revue` | `terminé`
+- **Assigné à** : responsable au démarrage (`en cours`)
+- **Traité par** : auteur à la livraison (`terminé` / `revue`) — peut différer si reprise par une autre personne
+- **Archivage** : déplacer `TICKET-NNN-*.md` vers `tickets/DAM/` et indexer dans `DAM/README.md`
+
+Valeurs statut : `ouvert` | `en cours` | `revue` | `terminé`
 
 ## Reprise après interruption
 

@@ -11,31 +11,34 @@ S'applique quand l'utilisateur demande d'implémenter un ticket, de traiter le b
 
 1. `tickets/STATUS.md` — état courant et prochain ticket
 2. `tickets/AGENT.md` — playbook, décisions produit, commandes
-3. `tickets/TICKET-NNN-*.md` — spécification du ticket en cours
-4. `tickets/README.md` — ordre recommandé et dépendances
+3. `tickets/TICKET-NNN-*.md` — spécification du ticket en cours (racine uniquement ; terminés → `DAM/`)
+4. `tickets/DAM/` — tickets archivés (lecture seule sauf correction doc)
 
 ## Sélection du ticket
 
 - Prendre la ligne `Statut = ouvert` la plus haute dans **Ordre d'exécution** de `tickets/STATUS.md`.
 - Ne pas sauter un ticket sauf si ses **dépendances hard** ne sont pas `terminé` (colonne Dépendances dans STATUS).
 - Une seule tâche active : marquer `en cours` avant de coder.
+- **Assignation** : renseigner `Assigné à` + `Assigné le` dans le ticket et `STATUS.md` (défaut : `Cursor Agent` ou nom fourni par l'utilisateur).
 
 ## Cycle par ticket
 
 1. Lire le fichier ticket en entier.
-2. Branche : `feat/TICKET-NNN-court-resume` depuis la branche de travail courante.
-3. Implémenter **uniquement** le périmètre « In scope ».
-4. Appliquer les **décisions produit** de `tickets/AGENT.md` si le ticket est ambigu.
-5. Tests : `cd backend && pytest` (fichiers ciblés du ticket, puis suite si rapide).
-6. Cocher les critères d'acceptation `[x]` dans le fichier ticket.
-7. Mettre à jour `tickets/STATUS.md` (statut, branche, date, notes).
-8. **Commit autorisé** à la fin du ticket (exception explicite à la règle « commit sur demande ») :
+2. Passer le statut à `en cours` ; remplir **Assigné à** / **Assigné le**.
+3. Branche : `feat/TICKET-NNN-court-resume` depuis la branche de travail courante.
+4. Implémenter **uniquement** le périmètre « In scope ».
+5. Appliquer les **décisions produit** de `tickets/AGENT.md` si le ticket est ambigu.
+6. Tests : `cd backend && pytest` (fichiers ciblés du ticket, puis suite si rapide).
+7. Cocher les critères d'acceptation `[x]` dans le fichier ticket.
+8. Renseigner **Traité par** / **Traité le** ; mettre à jour `tickets/STATUS.md`.
+9. **Déplacer** le fichier ticket vers `tickets/DAM/` et mettre à jour `tickets/DAM/README.md`.
+10. **Commit autorisé** à la fin du ticket :
 
    ```
    feat(compta): TICKET-NNN description courte
    ```
 
-9. Passer au ticket suivant **sans demander confirmation**, sauf blocage.
+11. Passer au ticket suivant **sans demander confirmation**, sauf blocage.
 
 ## Commits et PR
 

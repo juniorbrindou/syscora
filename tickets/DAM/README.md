@@ -1,0 +1,31 @@
+# DAM — Done Archive Module
+
+Tickets **terminés** (traités et commités). Ne pas modifier sauf correction documentaire.
+
+| Phase | Tickets | Commit |
+|---|---|---|
+| Phase 2 Backend (comptabilité) | [001](./TICKET-001-export-pdf-factures.md) … [010](./TICKET-010-reouverture-periode-comptable.md) | `5409aa1` |
+
+## Index
+
+| ID | Fichier | Traité par | Traité le |
+|---|---|---|---|
+| 001 | [Export PDF](./TICKET-001-export-pdf-factures.md) | Cursor Agent | 2026-06-05 |
+| 002 | [Audit log](./TICKET-002-audit-log-transversal.md) | Cursor Agent | 2026-06-05 |
+| 003 | [Blocage période](./TICKET-003-blocage-periode-cloturee.md) | Cursor Agent | 2026-06-05 |
+| 004 | [RevisionBudget](./TICKET-004-revision-budget.md) | Cursor Agent | 2026-06-05 |
+| 005 | [Import OFX/MT940](./TICKET-005-import-ofx-mt940.md) | Cursor Agent | 2026-06-05 |
+| 006 | [Rapprochement auto](./TICKET-006-rapprochement-bancaire-auto.md) | Cursor Agent | 2026-06-05 |
+| 007 | [Budget vs réalisé](./TICKET-007-budget-vs-realise-correction.md) | Cursor Agent | 2026-06-05 |
+| 008 | [Facture ↔ GL](./TICKET-008-facture-ecriture-gl-tiers.md) | Cursor Agent | 2026-06-05 |
+| 009 | [Équilibre GL](./TICKET-009-validation-equilibre-ecritures-gl.md) | Cursor Agent | 2026-06-05 |
+| 010 | [Réouverture période](./TICKET-010-reouverture-periode-comptable.md) | Cursor Agent | 2026-06-05 |
+
+## Règle de classement
+
+Quand un ticket passe en statut **terminé** :
+
+1. Mettre à jour **Assigné à / Traité par** dans le fichier ticket.
+2. Déplacer `TICKET-NNN-*.md` de `tickets/` vers `tickets/DAM/`.
+3. Retirer la ligne de `tickets/STATUS.md` (backlog actif).
+4. Ajouter une ligne dans ce fichier (index ci-dessus).
