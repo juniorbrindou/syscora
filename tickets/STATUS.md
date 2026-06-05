@@ -13,7 +13,7 @@ Fichier: tickets/TICKET-017-ui-rapprochement-bancaire.md
 Phase:  3 — Frontend
 ```
 
-## Backlog actif (19 tickets)
+## Backlog actif (20 tickets)
 
 | Ordre | ID | Phase | Titre | Priorité | Statut | Assigné à | Traité par |
 |---|---|---|---|---|---|---|---|
@@ -36,6 +36,7 @@ Phase:  3 — Frontend
 | 20 | [034](./TICKET-034-chart-syscohada-v1-yaml.md) | 5 | Chart SYSCOHADA V1 | P1 | ouvert | — | — |
 | 21 | [035](./TICKET-035-plan-compte-config.md) | 5 | PlanCompteConfig | P1 | ouvert | — | — |
 | 22 | [036](./TICKET-036-regles-metier-plan-aware.md) | 5 | Règles plan-aware | P2 | ouvert | — | — |
+| 23 | [037](./TICKET-037-ui-sidebar-retractable.md) | 3 | Sidebar rétractable | P2 | ouvert | — | — |
 
 ## Archives
 

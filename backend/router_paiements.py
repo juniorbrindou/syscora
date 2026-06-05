@@ -20,6 +20,7 @@ from audit_service import get_client_ip, log_audit
 from auth import get_current_user
 from gl_validation import assert_ecriture_equilibree
 from periode_service import assert_date_ecriture_autorisee
+from plan_compte_service import get_active_plan, get_compte
 from database import get_db
 from permissions import Permission, PermissionChecker
 
@@ -233,10 +234,13 @@ def _creer_ecriture_paiement(
         models.CompteGeneral.id == compte_banque.compte_gl_id
     ).first()
 
-    numero_tiers = "411000" if facture.type == "VENTE" else "401000"
-    compte_gl_tiers = db.query(models.CompteGeneral).filter(
-        models.CompteGeneral.numero == numero_tiers
-    ).first()
+    plan = get_active_plan(db)
+    compte_gl_tiers = get_compte(
+        db,
+        models.PlanCompteRole.CLIENT_COLLECTIF if facture.type == "VENTE" else models.PlanCompteRole.FOURNISSEUR_COLLECTIF,
+        plan=plan,
+        required=False,
+    )
 
     # Trouver le journal banque
     journal = db.query(models.Journal).filter(models.Journal.code == "BNQ").first()

@@ -2,6 +2,11 @@
 from decimal import Decimal
 from typing import Protocol, Sequence
 
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
+import models
+
 TOLERANCE_EQUILIBRE = Decimal("0.01")
 
 
@@ -35,3 +40,26 @@ def assert_ecriture_equilibree(lignes: Sequence[LigneMontants]) -> None:
         )
     if total_debit == 0:
         raise ValueError("Montant total nul interdit")
+
+
+def assert_lignes_plan_actif(
+    db: Session,
+    compte_ids: Sequence[int],
+    plan: models.PlanComptable,
+) -> None:
+    """Empêche de poster des lignes GL sur un compte d'un autre plan."""
+    if not compte_ids:
+        return
+    rows = db.query(models.CompteGeneral.id, models.CompteGeneral.chart_of_accounts).filter(
+        models.CompteGeneral.id.in_(set(compte_ids))
+    ).all()
+    by_id = {row[0]: row[1] for row in rows}
+    invalid = [cid for cid in compte_ids if by_id.get(cid) != plan.value]
+    if invalid:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=(
+                "Les comptes de l'écriture ne correspondent pas au plan actif "
+                f"({plan.value}). IDs invalides: {sorted(set(invalid))}"
+            ),
+        )

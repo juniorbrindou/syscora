@@ -5,6 +5,7 @@ import models
 import schemas
 from auth import get_current_user
 from database import get_db
+from plan_compte_service import get_active_plan, get_chart_registry
 from permissions import Permission, PermissionChecker
 
 router = APIRouter(tags=["Plan Comptable"])
@@ -13,21 +14,6 @@ PLAN_LIBELLES = {
     models.PlanComptable.PCG: "Plan Comptable Général (France)",
     models.PlanComptable.SYSCOHADA: "Système Comptable OHADA (Afrique)",
 }
-
-
-# ── Helpers ───────────────────────────────────────────────────────────────────
-
-def _get_active_plan(db: Session) -> models.PlanComptable:
-    """Retourne le plan comptable actif depuis global_settings. Défaut : PCG."""
-    setting = db.query(models.GlobalSetting).filter(
-        models.GlobalSetting.key == "plan_comptable"
-    ).first()
-    if setting:
-        try:
-            return models.PlanComptable(setting.value)
-        except ValueError:
-            pass
-    return models.PlanComptable.PCG
 
 
 def _compte_numero_existe(db: Session, numero: str, plan: models.PlanComptable, exclude_id: int | None = None) -> bool:
@@ -47,11 +33,18 @@ def get_plan_actif(
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
 ):
-    plan = _get_active_plan(db)
-    return schemas.ApiResponse(data=schemas.PlanComptableResponse(
-        plan=plan,
-        libelle=PLAN_LIBELLES[plan],
-    ))
+    plan = get_active_plan(db)
+    registry = get_chart_registry(db, plan=plan)
+    return schemas.ApiResponse(
+        data=schemas.PlanComptableResponse(
+            plan=plan,
+            libelle=(registry.libelle if registry else PLAN_LIBELLES[plan]),
+            version=(registry.version if registry else None),
+            locale=(registry.locale if registry else None),
+            numero_pattern=(registry.numero_pattern if registry else None),
+            seed_version=(registry.seed_version if registry else None),
+        )
+    )
 
 
 @router.put("/pcg/plan", response_model=schemas.ApiResponse[schemas.PlanComptableResponse])
@@ -60,6 +53,23 @@ def set_plan_actif(
     db: Session = Depends(get_db),
     _: models.User = Depends(PermissionChecker(Permission.PCG_WRITE)),
 ):
+    old_plan = get_active_plan(db)
+    if old_plan != data.plan:
+        has_gl_for_old_plan = (
+            db.query(models.LigneEcriture.id)
+            .join(models.CompteGeneral, models.LigneEcriture.compte_id == models.CompteGeneral.id)
+            .filter(models.CompteGeneral.chart_of_accounts == old_plan.value)
+            .first()
+        )
+        if has_gl_for_old_plan:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "Bascule de plan refusée : des écritures existent déjà "
+                    f"sur le plan {old_plan.value}"
+                ),
+            )
+
     setting = db.query(models.GlobalSetting).filter(
         models.GlobalSetting.key == "plan_comptable"
     ).first()
@@ -68,8 +78,16 @@ def set_plan_actif(
     else:
         db.add(models.GlobalSetting(key="plan_comptable", value=data.plan))
     db.commit()
+    registry = get_chart_registry(db, plan=data.plan)
     return schemas.ApiResponse(
-        data=schemas.PlanComptableResponse(plan=data.plan, libelle=PLAN_LIBELLES[data.plan]),
+        data=schemas.PlanComptableResponse(
+            plan=data.plan,
+            libelle=(registry.libelle if registry else PLAN_LIBELLES[data.plan]),
+            version=(registry.version if registry else None),
+            locale=(registry.locale if registry else None),
+            numero_pattern=(registry.numero_pattern if registry else None),
+            seed_version=(registry.seed_version if registry else None),
+        ),
         message=f"Plan comptable basculé vers {PLAN_LIBELLES[data.plan]}",
     )
 
@@ -82,7 +100,7 @@ def list_classes(
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
 ):
-    plan = plan or _get_active_plan(db)
+    plan = plan or get_active_plan(db)
     classes = (
         db.query(models.ClasseComptable)
         .filter(models.ClasseComptable.chart_of_accounts == plan)
@@ -105,7 +123,7 @@ def list_comptes_generaux(
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
 ):
-    plan = plan or _get_active_plan(db)
+    plan = plan or get_active_plan(db)
     q = (
         db.query(models.CompteGeneral)
         .options(joinedload(models.CompteGeneral.classe))
@@ -135,7 +153,7 @@ def create_compte_general(
     db: Session = Depends(get_db),
     _: models.User = Depends(PermissionChecker(Permission.PCG_WRITE)),
 ):
-    plan = data.chart_of_accounts or _get_active_plan(db)
+    plan = data.chart_of_accounts or get_active_plan(db)
 
     if _compte_numero_existe(db, data.numero, plan):
         raise HTTPException(status_code=400, detail="Ce numéro de compte existe déjà dans ce plan comptable")
@@ -219,3 +237,34 @@ def create_taux_tva(
     db.commit()
     db.refresh(tva)
     return schemas.ApiResponse(data=schemas.TauxTVAResponse.model_validate(tva), message="Taux TVA créé")
+
+
+@router.get("/pcg/config", response_model=schemas.ApiResponse[schemas.PlanCompteConfigResponse])
+def get_plan_config(
+    plan: models.PlanComptable = Query(None, description="Filtre par plan (défaut : plan actif)"),
+    db: Session = Depends(get_db),
+    _: models.User = Depends(get_current_user),
+):
+    plan = plan or get_active_plan(db)
+    registry = get_chart_registry(db, plan=plan, required=True)
+    rows = (
+        db.query(models.PlanCompteConfig)
+        .join(models.CompteGeneral, models.PlanCompteConfig.compte_general_id == models.CompteGeneral.id)
+        .filter(models.PlanCompteConfig.chart_registry_id == registry.id)
+        .order_by(models.PlanCompteConfig.role)
+        .all()
+    )
+    items = [
+        schemas.PlanCompteConfigItemResponse(
+            id=row.id,
+            role=row.role,
+            chart_code=plan,
+            compte_general_id=row.compte_general_id,
+            numero=row.compte_general.numero,
+            libelle=row.compte_general.libelle,
+        )
+        for row in rows
+    ]
+    return schemas.ApiResponse(
+        data=schemas.PlanCompteConfigResponse(plan=plan, items=items)
+    )

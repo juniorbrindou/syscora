@@ -7,48 +7,77 @@ from sqlalchemy.orm import Session
 
 import models
 from gl_validation import assert_ecriture_equilibree
+from plan_compte_service import get_active_plan, get_chart_registry, get_compte
 from periode_service import assert_date_ecriture_autorisee
 
 AUTO_CREATE_AUXILIAIRE = os.getenv("AUTO_CREATE_AUXILIAIRE", "true").lower() in ("1", "true", "yes")
 
-COMPTES_VENTE = {
-    "tiers_collectif": "411000",
-    "tva": "445700",
-    "produit": "706000",
-}
-COMPTES_ACHAT = {
-    "tiers_collectif": "401000",
-    "tva": "445660",
-    "charge": "607000",
-}
-
-
-def _classe_tiers(db: Session) -> models.ClasseComptable | None:
+def _classe_tiers(db: Session, plan: models.PlanComptable) -> models.ClasseComptable | None:
     return (
         db.query(models.ClasseComptable)
-        .filter(models.ClasseComptable.numero == 4)
+        .filter(
+            models.ClasseComptable.numero == 4,
+            models.ClasseComptable.chart_of_accounts == plan.value,
+        )
         .order_by(models.ClasseComptable.id)
         .first()
     )
 
 
+def _numero_auxiliaire(plan: models.PlanComptable, collectif: str, tiers_id: int, db: Session) -> str:
+    base = collectif.rstrip("0") or collectif
+    if plan == models.PlanComptable.PCG:
+        prefix = base[:3]
+        return f"{prefix}{tiers_id:04d}"
+
+    registry = get_chart_registry(db, plan=plan)
+    max_len = 4
+    if registry and registry.numero_pattern.endswith("{6}$"):
+        max_len = 6
+    if len(base) >= max_len:
+        return base[:max_len]
+    free = max_len - len(base)
+    suffix = str(tiers_id).zfill(free)[-free:]
+    return f"{base}{suffix}"
+
+
 def creer_comptes_auxiliaires_tiers(db: Session, tiers: models.Tiers) -> None:
-    """Crée les sous-comptes 411xxxx / 401xxxx pour un tiers nouvellement créé."""
+    """Crée un sous-compte tiers sur le collectif du plan actif."""
     if not AUTO_CREATE_AUXILIAIRE:
         return
 
-    classe = _classe_tiers(db)
+    plan = get_active_plan(db)
+    classe = _classe_tiers(db, plan)
     if not classe:
         return
 
+    compte_collectif_client = get_compte(
+        db, models.PlanCompteRole.CLIENT_COLLECTIF, plan=plan, required=False
+    )
+    compte_collectif_fournisseur = get_compte(
+        db, models.PlanCompteRole.FOURNISSEUR_COLLECTIF, plan=plan, required=False
+    )
+
     if tiers.type in (models.TypeTiers.CLIENT, models.TypeTiers.LES_DEUX) and not tiers.compte_client_id:
-        numero = f"411{tiers.id:04d}"
-        if not db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == numero).first():
+        numero = _numero_auxiliaire(
+            plan,
+            (compte_collectif_client.numero if compte_collectif_client else "411"),
+            tiers.id,
+            db,
+        )
+        if not db.query(models.CompteGeneral).filter(
+            models.CompteGeneral.numero == numero,
+            models.CompteGeneral.chart_of_accounts == plan.value,
+        ).first():
             compte = models.CompteGeneral(
                 numero=numero,
                 libelle=f"Client {tiers.raison_sociale}",
                 type=models.TypeCompteGeneral.ACTIF,
                 classe_id=classe.id,
+                chart_of_accounts=plan.value,
+                parent_id=(compte_collectif_client.id if compte_collectif_client else None),
+                niveau=4,
+                allow_manual_entry=True,
             )
             db.add(compte)
             db.flush()
@@ -57,13 +86,25 @@ def creer_comptes_auxiliaires_tiers(db: Session, tiers: models.Tiers) -> None:
                 tiers.compte_auxiliaire_id = compte.id
 
     if tiers.type in (models.TypeTiers.FOURNISSEUR, models.TypeTiers.LES_DEUX) and not tiers.compte_fournisseur_id:
-        numero = f"401{tiers.id:04d}"
-        if not db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == numero).first():
+        numero = _numero_auxiliaire(
+            plan,
+            (compte_collectif_fournisseur.numero if compte_collectif_fournisseur else "401"),
+            tiers.id,
+            db,
+        )
+        if not db.query(models.CompteGeneral).filter(
+            models.CompteGeneral.numero == numero,
+            models.CompteGeneral.chart_of_accounts == plan.value,
+        ).first():
             compte = models.CompteGeneral(
                 numero=numero,
                 libelle=f"Fournisseur {tiers.raison_sociale}",
                 type=models.TypeCompteGeneral.PASSIF,
                 classe_id=classe.id,
+                chart_of_accounts=plan.value,
+                parent_id=(compte_collectif_fournisseur.id if compte_collectif_fournisseur else None),
+                niveau=4,
+                allow_manual_entry=True,
             )
             db.add(compte)
             db.flush()
@@ -73,21 +114,58 @@ def creer_comptes_auxiliaires_tiers(db: Session, tiers: models.Tiers) -> None:
 
 
 def _resoudre_compte_tiers(db: Session, tiers: models.Tiers, type_facture: str) -> models.CompteGeneral | None:
+    plan = get_active_plan(db)
     if type_facture == "VENTE":
         compte_id = tiers.compte_auxiliaire_id or tiers.compte_client_id
-        numero_defaut = COMPTES_VENTE["tiers_collectif"]
-        type_compte = models.TypeCompteGeneral.ACTIF
+        collectif = get_compte(
+            db,
+            models.PlanCompteRole.CLIENT_COLLECTIF,
+            plan=plan,
+            required=False,
+        )
     else:
         compte_id = tiers.compte_auxiliaire_id or tiers.compte_fournisseur_id
-        numero_defaut = COMPTES_ACHAT["tiers_collectif"]
-        type_compte = models.TypeCompteGeneral.PASSIF
+        collectif = get_compte(
+            db,
+            models.PlanCompteRole.FOURNISSEUR_COLLECTIF,
+            plan=plan,
+            required=False,
+        )
 
     if compte_id:
-        compte = db.query(models.CompteGeneral).filter(models.CompteGeneral.id == compte_id).first()
-        if compte:
+        compte = db.query(models.CompteGeneral).filter(
+            models.CompteGeneral.id == compte_id,
+            models.CompteGeneral.chart_of_accounts == plan.value,
+        ).first()
+        if compte and compte.is_active:
             return compte
 
-    return db.query(models.CompteGeneral).filter(models.CompteGeneral.numero == numero_defaut).first()
+    return collectif
+
+
+def _resoudre_compte_charge_ou_produit(
+    db: Session,
+    plan: models.PlanComptable,
+    type_facture: str,
+) -> models.CompteGeneral | None:
+    if type_facture == "VENTE":
+        classe_numero = 7
+        expected_type = models.TypeCompteGeneral.PRODUIT
+    else:
+        classe_numero = 6
+        expected_type = models.TypeCompteGeneral.CHARGE
+    return (
+        db.query(models.CompteGeneral)
+        .join(models.ClasseComptable, models.CompteGeneral.classe_id == models.ClasseComptable.id)
+        .filter(
+            models.CompteGeneral.chart_of_accounts == plan.value,
+            models.CompteGeneral.type == expected_type,
+            models.CompteGeneral.is_active == True,  # noqa: E712
+            models.ClasseComptable.numero == classe_numero,
+        )
+        .order_by(models.CompteGeneral.numero)
+        .first()
+    )
 
 
 def _verifier_prerequis(
@@ -97,28 +175,31 @@ def _verifier_prerequis(
     tiers: models.Tiers,
 ) -> tuple[models.Journal, models.CompteGeneral, models.CompteGeneral, models.CompteGeneral]:
     manquants: list[str] = []
+    plan = get_active_plan(db)
 
     journal = db.query(models.Journal).filter(models.Journal.code == journal_code).first()
     if not journal:
         manquants.append(f"Journal « {journal_code} »")
 
-    comptes_cfg = COMPTES_VENTE if type_facture == "VENTE" else COMPTES_ACHAT
     compte_tiers = _resoudre_compte_tiers(db, tiers, type_facture)
     if not compte_tiers:
-        manquants.append(f"Compte tiers « {comptes_cfg['tiers_collectif']} » (ou auxiliaire tiers)")
+        role = "CLIENT_COLLECTIF" if type_facture == "VENTE" else "FOURNISSEUR_COLLECTIF"
+        manquants.append(f"Compte tiers pour rôle « {role} » (ou auxiliaire tiers)")
 
-    compte_tva = db.query(models.CompteGeneral).filter(
-        models.CompteGeneral.numero == comptes_cfg["tva"]
-    ).first()
+    compte_tva = get_compte(
+        db,
+        models.PlanCompteRole.TVA_COLLECTEE if type_facture == "VENTE" else models.PlanCompteRole.TVA_DEDUCTIBLE,
+        plan=plan,
+        required=False,
+    )
     if not compte_tva:
-        manquants.append(f"Compte TVA « {comptes_cfg['tva']} »")
+        role = "TVA_COLLECTEE" if type_facture == "VENTE" else "TVA_DEDUCTIBLE"
+        manquants.append(f"Compte TVA pour rôle « {role} »")
 
-    compte_produit = db.query(models.CompteGeneral).filter(
-        models.CompteGeneral.numero == comptes_cfg["produit" if type_facture == "VENTE" else "charge"]
-    ).first()
+    compte_produit = _resoudre_compte_charge_ou_produit(db, plan, type_facture)
     if not compte_produit:
-        cle = "produit" if type_facture == "VENTE" else "charge"
-        manquants.append(f"Compte {cle} « {comptes_cfg[cle]} »")
+        cle = "produit (classe 7)" if type_facture == "VENTE" else "charge (classe 6)"
+        manquants.append(f"Compte {cle} actif")
 
     if manquants:
         raise HTTPException(

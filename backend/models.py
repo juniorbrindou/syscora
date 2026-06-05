@@ -60,6 +60,28 @@ class PlanComptable(str, enum.Enum):
     SYSCOHADA = "SYSCOHADA"
 
 
+class SystemAccountRole(str, enum.Enum):
+    CLIENT = "CLIENT"
+    FOURNISSEUR = "FOURNISSEUR"
+    BANQUE = "BANQUE"
+    CAISSE = "CAISSE"
+    TVA_COLLECTEE = "TVA_COLLECTEE"
+    TVA_DEDUCTIBLE = "TVA_DEDUCTIBLE"
+    CAPITAL = "CAPITAL"
+    RESULTAT = "RESULTAT"
+
+
+class PlanCompteRole(str, enum.Enum):
+    CLIENT_COLLECTIF = "CLIENT_COLLECTIF"
+    FOURNISSEUR_COLLECTIF = "FOURNISSEUR_COLLECTIF"
+    BANQUE = "BANQUE"
+    CAISSE = "CAISSE"
+    TVA_COLLECTEE = "TVA_COLLECTEE"
+    TVA_DEDUCTIBLE = "TVA_DEDUCTIBLE"
+    CAPITAL = "CAPITAL"
+    RESULTAT = "RESULTAT"
+
+
 class TypeJournal(str, enum.Enum):
     ACHATS = "ACHATS"
     VENTES = "VENTES"
@@ -236,6 +258,24 @@ class GlobalSetting(Base):
 
 # ── Plan Comptable (PCG / SYSCOHADA) ─────────────────────────────────────────
 
+class ChartRegistry(Base):
+    __tablename__ = "chart_registry"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(20), unique=True, nullable=False)
+    libelle = Column(String(200), nullable=False)
+    version = Column(String(50), nullable=False)
+    locale = Column(String(20), nullable=False)
+    numero_pattern = Column(String(100), nullable=False)
+    seed_version = Column(Integer, default=0, nullable=False)
+    is_builtin = Column(Boolean, default=True, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+    configs = relationship("PlanCompteConfig", back_populates="chart_registry", cascade="all, delete-orphan")
+
+
 class ClasseComptable(Base):
     __tablename__ = "classes_comptables"
 
@@ -258,11 +298,19 @@ class CompteGeneral(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
     chart_of_accounts = Column(String(20), nullable=False, default=PlanComptable.PCG)
+    parent_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
+    niveau = Column(Integer, default=3, nullable=False)
+    is_collectif = Column(Boolean, default=False, nullable=False)
+    allow_manual_entry = Column(Boolean, default=True, nullable=False)
+    system_role = Column(SQLEnum(SystemAccountRole), nullable=True)
 
     classe = relationship("ClasseComptable", back_populates="comptes")
+    parent = relationship("CompteGeneral", remote_side=[id], back_populates="enfants")
+    enfants = relationship("CompteGeneral", back_populates="parent")
     lignes_ecriture = relationship("LigneEcriture", back_populates="compte")
     tiers_client = relationship("Tiers", foreign_keys="Tiers.compte_client_id", back_populates="compte_client")
     tiers_fournisseur = relationship("Tiers", foreign_keys="Tiers.compte_fournisseur_id", back_populates="compte_fournisseur")
+    plan_config_roles = relationship("PlanCompteConfig", back_populates="compte_general")
 
 
 class TauxTVA(Base):
@@ -565,6 +613,24 @@ class RapprochementBancaire(Base):
     transaction = relationship("TransactionBancaire", back_populates="rapprochement")
     ligne_ecriture = relationship("LigneEcriture", back_populates="rapprochement_bancaire")
     user = relationship("User")
+
+
+# ── Configuration des comptes système par plan ────────────────────────────────
+
+class PlanCompteConfig(Base):
+    __tablename__ = "plan_compte_config"
+    __table_args__ = (
+        UniqueConstraint("chart_registry_id", "role", name="uq_plan_compte_config_role"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    chart_registry_id = Column(Integer, ForeignKey("chart_registry.id"), nullable=False)
+    role = Column(SQLEnum(PlanCompteRole), nullable=False)
+    compte_general_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    chart_registry = relationship("ChartRegistry", back_populates="configs")
+    compte_general = relationship("CompteGeneral", back_populates="plan_config_roles")
 
 
 # ── Période Comptable ─────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
-import { Facture, Tiers, TauxTVA } from '../../models';
+import { Facture, Tiers, TauxTVA, TiersCreateRequest } from '../../models';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
 import { getApiErrorMessage } from '../../utils/api-error';
 
@@ -103,6 +103,55 @@ interface LigneForm {
     </div>
 
     <!-- ── Modal de création ───────────────────────────────────── -->
+    <!-- ── Mini-modal : création rapide de tiers ─────────────────── -->
+    @if (showTiersForm()) {
+      <div class="modal-backdrop modal-backdrop--tiers" (click)="closeTiersForm()"></div>
+      <div class="modal modal--tiers">
+        <div class="modal-header">
+          <h2>Nouveau tiers</h2>
+          <button class="modal-close" (click)="closeTiersForm()">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Raison sociale *</label>
+            <input type="text" class="form-control" [(ngModel)]="tiersForm.raison_sociale"
+                   (ngModelChange)="onTiersRaisonChange()"
+                   placeholder="Nom de la société ou du contact" autofocus />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Code *</label>
+              <input type="text" class="form-control" [(ngModel)]="tiersForm.code"
+                     (ngModelChange)="tiersForm._codeTouched = true"
+                     placeholder="Ex: CLI-001" style="text-transform:uppercase" />
+            </div>
+            <div class="form-group">
+              <label>Type *</label>
+              <select class="form-control" [(ngModel)]="tiersForm.type">
+                <option value="CLIENT">Client</option>
+                <option value="FOURNISSEUR">Fournisseur</option>
+                <option value="LES_DEUX">Les deux</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" class="form-control" [(ngModel)]="tiersForm.email"
+                   placeholder="contact@exemple.fr" />
+          </div>
+          @if (tiersFormError()) {
+            <div class="alert-error">{{ tiersFormError() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="closeTiersForm()">Annuler</button>
+          <button class="btn btn-primary" (click)="saveTiers()" [disabled]="savingTiers()">
+            {{ savingTiers() ? 'Création…' : 'Créer le tiers' }}
+          </button>
+        </div>
+      </div>
+    }
+
     @if (showForm()) {
       <div class="modal-backdrop" (click)="closeForm()"></div>
       <div class="modal">
@@ -122,7 +171,10 @@ interface LigneForm {
               </select>
             </div>
             <div class="form-group flex-2">
-              <label>Tiers *</label>
+              <label class="label-with-action">
+                Tiers *
+                <button type="button" class="btn-add-tiers" (click)="openTiersForm()">＋ Nouveau tiers</button>
+              </label>
               <app-searchable-select
                 [options]="tiersOptions()"
                 placeholder="— Sélectionner un tiers —"
@@ -408,6 +460,17 @@ interface LigneForm {
         justify-content: space-between;
       }
     }
+
+    /* ── Bouton création rapide tiers ────────────────────────────── */
+    .label-with-action { display: flex; justify-content: space-between; align-items: center; }
+    .btn-add-tiers { background: none; border: 1px dashed #6366f1; color: #6366f1; border-radius: 4px;
+                     font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; cursor: pointer;
+                     white-space: nowrap; transition: background .15s, color .15s; line-height: 1.4; }
+    .btn-add-tiers:hover { background: #eef2ff; }
+
+    /* ── Mini-modal tiers ────────────────────────────────────────── */
+    .modal-backdrop--tiers { z-index: 102; background: rgba(0,0,0,.25); }
+    .modal--tiers { z-index: 103; width: min(460px, 96vw); max-height: 80vh; }
   `],
 })
 export class FacturesPage implements OnInit {
@@ -428,9 +491,15 @@ export class FacturesPage implements OnInit {
   tauxTVA = signal<TauxTVA[]>([]);
 
   // ── Formulaire ────────────────────────────────────────────────
-  showForm = signal(false);
-  saving   = signal(false);
+  showForm  = signal(false);
+  saving    = signal(false);
   formError = signal('');
+
+  // ── Mini-formulaire tiers ──────────────────────────────────────
+  showTiersForm  = signal(false);
+  savingTiers    = signal(false);
+  tiersFormError = signal('');
+  tiersForm: { code: string; raison_sociale: string; type: string; email: string; _codeTouched: boolean } = this.emptyTiersForm();
 
   form: {
     type: string;
@@ -610,6 +679,53 @@ export class FacturesPage implements OnInit {
       PAYEE: 'badge--payee', ANNULEE: 'badge--annulee',
     };
     return map[statut] ?? '';
+  }
+
+  // ── Tiers rapide ───────────────────────────────────────────────
+  openTiersForm(): void {
+    this.tiersForm = this.emptyTiersForm();
+    this.tiersFormError.set('');
+    this.showTiersForm.set(true);
+  }
+
+  closeTiersForm(): void { this.showTiersForm.set(false); }
+
+  onTiersRaisonChange(): void {
+    if (!this.tiersForm._codeTouched && this.tiersForm.raison_sociale) {
+      this.tiersForm.code = this.tiersForm.raison_sociale
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    }
+  }
+
+  saveTiers(): void {
+    if (!this.tiersForm.code.trim())         { this.tiersFormError.set('Le code est requis.'); return; }
+    if (!this.tiersForm.raison_sociale.trim()) { this.tiersFormError.set('La raison sociale est requise.'); return; }
+
+    this.savingTiers.set(true);
+    const payload: TiersCreateRequest = {
+      code: this.tiersForm.code.trim().toUpperCase(),
+      raison_sociale: this.tiersForm.raison_sociale.trim(),
+      type: this.tiersForm.type as TiersCreateRequest['type'],
+      email: this.tiersForm.email || undefined,
+    };
+
+    this.api.createTiers(payload).subscribe({
+      next: (created) => {
+        this.savingTiers.set(false);
+        this.tiers.update(list => [...list, created]);
+        this.form.tiers_id = created.id;
+        this.closeTiersForm();
+      },
+      error: (err) => {
+        this.savingTiers.set(false);
+        this.tiersFormError.set(err?.error?.message ?? 'Erreur lors de la création du tiers.');
+      },
+    });
+  }
+
+  private emptyTiersForm() {
+    return { code: '', raison_sociale: '', type: 'CLIENT', email: '', _codeTouched: false };
   }
 
   private emptyForm() {

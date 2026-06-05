@@ -1,0 +1,25 @@
+code: SYSCOHADA
+libelle: Système Comptable OHADA (Afrique)
+version: "2017-revised"
+locale: fr-OHADA
+numero_pattern: "^\\d{1,4}$"
+is_builtin: true
+is_active: true
+classes:
+  - numero: 1
+    libelle: Comptes de ressources durables
+  - numero: 2
+    libelle: Comptes d'actif immobilisé
+  - numero: 3
+    libelle: Comptes de stocks
+  - numero: 4
+    libelle: Comptes de tiers
+  - numero: 5
+    libelle: Comptes de trésorerie
+  - numero: 6
+    libelle: Comptes de charges des activités ordinaires
+  - numero: 7
+    libelle: Comptes de produits des activités ordinaires
+  - numero: 8
+    libelle: Autres charges et autres produits
+

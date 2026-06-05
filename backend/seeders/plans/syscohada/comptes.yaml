@@ -1,0 +1,422 @@
+- numero: "101"
+  libelle: Capital social
+  type: PASSIF
+  classe: 1
+  system_role: CAPITAL
+- numero: "104"
+  libelle: Primes liées au capital
+  type: PASSIF
+  classe: 1
+- numero: "105"
+  libelle: Écarts de réévaluation
+  type: PASSIF
+  classe: 1
+- numero: "106"
+  libelle: Réserves
+  type: PASSIF
+  classe: 1
+- numero: "107"
+  libelle: Report à nouveau créditeur
+  type: PASSIF
+  classe: 1
+- numero: "129"
+  libelle: Résultat de l'exercice
+  type: PASSIF
+  classe: 1
+  system_role: RESULTAT
+- numero: "161"
+  libelle: Emprunts
+  type: PASSIF
+  classe: 1
+- numero: "166"
+  libelle: Intérêts courus
+  type: PASSIF
+  classe: 1
+- numero: "18"
+  libelle: Dettes de financement
+  type: PASSIF
+  classe: 1
+  is_collectif: true
+
+- numero: "201"
+  libelle: Frais d'établissement
+  type: ACTIF
+  classe: 2
+- numero: "211"
+  libelle: Terrains
+  type: ACTIF
+  classe: 2
+- numero: "212"
+  libelle: Agencements terrains
+  type: ACTIF
+  classe: 2
+- numero: "213"
+  libelle: Bâtiments
+  type: ACTIF
+  classe: 2
+- numero: "214"
+  libelle: Installations techniques
+  type: ACTIF
+  classe: 2
+- numero: "231"
+  libelle: Matériel outillage industriel
+  type: ACTIF
+  classe: 2
+- numero: "232"
+  libelle: Matériel de transport
+  type: ACTIF
+  classe: 2
+- numero: "233"
+  libelle: Matériel de bureau
+  type: ACTIF
+  classe: 2
+- numero: "244"
+  libelle: Matériel informatique
+  type: ACTIF
+  classe: 2
+- numero: "248"
+  libelle: Avances et acomptes immobilisations
+  type: ACTIF
+  classe: 2
+- numero: "28"
+  libelle: Amortissements
+  type: ACTIF
+  classe: 2
+  is_collectif: true
+
+- numero: "31"
+  libelle: Marchandises
+  type: ACTIF
+  classe: 3
+- numero: "32"
+  libelle: Matières premières
+  type: ACTIF
+  classe: 3
+- numero: "33"
+  libelle: Autres approvisionnements
+  type: ACTIF
+  classe: 3
+- numero: "34"
+  libelle: Produits en cours
+  type: ACTIF
+  classe: 3
+- numero: "35"
+  libelle: Produits finis
+  type: ACTIF
+  classe: 3
+- numero: "37"
+  libelle: En-cours
+  type: ACTIF
+  classe: 3
+- numero: "39"
+  libelle: Dépréciations des stocks
+  type: ACTIF
+  classe: 3
+
+- numero: "401"
+  libelle: Fournisseurs d'exploitation
+  type: PASSIF
+  classe: 4
+  is_collectif: true
+  system_role: FOURNISSEUR
+- numero: "402"
+  libelle: Fournisseurs d'immobilisations
+  type: PASSIF
+  classe: 4
+- numero: "403"
+  libelle: Fournisseurs effets à payer
+  type: PASSIF
+  classe: 4
+- numero: "409"
+  libelle: Fournisseurs débiteurs
+  type: ACTIF
+  classe: 4
+- numero: "411"
+  libelle: Clients
+  type: ACTIF
+  classe: 4
+  is_collectif: true
+  system_role: CLIENT
+- numero: "412"
+  libelle: Clients effets à recevoir
+  type: ACTIF
+  classe: 4
+- numero: "413"
+  libelle: Clients douteux
+  type: ACTIF
+  classe: 4
+- numero: "418"
+  libelle: Clients produits à recevoir
+  type: ACTIF
+  classe: 4
+- numero: "421"
+  libelle: Personnel rémunérations dues
+  type: PASSIF
+  classe: 4
+- numero: "422"
+  libelle: Comités d'entreprise
+  type: PASSIF
+  classe: 4
+- numero: "423"
+  libelle: Organismes sociaux
+  type: PASSIF
+  classe: 4
+- numero: "431"
+  libelle: État impôts
+  type: PASSIF
+  classe: 4
+- numero: "438"
+  libelle: État autres comptes
+  type: PASSIF
+  classe: 4
+- numero: "4431"
+  libelle: TVA facturée
+  type: PASSIF
+  classe: 4
+  system_role: TVA_COLLECTEE
+- numero: "4451"
+  libelle: TVA récupérable
+  type: ACTIF
+  classe: 4
+  system_role: TVA_DEDUCTIBLE
+- numero: "447"
+  libelle: Impôts sur résultats
+  type: PASSIF
+  classe: 4
+- numero: "451"
+  libelle: Groupe
+  type: PASSIF
+  classe: 4
+- numero: "461"
+  libelle: Associés comptes courants
+  type: PASSIF
+  classe: 4
+- numero: "471"
+  libelle: Débiteurs divers
+  type: ACTIF
+  classe: 4
+- numero: "472"
+  libelle: Créditeurs divers
+  type: PASSIF
+  classe: 4
+
+- numero: "511"
+  libelle: Valeurs à encaisser
+  type: ACTIF
+  classe: 5
+- numero: "521"
+  libelle: Banques
+  type: ACTIF
+  classe: 5
+  is_collectif: true
+  system_role: BANQUE
+- numero: "5211"
+  libelle: Banque principale
+  type: ACTIF
+  classe: 5
+  parent_numero: "521"
+- numero: "5212"
+  libelle: Banque secondaire
+  type: ACTIF
+  classe: 5
+  parent_numero: "521"
+- numero: "531"
+  libelle: Caisse
+  type: ACTIF
+  classe: 5
+  system_role: CAISSE
+- numero: "541"
+  libelle: Régies d'avance
+  type: ACTIF
+  classe: 5
+- numero: "551"
+  libelle: Dépôts et cautionnements
+  type: ACTIF
+  classe: 5
+- numero: "57"
+  libelle: Virements internes
+  type: ACTIF
+  classe: 5
+
+- numero: "601"
+  libelle: Achats de marchandises
+  type: CHARGE
+  classe: 6
+- numero: "602"
+  libelle: Achats de matières premières
+  type: CHARGE
+  classe: 6
+- numero: "603"
+  libelle: Variations des stocks
+  type: CHARGE
+  classe: 6
+- numero: "604"
+  libelle: Achats stockés autres approvisionnements
+  type: CHARGE
+  classe: 6
+- numero: "605"
+  libelle: Autres achats
+  type: CHARGE
+  classe: 6
+- numero: "611"
+  libelle: Transports sur achats
+  type: CHARGE
+  classe: 6
+- numero: "612"
+  libelle: Transports sur ventes
+  type: CHARGE
+  classe: 6
+- numero: "621"
+  libelle: Sous-traitance générale
+  type: CHARGE
+  classe: 6
+- numero: "622"
+  libelle: Locations et charges locatives
+  type: CHARGE
+  classe: 6
+- numero: "623"
+  libelle: Crédit-bail
+  type: CHARGE
+  classe: 6
+- numero: "624"
+  libelle: Entretien réparations maintenance
+  type: CHARGE
+  classe: 6
+- numero: "625"
+  libelle: Primes d'assurance
+  type: CHARGE
+  classe: 6
+- numero: "626"
+  libelle: Études recherches documentation
+  type: CHARGE
+  classe: 6
+- numero: "627"
+  libelle: Publicité relations publiques
+  type: CHARGE
+  classe: 6
+- numero: "628"
+  libelle: Frais télécommunications
+  type: CHARGE
+  classe: 6
+- numero: "631"
+  libelle: Frais bancaires
+  type: CHARGE
+  classe: 6
+- numero: "632"
+  libelle: Commissions bancaires
+  type: CHARGE
+  classe: 6
+- numero: "641"
+  libelle: Impôts et taxes directs
+  type: CHARGE
+  classe: 6
+- numero: "642"
+  libelle: Taxes sur chiffre d'affaires
+  type: CHARGE
+  classe: 6
+- numero: "651"
+  libelle: Redevances concessions
+  type: CHARGE
+  classe: 6
+- numero: "661"
+  libelle: Rémunérations directes personnel
+  type: CHARGE
+  classe: 6
+- numero: "663"
+  libelle: Indemnités forfaitaires personnel
+  type: CHARGE
+  classe: 6
+- numero: "664"
+  libelle: Charges sociales
+  type: CHARGE
+  classe: 6
+- numero: "671"
+  libelle: Charges financières
+  type: CHARGE
+  classe: 6
+- numero: "681"
+  libelle: Dotations aux amortissements
+  type: CHARGE
+  classe: 6
+- numero: "697"
+  libelle: Impôt sur résultat
+  type: CHARGE
+  classe: 6
+
+- numero: "701"
+  libelle: Ventes de marchandises
+  type: PRODUIT
+  classe: 7
+- numero: "702"
+  libelle: Ventes de produits finis
+  type: PRODUIT
+  classe: 7
+- numero: "703"
+  libelle: Ventes de produits intermédiaires
+  type: PRODUIT
+  classe: 7
+- numero: "704"
+  libelle: Travaux facturés
+  type: PRODUIT
+  classe: 7
+- numero: "705"
+  libelle: Produits travaux services
+  type: PRODUIT
+  classe: 7
+- numero: "706"
+  libelle: Services vendus
+  type: PRODUIT
+  classe: 7
+- numero: "707"
+  libelle: Produits accessoires
+  type: PRODUIT
+  classe: 7
+- numero: "708"
+  libelle: Produits divers
+  type: PRODUIT
+  classe: 7
+- numero: "741"
+  libelle: Subventions d'exploitation
+  type: PRODUIT
+  classe: 7
+- numero: "754"
+  libelle: Ristournes obtenues
+  type: PRODUIT
+  classe: 7
+- numero: "771"
+  libelle: Revenus créances et valeurs mobilières
+  type: PRODUIT
+  classe: 7
+- numero: "781"
+  libelle: Reprises de provisions
+  type: PRODUIT
+  classe: 7
+
+- numero: "81"
+  libelle: Valeurs comptables des cessions d'immobilisations
+  type: CHARGE
+  classe: 8
+- numero: "82"
+  libelle: Produits des cessions d'immobilisations
+  type: PRODUIT
+  classe: 8
+- numero: "83"
+  libelle: Charges hors activités ordinaires
+  type: CHARGE
+  classe: 8
+- numero: "84"
+  libelle: Produits hors activités ordinaires
+  type: PRODUIT
+  classe: 8
+- numero: "85"
+  libelle: Dotations HAO
+  type: CHARGE
+  classe: 8
+- numero: "86"
+  libelle: Reprises HAO
+  type: PRODUIT
+  classe: 8
+- numero: "89"
+  libelle: Impôt sur résultat hors activités ordinaires
+  type: CHARGE
+  classe: 8
