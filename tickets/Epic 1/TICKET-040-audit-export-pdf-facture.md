@@ -4,14 +4,14 @@
 |---|---|
 | **Phase** | 2 — Backend (+ vérif UI audit) |
 | **Priorité** | P2 — Important |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Audit / Facturation |
 | **Effort estimé** | S (0,5–1 j) |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
-| **Dépendances** | [DAM/002](./DAM/TICKET-002-audit-log-transversal.md) (service audit) · [DAM/014](./DAM/TICKET-014-ui-pdf-factures.md) (bouton PDF frontend) |
+| **Assigné à** | Cursor Agent |
+| **Assigné le** | 2026-06-05 |
+| **Traité par** | Cursor Agent |
+| **Traité le** | 2026-06-05 |
+| **Dépendances** | [TICKET-002](./TICKET-002-audit-log-transversal.md) (service audit) · [TICKET-014](./TICKET-014-ui-pdf-factures.md) (bouton PDF frontend) |
 
 ## Contexte
 
@@ -113,7 +113,7 @@ Un ticket ultérieur pourra couvrir une **matrice de couverture audit** complèt
 ## Definition of Done
 
 - Correctif `router_facturation.py` + test(s).
-- Ticket `terminé` → archivé `tickets/DAM/`.
+- Ticket `terminé` → archivé `tickets/Epic 1/`.
 
 ## Fichiers impactés
 

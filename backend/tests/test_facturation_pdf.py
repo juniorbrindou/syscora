@@ -128,6 +128,39 @@ class TestFacturationPdf:
         assert resp.status_code == 400
         assert "émise" in resp.json()["message"].lower()
 
+    def test_pdf_emise_creates_audit_log(self, api_client, auth_headers, facture_emise_2_lignes, db):
+        from models import AuditLog
+
+        resp = api_client.get(
+            f"/api/factures/{facture_emise_2_lignes.id}/pdf",
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+
+        audit = (
+            db.query(AuditLog)
+            .filter(
+                AuditLog.resource_type == "Facture",
+                AuditLog.resource_id == str(facture_emise_2_lignes.id),
+            )
+            .order_by(AuditLog.id.desc())
+            .first()
+        )
+        assert audit is not None
+        assert "Export PDF" in audit.details
+        assert audit.action == "UPDATE"
+
+    def test_pdf_brouillon_no_audit(self, api_client, auth_headers, facture_brouillon, db):
+        from models import AuditLog
+
+        count_before = db.query(AuditLog).count()
+        resp = api_client.get(
+            f"/api/factures/{facture_brouillon.id}/pdf",
+            headers=auth_headers,
+        )
+        assert resp.status_code == 400
+        assert db.query(AuditLog).count() == count_before
+
     def test_pdf_sans_permission(self, api_client, comptable_user, facture_emise_2_lignes, db):
         from models import UserPermission
         from permissions import Permission

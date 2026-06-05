@@ -11,7 +11,7 @@
 | **Assigné le** | — |
 | **Traité par** | — |
 | **Traité le** | — |
-| **Dépendances** | TICKET-019 ; backend [DAM/007](./DAM/TICKET-007-budget-vs-realise-correction.md) |
+| **Dépendances** | TICKET-019 ; backend [TICKET-007](./TICKET-007-budget-vs-realise-correction.md) |
 
 ## Contexte
 

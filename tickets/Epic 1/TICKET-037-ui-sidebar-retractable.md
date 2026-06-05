@@ -60,7 +60,7 @@ Garantir qu'après rétraction de la sidebar, l'utilisateur dispose **toujours**
 
 - Correctif dans `shell.html` / `shell.css` (et `shell.ts` si persistance).
 - Pas de régression sur le menu horizontal mobile (< 900 px).
-- Ticket marqué `terminé` et déplacé vers `tickets/DAM/` après validation.
+- Ticket marqué `terminé` et déplacé vers `tickets/Epic 1/` après validation.
 
 ## Fichiers impactés
 

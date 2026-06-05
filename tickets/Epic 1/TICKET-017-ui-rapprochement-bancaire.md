@@ -11,7 +11,7 @@
 | **Assigné le** | — |
 | **Traité par** | — |
 | **Traité le** | — |
-| **Dépendances** | TICKET-016 ; backend [DAM/006](./DAM/TICKET-006-rapprochement-bancaire-auto.md) |
+| **Dépendances** | TICKET-016 ; backend [TICKET-006](./TICKET-006-rapprochement-bancaire-auto.md) |
 
 ## Objectif
 

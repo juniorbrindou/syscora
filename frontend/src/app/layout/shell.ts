@@ -28,6 +28,8 @@ const ICONS: Record<string, string> = {
   moon: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
 };
 
+const SIDEBAR_COLLAPSED_KEY = 'syscora_sidebar_collapsed';
+
 @Component({
   selector: 'app-shell',
   standalone: true,
@@ -40,8 +42,6 @@ export class Shell implements OnInit {
   private api     = inject(ApiService);
   private san     = inject(DomSanitizer);
   private themeS  = inject(ThemeService);
-
-const SIDEBAR_COLLAPSED_KEY = 'syscora_sidebar_collapsed';
 
   user      = signal<User | null>(null);
   menus     = signal<MenuItem[]>([]);

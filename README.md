@@ -55,11 +55,14 @@ docker-compose up -d --build
 - Build frontend : `cd frontend && npm run build`
 - CI GitHub Actions : workflow `backend` (pytest) + `frontend` (build)
 
-## État roadmap
+## État projet
 
-- Phase 2 backend : terminée (archivée dans `tickets/DAM/`)
-- Phase 3 frontend : en cours (tickets 014 à 024)
-- Phase 4 qualité/ops : en cours (tests, CI, logs)
-- Phase 5 plans comptables : démarrée (tickets 031+)
+| Epic | Version | Statut |
+|---|---|---|
+| **Epic 1 — MVP comptabilité** | **v1.0.0** | ✅ Livré (tag `v1.0.0`, tickets 001–041 dans `tickets/Epic 1/`) |
+| **Epic 2 — Complétion post-MVP** | v2.0.0 (cible) | 🔄 En cours (tickets 042+ à la racine `tickets/`) |
+
+L'Epic 1 couvre : backend comptable complet, auth, frontend principal, CI pytest, plans PCG/SYSCOHADA.  
+L'Epic 2 complète les UI manquantes (paramètres société, lettrage, analytique avancée, admin PCG), la matrice audit et les tests E2E.
 
 Voir `tickets/PHASES.md` et `tickets/STATUS.md` pour le suivi détaillé.

@@ -99,7 +99,7 @@
   background: transparent;
   border: 1px solid var(--sidebar-border);
   border-radius: 6px;
-  color: #585878;
+  color: var(--sidebar-text-muted);
   cursor: pointer;
   transition: background 0.15s, color 0.15s, transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   opacity: 0;
@@ -166,7 +166,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: #52526E;
+  color: var(--sidebar-text-muted);
   white-space: nowrap;
   flex-shrink: 0;
   transition: opacity 0.15s ease;
@@ -206,7 +206,7 @@
 
 .nav-item:hover {
   background: var(--sidebar-hover);
-  color: #C4B8A8;
+  color: var(--sidebar-active-text);
 }
 
 .nav-item.active {
@@ -226,7 +226,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: #1A1A22;
-  color: #C4B8A8;
+  color: var(--sidebar-text);
   font-size: 12px;
   font-family: var(--font-ui);
   padding: 5px 10px;
@@ -251,7 +251,7 @@
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  opacity: 0.55;
+  opacity: var(--sidebar-icon-opacity);
   transition: opacity 0.12s;
 }
 
@@ -282,10 +282,9 @@
 /* Items settings (en bas, discrets) */
 .nav-settings-item {
   color: var(--sidebar-text);
-  opacity: 0.75;
 }
 
-.nav-settings-item:hover { color: #C4B8A8; opacity: 1; }
+.nav-settings-item:hover { color: var(--sidebar-active-text); }
 
 /* Spacer */
 .nav-spacer { flex: 1; }
@@ -345,7 +344,7 @@
   font-family: var(--font-ui);
   font-size: 12.5px;
   font-weight: 500;
-  color: #C4B8A8;
+  color: var(--sidebar-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -353,7 +352,7 @@
 
 .user-role {
   font-size: 10px;
-  color: #606080;
+  color: var(--sidebar-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   white-space: nowrap;
@@ -393,7 +392,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: #1A1A22;
-  color: #C4B8A8;
+  color: var(--sidebar-text);
   font-size: 12px;
   font-family: var(--font-ui);
   padding: 5px 10px;
@@ -443,7 +442,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: #1A1A22;
-  color: #C4B8A8;
+  color: var(--sidebar-text);
   font-size: 12px;
   font-family: var(--font-ui);
   padding: 5px 10px;
@@ -542,7 +541,7 @@
 
   .mobile-action-btn:hover {
     background: var(--sidebar-hover);
-    color: #C4B8A8;
+    color: var(--sidebar-text);
   }
 
   .mobile-action-btn.logout-mobile:hover {

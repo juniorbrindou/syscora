@@ -11,7 +11,7 @@
 | **Assigné le** | 2026-06-05 |
 | **Traité par** | Cursor Agent |
 | **Traité le** | 2026-06-05 |
-| **Dépendances** | TICKET-013 ; backend [DAM/005](./TICKET-005-import-ofx-mt940.md) |
+| **Dépendances** | TICKET-013 ; backend [TICKET-005](./TICKET-005-import-ofx-mt940.md) |
 
 ## Objectif
 

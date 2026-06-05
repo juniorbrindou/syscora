@@ -4,13 +4,13 @@
 |---|---|
 | **Phase** | 3 — Frontend |
 | **Priorité** | P2 — Important |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Facturation |
 | **Effort estimé** | S (0,5–1 j) |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Cursor Agent |
+| **Assigné le** | 2026-06-05 |
+| **Traité par** | Cursor Agent |
+| **Traité le** | 2026-06-05 |
 | **Dépendances** | — (composant partagé `searchable-select`) |
 
 ## Contexte
@@ -81,7 +81,7 @@ Permettre la sélection d'un taux de TVA sur une ligne de facture **sans dégrad
 
 - Correctif dans `searchable-select.ts` (idéal) et/ou styles `factures.ts`.
 - Validation visuelle desktop + largeur modal ~860px et ~96vw mobile.
-- Ticket `terminé` → archivé `tickets/DAM/`.
+- Ticket `terminé` → archivé `tickets/Epic 1/`.
 
 ## Fichiers impactés
 
