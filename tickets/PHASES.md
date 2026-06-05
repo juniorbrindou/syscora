@@ -12,6 +12,7 @@ Plan de travail post–Phase 2 backend (archivée dans [DAM/](./DAM/)).
 | **4 — Qualité & ops** | Tests stables, CI, observabilité | [025](./TICKET-025-pytest-conftest-stable.md) → [027](./TICKET-027-logs-structure.md) | P2 |
 | **Backend polish** | Finesse métier restante | [028](./TICKET-028-parametres-societe.md), [029](./TICKET-029-budget-analytique-complet.md) | P3 |
 | **Documentation** | Roadmap repo à jour | [030](./TICKET-030-sync-documentation-roadmap.md) | P3 |
+| **5 — Plans comptables** | PCG + SYSCOHADA structurés, seeders, config métier | [031](./TICKET-031-modele-registre-plans-comptables.md) → [036](./TICKET-036-regles-metier-plan-aware.md) | P1–P2 |
 
 ## Ordre d'exécution recommandé
 
@@ -89,3 +90,16 @@ python -m alembic downgrade -1
 **Base existante** : après `0006`, les utilisateurs `role=admin` sont marqués vérifiés ; les autres restent `false` jusqu'à validation email.
 
 Variables : `DATABASE_URL` dans `backend/.env` (ex. `postgresql://user:pass@localhost:5432/syscora`).
+
+## Phase 5 — Plans comptables
+
+Voir [ARCHITECTURE-PLANS-COMPTABLES.md](./ARCHITECTURE-PLANS-COMPTABLES.md).
+
+| Ordre | Ticket | Livrable |
+|---|---|---|
+| 1 | 031 | Registre plans + hiérarchie comptes |
+| 2 | 032 | Module seeders modulaire |
+| 3 | 033 / 034 | Charts YAML PCG et SYSCOHADA V1 (parallélisable) |
+| 4 | 035 | PlanCompteConfig (comptes système) |
+| 5 | 036 | Règles métier plan-aware |
+| → | 022 | UI arborescence (après 036) |
