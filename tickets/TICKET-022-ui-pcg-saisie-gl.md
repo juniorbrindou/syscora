@@ -11,7 +11,8 @@
 | **Assigné le** | — |
 | **Traité par** | — |
 | **Traité le** | — |
-| **Dépendances** | TICKET-013 |
+| **Dépendances** | TICKET-013, TICKET-036 (recommandé — charts + hiérarchie) |
+| **Référence** | [ARCHITECTURE-PLANS-COMPTABLES.md](./ARCHITECTURE-PLANS-COMPTABLES.md) |
 
 ## Objectif
 
@@ -20,7 +21,7 @@
 
 ## Critères d'acceptation
 
-- [ ] Vue tree ou nested list PCG avec recherche
+- [ ] Vue tree ou nested list **plan actif** (PCG ou SYSCOHADA) avec recherche
 - [ ] Formulaire GL : ajout/suppression lignes, total débit = crédit avant submit
 - [ ] Validation erreurs API 422 affichées
 - [ ] Sélecteur compte avec SearchableSelect existant

@@ -13,7 +13,7 @@ Fichier: tickets/TICKET-013-auth-frontend-e2e.md
 Phase:  1 — Core
 ```
 
-## Backlog actif (18 tickets)
+## Backlog actif (24 tickets)
 
 | Ordre | ID | Phase | Titre | Priorité | Statut | Assigné à | Traité par |
 |---|---|---|---|---|---|---|---|
@@ -35,6 +35,12 @@ Phase:  1 — Core
 | 18 | [028](./TICKET-028-parametres-societe.md) | polish | Paramètres société | P3 | ouvert | — | — |
 | 19 | [029](./TICKET-029-budget-analytique-complet.md) | polish | Budget analytique | P3 | ouvert | — | — |
 | 20 | [030](./TICKET-030-sync-documentation-roadmap.md) | doc | Sync documentation | P3 | ouvert | — | — |
+| 21 | [031](./TICKET-031-modele-registre-plans-comptables.md) | 5 | Registre plans comptables | P1 | ouvert | — | — |
+| 22 | [032](./TICKET-032-framework-seeders-plans.md) | 5 | Framework seeders | P1 | ouvert | — | — |
+| 23 | [033](./TICKET-033-chart-pcg-v1-yaml.md) | 5 | Chart PCG V1 YAML | P1 | ouvert | — | — |
+| 24 | [034](./TICKET-034-chart-syscohada-v1-yaml.md) | 5 | Chart SYSCOHADA V1 | P1 | ouvert | — | — |
+| 25 | [035](./TICKET-035-plan-compte-config.md) | 5 | PlanCompteConfig | P1 | ouvert | — | — |
+| 26 | [036](./TICKET-036-regles-metier-plan-aware.md) | 5 | Règles plan-aware | P2 | ouvert | — | — |
 
 ## Archives
 
@@ -54,7 +60,7 @@ Phase:  1 — Core
 
 | Date | Action |
 |---|---|
-| 2026-06-05 | TICKET-012 terminé — email_service SMTP + tests |
+| 2026-06-05 | Épic Phase 5 — tickets 031–036 plans PCG/SYSCOHADA + ARCHITECTURE |
 | 2026-06-05 | TICKET-011 terminé — migration 0006 + doc déploiement |
 | 2026-06-05 | Création backlog Phase 1/3/4 — tickets 011–030 + [PHASES.md](./PHASES.md) |
 | 2026-06-05 | Phase 2 archivée dans DAM |
