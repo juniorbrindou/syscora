@@ -2,22 +2,25 @@
 
 Plateforme de comptabilité (générale + analytique) avec backend FastAPI et frontend Angular.
 
-## Stack actuelle
+## Stack actuelle (v3.0.0)
 
-- Backend : FastAPI, SQLAlchemy, Alembic, PostgreSQL
-- Frontend : Angular standalone
-- Auth : JWT (Bearer/cookie HTTP-only côté API)
-- Outillage : Docker Compose, pytest, GitHub Actions
+- Backend : FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 15
+- Frontend : Angular 21 (standalone), Vitest, Playwright E2E
+- Auth : JWT multi-tenant (cookies HTTP-only + claim `tenant` dans le payload)
+- Multi-tenant : master DB + une DB PostgreSQL par tenant, fichiers isolés par slug
+- Outillage : Docker Compose, pytest, Redis (rate limit prod), Prometheus, GitHub Actions
 
 ## Structure du dépôt
 
 ```text
 syscora/
-├── backend/            # API FastAPI, modèles SQLAlchemy, migrations Alembic, tests pytest
-├── frontend/           # Application Angular
-├── tickets/            # Backlog, roadmap et tickets par phase
+├── backend/            # API FastAPI, master DB, tenant registry, CLI admin, tests pytest
+├── frontend/           # Application Angular (login multi-société, SuperAdmin)
+├── tickets/            # Backlog et tickets archivés par Epic (001–101)
+├── Docs/               # Runbook multi-tenant, guide migration v2→v3
 ├── docker-compose.yml  # Orchestration locale api/web/db
-├── CLAUDE.md           # Contexte technique du projet
+├── CLAUDE.md           # Contexte technique pour les agents
+├── AGENTS.md           # Instructions agent Cursor
 └── README.md           # Ce fichier
 ```
 
@@ -61,9 +64,19 @@ docker-compose up -d --build
 | `CORS_ORIGINS` | Origines autorisées (virgules), jamais `*` avec cookies |
 | `ALLOWED_HOSTS` | Hôtes TrustedHost en production |
 | `ADMIN_INITIAL_PASSWORD` | Mot de passe admin initial **obligatoire** en prod au premier boot |
+| `MASTER_DATABASE_URL` | Base registre des tenants (`syscora_master`) |
+| `TENANTS_FILES_ROOT` | Racine des fichiers par tenant (PDF, exports, uploads, backups) |
+| `SUPERADMIN_EMAIL` / `SUPERADMIN_INITIAL_PASSWORD` | Compte opérateur plateforme |
 | `EXPOSE_ERROR_DETAILS` | `true` pour détails 422/500 en dev uniquement |
 
 Voir `.env.example` pour la liste complète.
+
+### Multi-tenant (v3)
+
+- Architecture : `tickets/Epic 3/ARCHITECTURE-MULTITENANT.md`
+- Runbook ops : `Docs/RUNBOOK-MULTITENANT.md`
+- Migration v2→v3 : `Docs/migration-v2-to-v3.md`
+- CLI : `cd backend && python cli_admin.py tenant-list`
 
 ## Qualité et CI
 
@@ -77,19 +90,16 @@ Voir `.env.example` pour la liste complète.
 
 | Epic | Version | Statut |
 |---|---|---|
-| **Epic 1 — MVP comptabilité** | **v1.0.0** | ✅ Livré (tag `v1.0.0`, tickets 001–041 dans `tickets/Epic 1/`) |
-| **Epic 2 — Complétion post-MVP** | v2.0.0 (cible) | 🔄 En cours (tickets 042+ à la racine `tickets/`) |
+| **Epic 1 — MVP comptabilité** | **v1.0.0** | ✅ Livré (001–041 · `tickets/Epic 1/`) |
+| **Epic 2 — Complétion post-MVP** | **v2.0.0** | ✅ Livré (042–073 · `tickets/Epic 2/`) |
+| **Epic 3 — Multi-tenant & prod** | **v3.0.0** | ✅ Livré (074–101 · `tickets/Epic 3/`) |
 
-L'Epic 1 couvre : backend comptable complet, auth, frontend principal, CI pytest, plans PCG/SYSCOHADA.  
-L'Epic 2 complète les UI manquantes (paramètres société, lettrage, analytique avancée, admin PCG), la matrice audit et les tests E2E.
+**101 tickets livrés** — backlog actif vide. Prochaine étape : définir **Epic 4** (voir `PRD.md` Phase 2 : multi-devises, dashboards KPI, SSO, …).
 
-### Prochaines priorités Epic 2
+| Epic | Contenu principal |
+|---|---|
+| Epic 1 | Comptabilité GL/analytique, auth, frontend, CI, plans PCG/SYSCOHADA |
+| Epic 2 | UI complémentaires, matrice audit, admin PCG, E2E, durcissement sécurité |
+| Epic 3 | Multi-tenant (DB par client), SuperAdmin, rate limit Redis, backup, observabilité |
 
-1. **Documentation** (042–043) — gouvernance Epic 1 / Epic 2  
-2. **Paramètres société** (044–047) — page admin, api.service, menu, PDF ↔ BDD  
-3. **Lettrage GL** (048–050) — page, api.service, actions lettrage/délettrage  
-4. **Matrice audit** (051–056) — FEC, imports, PCG, enum EXPORT, tests  
-5. **Analytique avancée** (057–059) — sections, répartitions, api.service  
-6. **Admin PCG** (060–063) — switch plan, CRUD comptes/TVA, arborescence  
-
-Voir `tickets/PHASES.md` et `tickets/STATUS.md` pour le suivi détaillé.
+Suivi détaillé : `tickets/STATUS.md` · roadmap : `tickets/PHASES.md`

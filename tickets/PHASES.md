@@ -1,8 +1,10 @@
-# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (actif)
+# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (livré)
 
 **Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (tickets 001–041, tag `v1.0.0`).  
 **Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (tickets 042–073, tag `v2.0.0`).  
-**Epic 3 — Entreprise & montée en charge** : backlog actif → [STATUS.md](./STATUS.md) · [Epic 3/](./Epic%203/)
+**Epic 3 — Entreprise & montée en charge** : terminé, archivé dans [Epic 3/](./Epic%203/) (tickets 074–101, tag `v3.0.0`).
+
+Backlog actif : [STATUS.md](./STATUS.md) · **0 ticket ouvert** · prochain Epic à définir (102+).
 
 ## Epic 1 — MVP v1.0.0 (livré)
 
@@ -16,9 +18,9 @@
 | **Documentation** | Roadmap repo à jour | [030](./Epic 1/TICKET-030-sync-documentation-roadmap.md) | ✅ Epic 1 |
 | **5 — Plans comptables** | PCG + SYSCOHADA structurés, seeders, config métier | [031](./Epic 1/TICKET-031-modele-registre-plans-comptables.md) → [036](./Epic 1/TICKET-036-regles-metier-plan-aware.md) | ✅ Epic 1 (admin UI → Epic 2) |
 
-## Epic 2 — Complétion produit post-MVP (backlog actif)
+## Epic 2 — Complétion produit post-MVP (livré)
 
-Version cible : **v2.0.0**. Voir ordre d'exécution dans [STATUS.md](./STATUS.md).
+Version : **v2.0.0**. Tickets archivés dans [Epic 2/](./Epic%202/).
 
 | Axe | Tickets | Focus |
 |---|---|---|
@@ -81,9 +83,9 @@ Les tickets Epic 2 consomment les APIs livrées en Epic 1 :
 | 057–059 | `router_analytique.py`, comptes/axes existants |
 | 060–063 | `router_pcg.py` (031–036) |
 
-## Epic 3 — Entreprise & montée en charge v3.0.0 (backlog actif)
+## Epic 3 — Entreprise & montée en charge v3.0.0 (livré)
 
-Version cible : **v3.0.0**. Architecture → [Epic 3/ARCHITECTURE-MULTITENANT.md](./Epic%203/ARCHITECTURE-MULTITENANT.md).
+Version : **v3.0.0**. Architecture → [Epic 3/ARCHITECTURE-MULTITENANT.md](./Epic%203/ARCHITECTURE-MULTITENANT.md).
 
 | Phase | Axe | Tickets | Focus |
 |---|---|---|---|
@@ -164,8 +166,15 @@ flowchart TD
 |---|---|
 | Epic 1 archivé (001–041) | 41 |
 | Epic 2 archivé (042–073) | 32 |
-| Epic 3 backlog actif (074–101) | 28 |
-| **Total roadmap** | **101** |
+| Epic 3 archivé (074–101) | 28 |
+| **Total roadmap livré** | **101** |
+| Backlog actif | **0** |
+
+## Epic 4 — À définir
+
+Candidats issus du [PRD.md](../PRD.md) Phase 2 : multi-devises & consolidation, règles de répartition automatiques, dashboards KPI (ECharts), SSO Keycloak/Auth0, intégrations comptables.
+
+Prochain ticket : **102** (doc architecture Epic 4 recommandée en premier).
 
 ## Déploiement migrations (PostgreSQL)
 
