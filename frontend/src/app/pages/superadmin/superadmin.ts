@@ -103,7 +103,7 @@ export class SuperAdminPage implements OnInit {
     this.api.activateTenant(slug).subscribe({
       next: () => { this.loadTenants(); this.actionLoading.set(null); },
       error: (err: unknown) => {
-        this.error.set(getApiErrorMessage(err, 'Impossible d'activer.'));
+        this.error.set(getApiErrorMessage(err, "Impossible d'activer."));
         this.actionLoading.set(null);
       },
     });
