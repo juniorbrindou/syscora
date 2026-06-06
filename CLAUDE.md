@@ -118,16 +118,19 @@ On s'en inspire fonctionnellement, mais on adapte à FastAPI + PostgreSQL + Angu
 
 | Epic | Version | Statut |
 |---|---|---|
-| **Epic 1 — MVP comptabilité** | v1.0.0 | ✅ Livré (001–041, tag `v1.0.0`) |
-| **Epic 2 — Complétion post-MVP** | v2.0.0 (cible) | 🔄 En cours (042+) |
+| **Epic 1 — MVP comptabilité** | v1.0.0 | ✅ Livré (001–041) |
+| **Epic 2 — Complétion post-MVP** | v2.0.0 | ✅ Livré (042–073) |
+| **Epic 3 — Entreprise & montée en charge** | v3.0.0 | ✅ Livré (074–101) |
+| **Epic 4 — Répartition analytique automatique** | v4.0.0 | ✅ Livré (102–115) |
 
-Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md`
+Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md` · guide Epic 4 : `Docs/GUIDE-REPARTITION-AUTO.md`
 
-### Prochaines priorités Epic 2
+### Epic 4 — livrables clés
 
-1. Documentation (042–043) → 2. Paramètres société (044–047) → 3. Lettrage GL (048–050) → 4. Matrice audit (051–056) → 5. Analytique avancée (057–059) → 6. Admin PCG (060–063)
-
-Clôture Epic 2 → tag **v2.0.0** (UI manquantes, matrice audit, E2E 064–065, sécurité 066–073).
+- Moteur `repartition_auto_service.py` (FIXE, PROPORTIONNEL_SECTION)
+- API `/api/regles-repartition/*` + historique exécutions
+- UI `/regles-repartition` (CRUD, simulation, exécution batch)
+- Tests pytest + E2E Playwright `repartition-auto.spec.ts`
 
 ---
 

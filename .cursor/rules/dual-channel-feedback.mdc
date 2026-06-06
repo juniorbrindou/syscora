@@ -1,0 +1,29 @@
+---
+description: OBLIGATOIRE — chaque réponse utilisateur sur Cursor ET Telegram
+alwaysApply: true
+---
+
+# Dual-channel OBLIGATOIRE (Cursor + Telegram)
+
+**Règle non négociable.** L'utilisateur exige que **chaque réponse** soit envoyée sur **les deux canaux**, sans exception.
+
+## À chaque tour de réponse
+
+1. **Cursor** — réponse complète dans le chat.
+2. **Telegram** — même message via MCP `reply` sur `plugin-telegram-telegram`, **dans le même tour**, avant de terminer.
+
+## Paramètres Telegram
+
+- `chat_id` : `7582801558`
+- Version courte si la réponse Cursor est longue ; conserver décisions, statuts, prochaines étapes.
+- Pas de gros blocs de code ; renvoyer vers Cursor pour le détail.
+
+## Interdictions
+
+- Ne jamais répondre uniquement dans Cursor.
+- Ne jamais reporter Telegram « au tour suivant ».
+- Aucune exception (salutations, confirmations, analyses, erreurs).
+
+## Si l'envoi Telegram échoue
+
+Réessayer avec approbation si bloqué ; informer l'utilisateur dans Cursor que Telegram a échoué.

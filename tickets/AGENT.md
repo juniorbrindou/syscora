@@ -1,9 +1,42 @@
 # Playbook agent — backlog tickets backend
 
-Document de référence pour l'exécution autonome des tickets Phase 2.  
+Document de référence pour l'exécution autonome des tickets.  
 La règle Cursor `.cursor/rules/tickets-workflow.mdc` pointe ici.
 
-## Ordre d'exécution strict
+## Ordre d'exécution Epic 4 (actif)
+
+Traiter les tickets 102–115 dans l'ordre de `tickets/STATUS.md` :
+
+| Ordre | ID | Dépendances hard |
+|---|---|---|
+| 1 | TICKET-102 | Epic 3 livré |
+| 2 | TICKET-103 | 102 |
+| 3 | TICKET-104 | 102 |
+| 4 | TICKET-105 | 104 |
+| 5 | TICKET-106 | 104, 105 |
+| 6 | TICKET-107 | 106 |
+| 7 | TICKET-108 | 105 |
+| 8 | TICKET-109 | 107 |
+| 9 | TICKET-110 | 109 |
+| 10 | TICKET-111 | 110, 107 |
+| 11 | TICKET-112 | 111 |
+| 12 | TICKET-113 | 107, 108 |
+| 13 | TICKET-114 | 112, 108 |
+| 14 | TICKET-115 | 113, 114 |
+
+## Décisions produit Epic 4 (ne pas demander à l'utilisateur)
+
+| Sujet | Décision |
+|---|---|
+| Types de clés v4.0 | `FIXE` (pourcentages) + `PROPORTIONNEL_SECTION` (poids sections) — pas de clé effectifs/CA en v4.0 |
+| Écriture déjà répartie | Skip avec warning en batch, pas de écrasement |
+| Période clôturée | Refus exécution HTTP 400 |
+| Arrondi | Centime sur dernière ligne pour garantir somme = montant source |
+| Simulation | Aucune écriture `RepartitionAnalytique` persistée |
+| Permission exécution | Nouvelle permission `REPARTITION_EXECUTE` ou réutiliser `ANALYTIQUE_WRITE` |
+| Écritures filles GL | Hors scope v4.0 — répartition sur `EcritureAnalytique` existante uniquement |
+
+## Ordre d'exécution Epic 1 (archivé)
 
 Traiter les tickets dans cet ordre (colonne **Ordre** dans `STATUS.md`) :
 
@@ -113,8 +146,10 @@ Dans chaque `TICKET-NNN-*.md`, table en haut :
 
 - **Assigné à** : responsable au démarrage (`en cours`)
 - **Traité par** : auteur à la livraison (`terminé` / `revue`) — peut différer si reprise par une autre personne
-- **Archivage Epic 2** : déplacer `TICKET-NNN-*.md` vers `tickets/Epic 2/` et indexer dans `Epic 2/README.md`
-- **Epic 1** : tickets 001–041 déjà archivés dans `tickets/Epic 1/` (ne pas déplacer)
+- **Archivage Epic 4** : déplacer vers `tickets/Epic 4/` et indexer dans `Epic 4/README.md`
+- **Archivage Epic 3** : `tickets/Epic 3/` (ne pas déplacer)
+- **Archivage Epic 2** : `tickets/Epic 2/`
+- **Epic 1** : tickets 001–041 dans `tickets/Epic 1/` (ne pas déplacer)
 
 Valeurs statut : `ouvert` | `en cours` | `revue` | `terminé`
 

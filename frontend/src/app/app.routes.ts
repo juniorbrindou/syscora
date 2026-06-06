@@ -47,6 +47,10 @@ export const routes: Routes = [
         path: 'sections',
         loadComponent: () => import('./pages/sections/sections').then((m) => m.SectionsPage),
       },
+      {
+        path: 'regles-repartition',
+        loadComponent: () => import('./pages/regles-repartition/regles-repartition').then((m) => m.ReglesRepartitionPage),
+      },
       // ── Grand Livre ───────────────────────────────────────────────────────
       {
         path: 'grand-livre',

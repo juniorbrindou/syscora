@@ -1,8 +1,9 @@
-# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (actif)
+# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (livré) · Epic 4 (livré)
 
-**Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (tickets 001–041, tag `v1.0.0`).  
-**Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (tickets 042–073, tag `v2.0.0`).  
-**Epic 3 — Entreprise & montée en charge** : backlog actif → [STATUS.md](./STATUS.md) · [Epic 3/](./Epic%203/)
+**Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (001–041, tag `v1.0.0`).  
+**Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (042–073, tag `v2.0.0`).  
+**Epic 3 — Entreprise & montée en charge** : terminé, archivé dans [Epic 3/](./Epic%203/) (074–101, tag `v3.0.0`).  
+**Epic 4 — Répartition analytique automatique** : livré v4.0.0 → [STATUS.md](./STATUS.md) · tickets 102–115 dans [Epic 4/](./Epic%204/)
 
 ## Epic 1 — MVP v1.0.0 (livré)
 
@@ -158,14 +159,67 @@ flowchart TD
 | 088 | Suite Playwright CI (064–065) |
 | 095 | Rate limiting in-memory (auth.py) |
 
+## Epic 4 — Répartition analytique automatique v4.0.0 (livré)
+
+Version cible : **v4.0.0**. Architecture → [Epic 4/ARCHITECTURE-REPARTITION-AUTO.md](./Epic%204/ARCHITECTURE-REPARTITION-AUTO.md) (ticket 102).
+
+| Phase | Axe | Tickets | Focus |
+|---|---|---|---|
+| **1 — Architecture** | Doc & gouvernance | 102–103 | Modèle règles, roadmap, STATUS |
+| **2 — Backend** | Moteur d'allocation | 104–108 | BDD, CRUD, service, exécution, seed |
+| **3 — Frontend** | Paramétrage & pilotage | 109–112 | api.service, CRUD, simulation, historique |
+| **4 — Qualité & release** | Tests & v4.0.0 | 113–115 | pytest, Playwright, tag release |
+
+### Ordre d'exécution recommandé (Epic 4)
+
+```mermaid
+flowchart TD
+    T102[102 Architecture doc]
+    T103[103 Roadmap Epic 4]
+    T104[104 Modèle DB]
+    T105[105 API CRUD]
+    T106[106 Moteur service]
+    T107[107 API simuler/exécuter]
+    T108[108 Seed démo]
+    T109[109 api.service]
+    T110[110 UI CRUD]
+    T111[111 UI simulation]
+    T112[112 UI exécution]
+    T113[113 Tests pytest]
+    T114[114 Tests E2E]
+    T115[115 Tag v4.0.0]
+
+    T102 --> T103
+    T102 --> T104 --> T105 --> T106 --> T107
+    T105 --> T108
+    T107 --> T109 --> T110 --> T111 --> T112
+    T107 --> T113
+    T108 --> T113
+    T112 --> T114
+    T108 --> T114
+    T113 --> T115
+    T114 --> T115
+```
+
+### Dépendances Epic 3 → Epic 4
+
+| Ticket Epic 4 | Base existante |
+|---|---|
+| 104–107 | `RepartitionAnalytique`, `router_analytique.py` (Epic 2) |
+| 106–107 | `periode_service`, périodes clôturées (Epic 1) |
+| 107 | `audit_service.py` (Epic 1–2) |
+| 109–112 | UI répartitions manuelles Epic 2 (058) |
+| 113–114 | Pattern tests 087 (isolation tenant), 088/064 (E2E) |
+
 ## Statistiques
 
 | État | Nombre |
 |---|---|
 | Epic 1 archivé (001–041) | 41 |
 | Epic 2 archivé (042–073) | 32 |
-| Epic 3 backlog actif (074–101) | 28 |
-| **Total roadmap** | **101** |
+| Epic 3 archivé (074–101) | 28 |
+| Epic 4 archivé (102–115) | 14 |
+| **Total roadmap** | **115** |
 
 ## Déploiement migrations (PostgreSQL)
 

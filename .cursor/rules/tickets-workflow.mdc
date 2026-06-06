@@ -1,5 +1,5 @@
 ---
-description: Traitement autonome du backlog tickets backend Syscora (Phase 2 comptabilité)
+description: Traitement autonome du backlog tickets Syscora
 alwaysApply: true
 ---
 
@@ -11,59 +11,40 @@ S'applique quand l'utilisateur demande d'implémenter un ticket, de traiter le b
 
 1. `tickets/STATUS.md` — état courant et prochain ticket
 2. `tickets/AGENT.md` — playbook, décisions produit, commandes
-3. `tickets/TICKET-NNN-*.md` — spécification du ticket en cours (racine uniquement ; terminés → `Epic 2/`)
+3. `tickets/TICKET-NNN-*.md` — spécification du ticket en cours (racine uniquement ; terminés → `Epic N/`)
 4. `tickets/Epic 1/` — tickets Epic 1 archivés (001–041, lecture seule)
-5. `tickets/Epic 2/` — tickets Epic 2 archivés (lecture seule sauf correction doc)
+5. `tickets/Epic 2/` — tickets Epic 2 archivés (042–073, lecture seule sauf correction doc)
+6. `tickets/Epic 3/` — tickets Epic 3 archivés (074–101, lecture seule sauf correction doc)
+7. `tickets/Epic 4/` — index Epic 4 ; tickets actifs 102–115 à la racine jusqu'à clôture
 
 ## Sélection du ticket
 
 - Prendre la ligne `Statut = ouvert` la plus haute dans **Ordre d'exécution** de `tickets/STATUS.md`.
-- Ne pas sauter un ticket sauf si ses **dépendances hard** ne sont pas `terminé` (colonne Dépendances dans STATUS).
+- Ne pas sauter un ticket sauf si ses **dépendances hard** ne sont pas `terminé`.
 - Une seule tâche active : marquer `en cours` avant de coder.
-- **Assignation** : renseigner `Assigné à` + `Assigné le` dans le ticket et `STATUS.md` (défaut : `Cursor Agent` ou nom fourni par l'utilisateur).
+- **Assignation** : renseigner `Assigné à` + `Assigné le` dans le ticket et `STATUS.md` (défaut : `Cursor Agent`).
 
 ## Cycle par ticket
 
 1. Lire le fichier ticket en entier.
 2. Passer le statut à `en cours` ; remplir **Assigné à** / **Assigné le**.
 3. Branche : `feat/TICKET-NNN-court-resume` depuis la branche de travail courante.
-4. Implémenter **uniquement** le périmètre « In scope ».
-5. Appliquer les **décisions produit** de `tickets/AGENT.md` si le ticket est ambigu.
-6. Tests : `cd backend && pytest` (fichiers ciblés du ticket, puis suite si rapide).
+4. Implémenter **uniquement** le périmètre du ticket.
+5. Appliquer les **décisions produit** de `tickets/AGENT.md` si ambigu.
+6. Tests : `cd backend && pytest` (+ frontend si ticket UI).
 7. Cocher les critères d'acceptation `[x]` dans le fichier ticket.
 8. Renseigner **Traité par** / **Traité le** ; mettre à jour `tickets/STATUS.md`.
-9. **Déplacer** le fichier ticket vers `tickets/Epic 2/` et mettre à jour `tickets/Epic 2/README.md`.
-10. **Commit autorisé** à la fin du ticket :
-
-   ```
-   feat(compta): TICKET-NNN description courte
-   ```
-
+9. **Déplacer** le fichier ticket vers `tickets/Epic N/` et mettre à jour `Epic N/README.md`.
+10. **Commit** : `feat(compta): TICKET-NNN description courte`
 11. Passer au ticket suivant **sans demander confirmation**, sauf blocage.
 
 ## Commits et PR
 
-- Un commit par ticket terminé ; ne pas mélanger plusieurs TICKET-NNN.
-- Push et PR (`gh pr create`) **uniquement** si l'utilisateur l'a demandé dans le prompt de session ou dans `tickets/PROMPT-LANCEMENT.md`.
-- Ne jamais force-push sur main/master.
-
-## Blocages — s'arrêter et informer l'utilisateur
-
-- Tests en échec après **2** tentatives de correction.
-- Dépendance système absente (PostgreSQL down, libs WeasyPrint/Cairo non installables).
-- Migration destructive ou perte de données possible sans stratégie claire.
-- Conflit git non résolvable automatiquement.
-
-Ne pas bloquer pour : choix déjà tranchés dans `tickets/AGENT.md`.
-
-## Conventions code
-
-- Réponses API : `ApiResponse[T]` / `PaginatedResponse[T]`
-- Erreurs : `HTTPException`, jamais `return {"success": false}`
-- Diff minimal, conventions existantes du repo
-- Commentaires seulement si logique métier non évidente
+- Un commit par ticket terminé.
+- Push et PR **uniquement** si l'utilisateur l'a demandé.
+- Ne jamais force-push sur main.
 
 ## Langue
 
 - Commits et messages utilisateur : français.
-- Identifiants code : anglais (noms de fichiers, routes, modèles).
+- Identifiants code : anglais.
