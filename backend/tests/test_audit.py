@@ -133,6 +133,8 @@ class TestAuditList:
         journal_vte,
         comptes_facturation,
     ):
+        tiers_id = sample_tiers.id
+        taux_id = taux_tva_zero.id
         api_client.post(
             "/api/auth/login",
             json={"email": admin_user.email, "password": "Admin@2024"},
@@ -141,7 +143,7 @@ class TestAuditList:
             "/api/factures",
             headers=auth_headers,
             json={
-                "tiers_id": sample_tiers.id,
+                "tiers_id": tiers_id,
                 "type": "VENTE",
                 "date_facture": "2026-04-01T00:00:00Z",
                 "lignes": [
@@ -149,7 +151,7 @@ class TestAuditList:
                         "designation": "Service",
                         "quantite": "1",
                         "prix_unitaire_ht": "100",
-                        "taux_tva_id": taux_tva_zero.id,
+                        "taux_tva_id": taux_id,
                     }
                 ],
             },

@@ -47,8 +47,29 @@ def list_ecritures(
     total = q.count()
     items = q.offset(skip).limit(limit).all()
 
+    exec_map: dict[int, int] = {}
+    if items:
+        ecriture_ids = [e.id for e in items]
+        rows = (
+            db.query(
+                models.ExecutionRepartitionLigne.ecriture_source_id,
+                models.ExecutionRepartitionLigne.execution_id,
+            )
+            .filter(models.ExecutionRepartitionLigne.ecriture_source_id.in_(ecriture_ids))
+            .all()
+        )
+        exec_map = {src_id: exec_id for src_id, exec_id in rows}
+
+    responses = []
+    for e in items:
+        resp = schemas.EcritureResponse.model_validate(e)
+        exec_id = exec_map.get(e.id)
+        if exec_id is not None:
+            resp = resp.model_copy(update={"repartition_auto_execution_id": exec_id})
+        responses.append(resp)
+
     return schemas.PaginatedResponse[schemas.EcritureResponse](
-        data=[schemas.EcritureResponse.model_validate(e) for e in items],
+        data=responses,
         meta=schemas.PaginationMeta(total=total, skip=skip, limit=limit),
     )
 

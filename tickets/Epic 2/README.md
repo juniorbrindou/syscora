@@ -1,9 +1,10 @@
 # Epic 2 — Complétion produit post-MVP
 
-Tickets **terminés** de l'**Epic 2** (042–063).  
-Backlog actif : racine `tickets/` · Plan → [STATUS.md](../STATUS.md)
+Tickets **terminés** de l'**Epic 2** (042–073) · tag **`v2.0.0`**.
 
-## Index Epic 2 (042–063)
+Plan et statuts : [STATUS.md](../STATUS.md) · [PHASES.md](../PHASES.md)
+
+## Index Epic 2 (042–073)
 
 | ID | Fichier | Traité par | Traité le |
 |---|---|---|---|
@@ -29,7 +30,15 @@ Backlog actif : racine `tickets/` · Plan → [STATUS.md](../STATUS.md)
 | 061 | [CRUD comptes GL](./TICKET-061-ui-crud-comptes-generaux.md) | Cursor Agent | 2026-06-05 |
 | 062 | [CRUD taux TVA](./TICKET-062-ui-crud-taux-tva.md) | Cursor Agent | 2026-06-05 |
 | 063 | [Arborescence PCG](./TICKET-063-ui-arborescence-pcg-hierarchique.md) | Cursor Agent | 2026-06-05 |
+| 064 | [E2E CI frontend](./TICKET-064-tests-e2e-ci-frontend.md) | Cursor Agent | 2026-06-05 |
+| 065 | [Validation SYSCOHADA E2E](./TICKET-065-validation-syscohada-e2e.md) | Cursor Agent | 2026-06-05 |
+| 066 | [CORS allowlist](./TICKET-066-sec-cors-allowlist.md) | Cursor Agent | 2026-06-05 |
+| 067 | [Masquer erreurs internes](./TICKET-067-sec-masquer-erreurs-internes.md) | Cursor Agent | 2026-06-05 |
+| 068 | [CSRF cookies auth](./TICKET-068-sec-csrf-cookies-auth.md) | Cursor Agent | 2026-06-05 |
+| 069 | [JWT hors corps réponse](./TICKET-069-sec-jwt-hors-corps-reponse.md) | Cursor Agent | 2026-06-05 |
+| 070 | [Seed admin sécurisé](./TICKET-070-sec-seed-admin-securise.md) | Cursor Agent | 2026-06-05 |
+| 071 | [MDP clair email création](./TICKET-071-sec-mdp-clair-email-creation.md) | Cursor Agent | 2026-06-05 |
+| 072 | [Durcissement backend API](./TICKET-072-sec-durcissement-backend-api.md) | Cursor Agent | 2026-06-05 |
+| 073 | [Durcissement frontend infra](./TICKET-073-sec-durcissement-frontend-infra.md) | Cursor Agent | 2026-06-05 |
 
-## Backlog restant
-
-Tickets **064–065** (qualité E2E) et **066–073** (sécurité) → racine `tickets/`.
+**32 tickets livrés** — Epic 2 clôturé.

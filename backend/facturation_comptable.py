@@ -203,7 +203,7 @@ def _verifier_prerequis(
 
     if manquants:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail={
                 "message": "Configuration comptable incomplète pour l'émission de la facture",
                 "manquants": manquants,

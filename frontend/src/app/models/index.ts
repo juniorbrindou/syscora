@@ -74,6 +74,7 @@ export interface EcritureAnalytique {
   id: number; reference: string; date_ecriture: string; libelle: string; montant: number;
   sens: SensEcriture; devise: string; compte_id: number; axe_id: number; user_id: number;
   created_at: string; compte?: CompteAnalytique; axe?: AxeAnalytique;
+  repartition_auto_execution_id?: number | null;
 }
 
 // ── Plan Comptable Général ────────────────────────────────────────────────────

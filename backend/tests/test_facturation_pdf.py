@@ -185,6 +185,8 @@ class TestFacturationPdf:
         from models import UserPermission
         from permissions import Permission
 
+        facture_id = facture_emise_2_lignes.id
+        comptable_email = comptable_user.email
         comptable_user.is_email_verified = True
         db.add(UserPermission(
             user_id=comptable_user.id,
@@ -195,13 +197,13 @@ class TestFacturationPdf:
 
         login = api_client.post(
             "/api/auth/login",
-            json={"email": comptable_user.email, "password": "Test@1234"},
+            json={"email": comptable_email, "password": "Test@1234"},
         )
         token = login.cookies.get("access_token")
         headers = {"Authorization": f"Bearer {token}"}
 
         resp = api_client.get(
-            f"/api/factures/{facture_emise_2_lignes.id}/pdf",
+            f"/api/factures/{facture_id}/pdf",
             headers=headers,
         )
         assert resp.status_code == 403

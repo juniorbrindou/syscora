@@ -212,6 +212,7 @@ interface LigneForm {
             </table>
             <div class="modal-actions">
               <button class="btn btn-secondary" (click)="closeSimuler()">Fermer</button>
+              <button class="btn btn-secondary" (click)="exportSimulationCsv()">Export CSV</button>
               <button class="btn btn-primary" (click)="confirmExecute()">Confirmer exécution</button>
             </div>
           }
@@ -546,5 +547,31 @@ export class ReglesRepartitionPage implements OnInit {
       next: (d) => this.executionDetail.set(d),
       error: (err) => this.error.set(getApiErrorMessage(err)),
     });
+  }
+
+  exportSimulationCsv(): void {
+    const res = this.simResult();
+    if (!res) return;
+    const rows = ['reference;libelle;montant;axe;section;pourcentage;montant_reparti'];
+    for (const p of this.activePreviews()) {
+      for (const l of p.lignes) {
+        rows.push([
+          p.reference,
+          `"${(p.libelle || '').replace(/"/g, '""')}"`,
+          p.montant.toFixed(2),
+          l.axe_code || String(l.axe_id),
+          l.section_code || '',
+          l.pourcentage.toFixed(2),
+          l.montant_reparti.toFixed(2),
+        ].join(';'));
+      }
+    }
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `simulation-repartition-${Date.now()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 }

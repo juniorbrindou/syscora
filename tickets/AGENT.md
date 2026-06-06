@@ -3,26 +3,9 @@
 Document de référence pour l'exécution autonome des tickets.  
 La règle Cursor `.cursor/rules/tickets-workflow.mdc` pointe ici.
 
-## Ordre d'exécution Epic 4 (actif)
+## Ordre d'exécution Epic 4 (archivé — v4.0.0 livré)
 
-Traiter les tickets 102–115 dans l'ordre de `tickets/STATUS.md` :
-
-| Ordre | ID | Dépendances hard |
-|---|---|---|
-| 1 | TICKET-102 | Epic 3 livré |
-| 2 | TICKET-103 | 102 |
-| 3 | TICKET-104 | 102 |
-| 4 | TICKET-105 | 104 |
-| 5 | TICKET-106 | 104, 105 |
-| 6 | TICKET-107 | 106 |
-| 7 | TICKET-108 | 105 |
-| 8 | TICKET-109 | 107 |
-| 9 | TICKET-110 | 109 |
-| 10 | TICKET-111 | 110, 107 |
-| 11 | TICKET-112 | 111 |
-| 12 | TICKET-113 | 107, 108 |
-| 13 | TICKET-114 | 112, 108 |
-| 14 | TICKET-115 | 113, 114 |
+Tickets 102–115 archivés dans `tickets/Epic 4/`. Voir [Epic 4/README.md](./Epic%204/README.md).
 
 ## Décisions produit Epic 4 (ne pas demander à l'utilisateur)
 

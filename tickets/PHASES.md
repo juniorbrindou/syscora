@@ -17,9 +17,9 @@
 | **Documentation** | Roadmap repo à jour | [030](./Epic 1/TICKET-030-sync-documentation-roadmap.md) | ✅ Epic 1 |
 | **5 — Plans comptables** | PCG + SYSCOHADA structurés, seeders, config métier | [031](./Epic 1/TICKET-031-modele-registre-plans-comptables.md) → [036](./Epic 1/TICKET-036-regles-metier-plan-aware.md) | ✅ Epic 1 (admin UI → Epic 2) |
 
-## Epic 2 — Complétion produit post-MVP (backlog actif)
+## Epic 2 — Complétion produit post-MVP (livré v2.0.0)
 
-Version cible : **v2.0.0**. Voir ordre d'exécution dans [STATUS.md](./STATUS.md).
+Version cible : **v2.0.0** (livré). Voir [Epic 2/](./Epic%202/).
 
 | Axe | Tickets | Focus |
 |---|---|---|
@@ -82,7 +82,7 @@ Les tickets Epic 2 consomment les APIs livrées en Epic 1 :
 | 057–059 | `router_analytique.py`, comptes/axes existants |
 | 060–063 | `router_pcg.py` (031–036) |
 
-## Epic 3 — Entreprise & montée en charge v3.0.0 (backlog actif)
+## Epic 3 — Entreprise & montée en charge v3.0.0 (livré)
 
 Version cible : **v3.0.0**. Architecture → [Epic 3/ARCHITECTURE-MULTITENANT.md](./Epic%203/ARCHITECTURE-MULTITENANT.md).
 
@@ -223,12 +223,12 @@ flowchart TD
 
 ## Déploiement migrations (PostgreSQL)
 
-Chaîne Alembic : `0001` → `0002` → (`0003`→`0004`→`0005` **et** `0ccdeae0814c`) → `0006` → `0007` → `0008` → **`0009`**.
+Chaîne Alembic : `0001` → … → `0009` → **`0011_regles_repartition_auto`**.
 
 ```powershell
 cd backend
 python -m alembic current
-python -m alembic heads          # doit afficher une seule tête : 0009
+python -m alembic heads          # doit afficher une seule tête : 0011_regles_repartition_auto
 python -m alembic upgrade head
 python -m alembic downgrade -1
 ```

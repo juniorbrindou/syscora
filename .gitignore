@@ -49,3 +49,10 @@ yarn-error.log
 
 # Logs
 logs/
+
+# Tests / artefacts locaux
+backend/e2e_playwright.db
+backend/syscora_master
+backend/*.db
+frontend/test-results/
+.cursor/settings.json

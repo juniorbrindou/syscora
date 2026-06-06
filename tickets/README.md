@@ -9,29 +9,28 @@ Gestion du backlog par fichiers Markdown.
 | **Epic 1 — MVP Syscora** | **v1.0.0** | ✅ Livré (tag `v1.0.0`) | Tickets [001–041](./Epic%201/) — comptabilité générale, analytique de base, auth, CI, plans PCG/SYSCOHADA |
 | **Epic 2 — Complétion post-MVP** | **v2.0.0** | ✅ Livré | [042–073](./Epic%202/) |
 | **Epic 3 — Multi-tenant & prod** | **v3.0.0** | ✅ Livré | [074–101](./Epic%203/) |
-| **Epic 4 — Répartition auto** | **v4.0.0** (cible) | 🔄 Backlog actif | [102–115](./STATUS.md) |
+| **Epic 4 — Répartition auto** | **v4.0.0** | ✅ Livré | [102–115](./Epic%204/) |
 
 ## Structure
 
 ```
 tickets/
-├── STATUS.md              ← backlog actif Epic 2 (ouvert / en cours / revue)
+├── STATUS.md              ← statut global (tous Epics livrés)
 ├── TEMPLATE.md            ← modèle nouveau ticket
 ├── AGENT.md               ← playbook agent
 ├── PROMPT-LANCEMENT.md
-├── PHASES.md              ← roadmap Epic 1 (livré) + Epic 2 (actif)
-├── TICKET-NNN-*.md        ← tickets Epic 2 en cours (racine)
+├── PHASES.md              ← roadmap complète (Epics 1–4 livrés)
 ├── Epic 1/                ← tickets Epic 1 terminés (001–041, v1.0.0)
 │   ├── README.md
 │   └── TICKET-NNN-*.md
-└── Epic 2/                ← tickets Epic 2 terminés (042+, à venir)
-    ├── README.md
-    └── TICKET-NNN-*.md
+├── Epic 2/                ← tickets Epic 2 terminés (042–073)
+├── Epic 3/                ← tickets Epic 3 terminés (074–101)
+└── Epic 4/                ← tickets Epic 4 terminés (102–115)
 ```
 
 | Dossier | Contenu |
 |---|---|
-| **`tickets/`** (racine) | Tickets **Epic 2 actifs** + fichiers de pilotage |
+| **`tickets/`** (racine) | Fichiers de pilotage + [STATUS.md](./STATUS.md) |
 | **[Epic 1/](./Epic%201/)** | **Epic 1** — tickets **terminés** (001–041, MVP v1.0.0) |
 | **[Epic 2/](./Epic%202/)** | **Epic 2** — tickets **terminés** (042+) |
 
@@ -39,8 +38,8 @@ tickets/
 
 | Fichier | Rôle |
 |---|---|
-| [STATUS.md](./STATUS.md) | Backlog actif Epic 2 uniquement |
-| [PHASES.md](./PHASES.md) | Roadmap Epic 1 (archivé) + Epic 2 + ordre recommandé |
+| [STATUS.md](./STATUS.md) | Statut global — tous Epics livrés (v4.0.0) |
+| [PHASES.md](./PHASES.md) | Roadmap Epic 1–4 (archivée) |
 | [Epic 1/README.md](./Epic%201/README.md) | Index Epic 1 (001–041, tag v1.0.0) |
 | [Epic 2/README.md](./Epic%202/README.md) | Index Epic 2 (042+) |
 | [AGENT.md](./AGENT.md) | Playbook, décisions produit |
