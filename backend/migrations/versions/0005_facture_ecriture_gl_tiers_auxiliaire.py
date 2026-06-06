@@ -16,14 +16,22 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "factures",
-        sa.Column("ecriture_gl_id", sa.Integer(), sa.ForeignKey("ecritures_grand_livre.id"), nullable=True),
-    )
-    op.add_column(
-        "tiers",
-        sa.Column("compte_auxiliaire_id", sa.Integer(), sa.ForeignKey("comptes_generaux.id"), nullable=True),
-    )
+    conn = op.get_bind()
+    inspector = sa.inspect(conn)
+
+    factures_cols = [c["name"] for c in inspector.get_columns("factures")]
+    if "ecriture_gl_id" not in factures_cols:
+        op.add_column(
+            "factures",
+            sa.Column("ecriture_gl_id", sa.Integer(), sa.ForeignKey("ecritures_grand_livre.id"), nullable=True),
+        )
+
+    tiers_cols = [c["name"] for c in inspector.get_columns("tiers")]
+    if "compte_auxiliaire_id" not in tiers_cols:
+        op.add_column(
+            "tiers",
+            sa.Column("compte_auxiliaire_id", sa.Integer(), sa.ForeignKey("comptes_generaux.id"), nullable=True),
+        )
 
 
 def downgrade() -> None:
