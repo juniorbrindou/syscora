@@ -7,7 +7,7 @@ Create Date: 2026-06-05
 from alembic import op
 
 revision = "0010_add_export_action_audit"
-down_revision = "0009_add_parametres_societe"
+down_revision = "0009"
 branch_labels = None
 depends_on = None
 
