@@ -77,19 +77,13 @@ Voir `.env.example` pour la liste complète.
 
 | Epic | Version | Statut |
 |---|---|---|
-| **Epic 1 — MVP comptabilité** | **v1.0.0** | ✅ Livré (tag `v1.0.0`, tickets 001–041 dans `tickets/Epic 1/`) |
-| **Epic 2 — Complétion post-MVP** | v2.0.0 (cible) | 🔄 En cours (tickets 042+ à la racine `tickets/`) |
+| **Epic 1 — MVP comptabilité** | **v1.0.0** | ✅ Livré |
+| **Epic 2 — Complétion post-MVP** | **v2.0.0** | ✅ Livré |
+| **Epic 3 — Entreprise & montée en charge** | **v3.0.0** | ✅ Livré |
+| **Epic 4 — Répartition analytique automatique** | **v4.0.0** | ✅ Livré |
 
-L'Epic 1 couvre : backend comptable complet, auth, frontend principal, CI pytest, plans PCG/SYSCOHADA.  
-L'Epic 2 complète les UI manquantes (paramètres société, lettrage, analytique avancée, admin PCG), la matrice audit et les tests E2E.
+L'Epic 4 ajoute les règles de répartition automatique (moteur FIXE / proportionnel, simulation, exécution batch, historique, UI `/regles-repartition`).
 
-### Prochaines priorités Epic 2
-
-1. **Documentation** (042–043) — gouvernance Epic 1 / Epic 2  
-2. **Paramètres société** (044–047) — page admin, api.service, menu, PDF ↔ BDD  
-3. **Lettrage GL** (048–050) — page, api.service, actions lettrage/délettrage  
-4. **Matrice audit** (051–056) — FEC, imports, PCG, enum EXPORT, tests  
-5. **Analytique avancée** (057–059) — sections, répartitions, api.service  
-6. **Admin PCG** (060–063) — switch plan, CRUD comptes/TVA, arborescence  
+Guide utilisateur : [Docs/GUIDE-REPARTITION-AUTO.md](Docs/GUIDE-REPARTITION-AUTO.md)
 
 Voir `tickets/PHASES.md` et `tickets/STATUS.md` pour le suivi détaillé.

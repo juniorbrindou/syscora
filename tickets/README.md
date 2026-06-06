@@ -7,7 +7,9 @@ Gestion du backlog par fichiers Markdown.
 | Epic | Version | Statut | Contenu |
 |---|---|---|---|
 | **Epic 1 — MVP Syscora** | **v1.0.0** | ✅ Livré (tag `v1.0.0`) | Tickets [001–041](./Epic%201/) — comptabilité générale, analytique de base, auth, CI, plans PCG/SYSCOHADA |
-| **Epic 2 — Complétion produit post-MVP** | **v2.0.0** (cible) | 🔄 Backlog actif | Tickets [042+](./STATUS.md) — UI manquantes, matrice audit, admin avancé |
+| **Epic 2 — Complétion post-MVP** | **v2.0.0** | ✅ Livré | [042–073](./Epic%202/) |
+| **Epic 3 — Multi-tenant & prod** | **v3.0.0** | ✅ Livré | [074–101](./Epic%203/) |
+| **Epic 4 — Répartition auto** | **v4.0.0** (cible) | 🔄 Backlog actif | [102–115](./STATUS.md) |
 
 ## Structure
 

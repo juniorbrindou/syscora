@@ -65,3 +65,16 @@ L'objectif du MVP est de valider le socle technique et les fonctionnalités de b
 *   **Mois 4 :** Tableaux de bord (intégration ECharts/Chart.js) et rapports d'exports.
 *   **Fin du Mois 4 :** Livraison du **MVP**.
 *   **Mois 5-6 :** Développements Phase 2 (Multi-devises, Règles de répartition automatique, Intégration comptabilité générale).
+
+## 9. Epic 4 — Répartition analytique automatique (v4.0.0)
+
+**Objectif :** moteur d'allocation paramétrable (règles FIXE / PROPORTIONNEL), simulation avant exécution, historique audité.
+
+| Phase | Tickets | Livrables |
+|---|---|---|
+| Architecture | 102–103 | [ARCHITECTURE-REPARTITION-AUTO.md](./tickets/Epic%204/ARCHITECTURE-REPARTITION-AUTO.md) |
+| Backend | 104–108 | Modèle, API CRUD, moteur, exécution, seed demo |
+| Frontend | 109–112 | UI règles, simulation, historique |
+| Qualité | 113–115 | pytest, E2E, release v4.0.0 |
+
+Suivi : [tickets/STATUS.md](./tickets/STATUS.md)

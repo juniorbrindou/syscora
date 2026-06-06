@@ -96,6 +96,12 @@ MASTER_MENUS = [
                 "ref": "ecritures"
             },
             {
+                "label": "Règles répartition",
+                "uri": "/regles-repartition",
+                "icon": "chart-pie",
+                "ref": "regles-repartition"
+            },
+            {
                 "label": "Tiers",
                 "uri": "/tiers",
                 "icon": "users",
