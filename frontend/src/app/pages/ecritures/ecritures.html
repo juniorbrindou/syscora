@@ -131,6 +131,14 @@
                 </span>
               </td>
               <td>
+                @if (e.repartition_auto_execution_id) {
+                  <a
+                    class="badge badge--auto-repartition"
+                    [routerLink]="['/regles-repartition']"
+                    [queryParams]="{ execution: e.repartition_auto_execution_id }"
+                    title="Répartition automatique"
+                  >Auto #{{ e.repartition_auto_execution_id }}</a>
+                }
                 <button type="button" class="btn-secondary btn-sm" (click)="openRepartition(e)">Répartir</button>
               </td>
             </tr>

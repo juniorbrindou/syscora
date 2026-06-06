@@ -3,20 +3,47 @@ from __future__ import annotations
 
 import re
 import secrets
-
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
 from typing import Optional
+
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi.security import HTTPAuthorizationCredentials
+from jose import JWTError, jwt
+from pydantic import BaseModel, EmailStr
+from sqlalchemy.orm import Session
 
 import master_models as mm
 import schemas
+from auth import (
+    ENV,
+    SECRET_KEY,
+    ALGORITHM,
+    create_superadmin_access_token,
+    http_bearer,
+    rate_limit_login,
+    verify_password,
+    SUPERADMIN_ACCESS_TOKEN_EXPIRE_MINUTES,
+)
 from master_database import get_master_db
 
 router = APIRouter(prefix="/superadmin", tags=["SuperAdmin"])
 
 
 # ── Schémas superadmin ────────────────────────────────────────────────────────
+
+class SuperadminLoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class SuperadminMeResponse(BaseModel):
+    email: str
+    role: str = "superadmin"
+
+
+class TenantListData(BaseModel):
+    tenants: list[schemas.TenantInfo]
+    total: int
+
 
 class TenantCreateRequest(BaseModel):
     name: str
@@ -45,17 +72,90 @@ class TenantDetailResponse(BaseModel):
 # ── Dépendance super-admin ────────────────────────────────────────────────────
 
 def _require_superadmin(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(http_bearer),
+    superadmin_token: Optional[str] = Cookie(None),
     master_db: Session = Depends(get_master_db),
-    # TODO TICKET-091 : auth JWT super-admin dédiée
-    # Pour l'instant, protégé par SECRET interne (à compléter avec JWT superadmin)
-) -> Session:
-    return master_db
+) -> mm.SuperAdmin:
+    token = credentials.credentials if credentials else superadmin_token
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Authentification super-admin requise",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    if not token:
+        raise credentials_exception
+
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("role") != "superadmin" or payload.get("type") == "refresh":
+            raise credentials_exception
+        email = payload.get("sub")
+        if not email:
+            raise credentials_exception
+    except JWTError:
+        raise credentials_exception
+
+    admin = master_db.query(mm.SuperAdmin).filter(mm.SuperAdmin.email == email).first()
+    if admin is None or not admin.is_active:
+        raise credentials_exception
+    return admin
 
 
-# ── Endpoints ─────────────────────────────────────────────────────────────────
+def _set_superadmin_cookie(response: Response, token: str) -> None:
+    secure = ENV == "production"
+    response.set_cookie(
+        key="superadmin_token",
+        value=token,
+        httponly=True,
+        max_age=SUPERADMIN_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        expires=SUPERADMIN_ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        samesite="lax",
+        secure=secure,
+    )
 
-@router.get("/tenants", response_model=schemas.ApiResponse[list[schemas.TenantInfo]])
-def list_tenants(master_db: Session = Depends(_require_superadmin)):
+
+# ── Auth super-admin ──────────────────────────────────────────────────────────
+
+@router.post("/login", response_model=schemas.ApiResponse[SuperadminMeResponse], dependencies=[Depends(rate_limit_login)])
+def superadmin_login(
+    body: SuperadminLoginRequest,
+    response: Response,
+    master_db: Session = Depends(get_master_db),
+):
+    admin = master_db.query(mm.SuperAdmin).filter(mm.SuperAdmin.email == body.email).first()
+    if not admin or not verify_password(body.password, admin.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Email ou mot de passe incorrect",
+        )
+    if not admin.is_active:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte désactivé")
+
+    token = create_superadmin_access_token(admin.email)
+    _set_superadmin_cookie(response, token)
+    return schemas.ApiResponse[SuperadminMeResponse](
+        data=SuperadminMeResponse(email=admin.email),
+        message="Connexion super-admin réussie",
+    )
+
+
+@router.get("/me", response_model=schemas.ApiResponse[SuperadminMeResponse])
+def superadmin_me(admin: mm.SuperAdmin = Depends(_require_superadmin)):
+    return schemas.ApiResponse[SuperadminMeResponse](
+        data=SuperadminMeResponse(email=admin.email),
+    )
+
+
+@router.post("/logout", response_model=schemas.ApiResponse[None])
+def superadmin_logout(response: Response, _: mm.SuperAdmin = Depends(_require_superadmin)):
+    response.delete_cookie("superadmin_token")
+    return schemas.ApiResponse[None](message="Déconnexion super-admin réussie")
+
+
+# ── Endpoints tenants ─────────────────────────────────────────────────────────
+
+@router.get("/tenants", response_model=schemas.ApiResponse[TenantListData])
+def list_tenants(_admin: mm.SuperAdmin = Depends(_require_superadmin), master_db: Session = Depends(get_master_db)):
     tenants = master_db.query(mm.Tenant).order_by(mm.Tenant.created_at.desc()).all()
     data = [
         schemas.TenantInfo(
@@ -66,11 +166,13 @@ def list_tenants(master_db: Session = Depends(_require_superadmin)):
         )
         for t in tenants
     ]
-    return schemas.ApiResponse[list[schemas.TenantInfo]](data=data)
+    return schemas.ApiResponse[TenantListData](
+        data=TenantListData(tenants=data, total=len(data)),
+    )
 
 
 @router.get("/tenants/{slug}", response_model=schemas.ApiResponse[TenantDetailResponse])
-def get_tenant(slug: str, master_db: Session = Depends(_require_superadmin)):
+def get_tenant(slug: str, _admin: mm.SuperAdmin = Depends(_require_superadmin), master_db: Session = Depends(get_master_db)):
     tenant = master_db.query(mm.Tenant).filter(mm.Tenant.slug == slug).first()
     if not tenant:
         raise HTTPException(status_code=404, detail=f"Tenant '{slug}' introuvable")
@@ -87,7 +189,7 @@ def get_tenant(slug: str, master_db: Session = Depends(_require_superadmin)):
 
 
 @router.get("/tenants/{slug}/check", response_model=schemas.ApiResponse[dict])
-def check_slug_available(slug: str, master_db: Session = Depends(_require_superadmin)):
+def check_slug_available(slug: str, _admin: mm.SuperAdmin = Depends(_require_superadmin), master_db: Session = Depends(get_master_db)):
     """Vérifie si un slug est disponible (utile pour le wizard UI)."""
     exists = master_db.query(mm.Tenant).filter(mm.Tenant.slug == slug).first()
     return schemas.ApiResponse[dict](data={"available": exists is None})
@@ -100,13 +202,12 @@ def check_slug_available(slug: str, master_db: Session = Depends(_require_supera
 )
 def create_tenant(
     body: TenantCreateRequest,
-    master_db: Session = Depends(_require_superadmin),
+    _admin: mm.SuperAdmin = Depends(_require_superadmin),
+    master_db: Session = Depends(get_master_db),
 ):
     from tenant_registry import tenant_registry
 
-    # Auto-génère le slug depuis le nom si absent
     slug = body.slug or re.sub(r"[^a-z0-9]+", "-", body.name.lower()).strip("-")
-
     admin_password = body.admin_password or secrets.token_urlsafe(16)
 
     tenant = tenant_registry.create_tenant(
@@ -135,7 +236,7 @@ def create_tenant(
 
 
 @router.put("/tenants/{slug}/suspend", response_model=schemas.ApiResponse[None])
-def suspend_tenant(slug: str, master_db: Session = Depends(_require_superadmin)):
+def suspend_tenant(slug: str, _admin: mm.SuperAdmin = Depends(_require_superadmin), master_db: Session = Depends(get_master_db)):
     from tenant_registry import tenant_registry
 
     tenant = master_db.query(mm.Tenant).filter(mm.Tenant.slug == slug).first()
@@ -151,7 +252,7 @@ def suspend_tenant(slug: str, master_db: Session = Depends(_require_superadmin))
 
 
 @router.put("/tenants/{slug}/activate", response_model=schemas.ApiResponse[None])
-def activate_tenant(slug: str, master_db: Session = Depends(_require_superadmin)):
+def activate_tenant(slug: str, _admin: mm.SuperAdmin = Depends(_require_superadmin), master_db: Session = Depends(get_master_db)):
     tenant = master_db.query(mm.Tenant).filter(mm.Tenant.slug == slug).first()
     if not tenant:
         raise HTTPException(status_code=404, detail=f"Tenant '{slug}' introuvable")

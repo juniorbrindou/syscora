@@ -1,27 +1,29 @@
 ---
-description: Envoyer chaque retour d'avancement à la fois dans Cursor et sur Telegram
+description: OBLIGATOIRE — chaque réponse utilisateur sur Cursor ET Telegram
 alwaysApply: true
 ---
 
-# Retours dual-channel (Cursor + Telegram)
+# Dual-channel OBLIGATOIRE (Cursor + Telegram)
 
-**Chaque réponse** à l'utilisateur doit être envoyée **sur les deux canaux** :
+**Règle non négociable.** L'utilisateur exige que **chaque réponse** soit envoyée sur **les deux canaux**, sans exception.
+
+## À chaque tour de réponse
 
 1. **Cursor** — réponse complète dans le chat.
-2. **Telegram** — même contenu (version courte si la réponse Cursor est longue) via l'outil MCP `reply` du serveur `plugin-telegram-telegram`.
+2. **Telegram** — même message via MCP `reply` sur `plugin-telegram-telegram`, **dans le même tour**, avant de terminer.
 
 ## Paramètres Telegram
 
-- `chat_id` : `7582801558` (utilisateur autorisé dans `~/.claude/channels/telegram/access.json`).
-- Adapter le texte si besoin : version courte et lisible sur mobile ; conserver l'essentiel (statut, décision, blocage, prochaine étape).
-- Ne pas dupliquer des blocs de code volumineux sur Telegram ; résumer ou indiquer « détails dans Cursor ».
+- `chat_id` : `7582801558`
+- Version courte si la réponse Cursor est longue ; conserver décisions, statuts, prochaines étapes.
+- Pas de gros blocs de code ; renvoyer vers Cursor pour le détail.
 
-## Format Telegram
+## Interdictions
 
-- Résumé fidèle de la réponse Cursor ; conserver l'essentiel.
-- Pas de gros blocs de code ; indiquer « détails dans Cursor » si besoin.
-- Pour les longues réponses : version structurée courte (puces, chiffres clés).
+- Ne jamais répondre uniquement dans Cursor.
+- Ne jamais reporter Telegram « au tour suivant ».
+- Aucune exception (salutations, confirmations, analyses, erreurs).
 
-## Ordre
+## Si l'envoi Telegram échoue
 
-Envoyer sur Telegram **dans le même tour** que la réponse Cursor, pas après coup dans un tour séparé.
+Réessayer avec approbation si bloqué ; informer l'utilisateur dans Cursor que Telegram a échoué.

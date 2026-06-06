@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Stack
 
-**Backend:** FastAPI + SQLAlchemy 2.0 + PostgreSQL 15 + JWT multi-tenant (HTTP-only cookies, claim `tenant`)  
-**Frontend:** Angular 21 (standalone components, no NgModules) + RxJS + Vitest + Playwright  
-**Infra:** Docker Compose (api:8000, web:4200, db:5432) · Redis rate limit (prod) · Prometheus `/metrics`
+**Backend:** FastAPI + SQLAlchemy 2.0 + PostgreSQL 15 + JWT (HTTP-only cookies)  
+**Frontend:** Angular 21 (standalone components, no NgModules) + RxJS + Vitest  
+**Infra:** Docker Compose (api:8000, web:4200, db:5432)
 
 ## Commands
 
@@ -46,92 +46,62 @@ npm test         # tests Vitest
 
 ## Architecture
 
-### Flux de données (v3 multi-tenant)
+### Flux de données
 
 ```
-Angular (4200) → /api proxy → FastAPI (8000)
-                                    │
-                    ┌───────────────┴───────────────┐
-                    ▼                               ▼
-            syscora_master                   syscora_{slug}
-         (tenants, superadmins)            (données métier)
-                    │
-                    └── fichiers : {TENANTS_FILES_ROOT}/{slug}/
+Angular (4200) → /api proxy → FastAPI (8000) → PostgreSQL
 ```
 
-Le frontend envoie `X-Tenant-ID: <slug>` (intercepteur) après login.  
-Les tokens JWT incluent le claim `tenant` (slug). Le middleware résout la DB tenant à chaque requête.
+Le fichier `frontend/proxy.conf.json` route toutes les requêtes `/api` vers le backend. Les tokens JWT sont stockés dans des cookies HTTP-only (jamais en localStorage).
 
 ### Backend
 
 | Fichier | Rôle |
 |---|---|
-| `main.py` | Lifespan, middleware tenant, routers, handlers d'erreurs, métriques |
-| `config.py` | CORS allowlist, hosts, flags prod/dev |
-| `master_database.py` / `master_models.py` | Session et modèles de la **master DB** (registre tenants) |
-| `tenant_registry.py` | Résolution slug → engine SQLAlchemy + cache |
-| `tenant_middleware.py` | Injection `request.state.tenant_slug` |
-| `database.py` | Factory d'engines par tenant, sessions tenant-aware |
-| `tenant_file_service.py` | Chemins fichiers isolés par slug |
-| `cli_admin.py` | CLI : create/list/suspend/backup tenants |
-| `models.py` / `schemas.py` | ORM métier + DTOs `ApiResponse[T]` |
-| `auth.py` / `router_auth.py` | JWT avec `tenant`, login multi-société, switch tenant |
-| `router_superadmin.py` | API gestion plateforme |
-| `router_*.py` | ~21 routers métier (comptabilité, facturation, GL, …) |
-| `scripts/migrate_to_multitenant.py` | Migration v2 mono-tenant → v3 |
+| `main.py` | Point d'entrée : lifespan (seeding BDD), handlers d'erreurs globaux, enregistrement des routers |
+| `models.py` | ORM SQLAlchemy : User, CompteAnalytique, AxeAnalytique, EcritureAnalytique, BlacklistedToken |
+| `schemas.py` | Modèles Pydantic : `ApiResponse[T]`, `PaginatedResponse[T]` + DTOs par entité |
+| `auth.py` | Hachage bcrypt, création/validation JWT, rate limiting, dépendance `get_current_user` |
+| `database.py` | Session SQLAlchemy, chargement `DATABASE_URL` depuis `.env` |
+| `router_*.py` | Un router par domaine : auth, comptes, axes, ecritures, dashboard, menu, users |
 
-Seeding : master DB au démarrage (super-admin) ; données demo par tenant via CLI ou seeders paramétrés.
+Toutes les routes API sont préfixées `/api`. Le seeding automatique au démarrage crée un admin + des données de démo (comptes 601000–706000, axes CC-IT/CC-MKT/PRJ-ALPHA).
+
+Les références d'écritures sont auto-générées au format `ECR-YYYYMMDD-NNNNN`.
 
 ### Frontend
 
 | Fichier | Rôle |
 |---|---|
-| `app.routes.ts` | Routes lazy + `authGuard` / guards admin |
-| `services/api.service.ts` | Appels HTTP (login avec `tenant_slug`, SuperAdmin, métier) |
-| `services/auth.service.ts` | État auth (BehaviorSubject) |
-| `services/tenant-store.service.ts` | Tenant courant (sessionStorage) |
-| `interceptors/tenant.interceptor.ts` | En-tête `X-Tenant-ID` |
-| `interceptors/error.interceptor.ts` | Refresh token + normalisation erreurs |
-| `layout/shell.ts` | Shell avec indicateur tenant |
+| `app.routes.ts` | Routes avec lazy loading + `authGuard` / `adminGuard` |
+| `services/api.service.ts` | Tous les appels HTTP (source unique) |
+| `services/auth.service.ts` | État d'authentification (BehaviorSubject) |
+| `interceptors/error.interceptor.ts` | Rafraîchissement automatique du token + normalisation des erreurs |
+| `layout/shell.ts` | Layout principal avec sidebar |
+| `models/index.ts` | Interfaces TypeScript synchronisées avec les réponses API |
 
-Composants `standalone: true`, routes lazy-loadées.
+Les composants sont tous `standalone: true`. Les routes sont lazy-loadées avec `import(...).then((m) => m.PageComponent)`.
 
-### Modèle de données (tenant DB)
+### Modèle de données
 
-- **User** — rôles RBAC (`admin`, `comptable`, `manager`) + permissions fines
-- **CompteAnalytique** — `CHARGE`, `PRODUIT`, `NEUTRE`
-- **AxeAnalytique** — `CENTRE_COUT`, `PROJET`, `DEPARTEMENT`
-- **EcritureAnalytique** — compte + axe ; `DEBIT` / `CREDIT` ; devise ISO 4217
-- Comptabilité générale : PCG/SYSCOHADA, facturation, lettrage, trésorerie, budgets, périodes, audit
+- **User** — rôles : `admin`, `comptable`, `manager`
+- **CompteAnalytique** — types : `CHARGE`, `PRODUIT`, `NEUTRE`
+- **AxeAnalytique** — types : `CENTRE_COUT`, `PROJET`, `DEPARTEMENT`
+- **EcritureAnalytique** — liée à un compte + un axe ; `sens` : `DEBIT` / `CREDIT` ; `montant` positif à 2 décimales ; `devise` ISO 3 lettres majuscules
 
 ### Réponses API
 
-`ApiResponse[T]` / `PaginatedResponse[T]`. Erreurs avec `trace_id` et codes sémantiques. En production : pas de stack trace client (`EXPOSE_ERROR_DETAILS=false`).
+Toutes les réponses suivent `ApiResponse[T]` (données + statut + message) ou `PaginatedResponse[T]` (+ total + page + size). Les erreurs incluent un `trace_id` et un `error_code` sémantique (BAD_REQUEST, UNAUTHORIZED, VALIDATION_ERROR…).
 
 ## Variables d'environnement
 
-Fichier `.env` à la racine (Docker) ou `backend/.env` (dev local). Voir `.env.example`.
+Fichier `.env` à la racine du dossier `backend/` :
 
 ```env
-ENV=development
-SECRET_KEY=...
-
-# Tenant par défaut / legacy v2
 DATABASE_URL=postgresql://user:password@localhost:5432/syscora
-
-# Registre multi-tenant (obligatoire v3)
-MASTER_DATABASE_URL=postgresql://user:password@localhost:5432/syscora_master
-
-TENANTS_FILES_ROOT=./data/tenants
-TENANT_DB_POOL_SIZE=5
-TENANT_DB_MAX_OVERFLOW=10
-
-SUPERADMIN_EMAIL=superadmin@syscora.local
-SUPERADMIN_INITIAL_PASSWORD=...
-
-CORS_ORIGINS=http://localhost:4200
-ACCESS_TOKEN_EXPIRE_MINUTES=15
-REFRESH_TOKEN_EXPIRE_DAYS=7
+SECRET_KEY=...
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
 ---
@@ -148,15 +118,19 @@ On s'en inspire fonctionnellement, mais on adapte à FastAPI + PostgreSQL + Angu
 
 | Epic | Version | Statut |
 |---|---|---|
-| **Epic 1 — MVP comptabilité** | v1.0.0 | ✅ Livré (001–041, tag `v1.0.0`) |
-| **Epic 2 — Complétion post-MVP** | v2.0.0 | ✅ Livré (042–073, tag `v2.0.0`) |
-| **Epic 3 — Multi-tenant & prod** | v3.0.0 | ✅ Livré (074–101, tag `v3.0.0`) |
+| **Epic 1 — MVP comptabilité** | v1.0.0 | ✅ Livré (001–041) |
+| **Epic 2 — Complétion post-MVP** | v2.0.0 | ✅ Livré (042–073) |
+| **Epic 3 — Entreprise & montée en charge** | v3.0.0 | ✅ Livré (074–101) |
+| **Epic 4 — Répartition analytique automatique** | v4.0.0 | ✅ Livré (102–115) |
 
-Suivi : `tickets/STATUS.md` · ordre et phases : `tickets/PHASES.md`  
-Architecture v3 : `tickets/Epic 3/ARCHITECTURE-MULTITENANT.md`  
-Ops : `Docs/RUNBOOK-MULTITENANT.md` · migration : `Docs/migration-v2-to-v3.md`
+Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md` · guide Epic 4 : `Docs/GUIDE-REPARTITION-AUTO.md`
 
-**Backlog actif :** aucun ticket ouvert. Prochain Epic à définir (candidats PRD Phase 2 : multi-devises, dashboards KPI, règles de répartition auto, SSO Keycloak).
+### Epic 4 — livrables clés
+
+- Moteur `repartition_auto_service.py` (FIXE, PROPORTIONNEL_SECTION)
+- API `/api/regles-repartition/*` + historique exécutions
+- UI `/regles-repartition` (CRUD, simulation, exécution batch)
+- Tests pytest + E2E Playwright `repartition-auto.spec.ts`
 
 ---
 

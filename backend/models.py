@@ -687,3 +687,92 @@ class Paiement(Base):
     facture = relationship("Facture", back_populates="paiements")
     compte_bancaire = relationship("CompteBancaire")
     ecriture_gl = relationship("EcritureGrandLivre")
+
+
+# ── Répartition automatique (Epic 4) ──────────────────────────────────────────
+
+class TypeCleRepartition(str, enum.Enum):
+    FIXE = "FIXE"
+    PROPORTIONNEL_SECTION = "PROPORTIONNEL_SECTION"
+
+
+class ModeExecutionRepartition(str, enum.Enum):
+    SIMULATION = "SIMULATION"
+    EXECUTION = "EXECUTION"
+
+
+class RegleRepartition(Base):
+    __tablename__ = "regles_repartition"
+
+    id = Column(Integer, primary_key=True, index=True)
+    libelle = Column(String(200), nullable=False)
+    type_cle = Column(SQLEnum(TypeCleRepartition), nullable=False)
+    axe_cible_id = Column(Integer, ForeignKey("axes_analytiques.id"), nullable=True)
+    compte_prefix = Column(String(20), nullable=True, default="6")
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+    axe_cible = relationship("AxeAnalytique", foreign_keys=[axe_cible_id])
+    lignes = relationship(
+        "RegleRepartitionLigne",
+        back_populates="regle",
+        cascade="all, delete-orphan",
+        order_by="RegleRepartitionLigne.id",
+    )
+    executions = relationship("ExecutionRepartition", back_populates="regle")
+
+
+class RegleRepartitionLigne(Base):
+    __tablename__ = "regles_repartition_lignes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    regle_id = Column(Integer, ForeignKey("regles_repartition.id"), nullable=False)
+    axe_id = Column(Integer, ForeignKey("axes_analytiques.id"), nullable=False)
+    section_id = Column(Integer, ForeignKey("sections_analytiques.id"), nullable=True)
+    pourcentage = Column(Numeric(5, 2), nullable=True)
+    poids = Column(Numeric(10, 2), nullable=True)
+
+    regle = relationship("RegleRepartition", back_populates="lignes")
+    axe = relationship("AxeAnalytique", foreign_keys=[axe_id])
+    section = relationship("SectionAnalytique")
+
+
+class ExecutionRepartition(Base):
+    __tablename__ = "executions_repartition"
+
+    id = Column(Integer, primary_key=True, index=True)
+    regle_id = Column(Integer, ForeignKey("regles_repartition.id"), nullable=False)
+    mode = Column(SQLEnum(ModeExecutionRepartition), nullable=False)
+    date_debut = Column(DateTime(timezone=True), nullable=True)
+    date_fin = Column(DateTime(timezone=True), nullable=True)
+    nb_cibles = Column(Integer, default=0, nullable=False)
+    nb_traitees = Column(Integer, default=0, nullable=False)
+    nb_ignorees = Column(Integer, default=0, nullable=False)
+    montant_total = Column(Numeric(15, 2), default=0, nullable=False)
+    executed_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    executed_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    warnings = Column(Text, nullable=True)
+
+    regle = relationship("RegleRepartition", back_populates="executions")
+    executed_by_user = relationship("User")
+    lignes = relationship(
+        "ExecutionRepartitionLigne",
+        back_populates="execution",
+        cascade="all, delete-orphan",
+    )
+
+
+class ExecutionRepartitionLigne(Base):
+    __tablename__ = "execution_repartition_lignes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    execution_id = Column(Integer, ForeignKey("executions_repartition.id"), nullable=False)
+    ecriture_source_id = Column(Integer, ForeignKey("ecritures_analytiques.id"), nullable=False)
+    repartition_id = Column(Integer, ForeignKey("repartitions_analytiques.id"), nullable=True)
+    montant_source = Column(Numeric(15, 2), nullable=False)
+    detail = Column(Text, nullable=False)
+
+    execution = relationship("ExecutionRepartition", back_populates="lignes")
+    ecriture_source = relationship("EcritureAnalytique")
+    repartition = relationship("RepartitionAnalytique")

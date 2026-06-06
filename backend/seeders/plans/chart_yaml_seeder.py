@@ -5,7 +5,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 import models
-from plan_compte_service import PLAN_ROLE_TO_SYSTEM_ROLE
+from plan_compte_service import PLAN_ROLE_TO_SYSTEM_ROLE, ensure_plan_compte_config_from_roles
 from seeders.base import ChartSeeder
 from seeders.registry import upsert_registry
 from seeders.utils import read_yaml

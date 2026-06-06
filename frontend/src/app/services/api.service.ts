@@ -17,6 +17,9 @@ import {
   LigneNonLettree, LettrageCreateRequest, LettrageResponse,
   SectionAnalytique, SectionCreateRequest, SectionUpdateRequest,
   RepartitionAnalytique, RepartitionCreateRequest,
+  RegleRepartition, RegleRepartitionCreateRequest, RegleRepartitionUpdateRequest,
+  RepartitionPeriodeParams, SimulationRepartitionResult, ExecutionRepartitionResult,
+  ExecutionRepartitionSummary, ExecutionRepartitionDetail,
   CompteGeneralCreateRequest, CompteGeneralUpdateRequest, TauxTVACreateRequest,
 } from '../models';
 
@@ -521,6 +524,51 @@ export class ApiService {
 
   deleteRepartition(repartitionId: number): Observable<void> {
     return this.http.delete<ApiResponse<void>>(`${API}/repartitions/${repartitionId}`).pipe(map(() => undefined));
+  }
+
+  // ── Règles répartition automatique (Epic 4) ────────────────────────────────
+
+  getReglesRepartition(skip = 0, limit = 100, isActive?: boolean): Observable<PaginatedResponse<RegleRepartition>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (isActive !== undefined) params = params.set('is_active', isActive);
+    return this.http.get<PaginatedResponse<RegleRepartition>>(`${API}/regles-repartition`, { params });
+  }
+
+  getRegleRepartition(id: number): Observable<RegleRepartition> {
+    return this.http.get<ApiResponse<RegleRepartition>>(`${API}/regles-repartition/${id}`).pipe(map(r => r.data));
+  }
+
+  createRegleRepartition(payload: RegleRepartitionCreateRequest): Observable<RegleRepartition> {
+    return this.http.post<ApiResponse<RegleRepartition>>(`${API}/regles-repartition`, payload).pipe(map(r => r.data));
+  }
+
+  updateRegleRepartition(id: number, payload: RegleRepartitionUpdateRequest): Observable<RegleRepartition> {
+    return this.http.put<ApiResponse<RegleRepartition>>(`${API}/regles-repartition/${id}`, payload).pipe(map(r => r.data));
+  }
+
+  deleteRegleRepartition(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/regles-repartition/${id}`).pipe(map(() => undefined));
+  }
+
+  duplicateRegleRepartition(id: number): Observable<RegleRepartition> {
+    return this.http.post<ApiResponse<RegleRepartition>>(`${API}/regles-repartition/${id}/duplicate`, {}).pipe(map(r => r.data));
+  }
+
+  simulerRepartition(regleId: number, params: RepartitionPeriodeParams = {}): Observable<SimulationRepartitionResult> {
+    return this.http.post<ApiResponse<SimulationRepartitionResult>>(`${API}/regles-repartition/${regleId}/simuler`, params).pipe(map(r => r.data));
+  }
+
+  executerRepartition(regleId: number, params: RepartitionPeriodeParams = {}): Observable<ExecutionRepartitionResult> {
+    return this.http.post<ApiResponse<ExecutionRepartitionResult>>(`${API}/regles-repartition/${regleId}/executer`, params).pipe(map(r => r.data));
+  }
+
+  getExecutionsRepartition(regleId: number, skip = 0, limit = 20): Observable<PaginatedResponse<ExecutionRepartitionSummary>> {
+    const params = new HttpParams().set('skip', skip).set('limit', limit);
+    return this.http.get<PaginatedResponse<ExecutionRepartitionSummary>>(`${API}/regles-repartition/${regleId}/executions`, { params });
+  }
+
+  getExecutionDetail(executionId: number): Observable<ExecutionRepartitionDetail> {
+    return this.http.get<ApiResponse<ExecutionRepartitionDetail>>(`${API}/executions-repartition/${executionId}`).pipe(map(r => r.data));
   }
 
   // ── PCG admin ──────────────────────────────────────────────────────────────

@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
-// superAdminGuard sera implémenté dans TICKET-091
+import { superAdminGuard } from './guards/super-admin.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -46,6 +46,10 @@ export const routes: Routes = [
       {
         path: 'sections',
         loadComponent: () => import('./pages/sections/sections').then((m) => m.SectionsPage),
+      },
+      {
+        path: 'regles-repartition',
+        loadComponent: () => import('./pages/regles-repartition/regles-repartition').then((m) => m.ReglesRepartitionPage),
       },
       // ── Grand Livre ───────────────────────────────────────────────────────
       {
@@ -111,9 +115,14 @@ export const routes: Routes = [
     ],
   },
   // ── SuperAdmin (hors guards tenant) ─────────────────────────────────────────
-  // TODO TICKET-091 : ajouter superAdminGuard quand auth superadmin sera prête
+  {
+    path: 'superadmin/login',
+    loadComponent: () =>
+      import('./pages/superadmin-login/superadmin-login').then((m) => m.SuperAdminLoginPage),
+  },
   {
     path: 'superadmin',
+    canActivate: [superAdminGuard],
     loadComponent: () =>
       import('./pages/superadmin/superadmin').then((m) => m.SuperAdminPage),
   },

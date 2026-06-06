@@ -14,6 +14,7 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${WEB_PORT}`,
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
@@ -32,6 +33,7 @@ export default defineConfig({
         ADMIN_INITIAL_PASSWORD: 'Admin@2024',
         DATABASE_URL: 'sqlite:///./e2e_playwright.db',
         CORS_ORIGINS: `http://127.0.0.1:${WEB_PORT}`,
+        SEED_DEMO_DATA: 'true',
       },
     },
     {

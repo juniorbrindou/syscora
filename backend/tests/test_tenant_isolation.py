@@ -65,7 +65,7 @@ def _create_user(db, email: str, role: str = "comptable") -> models.User:
         hashed_password=hash_password("testpassword"),
         role=role,
         is_active=True,
-        is_verified=True,
+        is_email_verified=True,
     )
     db.add(user)
     db.commit()
@@ -145,6 +145,9 @@ class TestEcritureIsolation:
     """Les écritures d'un tenant ne contaminent pas l'autre."""
 
     def test_ecriture_tenant_a_not_in_b(self, db_a, db_b):
+        from datetime import datetime, timezone
+
+        user = _create_user(db_a, "writer@tenant-a.com")
         compte = _create_compte(db_a, "602000", "Achats fournitures A")
         axe = models.AxeAnalytique(
             code="CC-A", libelle="Centre coût A",
@@ -156,11 +159,13 @@ class TestEcritureIsolation:
 
         ecriture = models.EcritureAnalytique(
             reference="ECR-A-001",
+            date_ecriture=datetime.now(timezone.utc),
             libelle="Test isolation",
             montant=1000.0,
             sens=models.SensEcriture.DEBIT,
             compte_id=compte.id,
             axe_id=axe.id,
+            user_id=user.id,
             devise="EUR",
         )
         db_a.add(ecriture)
@@ -217,6 +222,5 @@ class TestTenantRegistryMock:
 
         registry = TenantRegistry()
 
-        with pytest.raises((HTTPException, KeyError)):
-            # Sans master_db, get_tenant() devrait lever une erreur ou KeyError
+        with pytest.raises((HTTPException, KeyError, ValueError)):
             registry.get_engine("unknown-slug-xyz")

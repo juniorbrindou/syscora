@@ -74,6 +74,7 @@ export interface EcritureAnalytique {
   id: number; reference: string; date_ecriture: string; libelle: string; montant: number;
   sens: SensEcriture; devise: string; compte_id: number; axe_id: number; user_id: number;
   created_at: string; compte?: CompteAnalytique; axe?: AxeAnalytique;
+  repartition_auto_execution_id?: number | null;
 }
 
 // ── Plan Comptable Général ────────────────────────────────────────────────────
@@ -428,4 +429,119 @@ export interface SectionUpdateRequest {
   libelle?: string;
   axe_id?: number;
   is_active?: boolean;
+}
+
+// ── Règles répartition automatique (Epic 4) ───────────────────────────────────
+
+export type TypeCleRepartition = 'FIXE' | 'PROPORTIONNEL_SECTION';
+
+export interface RegleRepartitionLigne {
+  id?: number;
+  axe_id: number;
+  section_id?: number | null;
+  pourcentage?: number | null;
+  poids?: number | null;
+  axe?: AxeAnalytique;
+  section?: SectionAnalytique;
+}
+
+export interface RegleRepartition {
+  id: number;
+  libelle: string;
+  type_cle: TypeCleRepartition;
+  axe_cible_id?: number | null;
+  compte_prefix?: string | null;
+  is_active: boolean;
+  lignes: RegleRepartitionLigne[];
+}
+
+export interface RegleRepartitionLigneCreate {
+  axe_id: number;
+  section_id?: number | null;
+  pourcentage?: number | null;
+  poids?: number | null;
+}
+
+export interface RegleRepartitionCreateRequest {
+  libelle: string;
+  type_cle: TypeCleRepartition;
+  axe_cible_id?: number | null;
+  compte_prefix?: string | null;
+  is_active?: boolean;
+  lignes: RegleRepartitionLigneCreate[];
+}
+
+export interface RegleRepartitionUpdateRequest {
+  libelle?: string;
+  type_cle?: TypeCleRepartition;
+  axe_cible_id?: number | null;
+  compte_prefix?: string | null;
+  is_active?: boolean;
+  lignes?: RegleRepartitionLigneCreate[];
+}
+
+export interface RepartitionPeriodeParams {
+  date_debut?: string | null;
+  date_fin?: string | null;
+}
+
+export interface SimulationPreviewLigne {
+  axe_id: number;
+  section_id?: number | null;
+  pourcentage: number;
+  montant_reparti: number;
+  axe_code?: string | null;
+  section_code?: string | null;
+}
+
+export interface SimulationPreviewEcriture {
+  ecriture_id: number;
+  reference: string;
+  libelle: string;
+  montant: number;
+  lignes: SimulationPreviewLigne[];
+  skipped: boolean;
+  skip_reason?: string | null;
+}
+
+export interface SimulationRepartitionResult {
+  nb_cibles: number;
+  nb_traitees: number;
+  nb_ignorees: number;
+  montant_total: number;
+  previews: SimulationPreviewEcriture[];
+  warnings: string[];
+}
+
+export interface ExecutionRepartitionResult extends SimulationRepartitionResult {
+  execution_id: number;
+}
+
+export interface ExecutionRepartitionSummary {
+  id: number;
+  mode: string;
+  nb_cibles: number;
+  nb_traitees: number;
+  nb_ignorees: number;
+  montant_total: number;
+  executed_at: string;
+  executed_by: number;
+}
+
+export interface ExecutionRepartitionDetail {
+  id: number;
+  regle_id: number;
+  mode: string;
+  nb_cibles: number;
+  nb_traitees: number;
+  nb_ignorees: number;
+  montant_total: number;
+  executed_at: string;
+  warnings: string[];
+  lignes: {
+    ecriture_source_id: number;
+    repartition_id: number | null;
+    montant_source: number;
+    detail: SimulationPreviewEcriture;
+  }[];
 }
