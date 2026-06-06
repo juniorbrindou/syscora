@@ -2,9 +2,19 @@
 
 > **Epic 1** (001–041) : livré — tag **`v1.0.0`** · [Epic 1/](./Epic%201/)  
 > **Epic 2** (042–073) : livré — tag **`v2.0.0`** · [Epic 2/](./Epic%202/)  
-> **Epic 3** (074–101) : en cours · Plan → [PHASES.md](./PHASES.md)
+> **Epic 3** (074–101) : livré — tag **`v3.0.0`** · [Epic 3/](./Epic%203/)
 
-Dernière mise à jour : 2026-06-05
+Dernière mise à jour : 2026-06-06
+
+---
+
+## Backlog actif
+
+| Élément | Détail |
+|---|---|
+| **Tickets ouverts** | **0** |
+| **Prochain ticket** | — (Epic 4 à définir, numérotation à partir de **102**) |
+| **Tickets actifs** | Racine `tickets/TICKET-NNN-*.md` (vide actuellement) |
 
 ---
 
@@ -42,7 +52,7 @@ Dernière mise à jour : 2026-06-05
 
 ---
 
-## Epic 3 — Entreprise & montée en charge v3.0.0 (en cours)
+## Epic 3 — Entreprise & montée en charge v3.0.0 (livré)
 
 | Élément | Détail |
 |---|---|
@@ -105,6 +115,7 @@ Dernière mise à jour : 2026-06-05
 
 | Date | Action |
 |---|---|
+| 2026-06-06 | **Doc dev synchronisée v3** — README, CLAUDE, AGENTS, tickets/, guide `Docs/migration-v2-to-v3.md` |
 | 2026-06-05 | **Epic 3 clôturé** — 28/28 tickets livrés, tag `v3.0.0` posé |
 | 2026-06-05 | **Epic 3 ouvert** — 28 tickets (074–101) créés, architecture multi-tenant validée |
 | 2026-06-05 | **Epic 2 clôturé** — tickets 064–065 (Playwright E2E CI, validation SYSCOHADA pytest) |

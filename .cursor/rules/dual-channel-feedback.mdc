@@ -1,0 +1,27 @@
+---
+description: Envoyer chaque retour d'avancement à la fois dans Cursor et sur Telegram
+alwaysApply: true
+---
+
+# Retours dual-channel (Cursor + Telegram)
+
+**Chaque réponse** à l'utilisateur doit être envoyée **sur les deux canaux** :
+
+1. **Cursor** — réponse complète dans le chat.
+2. **Telegram** — même contenu (version courte si la réponse Cursor est longue) via l'outil MCP `reply` du serveur `plugin-telegram-telegram`.
+
+## Paramètres Telegram
+
+- `chat_id` : `7582801558` (utilisateur autorisé dans `~/.claude/channels/telegram/access.json`).
+- Adapter le texte si besoin : version courte et lisible sur mobile ; conserver l'essentiel (statut, décision, blocage, prochaine étape).
+- Ne pas dupliquer des blocs de code volumineux sur Telegram ; résumer ou indiquer « détails dans Cursor ».
+
+## Format Telegram
+
+- Résumé fidèle de la réponse Cursor ; conserver l'essentiel.
+- Pas de gros blocs de code ; indiquer « détails dans Cursor » si besoin.
+- Pour les longues réponses : version structurée courte (puces, chiffres clés).
+
+## Ordre
+
+Envoyer sur Telegram **dans le même tour** que la réponse Cursor, pas après coup dans un tour séparé.

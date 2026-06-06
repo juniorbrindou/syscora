@@ -128,9 +128,7 @@ docker-compose exec api python cli_admin.py tenant-list
 
 ## Super-admin UI
 
-Accessible à `https://votre-domaine/superadmin` — interface de gestion des tenants (créer, suspendre, activer).
-
-> **Note** : L'authentification super-admin via JWT dédié sera ajoutée en TICKET-091 phase suivante. En attendant, l'accès est non protégé et doit être restreint au niveau réseau (pare-feu, VPN).
+Accessible à `/superadmin` — dashboard de gestion des tenants (créer, suspendre, activer). Authentification SuperAdmin via JWT dédié (ticket 091).
 
 ## Monitoring
 
@@ -149,7 +147,7 @@ docker-compose logs api --since 1h | jq 'select(.tenant != "-") | {tenant, path,
 
 ### Métriques Prometheus
 
-À activer via TICKET-100. Endpoint prévu : `GET /metrics`.
+Endpoint : `GET /metrics` (voir ticket 100 / `backend/metrics.py`).
 
 ## Incidents fréquents
 
