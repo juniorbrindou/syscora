@@ -2,7 +2,9 @@
 
 | Champ | Valeur |
 |---|---|
-| **Phase** | 1 / 3 / 4 / polish / doc |
+| **Epic** | 1 — MVP v1.0.0 / 2 — Complétion post-MVP |
+| **Version cible** | v1.0.0 / v2.0.0 |
+| **Phase** | 1 / 3 / 4 / polish / doc / epic2 |
 | **Priorité** | P1 / P2 / P3 |
 | **Statut** | ouvert |
 | **Module** | … |
@@ -11,6 +13,7 @@
 | **Assigné le** | — |
 | **Traité par** | — |
 | **Traité le** | — |
+| **Dépendances** | — |
 
 ## Contexte
 
@@ -25,5 +28,9 @@
 - [ ] …
 
 ## Definition of Done
+
+- …
+
+## Fichiers impactés
 
 - …

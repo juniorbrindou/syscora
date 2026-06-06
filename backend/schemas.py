@@ -50,16 +50,54 @@ class ErrorResponse(BaseModel):
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 
+class TenantInfo(BaseModel):
+    slug: str
+    name: str
+    plan: str
+    status: str
+
+
+class TenantListResponse(BaseModel):
+    """Retourné quand un user multi-tenant ne précise pas son tenant au login."""
+    tenants: list[TenantInfo]
+
+
 class LoginRequest(BaseModel):
     email: str
     password: str
+    tenant_slug: Optional[str] = None
+
+
+class SwitchTenantRequest(BaseModel):
+    tenant_slug: str
+
+
+class TenantInfoResponse(BaseModel):
+    slug: str
+    name: str
+    plan: str
+    status: str
+    expires_at: Optional[datetime] = None
+
+
+def _validate_password_strength(v: str | None) -> str | None:
+    if v is None:
+        return v
+    if len(v) < 8:
+        raise ValueError("Le mot de passe doit contenir au moins 8 caractères")
+    return v
 
 
 class UserCreate(BaseModel):
     email: EmailStr
     full_name: str
-    password: str
+    password: Optional[str] = None
     role: RoleEnum = RoleEnum.COMPTABLE
+
+    @field_validator("password")
+    @classmethod
+    def password_strength(cls, v: str | None) -> str | None:
+        return _validate_password_strength(v)
 
 
 class UserResponse(BaseModel):
@@ -75,7 +113,12 @@ class UserResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class LoginResponse(BaseModel):
+    user: UserResponse
+
+
 class Token(BaseModel):
+    """Conservé pour compatibilité interne / Bearer (tests)."""
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
@@ -93,9 +136,7 @@ class ProfilePasswordChange(BaseModel):
     @field_validator("new_password")
     @classmethod
     def password_strength(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Le mot de passe doit contenir au moins 8 caractères")
-        return v
+        return _validate_password_strength(v)  # type: ignore[return-value]
 
 
 # ── Permissions ──────────────────────────────────────────────────────────────
@@ -145,13 +186,17 @@ class ResetPasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def password_strength(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError("Le mot de passe doit contenir au moins 8 caractères")
-        return v
+        return _validate_password_strength(v)  # type: ignore[return-value]
 
 
 class VerifyEmailRequest(BaseModel):
     token: str
+    new_password: Optional[str] = None
+
+    @field_validator("new_password")
+    @classmethod
+    def password_strength(cls, v: str | None) -> str | None:
+        return _validate_password_strength(v)
 
 
 class ResendVerificationRequest(BaseModel):

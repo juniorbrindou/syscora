@@ -1,13 +1,14 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe, NgClass } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
-import { AxeAnalytique, CompteAnalytique, EcritureAnalytique } from '../../models';
+import { AxeAnalytique, CompteAnalytique, EcritureAnalytique, SectionAnalytique } from '../../models';
+import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
   selector: 'app-ecritures',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe, NgClass],
+  imports: [ReactiveFormsModule, FormsModule, DatePipe, DecimalPipe, NgClass],
   templateUrl: './ecritures.html',
   styleUrl: './ecritures.css',
 })
@@ -18,8 +19,15 @@ export class EcrituresPage implements OnInit {
   ecritures = signal<EcritureAnalytique[]>([]);
   comptes = signal<CompteAnalytique[]>([]);
   axes = signal<AxeAnalytique[]>([]);
+  sections = signal<SectionAnalytique[]>([]);
   showForm = signal(false);
+  showRepartition = signal(false);
+  repartitionEcritureId = signal<number | null>(null);
+  repartitionLignes = signal<{ axe_id: number; section_id: number | null; pourcentage: number }[]>([
+    { axe_id: 0, section_id: null, pourcentage: 100 },
+  ]);
   submitting = signal(false);
+  repartitionSaving = signal(false);
   error = signal('');
   success = signal('');
 
@@ -41,6 +49,7 @@ export class EcrituresPage implements OnInit {
     this.api.getEcritures().subscribe((e) => this.ecritures.set(e));
     this.api.getComptes().subscribe((c) => this.comptes.set(c.filter((x) => x.is_active)));
     this.api.getAxes().subscribe((a) => this.axes.set(a.filter((x) => x.is_active)));
+    this.api.getSections(0, 200).subscribe((r) => this.sections.set(r.data));
   }
 
   toggleForm(): void {
@@ -95,5 +104,40 @@ export class EcrituresPage implements OnInit {
 
   sensBadge(sens: string): string {
     return sens === 'DEBIT' ? 'badge--danger' : 'badge--success';
+  }
+
+  openRepartition(e: EcritureAnalytique): void {
+    this.repartitionEcritureId.set(e.id);
+    this.repartitionLignes.set([{ axe_id: e.axe_id, section_id: null, pourcentage: 100 }]);
+    this.showRepartition.set(true);
+    this.error.set('');
+  }
+
+  closeRepartition(): void { this.showRepartition.set(false); }
+
+  addRepartitionLigne(): void {
+    const axes = this.axes();
+    this.repartitionLignes.update(lines => [...lines, { axe_id: axes[0]?.id ?? 0, section_id: null, pourcentage: 0 }]);
+  }
+
+  repartitionTotal(): number {
+    return this.repartitionLignes().reduce((s, l) => s + Number(l.pourcentage || 0), 0);
+  }
+
+  saveRepartition(): void {
+    const ecritureId = this.repartitionEcritureId();
+    if (!ecritureId || Math.abs(this.repartitionTotal() - 100) > 0.01) {
+      this.error.set('La somme des pourcentages doit être 100 %.');
+      return;
+    }
+    this.repartitionSaving.set(true);
+    this.api.createRepartition({ ecriture_id: ecritureId, lignes: this.repartitionLignes() }).subscribe({
+      next: () => { this.closeRepartition(); this.repartitionSaving.set(false); },
+      error: (err) => { this.error.set(getApiErrorMessage(err, 'Répartition impossible.')); this.repartitionSaving.set(false); },
+    });
+  }
+
+  sectionsForAxe(axeId: number): SectionAnalytique[] {
+    return this.sections().filter(s => s.axe_id === axeId && s.is_active);
   }
 }

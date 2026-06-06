@@ -3,12 +3,13 @@ import io
 from decimal import Decimal
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
+from audit_service import get_client_ip, log_audit
 from auth import get_current_user
 from database import get_db
 
@@ -274,9 +275,10 @@ def bilan(
 
 @router.get("/fec", response_class=StreamingResponse)
 def export_fec(
+    http_request: Request,
     exercice: int = Query(...),
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(get_current_user),
 ):
     """
     Export FEC (Fichier des Écritures Comptables) au format DGFiP.
@@ -336,6 +338,18 @@ def export_fec(
 
     output.seek(0)
     filename = f"FEC_{exercice}.txt"
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.EXPORT,
+        resource_type="Rapport",
+        resource_id=str(exercice),
+        details=f"Export FEC exercice {exercice} (format DGFiP)",
+        ip_address=get_client_ip(http_request),
+        commit=True,
+    )
+
     return StreamingResponse(
         io.BytesIO(output.getvalue().encode("utf-8")),
         media_type="text/plain; charset=utf-8",

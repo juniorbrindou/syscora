@@ -89,30 +89,42 @@
 .collapse-btn {
   margin-left: auto;
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: transparent;
   border: 1px solid var(--sidebar-border);
-  border-radius: 4px;
-  color: #585878;
+  border-radius: 6px;
+  color: var(--sidebar-text-muted);
   cursor: pointer;
   transition: background 0.15s, color 0.15s, transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
   opacity: 0;
 }
 
-.sidebar:hover .collapse-btn { opacity: 1; }
+.sidebar:hover .collapse-btn,
+.shell.collapsed .collapse-btn {
+  opacity: 1;
+}
 
 .collapse-btn:hover {
   background: var(--sidebar-hover);
   color: var(--sidebar-active-text);
 }
 
+.shell.collapsed .sidebar-brand {
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 6px 10px;
+  gap: 6px;
+}
+
 .shell.collapsed .collapse-btn {
-  opacity: 1;
   transform: rotate(180deg);
+  margin-left: 0;
 }
 
 /* ── Navigation ──────────────────────────────────────────────────────────── */
@@ -154,7 +166,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: #52526E;
+  color: var(--sidebar-text-muted);
   white-space: nowrap;
   flex-shrink: 0;
   transition: opacity 0.15s ease;
@@ -194,7 +206,7 @@
 
 .nav-item:hover {
   background: var(--sidebar-hover);
-  color: #C4B8A8;
+  color: var(--sidebar-active-text);
 }
 
 .nav-item.active {
@@ -214,7 +226,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: #1A1A22;
-  color: #C4B8A8;
+  color: var(--sidebar-text);
   font-size: 12px;
   font-family: var(--font-ui);
   padding: 5px 10px;
@@ -239,7 +251,7 @@
   flex-shrink: 0;
   width: 18px;
   height: 18px;
-  opacity: 0.55;
+  opacity: var(--sidebar-icon-opacity);
   transition: opacity 0.12s;
 }
 
@@ -270,10 +282,9 @@
 /* Items settings (en bas, discrets) */
 .nav-settings-item {
   color: var(--sidebar-text);
-  opacity: 0.75;
 }
 
-.nav-settings-item:hover { color: #C4B8A8; opacity: 1; }
+.nav-settings-item:hover { color: var(--sidebar-active-text); }
 
 /* Spacer */
 .nav-spacer { flex: 1; }
@@ -286,6 +297,57 @@
   flex-direction: column;
   gap: 1px;
   flex-shrink: 0;
+}
+
+/* ── Tenant badge ── */
+.tenant-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  background: rgba(26, 86, 219, 0.08);
+  border: 1px solid rgba(26, 86, 219, 0.15);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: opacity 0.12s;
+}
+
+.shell.collapsed .tenant-badge {
+  justify-content: center;
+  padding: 6px;
+}
+
+.tenant-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  flex-shrink: 0;
+}
+
+.tenant-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sidebar-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.tenant-plan {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(26, 86, 219, 0.8);
+  white-space: nowrap;
+}
+
+.shell.collapsed .tenant-name,
+.shell.collapsed .tenant-plan {
+  display: none;
 }
 
 .user-card {
@@ -333,7 +395,7 @@
   font-family: var(--font-ui);
   font-size: 12.5px;
   font-weight: 500;
-  color: #C4B8A8;
+  color: var(--sidebar-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -341,7 +403,7 @@
 
 .user-role {
   font-size: 10px;
-  color: #606080;
+  color: var(--sidebar-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   white-space: nowrap;
@@ -381,7 +443,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: #1A1A22;
-  color: #C4B8A8;
+  color: var(--sidebar-text);
   font-size: 12px;
   font-family: var(--font-ui);
   padding: 5px 10px;
@@ -431,7 +493,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: #1A1A22;
-  color: #C4B8A8;
+  color: var(--sidebar-text);
   font-size: 12px;
   font-family: var(--font-ui);
   padding: 5px 10px;
@@ -500,6 +562,11 @@
     display: none;
   }
 
+  .shell.collapsed .sidebar {
+    width: 100%;
+    min-width: 0;
+  }
+
   .mobile-actions {
     display: flex;
     align-items: center;
@@ -525,7 +592,7 @@
 
   .mobile-action-btn:hover {
     background: var(--sidebar-hover);
-    color: #C4B8A8;
+    color: var(--sidebar-text);
   }
 
   .mobile-action-btn.logout-mobile:hover {

@@ -11,6 +11,16 @@ export interface SelectOption {
   sub?: string;
 }
 
+type DropdownPlacement = 'auto' | 'top' | 'bottom';
+
+interface DropdownPosition {
+  top?: string;
+  bottom?: string;
+  left: string;
+  width: string;
+  minWidth: string;
+}
+
 @Component({
   selector: 'app-searchable-select',
   standalone: true,
@@ -43,9 +53,18 @@ export interface SelectOption {
         </svg>
       </button>
 
-      <!-- ── Dropdown ─────────────────────────────────────────── -->
+      <!-- ── Dropdown (fixed pour échapper aux overflow parents) ── -->
       @if (open()) {
-        <div class="ss-dropdown" role="listbox" (click)="$event.stopPropagation()">
+        <div
+          class="ss-dropdown"
+          [class.ss-dropdown--up]="dropUp()"
+          role="listbox"
+          [style.top]="dropdownStyle()?.top ?? null"
+          [style.bottom]="dropdownStyle()?.bottom ?? null"
+          [style.left]="dropdownStyle()?.left ?? null"
+          [style.width]="dropdownStyle()?.width ?? null"
+          [style.minWidth]="dropdownStyle()?.minWidth ?? null"
+          (click)="$event.stopPropagation()">
 
           <!-- Champ de recherche -->
           <div class="ss-search-wrapper">
@@ -144,23 +163,27 @@ export interface SelectOption {
 
     /* ── Dropdown ────────────────────────────────────────────────── */
     .ss-dropdown {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      z-index: 300;
+      position: fixed;
+      z-index: 1200;
       background: #ffffff;
       border: 1px solid #e5e7eb;
       border-radius: 8px;
       box-shadow: 0 8px 24px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06);
-      max-height: 300px;
+      max-height: min(300px, calc(100vh - 16px));
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      animation: ssSlide .14s cubic-bezier(.16,1,.3,1);
+      animation: ssSlideDown .14s cubic-bezier(.16,1,.3,1);
     }
-    @keyframes ssSlide {
+    .ss-dropdown--up {
+      animation: ssSlideUp .14s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes ssSlideDown {
       from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ssSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
       to   { opacity: 1; transform: translateY(0); }
     }
 
@@ -233,12 +256,15 @@ export class SearchableSelectComponent implements ControlValueAccessor, OnChange
   @Input() allowClear = true;
   @Input() clearLabel = '— Aucun —';
   @Input() disabled   = false;
+  @Input() dropdownPlacement: DropdownPlacement = 'auto';
 
   @Output() valueChange = new EventEmitter<string | number | null>();
 
   // ── Signals internes ──────────────────────────────────────────
   open        = signal(false);
   highlighted = signal<number>(-1);
+  dropUp      = signal(false);
+  dropdownStyle = signal<DropdownPosition | null>(null);
 
   /** Requête de recherche (signal pour que filtered() soit réactif) */
   query = signal('');
@@ -248,6 +274,8 @@ export class SearchableSelectComponent implements ControlValueAccessor, OnChange
 
   /** Options sous forme de signal (mis à jour via ngOnChanges) */
   private optsSig = signal<SelectOption[]>([]);
+
+  private static readonly DROPDOWN_MAX_HEIGHT = 300;
 
   // ── Computeds réactifs ────────────────────────────────────────
   filtered = computed(() => {
@@ -288,6 +316,14 @@ export class SearchableSelectComponent implements ControlValueAccessor, OnChange
     }
   }
 
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  onViewportChange(): void {
+    if (this.open()) {
+      this.updateDropdownPosition();
+    }
+  }
+
   // ── Keyboard ──────────────────────────────────────────────────
   onKeydown(e: KeyboardEvent): void {
     const list = this.filtered();
@@ -325,13 +361,15 @@ export class SearchableSelectComponent implements ControlValueAccessor, OnChange
     this.highlighted.set(-1);
     this.open.set(true);
     setTimeout(() => {
+      this.updateDropdownPosition();
       const el = this.elRef.nativeElement.querySelector('.ss-search') as HTMLInputElement;
       el?.focus();
-    }, 30);
+    }, 0);
   }
 
   closeDropdown(): void {
     this.open.set(false);
+    this.dropdownStyle.set(null);
     this.onTouched();
   }
 
@@ -346,6 +384,44 @@ export class SearchableSelectComponent implements ControlValueAccessor, OnChange
   setQuery(q: string): void {
     this.query.set(q);
     this.highlighted.set(0);
+  }
+
+  private updateDropdownPosition(): void {
+    const trigger = this.elRef.nativeElement.querySelector('.ss-trigger') as HTMLElement | null;
+    if (!trigger) return;
+
+    const rect = trigger.getBoundingClientRect();
+    const gap = 4;
+    const viewportH = window.innerHeight;
+    const spaceBelow = viewportH - rect.bottom - gap;
+    const spaceAbove = rect.top - gap;
+    const width = Math.max(rect.width, 180);
+
+    let openUp = false;
+    if (this.dropdownPlacement === 'top') {
+      openUp = true;
+    } else if (this.dropdownPlacement === 'bottom') {
+      openUp = false;
+    } else {
+      openUp = spaceBelow < 180 && spaceAbove > spaceBelow;
+    }
+
+    this.dropUp.set(openUp);
+    this.dropdownStyle.set(
+      openUp
+        ? {
+            bottom: `${viewportH - rect.top + gap}px`,
+            left: `${rect.left}px`,
+            width: `${width}px`,
+            minWidth: `${width}px`,
+          }
+        : {
+            top: `${rect.bottom + gap}px`,
+            left: `${rect.left}px`,
+            width: `${width}px`,
+            minWidth: `${width}px`,
+          }
+    );
   }
 
   // ── Sync options -> signal ────────────────────────────────────

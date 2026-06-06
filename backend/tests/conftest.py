@@ -13,7 +13,7 @@ from sqlalchemy.orm import sessionmaker
 
 from database import Base, get_db
 from main import app
-from auth import hash_password, login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter
+from auth import hash_password, login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter, refresh_rate_limiter
 import models
 
 SQLALCHEMY_TEST_URL = "sqlite:///:memory:"
@@ -46,10 +46,10 @@ def db():
 @pytest.fixture(autouse=True)
 def reset_rate_limiter():
     """Vide l'historique des rate limiters entre chaque test."""
-    for limiter in (login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter):
+    for limiter in (login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter, refresh_rate_limiter):
         limiter.history.clear()
     yield
-    for limiter in (login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter):
+    for limiter in (login_rate_limiter, resend_verification_rate_limiter, forgot_password_rate_limiter, token_auth_rate_limiter, refresh_rate_limiter):
         limiter.history.clear()
 
 
@@ -128,24 +128,36 @@ def unverified_user(db):
 def admin_token(client, admin_user):
     resp = client.post("/api/auth/login", json={"email": admin_user.email, "password": "Admin@2024"})
     assert resp.status_code == 200
-    return resp.json()["data"]["access_token"]
+    return resp.cookies.get("access_token")
 
 
 @pytest.fixture()
 def comptable_token(client, comptable_user):
     resp = client.post("/api/auth/login", json={"email": comptable_user.email, "password": "Test@1234"})
     assert resp.status_code == 200
-    return resp.json()["data"]["access_token"]
+    return resp.cookies.get("access_token")
 
 
 @pytest.fixture()
-def auth_headers(admin_token):
-    return {"Authorization": f"Bearer {admin_token}"}
+def csrf_headers(client, admin_token):
+    token = client.cookies.get("csrf_token")
+    return {"X-CSRF-Token": token} if token else {}
 
 
 @pytest.fixture()
-def comptable_headers(comptable_token):
-    return {"Authorization": f"Bearer {comptable_token}"}
+def auth_headers(admin_token, csrf_headers):
+    headers = {"Authorization": f"Bearer {admin_token}"}
+    headers.update(csrf_headers)
+    return headers
+
+
+@pytest.fixture()
+def comptable_headers(comptable_token, client):
+    csrf = client.cookies.get("csrf_token")
+    headers = {"Authorization": f"Bearer {comptable_token}"}
+    if csrf:
+        headers["X-CSRF-Token"] = csrf
+    return headers
 
 
 @pytest.fixture()

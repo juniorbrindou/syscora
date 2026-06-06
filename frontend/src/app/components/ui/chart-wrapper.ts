@@ -1,6 +1,5 @@
 import { Component, ElementRef, Input, OnDestroy, ViewChild } from '@angular/core';
-
-declare var echarts: any;
+import * as echarts from 'echarts';
 
 @Component({
   selector: 'app-chart-wrapper',
@@ -102,8 +101,8 @@ export class ChartWrapperComponent implements OnDestroy {
     }, 0);
   }
 
-  private initChart(opts: any): void {
-    if (!this.chartEl || typeof echarts === 'undefined') return;
+  private initChart(opts: echarts.EChartsCoreOption): void {
+    if (!this.chartEl) return;
     
     if (this.chartInstance) {
       this.chartInstance.setOption(opts, true);

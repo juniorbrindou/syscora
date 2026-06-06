@@ -274,8 +274,9 @@ def get_facture(
 )
 def export_facture_pdf(
     facture_id: int,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(PermissionChecker(Permission.FACTURES_READ)),
+    current_user: models.User = Depends(PermissionChecker(Permission.FACTURES_READ)),
 ):
     facture = (
         db.query(models.Facture)
@@ -298,6 +299,17 @@ def export_facture_pdf(
             status_code=400,
             detail="Impossible de générer un PDF pour une facture annulée",
         )
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.EXPORT,
+        resource_type="Facture",
+        resource_id=str(facture.id),
+        details=f"Export PDF facture {facture.numero}",
+        ip_address=get_client_ip(http_request),
+        commit=True,
+    )
 
     pdf_bytes = generate_facture_pdf(facture, get_societe_config(db))
     filename = f"{facture.numero}.pdf"

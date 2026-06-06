@@ -116,20 +116,20 @@ def get_compte(
     if cache_key in cache:
         return cache[cache_key]
 
-    registry = get_chart_registry(db, current_plan, required=required)
-    if not registry:
-        return None
+    registry = get_chart_registry(db, current_plan, required=False)
 
-    cfg = (
-        db.query(models.PlanCompteConfig)
-        .options(joinedload(models.PlanCompteConfig.compte_general))
-        .filter(
-            models.PlanCompteConfig.chart_registry_id == registry.id,
-            models.PlanCompteConfig.role == role,
+    compte = None
+    if registry:
+        cfg = (
+            db.query(models.PlanCompteConfig)
+            .options(joinedload(models.PlanCompteConfig.compte_general))
+            .filter(
+                models.PlanCompteConfig.chart_registry_id == registry.id,
+                models.PlanCompteConfig.role == role,
+            )
+            .first()
         )
-        .first()
-    )
-    compte = cfg.compte_general if cfg else None
+        compte = cfg.compte_general if cfg else None
 
     if not compte:
         system_role = PLAN_ROLE_TO_SYSTEM_ROLE.get(role)
@@ -148,14 +148,19 @@ def get_compte(
                     models.CompteGeneral.is_active == True,  # noqa: E712
                 ).first()
         if compte and registry:
-            db.add(
-                models.PlanCompteConfig(
-                    chart_registry_id=registry.id,
-                    role=role,
-                    compte_general_id=compte.id,
+            existing_cfg = db.query(models.PlanCompteConfig).filter(
+                models.PlanCompteConfig.chart_registry_id == registry.id,
+                models.PlanCompteConfig.role == role,
+            ).first()
+            if not existing_cfg:
+                db.add(
+                    models.PlanCompteConfig(
+                        chart_registry_id=registry.id,
+                        role=role,
+                        compte_general_id=compte.id,
+                    )
                 )
-            )
-            db.flush()
+                db.flush()
 
     if required and not compte:
         raise HTTPException(

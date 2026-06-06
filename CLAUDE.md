@@ -116,25 +116,18 @@ On s'en inspire fonctionnellement, mais on adapte à FastAPI + PostgreSQL + Angu
 
 ## Roadmap d'implémentation
 
-### Phase 1 — Core & Auth
-- En cours de finalisation (tickets 011 à 013)
-- Focus : migration auth, email verification, stabilisation E2E frontend auth
+| Epic | Version | Statut |
+|---|---|---|
+| **Epic 1 — MVP comptabilité** | v1.0.0 | ✅ Livré (001–041, tag `v1.0.0`) |
+| **Epic 2 — Complétion post-MVP** | v2.0.0 (cible) | 🔄 En cours (042+) |
 
-### Phase 2 — Module Comptabilité Backend
-- Terminée (archivée dans `tickets/DAM/`)
-- Livrables backend principaux en place : PCG, grand livre, tiers, facturation, analytique, budget, trésorerie, périodes, rapports
+Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md`
 
-### Phase 3 — Frontend Angular
-- En cours (tickets 014 à 024)
-- Focus : brancher les écrans UI sur les APIs backend déjà livrées
+### Prochaines priorités Epic 2
 
-### Phase 4 — Infrastructure & Qualité
-- En cours (tickets 025 à 030)
-- Focus : tests backend stables, CI GitHub Actions, logs structurés, synchro documentation
+1. Documentation (042–043) → 2. Paramètres société (044–047) → 3. Lettrage GL (048–050) → 4. Matrice audit (051–056) → 5. Analytique avancée (057–059) → 6. Admin PCG (060–063)
 
-### Phase 5 — Plans comptables
-- Démarrée (tickets 031 à 036)
-- Focus : registre plans PCG/SYSCOHADA, seeders modulaires, règles métier plan-aware
+Clôture Epic 2 → tag **v2.0.0** (UI manquantes, matrice audit, E2E 064–065, sécurité 066–073).
 
 ---
 

@@ -1,0 +1,144 @@
+<div class="superadmin-page">
+
+  <header class="page-header">
+    <div class="header-left">
+      <h1>Administration plateforme</h1>
+      <p>Gestion des tenants Syscora</p>
+    </div>
+    <button class="btn-primary" (click)="showCreateForm.set(!showCreateForm())">
+      {{ showCreateForm() ? '✕ Annuler' : '+ Nouveau tenant' }}
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+  }
+  @if (successMsg()) {
+    <div class="alert alert-success" role="status">{{ successMsg() }}</div>
+  }
+
+  <!-- ── Formulaire de création ── -->
+  @if (showCreateForm()) {
+    <div class="create-card">
+      <h2>Créer un tenant</h2>
+      <form [formGroup]="createForm" (ngSubmit)="createTenant()" class="create-form">
+
+        <div class="form-row">
+          <div class="field-group">
+            <label>Nom de la société *</label>
+            <input formControlName="name" type="text" placeholder="Cabinet Dupont"
+              (input)="slugify(createForm.get('name')?.value ?? '')" />
+          </div>
+          <div class="field-group">
+            <label>Slug (identifiant) *</label>
+            <input formControlName="slug" type="text" placeholder="cabinet-dupont" />
+            @if (createForm.get('slug')?.invalid && createForm.get('slug')?.touched) {
+              <span class="field-error">Lettres minuscules, chiffres et tirets uniquement</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label>Plan comptable *</label>
+            <select formControlName="plan">
+              <option value="PCG">PCG (Plan Comptable Général)</option>
+              <option value="SYSCOHADA">SYSCOHADA</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label>Email admin *</label>
+            <input formControlName="admin_email" type="email" placeholder="admin@cabinet-dupont.com" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group">
+            <label>Mot de passe admin *</label>
+            <input formControlName="admin_password" type="password" placeholder="Min. 8 caractères" />
+          </div>
+          <div class="field-group field-group--check">
+            <label class="check-label">
+              <input formControlName="demo_data" type="checkbox" />
+              Injecter des données de démonstration
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary"
+            [disabled]="createForm.invalid || actionLoading() === 'create'">
+            @if (actionLoading() === 'create') { Création… } @else { Créer le tenant }
+          </button>
+        </div>
+
+      </form>
+    </div>
+  }
+
+  <!-- ── Liste des tenants ── -->
+  <div class="tenants-section">
+    <div class="section-header">
+      <span class="section-title">Tenants ({{ tenants().length }})</span>
+      <button class="btn-icon" (click)="loadTenants()" [disabled]="loading()" title="Rafraîchir">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-row">Chargement…</div>
+    } @else if (tenants().length === 0) {
+      <div class="empty-row">Aucun tenant enregistré.</div>
+    } @else {
+      <div class="tenants-table-wrap">
+        <table class="tenants-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Slug</th>
+              <th>Plan</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tenant of tenants(); track tenant.slug) {
+              <tr>
+                <td class="cell-name">{{ tenant.name }}</td>
+                <td class="cell-mono">{{ tenant.slug }}</td>
+                <td>
+                  <span class="badge" [class.badge-syscohada]="tenant.plan === 'SYSCOHADA'">
+                    {{ tenant.plan }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-dot" [class]="'status-' + tenant.status">
+                    {{ tenant.status }}
+                  </span>
+                </td>
+                <td class="cell-actions">
+                  @if (tenant.status === 'active' || tenant.status === 'trial') {
+                    <button class="btn-action btn-warn"
+                      [disabled]="actionLoading() === tenant.slug + ':suspend'"
+                      (click)="suspend(tenant.slug)">
+                      Suspendre
+                    </button>
+                  }
+                  @if (tenant.status === 'suspended') {
+                    <button class="btn-action btn-success"
+                      [disabled]="actionLoading() === tenant.slug + ':activate'"
+                      (click)="activate(tenant.slug)">
+                      Activer
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+</div>

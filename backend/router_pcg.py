@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session, joinedload
 
 import models
 import schemas
+from audit_service import get_client_ip, log_audit
 from auth import get_current_user
 from database import get_db
 from plan_compte_service import get_active_plan, get_chart_registry
@@ -50,8 +51,9 @@ def get_plan_actif(
 @router.put("/pcg/plan", response_model=schemas.ApiResponse[schemas.PlanComptableResponse])
 def set_plan_actif(
     data: schemas.PlanComptableUpdate,
+    http_request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(PermissionChecker(Permission.PCG_WRITE)),
+    current_user: models.User = Depends(PermissionChecker(Permission.PCG_WRITE)),
 ):
     old_plan = get_active_plan(db)
     if old_plan != data.plan:
@@ -77,6 +79,16 @@ def set_plan_actif(
         setting.value = data.plan
     else:
         db.add(models.GlobalSetting(key="plan_comptable", value=data.plan))
+
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="PlanComptable",
+        resource_id=data.plan.value,
+        details=f"Bascule plan comptable {old_plan.value} → {data.plan.value}",
+        ip_address=get_client_ip(http_request),
+    )
     db.commit()
     registry = get_chart_registry(db, plan=data.plan)
     return schemas.ApiResponse(
