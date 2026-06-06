@@ -4,6 +4,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '../services/auth.service';
 import { ApiService } from '../services/api.service';
 import { ThemeService } from '../services/theme.service';
+import { TenantStoreService } from '../services/tenant-store.service';
 import { User, MenuItem } from '../models';
 
 // ── Icônes SVG (Lucide style, 16×16 viewport, stroke) ─────────────────────
@@ -28,6 +29,8 @@ const ICONS: Record<string, string> = {
   moon: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
 };
 
+const SIDEBAR_COLLAPSED_KEY = 'syscora_sidebar_collapsed';
+
 @Component({
   selector: 'app-shell',
   standalone: true,
@@ -36,14 +39,16 @@ const ICONS: Record<string, string> = {
   styleUrl: './shell.css',
 })
 export class Shell implements OnInit {
-  private auth    = inject(AuthService);
-  private api     = inject(ApiService);
-  private san     = inject(DomSanitizer);
-  private themeS  = inject(ThemeService);
+  private auth       = inject(AuthService);
+  private api        = inject(ApiService);
+  private san        = inject(DomSanitizer);
+  private themeS     = inject(ThemeService);
+  private tenantStore = inject(TenantStoreService);
 
-  user      = signal<User | null>(null);
-  menus     = signal<MenuItem[]>([]);
-  collapsed = signal(false);
+  user         = signal<User | null>(null);
+  currentTenant = this.tenantStore.currentTenant;
+  menus        = signal<MenuItem[]>([]);
+  collapsed = signal(this._loadCollapsed());
   mobileNavOpen = signal(false);
   theme     = this.themeS.theme;
 
@@ -54,9 +59,36 @@ export class Shell implements OnInit {
   ngOnInit(): void {
     this.user.set(this.auth.user());
     this.api.getMenu().subscribe({ next: m => this.menus.set(m), error: () => {} });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', this._onResize);
+      this._onResize();
+    }
   }
 
-  toggleSidebar(): void { this.collapsed.update(v => !v); }
+  private _loadCollapsed(): boolean {
+    try {
+      return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  private _onResize = (): void => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 900 && this.collapsed()) {
+      this.collapsed.set(false);
+      localStorage.removeItem(SIDEBAR_COLLAPSED_KEY);
+    }
+  };
+
+  toggleSidebar(): void {
+    this.collapsed.update(v => {
+      const next = !v;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch { /* ignore */ }
+      return next;
+    });
+  }
   toggleMobileNav(): void { this.mobileNavOpen.update(v => !v); }
   closeMobileNav(): void { this.mobileNavOpen.set(false); }
 

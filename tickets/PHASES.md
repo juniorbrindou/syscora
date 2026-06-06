@@ -1,72 +1,171 @@
-# Roadmap tickets — Phases 1 à 5
+# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (actif)
 
-Plan de travail post–Phase 2 backend (terminée et archivée dans [DAM/](./DAM/)).  
-**Backlog actif :** [STATUS.md](./STATUS.md)
+**Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (tickets 001–041, tag `v1.0.0`).  
+**Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (tickets 042–073, tag `v2.0.0`).  
+**Epic 3 — Entreprise & montée en charge** : backlog actif → [STATUS.md](./STATUS.md) · [Epic 3/](./Epic%203/)
 
-## Vue par phase
+## Epic 1 — MVP v1.0.0 (livré)
 
-| Phase | Objectif | Tickets | Priorité dominante |
+| Phase | Objectif | Tickets | Statut |
 |---|---|---|---|
-| **1 — Core & auth** | BDD alignée, emails, parcours auth complet | [011](./TICKET-011-migration-email-verified.md) → [013](./TICKET-013-auth-frontend-e2e.md) | P1 |
-| **3 — Frontend (en cours)** | Brancher l’UI sur les APIs backend livrées | [014](./TICKET-014-ui-pdf-factures.md) → [024](./TICKET-024-ux-permissions-dark-responsive.md) | P1–P2 |
-| **4 — Qualité & ops** | Tests stables, CI, observabilité | [025](./TICKET-025-pytest-conftest-stable.md) → [027](./TICKET-027-logs-structure.md) | P2 |
-| **Backend polish** | Finesse métier restante | [028](./TICKET-028-parametres-societe.md), [029](./TICKET-029-budget-analytique-complet.md) | P3 |
-| **Documentation** | Roadmap repo à jour | [030](./TICKET-030-sync-documentation-roadmap.md) | P3 |
-| **5 — Plans comptables (démarrée)** | PCG + SYSCOHADA structurés, seeders, config métier | [031](./TICKET-031-modele-registre-plans-comptables.md) → [036](./TICKET-036-regles-metier-plan-aware.md) | P1–P2 |
+| **Backend comptabilité** | PDF, audit, périodes, budgets, trésorerie, GL | [001](./Epic 1/TICKET-001-export-pdf-factures.md) → [010](./Epic 1/TICKET-010-reouverture-periode-comptable.md) | ✅ Epic 1 |
+| **1 — Core & auth** | BDD alignée, emails, parcours auth complet | [011](./Epic 1/TICKET-011-migration-email-verified.md) → [013](./Epic 1/TICKET-013-auth-frontend-e2e.md) | ✅ Epic 1 |
+| **3 — Frontend** | Brancher l'UI sur les APIs backend livrées | [014](./Epic 1/TICKET-014-ui-pdf-factures.md) → [024](./Epic 1/TICKET-024-ux-permissions-dark-responsive.md), [037](./Epic 1/TICKET-037-ui-sidebar-retractable.md) → [041](./Epic 1/TICKET-041-ui-sidebar-contraste-texte.md) | ✅ Epic 1 |
+| **4 — Qualité & ops** | Tests stables, CI, observabilité | [025](./Epic 1/TICKET-025-pytest-conftest-stable.md) → [027](./Epic 1/TICKET-027-logs-structure.md), [026](./Epic 1/TICKET-026-ci-github-actions.md) | ✅ Epic 1 |
+| **Backend polish** | Paramètres société (API), budget analytique | [028](./Epic 1/TICKET-028-parametres-societe.md), [029](./Epic 1/TICKET-029-budget-analytique-complet.md) | ✅ Epic 1 (UI paramètres → Epic 2) |
+| **Documentation** | Roadmap repo à jour | [030](./Epic 1/TICKET-030-sync-documentation-roadmap.md) | ✅ Epic 1 |
+| **5 — Plans comptables** | PCG + SYSCOHADA structurés, seeders, config métier | [031](./Epic 1/TICKET-031-modele-registre-plans-comptables.md) → [036](./Epic 1/TICKET-036-regles-metier-plan-aware.md) | ✅ Epic 1 (admin UI → Epic 2) |
 
-## Ordre d'exécution recommandé
+## Epic 2 — Complétion produit post-MVP (backlog actif)
+
+Version cible : **v2.0.0**. Voir ordre d'exécution dans [STATUS.md](./STATUS.md).
+
+| Axe | Tickets | Focus |
+|---|---|---|
+| **1 — Documentation & gouvernance** | 042–043 | Sync README, CLAUDE.md, priorités Epic 2 |
+| **2 — UI Paramètres société** | 044–047 | Page admin, api.service, menu, PDF ↔ BDD |
+| **3 — UI Lettrage comptable** | 048–050 | Page GL, api.service, création/délettrage |
+| **4 — Matrice audit complète** | 051–056 | FEC, imports, PCG, rapports, enum EXPORT, tests |
+| **5 — UI Analytique avancée** | 057–059 | Sections CRUD, répartitions, router_analytique |
+| **6 — Admin PCG** | 060–063 | Switch plan, CRUD comptes/TVA, arborescence |
+| **Bonus qualité** | 064–065 | E2E frontend CI, validation SYSCOHADA E2E |
+| **7 — Sécurité (audit 2026-06-05)** | 066–073 | CORS, erreurs, CSRF, JWT, seed admin, emails, durcissement API/infra |
+
+## Ordre d'exécution recommandé (Epic 2)
 
 ```mermaid
 flowchart TD
-    T011[TICKET-011 Migration BDD]
-    T012[TICKET-012 Email SMTP]
-    T013[TICKET-013 Auth UI E2E]
-    T025[TICKET-025 Pytest stable]
-    T014[TICKET-014 PDF UI]
-    T015[TICKET-015 Audit UI]
-    T016[TICKET-016 Trésorerie UI]
-    T017[TICKET-017 Rapprochement UI]
-    T018[TICKET-018 Périodes UI]
-    T019[TICKET-019 Révisions budget UI]
-    T020[TICKET-020 Paiements UI]
-    T021[TICKET-021 Dashboard ECharts]
-    T022[TICKET-022 PCG + saisie GL]
-    T023[TICKET-023 Rapports FEC UI]
-    T024[TICKET-024 UX transversal]
-    T026[TICKET-026 CI/CD]
-    T027[TICKET-027 Logs]
-    T028[TICKET-028 Paramètres société]
-    T029[TICKET-029 Budget analytique]
-    T030[TICKET-030 Doc roadmap]
+    T042[TICKET-042 Doc sync]
+    T043[TICKET-043 Priorités Epic 2]
+    T044[TICKET-044 UI paramètres société]
+    T045[TICKET-045 API paramètres société]
+    T046[TICKET-046 Menu paramètres]
+    T047[TICKET-047 PDF ↔ BDD]
+    T048[TICKET-048 Page lettrage]
+    T049[TICKET-049 API lettrage]
+    T050[TICKET-050 Actions lettrage]
+    T051[TICKET-051 Audit PDF vérif]
+    T052[TICKET-052 Audit FEC]
+    T053[TICKET-053 Audit imports/PCG]
+    T054[TICKET-054 Audit rapports]
+    T055[TICKET-055 Enum EXPORT UI]
+    T056[TICKET-056 Tests audit]
+    T057[TICKET-057 Sections analytiques]
+    T058[TICKET-058 Répartitions analytiques]
+    T059[TICKET-059 API analytique avancée]
+    T060[TICKET-060 Switch plan PCG]
+    T061[TICKET-061 CRUD comptes GL]
+    T062[TICKET-062 CRUD taux TVA]
+    T063[TICKET-063 Arborescence PCG admin]
+    T064[TICKET-064 E2E CI frontend]
+    T065[TICKET-065 Validation SYSCOHADA E2E]
 
-    T011 --> T012 --> T013
-    T011 --> T025
-    T013 --> T014
-    T016 --> T017
-    T025 --> T026
-    T014 --> T023
+    T042 --> T043
+    T043 --> T044 --> T045 --> T046 --> T047
+    T047 --> T048 --> T049 --> T050
+    T047 --> T051 --> T052 --> T053 --> T054 --> T055 --> T056
+    T050 --> T057 --> T058 --> T059
+    T059 --> T060 --> T061 --> T062 --> T063
+    T063 --> T064 --> T065
 ```
 
-## Dépendances backend (DAM)
+## Dépendances backend (Epic 1 → Epic 2)
 
-Les tickets Phase 3 consomment les APIs livrées en Phase 2 :
+Les tickets Epic 2 consomment les APIs livrées en Epic 1 :
 
-| Ticket UI | API backend (DAM) |
+| Ticket Epic 2 | API backend (Epic 1) |
 |---|---|
-| 014 | TICKET-001 PDF |
-| 015 | TICKET-002 Audit |
-| 016–017 | TICKET-005, TICKET-006 |
-| 018 | TICKET-003, TICKET-010 |
-| 019 | TICKET-004, TICKET-007 |
-| 020 | Paiements + facturation DAM |
+| 044–047 | `router_parametres_societe.py` (028), PDF service |
+| 048–050 | `router_lettrage.py` |
+| 051–056 | `audit_service.py` (002, 040) |
+| 057–059 | `router_analytique.py`, comptes/axes existants |
+| 060–063 | `router_pcg.py` (031–036) |
+
+## Epic 3 — Entreprise & montée en charge v3.0.0 (backlog actif)
+
+Version cible : **v3.0.0**. Architecture → [Epic 3/ARCHITECTURE-MULTITENANT.md](./Epic%203/ARCHITECTURE-MULTITENANT.md).
+
+| Phase | Axe | Tickets | Focus |
+|---|---|---|---|
+| **1 — Fondation tenant** | Master DB + Registry + Auth | 074–080 | Table Tenant, JWT étendu, middleware routing, CLI admin |
+| **2 — Isolation données** | Refactoring backend + migrations | 081–088 | Engine factory, seeders, 21 routers, tests isolation |
+| **3 — Frontend multi-tenant** | UI tenant-aware | 089–094 | Login sélecteur, intercepteur, SuperAdmin, wizard |
+| **4 — Industrialisation prod** | Rate limit, logs, backup, déploiement | 095–101 | Redis, Prometheus, Docker prod, runbook, tag v3.0.0 |
+
+### Ordre d'exécution recommandé (Epic 3)
+
+```mermaid
+flowchart TD
+    T074[074 Architecture doc]
+    T075[075 Master DB Tenant]
+    T076[076 TenantRegistry service]
+    T077[077 Auth JWT tenant_slug]
+    T078[078 Middleware TenantRouter]
+    T079[079 Repository fichiers tenant]
+    T080[080 CLI admin tenant]
+    T081[081 Refactor database.py factory]
+    T082[082 Refactor seeders par tenant]
+    T083[083 Refactor 21 routers]
+    T084[084 Refactor services fichiers/emails]
+    T085[085 Migration Alembic per-tenant]
+    T086[086 Migration données Tenant 1]
+    T087[087 Tests isolation]
+    T088[088 Tests E2E Playwright]
+    T089[089 Login sélecteur tenant]
+    T090[090 Intercepteur Angular]
+    T091[091 SuperAdmin dashboard]
+    T092[092 Wizard création tenant]
+    T093[093 Paramètres société tenant]
+    T094[094 Indicateur tenant shell]
+    T095[095 Rate limit Redis]
+    T096[096 Logs tenant_slug]
+    T097[097 Backup par tenant]
+    T098[098 Docker Compose prod]
+    T099[099 Documentation runbook]
+    T100[100 Prometheus métriques]
+    T101[101 Tag v3.0.0]
+
+    T074 --> T075 --> T076 --> T077 --> T078
+    T075 --> T079
+    T076 --> T080
+    T078 --> T081 --> T082 --> T083
+    T079 --> T084
+    T083 --> T084
+    T083 --> T085 --> T086 --> T087 --> T088
+    T077 --> T089 --> T090 --> T091 --> T092
+    T090 --> T093
+    T090 --> T094
+    T095 --> T096
+    T079 --> T097
+    T095 --> T098
+    T097 --> T099
+    T098 --> T099
+    T096 --> T100
+    T088 --> T101
+    T092 --> T101
+    T099 --> T101
+    T100 --> T101
+```
+
+### Dépendances Epic 2 → Epic 3
+
+| Ticket Epic 3 | Base Epic 2 réutilisée |
+|---|---|
+| 077–078 | `auth.py` JWT + cookies (066–069) |
+| 083 | 21 routers existants (042–063) |
+| 084 | `pdf_service.py` (001), `email_service.py` |
+| 085 | Migrations Alembic 0001–0010 |
+| 088 | Suite Playwright CI (064–065) |
+| 095 | Rate limiting in-memory (auth.py) |
 
 ## Statistiques
 
 | État | Nombre |
 |---|---|
-| Phase 2 archivée (DAM) | 10 |
-| Backlog actif (011–030) | 20 |
-| **Total roadmap** | **30** |
+| Epic 1 archivé (001–041) | 41 |
+| Epic 2 archivé (042–073) | 32 |
+| Epic 3 backlog actif (074–101) | 28 |
+| **Total roadmap** | **101** |
 
 ## Déploiement migrations (PostgreSQL)
 
@@ -74,32 +173,18 @@ Chaîne Alembic : `0001` → `0002` → (`0003`→`0004`→`0005` **et** `0ccdea
 
 ```powershell
 cd backend
-# Vérifier l'état
 python -m alembic current
 python -m alembic heads          # doit afficher une seule tête : 0009
-
-# Appliquer toutes les migrations
 python -m alembic upgrade head
-
-# Rollback de la dernière migration
 python -m alembic downgrade -1
 ```
 
 **Nouvelle installation** : `upgrade head` crée toutes les tables/colonnes ; le seed `main.py` crée `admin@syscora.com` avec `is_email_verified=true`.
 
-**Base existante** : après `0006`, les utilisateurs `role=admin` sont marqués vérifiés ; les autres restent `false` jusqu'à validation email.
+Variables : `DATABASE_URL` dans `backend/.env`.
 
-Variables : `DATABASE_URL` dans `backend/.env` (ex. `postgresql://user:pass@localhost:5432/syscora`).
-
-## Phase 5 — Plans comptables
+## Phase 5 — Plans comptables (Epic 1 livré)
 
 Voir [ARCHITECTURE-PLANS-COMPTABLES.md](./ARCHITECTURE-PLANS-COMPTABLES.md).
 
-| Ordre | Ticket | Livrable |
-|---|---|---|
-| 1 | 031 | Registre plans + hiérarchie comptes |
-| 2 | 032 | Module seeders modulaire |
-| 3 | 033 / 034 | Charts YAML PCG et SYSCOHADA V1 (parallélisable) |
-| 4 | 035 | PlanCompteConfig (comptes système) |
-| 5 | 036 | Règles métier plan-aware |
-| → | 022 | UI arborescence (après 036) |
+Administration UI plan (switch, CRUD) → tickets Epic 2 **060–063**.

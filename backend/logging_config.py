@@ -14,6 +14,8 @@ class JsonFormatter(logging.Formatter):
         }
         if hasattr(record, "trace_id"):
             payload["trace_id"] = record.trace_id
+        if hasattr(record, "tenant"):
+            payload["tenant"] = record.tenant
         if hasattr(record, "method"):
             payload["method"] = record.method
         if hasattr(record, "path"):
@@ -29,6 +31,8 @@ class DefaultFieldsFilter(logging.Filter):
     def filter(self, record: logging.LogRecord) -> bool:
         if not hasattr(record, "trace_id"):
             record.trace_id = "-"
+        if not hasattr(record, "tenant"):
+            record.tenant = "-"
         return True
 
 
@@ -42,7 +46,7 @@ def configure_logging() -> None:
     else:
         handler.setFormatter(
             logging.Formatter(
-                "%(asctime)s %(levelname)s [%(name)s] trace_id=%(trace_id)s %(message)s"
+                "%(asctime)s %(levelname)s [%(name)s] trace_id=%(trace_id)s tenant=%(tenant)s %(message)s"
             )
         )
     handler.addFilter(DefaultFieldsFilter())

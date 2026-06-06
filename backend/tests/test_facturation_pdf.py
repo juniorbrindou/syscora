@@ -128,6 +128,59 @@ class TestFacturationPdf:
         assert resp.status_code == 400
         assert "émise" in resp.json()["message"].lower()
 
+    def test_pdf_emise_creates_audit_log(self, api_client, auth_headers, facture_emise_2_lignes, db):
+        from models import AuditLog
+
+        resp = api_client.get(
+            f"/api/factures/{facture_emise_2_lignes.id}/pdf",
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+
+        audit = (
+            db.query(AuditLog)
+            .filter(
+                AuditLog.resource_type == "Facture",
+                AuditLog.resource_id == str(facture_emise_2_lignes.id),
+            )
+            .order_by(AuditLog.id.desc())
+            .first()
+        )
+        assert audit is not None
+        assert "Export PDF" in audit.details
+        assert audit.action.value == "EXPORT"
+
+    def test_pdf_reflects_db_parametres(self, api_client, auth_headers, facture_emise_2_lignes, db):
+        from models import ParametresSociete
+        from pdf_service import generate_facture_pdf, get_societe_config
+
+        db.merge(ParametresSociete(
+            id=1,
+            nom="Société PDF Test SA",
+            adresse="1 rue du Test\n75001 Paris",
+            siret="11122233344455",
+            tva_intracom="FR11122233344",
+            logo_url=None,
+        ))
+        db.commit()
+
+        societe = get_societe_config(db)
+        assert societe["nom"] == "Société PDF Test SA"
+        pdf_bytes = generate_facture_pdf(facture_emise_2_lignes, societe)
+        assert pdf_bytes[:4] == b"%PDF"
+        assert len(pdf_bytes) > 1024
+
+    def test_pdf_brouillon_no_audit(self, api_client, auth_headers, facture_brouillon, db):
+        from models import AuditLog
+
+        count_before = db.query(AuditLog).count()
+        resp = api_client.get(
+            f"/api/factures/{facture_brouillon.id}/pdf",
+            headers=auth_headers,
+        )
+        assert resp.status_code == 400
+        assert db.query(AuditLog).count() == count_before
+
     def test_pdf_sans_permission(self, api_client, comptable_user, facture_emise_2_lignes, db):
         from models import UserPermission
         from permissions import Permission
@@ -144,7 +197,7 @@ class TestFacturationPdf:
             "/api/auth/login",
             json={"email": comptable_user.email, "password": "Test@1234"},
         )
-        token = login.json()["data"]["access_token"]
+        token = login.cookies.get("access_token")
         headers = {"Authorization": f"Bearer {token}"}
 
         resp = api_client.get(

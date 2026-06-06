@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 import { adminGuard } from './guards/admin.guard';
+// superAdminGuard sera implémenté dans TICKET-091
 
 export const routes: Routes = [
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
@@ -42,10 +43,18 @@ export const routes: Routes = [
         path: 'axes',
         loadComponent: () => import('./pages/axes/axes').then((m) => m.AxesPage),
       },
+      {
+        path: 'sections',
+        loadComponent: () => import('./pages/sections/sections').then((m) => m.SectionsPage),
+      },
       // ── Grand Livre ───────────────────────────────────────────────────────
       {
         path: 'grand-livre',
         loadComponent: () => import('./pages/grand-livre/grand-livre').then((m) => m.GrandLivrePage),
+      },
+      {
+        path: 'lettrage',
+        loadComponent: () => import('./pages/lettrage/lettrage').then((m) => m.LettragePage),
       },
       // ── Tiers ─────────────────────────────────────────────────────────────
       {
@@ -87,6 +96,11 @@ export const routes: Routes = [
         canActivate: [adminGuard],
       },
       {
+        path: 'parametres-societe',
+        loadComponent: () => import('./pages/parametres-societe/parametres-societe').then((m) => m.ParametresSocietePage),
+        canActivate: [adminGuard],
+      },
+      {
         path: 'pcg',
         loadComponent: () => import('./pages/pcg/pcg').then((m) => m.PcgPage),
       },
@@ -95,6 +109,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfilePage),
       },
     ],
+  },
+  // ── SuperAdmin (hors guards tenant) ─────────────────────────────────────────
+  // TODO TICKET-091 : ajouter superAdminGuard quand auth superadmin sera prête
+  {
+    path: 'superadmin',
+    loadComponent: () =>
+      import('./pages/superadmin/superadmin').then((m) => m.SuperAdminPage),
   },
   { path: '**', redirectTo: '/dashboard' },
 ];

@@ -75,7 +75,7 @@ async def _run_bank_import(
         action=models.ActionAudit.CREATE,
         resource_type="TransactionBancaire",
         resource_id=str(compte_id),
-        details=f"Import {label} — {stats['imported']} transaction(s), {stats['skipped']} doublon(s)",
+        details=f"Import {label} ({file.filename or 'fichier'}) — {stats['imported']} transaction(s), {stats['skipped']} doublon(s)",
         ip_address=get_client_ip(http_request),
     )
     db.commit()

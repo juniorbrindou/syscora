@@ -113,7 +113,8 @@ Dans chaque `TICKET-NNN-*.md`, table en haut :
 
 - **Assigné à** : responsable au démarrage (`en cours`)
 - **Traité par** : auteur à la livraison (`terminé` / `revue`) — peut différer si reprise par une autre personne
-- **Archivage** : déplacer `TICKET-NNN-*.md` vers `tickets/DAM/` et indexer dans `DAM/README.md`
+- **Archivage Epic 2** : déplacer `TICKET-NNN-*.md` vers `tickets/Epic 2/` et indexer dans `Epic 2/README.md`
+- **Epic 1** : tickets 001–041 déjà archivés dans `tickets/Epic 1/` (ne pas déplacer)
 
 Valeurs statut : `ouvert` | `en cours` | `revue` | `terminé`
 

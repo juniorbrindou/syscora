@@ -16,7 +16,8 @@ class TestLogin:
         assert resp.status_code == 200
         data = resp.json()
         assert data["success"] is True
-        assert "access_token" in data["data"]
+        assert "user" in data["data"]
+        assert "access_token" not in data["data"]
         assert data["data"]["user"]["email"] == admin_user.email
 
     def test_login_wrong_password(self, client, admin_user):
@@ -186,8 +187,9 @@ class TestLogout:
     def test_access_after_logout(self, client, admin_user):
         login = client.post("/api/auth/login", json={"email": admin_user.email, "password": "Admin@2024"})
         assert login.status_code == 200
-        token = login.json()["data"]["access_token"]
-        headers = {"Authorization": f"Bearer {token}"}
+        token = login.cookies.get("access_token")
+        csrf = login.cookies.get("csrf_token")
+        headers = {"Authorization": f"Bearer {token}", "X-CSRF-Token": csrf}
 
         logout = client.post("/api/auth/logout", headers=headers)
         assert logout.status_code == 200

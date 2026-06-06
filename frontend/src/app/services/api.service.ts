@@ -8,11 +8,16 @@ import {
   BudgetVsReel,   CompteAnalytique, CompteCreateRequest, CompteGeneral, ClasseComptable,
   EcritureAnalytique, EcritureCreateRequest, EcritureGL, EcritureGLCreate, EvolutionItem,
   Facture, FactureCreateRequest, Journal, KPIs, MenuItem, PaginatedResponse, RepartitionItem, Resultat,
-  TauxTVA, Tiers, TiersCreateRequest, Token, User, AuditLog,
+  TauxTVA, Tiers, TiersCreateRequest, Token, LoginResponse, User, AuditLog,
   CompteBancaire, CompteBancaireCreateRequest, TransactionBancaire, ImportBancaireResult,
   RapprochementSuggestionsResponse, RapprochementAutoResponse,
   PeriodeComptable, PeriodeComptableCreateRequest, RevisionBudget, RevisionBudgetCreateRequest,
-  Paiement, PaiementCreateRequest, Bilan, PlanComptableInfo,
+  Paiement, PaiementCreateRequest, Bilan, PlanComptableInfo, PlanComptableUpdateRequest,
+  ParametresSociete, ParametresSocieteUpdate,
+  LigneNonLettree, LettrageCreateRequest, LettrageResponse,
+  SectionAnalytique, SectionCreateRequest, SectionUpdateRequest,
+  RepartitionAnalytique, RepartitionCreateRequest,
+  CompteGeneralCreateRequest, CompteGeneralUpdateRequest, TauxTVACreateRequest,
 } from '../models';
 
 const API = '/api';
@@ -23,10 +28,22 @@ export class ApiService {
 
   // ── Auth ──────────────────────────────────────────────────────────────────
 
-  login(email: string, password: string): Observable<Token> {
-    return this.http.post<ApiResponse<Token>>(`${API}/auth/login`, { email, password }).pipe(
-      map(res => res.data)
-    );
+  login(email: string, password: string, tenantSlug?: string): Observable<any> {
+    const body: any = { email, password };
+    if (tenantSlug) body.tenant_slug = tenantSlug;
+    return this.http.post<any>(`${API}/auth/login`, body);
+  }
+
+  loginWithTenant(email: string, password: string, tenantSlug: string): Observable<any> {
+    return this.http.post<any>(`${API}/auth/login`, { email, password, tenant_slug: tenantSlug });
+  }
+
+  switchTenant(tenantSlug: string): Observable<any> {
+    return this.http.post<any>(`${API}/auth/switch-tenant`, { tenant_slug: tenantSlug });
+  }
+
+  getTenantInfo(): Observable<any> {
+    return this.http.get<any>(`${API}/me/tenant-info`);
   }
 
   forgotPassword(email: string): Observable<void> {
@@ -41,8 +58,12 @@ export class ApiService {
     );
   }
 
-  verifyEmail(token: string): Observable<void> {
-    return this.http.post<ApiResponse<void>>(`${API}/auth/verify-email`, { token }).pipe(
+  verifyEmail(token: string, newPassword?: string): Observable<void> {
+    const body: { token: string; new_password?: string } = { token };
+    if (newPassword) {
+      body.new_password = newPassword;
+    }
+    return this.http.post<ApiResponse<void>>(`${API}/auth/verify-email`, body).pipe(
       map(() => undefined)
     );
   }
@@ -55,6 +76,31 @@ export class ApiService {
 
   getMe(): Observable<User> {
     return this.http.get<ApiResponse<User>>(`${API}/auth/me`).pipe(map(r => r.data));
+  }
+
+  // ── SuperAdmin ────────────────────────────────────────────────────────────
+
+  getSuperadminTenants(): Observable<any> {
+    return this.http.get<any>(`${API}/superadmin/tenants`);
+  }
+
+  getSuperadminTenant(slug: string): Observable<any> {
+    return this.http.get<any>(`${API}/superadmin/tenants/${slug}`);
+  }
+
+  createSuperadminTenant(payload: {
+    name: string; slug: string; plan: string;
+    admin_email: string; admin_password: string; demo_data: boolean;
+  }): Observable<any> {
+    return this.http.post<any>(`${API}/superadmin/tenants`, payload);
+  }
+
+  suspendTenant(slug: string): Observable<any> {
+    return this.http.put<any>(`${API}/superadmin/tenants/${slug}/suspend`, {});
+  }
+
+  activateTenant(slug: string): Observable<any> {
+    return this.http.put<any>(`${API}/superadmin/tenants/${slug}/activate`, {});
   }
 
   getAuditLogs(skip = 0, limit = 50, resourceType?: string): Observable<PaginatedResponse<AuditLog>> {
@@ -407,5 +453,91 @@ export class ApiService {
 
   reouvrirPeriode(id: number, motif: string): Observable<PeriodeComptable> {
     return this.http.patch<ApiResponse<PeriodeComptable>>(`${API}/periodes/${id}/reouvrir`, { motif }).pipe(map(r => r.data));
+  }
+
+  // ── Paramètres société ─────────────────────────────────────────────────────
+
+  getParametresSociete(): Observable<ParametresSociete> {
+    return this.http.get<ApiResponse<ParametresSociete>>(`${API}/parametres-societe`).pipe(map(r => r.data));
+  }
+
+  updateParametresSociete(payload: ParametresSocieteUpdate): Observable<ParametresSociete> {
+    return this.http.put<ApiResponse<ParametresSociete>>(`${API}/parametres-societe`, payload).pipe(map(r => r.data));
+  }
+
+  // ── Lettrage GL ────────────────────────────────────────────────────────────
+
+  getLignesNonLettrees(
+    compteId: number,
+    skip = 0,
+    limit = 100,
+    includeLettrees = false,
+  ): Observable<PaginatedResponse<LigneNonLettree>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit).set('include_lettrees', includeLettrees);
+    return this.http.get<PaginatedResponse<LigneNonLettree>>(
+      `${API}/comptes-generaux/${compteId}/non-lettrees`,
+      { params },
+    );
+  }
+
+  creerLettrage(payload: LettrageCreateRequest): Observable<LettrageResponse> {
+    return this.http.post<ApiResponse<LettrageResponse>>(`${API}/lettrage`, payload).pipe(map(r => r.data));
+  }
+
+  supprimerLettrage(compteId: number, lettre: string): Observable<void> {
+    const params = new HttpParams().set('compte_id', compteId).set('lettre', lettre);
+    return this.http.delete<ApiResponse<void>>(`${API}/lettrage`, { params }).pipe(map(() => undefined));
+  }
+
+  // ── Sections analytiques ───────────────────────────────────────────────────
+
+  getSections(skip = 0, limit = 100, axeId?: number): Observable<PaginatedResponse<SectionAnalytique>> {
+    let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (axeId) params = params.set('axe_id', axeId);
+    return this.http.get<PaginatedResponse<SectionAnalytique>>(`${API}/sections`, { params });
+  }
+
+  createSection(payload: SectionCreateRequest): Observable<SectionAnalytique> {
+    return this.http.post<ApiResponse<SectionAnalytique>>(`${API}/sections`, payload).pipe(map(r => r.data));
+  }
+
+  updateSection(id: number, payload: SectionUpdateRequest): Observable<SectionAnalytique> {
+    return this.http.put<ApiResponse<SectionAnalytique>>(`${API}/sections/${id}`, payload).pipe(map(r => r.data));
+  }
+
+  deleteSection(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/sections/${id}`).pipe(map(() => undefined));
+  }
+
+  // ── Répartitions analytiques ───────────────────────────────────────────────
+
+  getRepartitionByEcriture(ecritureId: number): Observable<RepartitionAnalytique> {
+    return this.http.get<ApiResponse<RepartitionAnalytique>>(`${API}/repartitions/${ecritureId}`).pipe(map(r => r.data));
+  }
+
+  createRepartition(payload: RepartitionCreateRequest): Observable<RepartitionAnalytique> {
+    return this.http.post<ApiResponse<RepartitionAnalytique>>(`${API}/repartitions`, payload).pipe(map(r => r.data));
+  }
+
+  deleteRepartition(repartitionId: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/repartitions/${repartitionId}`).pipe(map(() => undefined));
+  }
+
+  // ── PCG admin ──────────────────────────────────────────────────────────────
+
+  setPlanComptable(payload: PlanComptableUpdateRequest): Observable<PlanComptableInfo> {
+    return this.http.put<ApiResponse<PlanComptableInfo>>(`${API}/pcg/plan`, payload).pipe(map(r => r.data));
+  }
+
+  createCompteGeneral(payload: CompteGeneralCreateRequest): Observable<CompteGeneral> {
+    return this.http.post<ApiResponse<CompteGeneral>>(`${API}/pcg/comptes`, payload).pipe(map(r => r.data));
+  }
+
+  updateCompteGeneral(id: number, payload: CompteGeneralUpdateRequest): Observable<CompteGeneral> {
+    return this.http.put<ApiResponse<CompteGeneral>>(`${API}/pcg/comptes/${id}`, payload).pipe(map(r => r.data));
+  }
+
+  createTauxTVA(payload: TauxTVACreateRequest): Observable<TauxTVA> {
+    return this.http.post<ApiResponse<TauxTVA>>(`${API}/pcg/tva`, payload).pipe(map(r => r.data));
   }
 }

@@ -11,8 +11,9 @@ S'applique quand l'utilisateur demande d'implémenter un ticket, de traiter le b
 
 1. `tickets/STATUS.md` — état courant et prochain ticket
 2. `tickets/AGENT.md` — playbook, décisions produit, commandes
-3. `tickets/TICKET-NNN-*.md` — spécification du ticket en cours (racine uniquement ; terminés → `DAM/`)
-4. `tickets/DAM/` — tickets archivés (lecture seule sauf correction doc)
+3. `tickets/TICKET-NNN-*.md` — spécification du ticket en cours (racine uniquement ; terminés → `Epic 2/`)
+4. `tickets/Epic 1/` — tickets Epic 1 archivés (001–041, lecture seule)
+5. `tickets/Epic 2/` — tickets Epic 2 archivés (lecture seule sauf correction doc)
 
 ## Sélection du ticket
 
@@ -31,7 +32,7 @@ S'applique quand l'utilisateur demande d'implémenter un ticket, de traiter le b
 6. Tests : `cd backend && pytest` (fichiers ciblés du ticket, puis suite si rapide).
 7. Cocher les critères d'acceptation `[x]` dans le fichier ticket.
 8. Renseigner **Traité par** / **Traité le** ; mettre à jour `tickets/STATUS.md`.
-9. **Déplacer** le fichier ticket vers `tickets/DAM/` et mettre à jour `tickets/DAM/README.md`.
+9. **Déplacer** le fichier ticket vers `tickets/Epic 2/` et mettre à jour `tickets/Epic 2/README.md`.
 10. **Commit autorisé** à la fin du ticket :
 
    ```

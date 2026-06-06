@@ -15,6 +15,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "dashboard":           Permission.DASHBOARD_READ,
     "comptabilite":        Permission.GRAND_LIVRE_READ,
     "grand-livre":         Permission.GRAND_LIVRE_READ,
+    "lettrage":            Permission.GRAND_LIVRE_READ,
     "ecritures":           Permission.ECRITURES_READ,
     "tiers":               Permission.TIERS_READ,
     "facturation":         Permission.FACTURES_READ,
@@ -31,11 +32,14 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "axes":                Permission.AXES_READ,
     "users":               Permission.USERS_READ,
     "audit":               Permission.AUDIT_READ,
+    "parametres-societe":  Permission.USERS_READ,
+    "sections":            Permission.ANALYTIQUE_READ,
 }
 
 # Associe chaque ref à la permission d'écriture pour can_write
 _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "grand-livre": Permission.GRAND_LIVRE_WRITE,
+    "lettrage":    Permission.GRAND_LIVRE_WRITE,
     "ecritures":   Permission.ECRITURES_WRITE,
     "tiers":       Permission.TIERS_WRITE,
     "factures":    Permission.FACTURES_WRITE,
@@ -45,6 +49,8 @@ _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "pcg":         Permission.PCG_WRITE,
     "comptes":     Permission.COMPTES_WRITE,
     "axes":        Permission.AXES_WRITE,
+    "sections":    Permission.ANALYTIQUE_WRITE,
+    "parametres-societe": Permission.USERS_WRITE,
     "users":       Permission.USERS_WRITE,
 }
 
@@ -71,9 +77,30 @@ MASTER_MENUS = [
         "icon": "book",
         "ref": "comptabilite",
         "sub_menu": [
-            {"label": "Grand Livre",          "uri": "/grand-livre", "icon": "list-ordered", "ref": "grand-livre"},
-            {"label": "Écritures analytiques", "uri": "/ecritures",   "icon": "receipt",       "ref": "ecritures"},
-            {"label": "Tiers",                 "uri": "/tiers",       "icon": "users",          "ref": "tiers"},
+            {
+                "label": "Grand Livre",
+                "uri": "/grand-livre",
+                "icon": "list-ordered",
+                "ref": "grand-livre"
+            },
+            {
+                "label": "Lettrage",
+                "uri": "/lettrage",
+                "icon": "list-ordered",
+                "ref": "lettrage"
+            },
+            {
+                "label": "Écritures analytiques",
+                "uri": "/ecritures",
+                "icon": "receipt",
+                "ref": "ecritures"
+            },
+            {
+                "label": "Tiers",
+                "uri": "/tiers",
+                "icon": "users",
+                "ref": "tiers"
+            },
         ],
     },
     {
@@ -82,7 +109,12 @@ MASTER_MENUS = [
         "icon": "file-invoice",
         "ref": "facturation",
         "sub_menu": [
-            {"label": "Factures", "uri": "/factures", "icon": "receipt", "ref": "factures"},
+            {
+                "label": "Factures",
+                "uri": "/factures",
+                "icon": "receipt",
+                "ref": "factures"
+            },
         ],
     },
     {
@@ -91,7 +123,12 @@ MASTER_MENUS = [
         "icon": "target",
         "ref": "budget",
         "sub_menu": [
-            {"label": "Suivi budgétaire", "uri": "/budgets", "icon": "chart-bar", "ref": "budgets"},
+            {
+                "label": "Suivi budgétaire",
+                "uri": "/budgets",
+                "icon": "chart-bar",
+                "ref": "budgets"
+            },
         ],
     },
     {
@@ -107,7 +144,12 @@ MASTER_MENUS = [
         "icon": "chart-pie",
         "ref": "rapports",
         "sub_menu": [
-            {"label": "Balance & Résultat", "uri": "/rapports", "icon": "file-chart", "ref": "rapports-comptables"},
+            {
+                "label": "Balance & Résultat",
+                "uri": "/rapports",
+                "icon": "file-chart",
+                "ref": "rapports-comptables"
+            },
         ],
     },
     {
@@ -116,12 +158,54 @@ MASTER_MENUS = [
         "icon": "settings",
         "ref": "settings",
         "sub_menu": [
-            {"label": "Plan Comptable (PCG)", "uri": "/pcg",     "icon": "list",     "ref": "pcg"},
-            {"label": "Périodes comptables",  "uri": "/periodes","icon": "calendar", "ref": "periodes"},
-            {"label": "Comptes analytiques",  "uri": "/comptes", "icon": "list",     "ref": "comptes"},
-            {"label": "Axes analytiques",     "uri": "/axes",    "icon": "category", "ref": "axes"},
-            {"label": "Utilisateurs",         "uri": "/users",        "icon": "users",        "ref": "users"},
-            {"label": "Journal d'audit",      "uri": "/admin/audit",  "icon": "list-ordered", "ref": "audit"},
+            {
+                "label": "Plan Comptable (PCG)",
+                "uri": "/pcg",
+                "icon": "list",
+                "ref": "pcg"
+            },
+            {
+                "label": "Périodes comptables",
+                "uri": "/periodes",
+                "icon": "calendar",
+                "ref": "periodes"
+            },
+            {
+                "label": "Comptes analytiques",
+                "uri": "/comptes",
+                "icon": "list",
+                "ref": "comptes"
+            },
+            {
+                "label": "Axes analytiques",
+                "uri": "/axes",
+                "icon": "category",
+                "ref": "axes"
+            },
+            {
+                "label": "Sections analytiques",
+                "uri": "/sections",
+                "icon": "category",
+                "ref": "sections"
+            },
+            {
+                "label": "Paramètres société",
+                "uri": "/parametres-societe",
+                "icon": "settings",
+                "ref": "parametres-societe"
+            },
+            {
+                "label": "Utilisateurs",
+                "uri": "/users",
+                "icon": "users",
+                "ref": "users"
+            },
+            {
+                "label": "Journal d'audit",
+                "uri": "/admin/audit",
+                "icon": "list-ordered",
+                "ref": "audit"
+            },
         ],
     },
 ]

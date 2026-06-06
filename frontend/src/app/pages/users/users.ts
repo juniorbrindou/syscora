@@ -72,7 +72,6 @@ export class UsersPage implements OnInit {
     email: ['', [Validators.required, Validators.email]],
     full_name: ['', [Validators.required, Validators.maxLength(100)]],
     role: ['comptable' as Role, Validators.required],
-    password: [''],
   });
 
   passwordForm = this.fb.group({
@@ -112,11 +111,7 @@ export class UsersPage implements OnInit {
       email: '',
       full_name: '',
       role: 'comptable',
-      password: '',
     });
-    // Password is required when creating a user
-    this.form.get('password')?.setValidators([Validators.required, Validators.minLength(6)]);
-    this.form.get('password')?.updateValueAndValidity();
     
     this.error.set('');
     this.showModal.set(true);
@@ -128,11 +123,7 @@ export class UsersPage implements OnInit {
       email: u.email,
       full_name: u.full_name,
       role: u.role,
-      password: '',
     });
-    // Password is not required when updating details
-    this.form.get('password')?.clearValidators();
-    this.form.get('password')?.updateValueAndValidity();
 
     this.error.set('');
     this.showModal.set(true);
@@ -188,7 +179,6 @@ export class UsersPage implements OnInit {
         email: formVal.email!,
         full_name: formVal.full_name!,
         role: formVal.role!,
-        password: formVal.password!,
       };
 
       this.api.createUser(payload).subscribe({

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 import models
@@ -9,6 +9,45 @@ from database import get_db
 from permissions import Permission, PermissionChecker, ROLE_PERMISSIONS, get_effective_permissions
 
 router = APIRouter(tags=["Mon Profil"])
+
+
+@router.get("/me/tenant-info", response_model=schemas.ApiResponse[schemas.TenantInfoResponse])
+def get_tenant_info(
+    request: Request,
+    _: models.User = Depends(get_current_user),
+):
+    tenant_slug = getattr(request.state, "tenant_slug", None)
+    if not tenant_slug:
+        raise HTTPException(status_code=404, detail="Aucun tenant actif dans ce contexte")
+
+    try:
+        from master_database import get_master_db as _get_master_db
+        from master_models import Tenant
+        master_db = next(_get_master_db())
+        tenant = master_db.query(Tenant).filter(Tenant.slug == tenant_slug).first()
+        master_db.close()
+    except Exception:
+        tenant = None
+
+    if not tenant:
+        return schemas.ApiResponse[schemas.TenantInfoResponse](
+            data=schemas.TenantInfoResponse(
+                slug=tenant_slug,
+                name=tenant_slug,
+                plan="PCG",
+                status="active",
+            )
+        )
+
+    return schemas.ApiResponse[schemas.TenantInfoResponse](
+        data=schemas.TenantInfoResponse(
+            slug=tenant.slug,
+            name=tenant.name,
+            plan=tenant.plan.value if hasattr(tenant.plan, "value") else str(tenant.plan),
+            status=tenant.status.value if hasattr(tenant.status, "value") else str(tenant.status),
+            expires_at=tenant.expires_at,
+        )
+    )
 
 
 @router.get("/me", response_model=schemas.ApiResponse[schemas.UserResponse])

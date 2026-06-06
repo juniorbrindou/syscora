@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from models import ActionAudit, AuditLog, CompteGeneral, Journal, TauxTVA, TypeCompteGeneral, TypeJournal
+from models import ActionAudit, AuditLog, ClasseComptable, CompteGeneral, Journal, TauxTVA, TypeCompteGeneral, TypeJournal
 
 
 @pytest.fixture()
@@ -26,14 +26,19 @@ def journal_vte(db):
 
 
 @pytest.fixture()
-def comptes_facturation(db, sample_classe):
+def comptes_facturation(db):
+    classe_tiers = ClasseComptable(numero=4, libelle="Comptes de tiers")
+    classe_produit = ClasseComptable(numero=7, libelle="Comptes de produits")
+    db.add(classe_tiers)
+    db.add(classe_produit)
+    db.flush()
     comptes = []
-    for numero, libelle, typ in [
-        ("411000", "Clients", TypeCompteGeneral.ACTIF),
-        ("706000", "Prestations", TypeCompteGeneral.PRODUIT),
-        ("445700", "TVA collectée", TypeCompteGeneral.PASSIF),
+    for numero, libelle, typ, classe_id in [
+        ("411000", "Clients", TypeCompteGeneral.ACTIF, classe_tiers.id),
+        ("706000", "Prestations", TypeCompteGeneral.PRODUIT, classe_produit.id),
+        ("445700", "TVA collectée", TypeCompteGeneral.PASSIF, classe_tiers.id),
     ]:
-        c = CompteGeneral(numero=numero, libelle=libelle, type=typ, classe_id=sample_classe.id)
+        c = CompteGeneral(numero=numero, libelle=libelle, type=typ, classe_id=classe_id)
         db.add(c)
         comptes.append(c)
     db.commit()

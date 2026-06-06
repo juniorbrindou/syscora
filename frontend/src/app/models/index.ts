@@ -23,11 +23,34 @@ export interface User {
   id: number; email: string; full_name: string; role: Role; is_active: boolean; created_at: string;
   permissions?: string[];
 }
+export interface LoginResponse { user: User; }
+/** @deprecated JWT transporté uniquement via cookie HttpOnly */
 export interface Token { access_token: string; token_type: string; user: User; }
+
+// ── Multi-tenant ──────────────────────────────────────────────────────────────
+
+export interface TenantInfo {
+  slug: string;
+  name: string;
+  plan: 'PCG' | 'SYSCOHADA';
+  status: 'active' | 'suspended' | 'trial' | 'archived';
+}
+
+export interface TenantListResponse {
+  tenants: TenantInfo[];
+}
+
+export interface TenantInfoResponse {
+  slug: string;
+  name: string;
+  plan: 'PCG' | 'SYSCOHADA';
+  status: string;
+  expires_at?: string | null;
+}
 
 // ── Audit ─────────────────────────────────────────────────────────────────────
 
-export type ActionAudit = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT';
+export type ActionAudit = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'EXPORT';
 
 export interface AuditLog {
   id: number;
@@ -59,7 +82,32 @@ export interface ClasseComptable { id: number; numero: number; libelle: string; 
 export interface CompteGeneral {
   id: number; numero: string; libelle: string; type: TypeCompteGeneral;
   classe_id: number; is_active: boolean; created_at: string; classe?: ClasseComptable;
+  chart_of_accounts?: PlanComptableCode;
+  parent_id?: number | null;
+  niveau?: number;
+  is_collectif?: boolean;
+  allow_manual_entry?: boolean;
 }
+export interface CompteGeneralCreateRequest {
+  numero: string;
+  libelle: string;
+  type: TypeCompteGeneral;
+  classe_id: number;
+  parent_id?: number | null;
+  niveau?: number;
+  is_collectif?: boolean;
+  allow_manual_entry?: boolean;
+}
+export interface CompteGeneralUpdateRequest {
+  libelle?: string;
+  type?: TypeCompteGeneral;
+  is_active?: boolean;
+  parent_id?: number | null;
+  niveau?: number;
+  is_collectif?: boolean;
+  allow_manual_entry?: boolean;
+}
+export interface TauxTVACreateRequest { taux: number; libelle: string; }
 export interface TauxTVA { id: number; taux: number; libelle: string; is_active: boolean; }
 
 // ── Grand Livre ───────────────────────────────────────────────────────────────
@@ -295,4 +343,89 @@ export interface PlanComptableInfo {
   locale?: string;
   numero_pattern?: string;
   seed_version?: number;
+}
+
+export interface PlanComptableUpdateRequest { plan: PlanComptableCode; }
+
+// ── Paramètres société ───────────────────────────────────────────────────────
+
+export interface ParametresSociete {
+  id: number;
+  nom: string;
+  adresse: string;
+  siret: string;
+  tva_intracom: string;
+  logo_url?: string | null;
+  updated_at: string;
+}
+
+export interface ParametresSocieteUpdate {
+  nom: string;
+  adresse: string;
+  siret: string;
+  tva_intracom: string;
+  logo_url?: string | null;
+}
+
+// ── Lettrage GL ──────────────────────────────────────────────────────────────
+
+export interface LigneNonLettree {
+  id: number;
+  ecriture_id: number;
+  ecriture_reference: string;
+  ecriture_date: string;
+  libelle?: string;
+  debit: number;
+  credit: number;
+  solde: number;
+  lettre?: string | null;
+}
+
+export interface LettrageCreateRequest {
+  compte_id: number;
+  ligne_ids: number[];
+}
+
+export interface LettrageResponse {
+  lettre: string;
+  compte_id: number;
+  nb_lignes: number;
+  total_debit: number;
+  total_credit: number;
+}
+
+// ── Répartitions analytiques ─────────────────────────────────────────────────
+
+export interface RepartitionLigne {
+  id?: number;
+  axe_id: number;
+  section_id?: number | null;
+  pourcentage: number;
+  montant_reparti?: number;
+  axe?: AxeAnalytique;
+  section?: SectionAnalytique;
+}
+
+export interface RepartitionAnalytique {
+  id: number;
+  ecriture_id: number;
+  lignes: RepartitionLigne[];
+}
+
+export interface RepartitionCreateRequest {
+  ecriture_id: number;
+  lignes: { axe_id: number; section_id?: number | null; pourcentage: number }[];
+}
+
+export interface SectionCreateRequest {
+  code: string;
+  libelle: string;
+  axe_id: number;
+}
+
+export interface SectionUpdateRequest {
+  code?: string;
+  libelle?: string;
+  axe_id?: number;
+  is_active?: boolean;
 }
