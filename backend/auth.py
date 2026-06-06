@@ -59,6 +59,15 @@ def create_refresh_token(user_id: int, tenant_slug: str) -> str:
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
+SUPERADMIN_ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("SUPERADMIN_ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
+
+
+def create_superadmin_access_token(email: str) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=SUPERADMIN_ACCESS_TOKEN_EXPIRE_MINUTES)
+    payload = {"sub": email, "role": "superadmin", "exp": expire, "type": "access"}
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+
 def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(http_bearer),
     access_token: Optional[str] = Cookie(None),
@@ -82,6 +91,8 @@ def get_current_user(
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         if payload.get("type") == "refresh":
+            raise credentials_exception
+        if payload.get("role") == "superadmin":
             raise credentials_exception
 
         user_id_str: str = payload.get("sub")

@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { AxeAnalytique, CompteAnalytique, EcritureAnalytique, SectionAnalytique } from '../../models';
@@ -8,7 +9,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 @Component({
   selector: 'app-ecritures',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DatePipe, DecimalPipe, NgClass],
+  imports: [ReactiveFormsModule, FormsModule, DatePipe, DecimalPipe, NgClass, RouterLink],
   templateUrl: './ecritures.html',
   styleUrl: './ecritures.css',
 })

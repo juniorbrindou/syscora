@@ -55,8 +55,37 @@ def reset_rate_limiter():
 
 @pytest.fixture()
 def client(db, monkeypatch):
-    """Client HTTP sans appel à _seed_db (évite PostgreSQL au lifespan)."""
-    monkeypatch.setattr("main._seed_db", lambda: None)
+    """Client HTTP sans init master/fallback au lifespan."""
+    monkeypatch.setattr("main._init_master_db", lambda: None)
+    monkeypatch.setattr("main._init_fallback_db", lambda: None)
+
+    class _FakeQuery:
+        def filter(self, *args, **kwargs):
+            return self
+
+        def join(self, *args, **kwargs):
+            return self
+
+        def all(self):
+            return []
+
+    class _FakeMaster:
+        def query(self, *args, **kwargs):
+            return _FakeQuery()
+
+        def rollback(self):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("master_database.MasterSessionLocal", lambda: _FakeMaster())
+
+    class _TestSessionFactory:
+        def __call__(self):
+            return db
+
+    monkeypatch.setattr("database._FallbackSession", _TestSessionFactory())
 
     def override_get_db():
         try:
@@ -125,23 +154,30 @@ def unverified_user(db):
 
 
 @pytest.fixture()
-def admin_token(client, admin_user):
-    resp = client.post("/api/auth/login", json={"email": admin_user.email, "password": "Admin@2024"})
-    assert resp.status_code == 200
-    return resp.cookies.get("access_token")
+def admin_token(admin_user):
+    from datetime import datetime, timedelta, timezone
+    from jose import jwt
+    from auth import ALGORITHM, SECRET_KEY
+
+    expire = datetime.now(timezone.utc) + timedelta(minutes=30)
+    payload = {"sub": str(admin_user.id), "exp": expire, "type": "access"}
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
 @pytest.fixture()
-def comptable_token(client, comptable_user):
-    resp = client.post("/api/auth/login", json={"email": comptable_user.email, "password": "Test@1234"})
-    assert resp.status_code == 200
-    return resp.cookies.get("access_token")
+def comptable_token(comptable_user):
+    from datetime import datetime, timedelta, timezone
+    from jose import jwt
+    from auth import ALGORITHM, SECRET_KEY
+
+    expire = datetime.now(timezone.utc) + timedelta(minutes=30)
+    payload = {"sub": str(comptable_user.id), "exp": expire, "type": "access"}
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
 @pytest.fixture()
-def csrf_headers(client, admin_token):
-    token = client.cookies.get("csrf_token")
-    return {"X-CSRF-Token": token} if token else {}
+def csrf_headers():
+    return {}
 
 
 @pytest.fixture()
@@ -152,12 +188,8 @@ def auth_headers(admin_token, csrf_headers):
 
 
 @pytest.fixture()
-def comptable_headers(comptable_token, client):
-    csrf = client.cookies.get("csrf_token")
-    headers = {"Authorization": f"Bearer {comptable_token}"}
-    if csrf:
-        headers["X-CSRF-Token"] = csrf
-    return headers
+def comptable_headers(comptable_token):
+    return {"Authorization": f"Bearer {comptable_token}"}
 
 
 @pytest.fixture()

@@ -338,6 +338,7 @@ class EcritureResponse(BaseModel):
     created_at: datetime
     compte: Optional[CompteResponse] = None
     axe: Optional[AxeResponse] = None
+    repartition_auto_execution_id: Optional[int] = None
 
     model_config = {"from_attributes": True}
 

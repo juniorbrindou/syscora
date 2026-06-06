@@ -4,6 +4,18 @@
 /* Spécifique écritures */
 .sens-badge-debit  { background: var(--danger-bg);  color: var(--danger);  font-family: var(--font-mono); font-size: 11px; }
 .sens-badge-credit { background: var(--success-bg); color: var(--success); font-family: var(--font-mono); font-size: 11px; }
+.badge--auto-repartition {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: var(--primary-bg, #eef2ff);
+  color: var(--primary, #4f46e5);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.badge--auto-repartition:hover { text-decoration: underline; }
 
 .montant-debit  { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500; color: var(--danger); }
 .montant-credit { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500; color: var(--success); }

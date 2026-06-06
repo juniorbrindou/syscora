@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 from sqlalchemy.orm import Session
 
 import models
@@ -45,6 +47,8 @@ def _seed_tva(db: Session) -> None:
 
 def _seed_demo_data(db: Session, admin_id: int) -> None:
     """Données de démonstration (comptes analytiques + écritures). Optionnel."""
+    if db.query(models.EcritureAnalytique).first():
+        return
     comptes_data = [
         ("601000", "Achats de marchandises", models.TypeCompte.CHARGE),
         ("621000", "Personnel extérieur", models.TypeCompte.CHARGE),
@@ -102,6 +106,29 @@ def _seed_demo_data(db: Session, admin_id: int) -> None:
     db.flush()
 
 
+def _seed_repartition_rules(db: Session) -> None:
+    """Règles demo Epic 4 — frais généraux 70/30 IT/MKT."""
+    if db.query(models.RegleRepartition).first():
+        return
+    axes = {a.code: a for a in db.query(models.AxeAnalytique).all()}
+    axe_it = axes.get("CC-IT")
+    axe_mkt = axes.get("CC-MKT")
+    if not axe_it or not axe_mkt:
+        return
+    regle = models.RegleRepartition(
+        libelle="Frais généraux IT/MKT 70-30",
+        type_cle=models.TypeCleRepartition.FIXE,
+        axe_cible_id=axe_it.id,
+        compte_prefix="6",
+        is_active=True,
+    )
+    db.add(regle)
+    db.flush()
+    db.add(models.RegleRepartitionLigne(regle_id=regle.id, axe_id=axe_it.id, pourcentage=70))
+    db.add(models.RegleRepartitionLigne(regle_id=regle.id, axe_id=axe_mkt.id, pourcentage=30))
+    db.flush()
+
+
 def seed_all_for_tenant(
     db: Session,
     *,
@@ -146,6 +173,7 @@ def seed_all_for_tenant(
 
         if demo_data:
             _seed_demo_data(db, admin_id)
+            _seed_repartition_rules(db)
 
         db.commit()
     except Exception:
@@ -192,6 +220,12 @@ def seed_all(
 
         _seed_journaux(db)
         _seed_tva(db)
+
+        if os.getenv("SEED_DEMO_DATA", "").lower() in ("1", "true", "yes"):
+            admin = db.query(models.User).first()
+            if admin:
+                _seed_demo_data(db, admin.id)
+                _seed_repartition_rules(db)
 
         if dry_run:
             db.rollback()
