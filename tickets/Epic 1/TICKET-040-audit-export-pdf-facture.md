@@ -7,9 +7,9 @@
 | **Statut** | terminé |
 | **Module** | Audit / Facturation |
 | **Effort estimé** | S (0,5–1 j) |
-| **Assigné à** | Cursor Agent |
+| **Assigné à** | Agent IA |
 | **Assigné le** | 2026-06-05 |
-| **Traité par** | Cursor Agent |
+| **Traité par** | Agent IA |
 | **Traité le** | 2026-06-05 |
 | **Dépendances** | [TICKET-002](./TICKET-002-audit-log-transversal.md) (service audit) · [TICKET-014](./TICKET-014-ui-pdf-factures.md) (bouton PDF frontend) |
 

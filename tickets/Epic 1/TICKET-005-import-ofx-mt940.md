@@ -6,9 +6,9 @@
 | **Statut** | terminé |
 | **Module** | Trésorerie |
 | **Effort estimé** | M (3–5 j) |
-| **Assigné à** | Cursor Agent |
+| **Assigné à** | Agent IA |
 | **Assigné le** | 2026-06-05 |
-| **Traité par** | Cursor Agent |
+| **Traité par** | Agent IA |
 | **Traité le** | 2026-06-05 |
 
 ## Contexte

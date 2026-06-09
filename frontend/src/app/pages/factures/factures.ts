@@ -34,18 +34,34 @@ interface LigneForm {
 
     <!-- ── Filtres ─────────────────────────────────────────────── -->
     <div class="filters-bar">
-      <select class="form-control" (change)="onTypeFilter($event)">
-        <option value="">Toutes (ventes & achats)</option>
-        <option value="VENTE">Ventes</option>
-        <option value="ACHAT">Achats</option>
-      </select>
-      <select class="form-control" (change)="onStatutFilter($event)">
-        <option value="">Tous les statuts</option>
-        <option value="BROUILLON">Brouillon</option>
-        <option value="EMISE">Émises</option>
-        <option value="PAYEE">Payées</option>
-        <option value="ANNULEE">Annulées</option>
-      </select>
+      <div class="filter-badges" role="group" aria-label="Filtrer par type">
+        <button type="button" class="badge badge--filter"
+                [class.badge--filter-active]="typeFilter() === ''"
+                (click)="setTypeFilter('')">Toutes</button>
+        <button type="button" class="badge badge--vente badge--filter"
+                [class.badge--filter-active]="typeFilter() === 'VENTE'"
+                (click)="setTypeFilter('VENTE')">Ventes</button>
+        <button type="button" class="badge badge--achat badge--filter"
+                [class.badge--filter-active]="typeFilter() === 'ACHAT'"
+                (click)="setTypeFilter('ACHAT')">Achats</button>
+      </div>
+      <div class="filter-badges" role="group" aria-label="Filtrer par statut">
+        <button type="button" class="badge badge--filter"
+                [class.badge--filter-active]="statutFilter() === ''"
+                (click)="setStatutFilter('')">Tous statuts</button>
+        <button type="button" class="badge badge--brouillon badge--filter"
+                [class.badge--filter-active]="statutFilter() === 'BROUILLON'"
+                (click)="setStatutFilter('BROUILLON')">Brouillon</button>
+        <button type="button" class="badge badge--emise badge--filter"
+                [class.badge--filter-active]="statutFilter() === 'EMISE'"
+                (click)="setStatutFilter('EMISE')">Émises</button>
+        <button type="button" class="badge badge--payee badge--filter"
+                [class.badge--filter-active]="statutFilter() === 'PAYEE'"
+                (click)="setStatutFilter('PAYEE')">Payées</button>
+        <button type="button" class="badge badge--annulee badge--filter"
+                [class.badge--filter-active]="statutFilter() === 'ANNULEE'"
+                (click)="setStatutFilter('ANNULEE')">Annulées</button>
+      </div>
     </div>
 
     @if (pageMessage()) {
@@ -242,31 +258,32 @@ interface LigneForm {
 
         <div class="modal-body">
           <!-- Ligne 1 : Type + Tiers -->
-          <div class="form-row">
-            <div class="form-group">
+          <div class="form-row form-row--head">
+            <div class="form-group type-picker">
               <label id="facture-type-label">Type *</label>
-              <div class="type-segment" role="group" aria-labelledby="facture-type-label">
+              <div class="type-badges" role="radiogroup" aria-labelledby="facture-type-label">
                 <button
                   type="button"
-                  class="type-segment__btn type-segment__btn--vente"
+                  class="badge badge--vente badge--pick"
                   role="radio"
                   [attr.aria-checked]="form.type === 'VENTE'"
-                  [class.type-segment__btn--active]="form.type === 'VENTE'"
+                  [class.badge--pick-active]="form.type === 'VENTE'"
                   (click)="setFormType('VENTE')"
                   (keydown)="onTypeSegmentKeydown($event, 'VENTE')">
                   Vente
                 </button>
                 <button
                   type="button"
-                  class="type-segment__btn type-segment__btn--achat"
+                  class="badge badge--achat badge--pick"
                   role="radio"
                   [attr.aria-checked]="form.type === 'ACHAT'"
-                  [class.type-segment__btn--active]="form.type === 'ACHAT'"
+                  [class.badge--pick-active]="form.type === 'ACHAT'"
                   (click)="setFormType('ACHAT')"
                   (keydown)="onTypeSegmentKeydown($event, 'ACHAT')">
                   Achat
                 </button>
               </div>
+              <span class="type-hint">{{ form.type === 'VENTE' ? 'Facture client' : 'Facture fournisseur' }}</span>
             </div>
             <div class="form-group flex-2">
               <label class="label-with-action">
@@ -392,8 +409,27 @@ interface LigneForm {
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
     .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
 
-    .filters-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .filters-bar .form-control { flex: 1 1 190px; }
+    .filters-bar { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: flex-start; }
+    .filter-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .badge--filter {
+      cursor: pointer;
+      border: 2px solid transparent;
+      font-family: inherit;
+      transition: box-shadow 0.12s, border-color 0.12s, opacity 0.12s;
+    }
+    .badge--filter:not(.badge--vente):not(.badge--achat) {
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .badge--filter:not(.badge--filter-active) { opacity: 0.72; }
+    .badge--filter.badge--filter-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2); }
+    .badge--filter.badge--vente:not(.badge--filter-active) { background: transparent; border-color: #93c5fd; }
+    .badge--filter.badge--achat:not(.badge--filter-active) { background: transparent; border-color: #fcd34d; }
+    .badge--filter.badge--brouillon:not(.badge--filter-active) { background: transparent; border-color: #d1d5db; }
+    .badge--filter.badge--emise:not(.badge--filter-active) { background: transparent; border-color: #93c5fd; }
+    .badge--filter.badge--payee:not(.badge--filter-active) { background: transparent; border-color: #6ee7b7; }
+    .badge--filter.badge--annulee:not(.badge--filter-active) { background: transparent; border-color: #fca5a5; }
+    .badge--filter:hover { opacity: 1; }
     .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
     .form-control:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
     textarea.form-control { resize: vertical; }
@@ -415,44 +451,25 @@ interface LigneForm {
     .badge--vente { background: #dbeafe; color: #1e40af; }
     .badge--achat { background: #fef3c7; color: #92400e; }
 
-    .type-segment { display: flex; gap: 0.5rem; }
-    .type-segment__btn {
-      flex: 1;
-      min-height: 38px;
-      padding: 0.45rem 0.75rem;
-      border-radius: 6px;
-      border: 2px solid transparent;
+    .type-picker { flex: 0 0 auto; min-width: 11rem; }
+    .type-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .badge--pick {
       cursor: pointer;
-      font-size: 0.875rem;
-      font-weight: 500;
+      border: 2px solid transparent;
       font-family: inherit;
-      transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+      font-size: 0.85rem;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      transition: opacity 0.12s, box-shadow 0.12s, border-color 0.12s;
     }
-    .type-segment__btn--vente:not(.type-segment__btn--active) {
-      background: transparent;
-      color: #1e40af;
-      border-color: #93c5fd;
-    }
-    .type-segment__btn--vente.type-segment__btn--active {
-      background: #dbeafe;
-      color: #1e40af;
-      box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.18);
-    }
-    .type-segment__btn--achat:not(.type-segment__btn--active) {
-      background: transparent;
-      color: #92400e;
-      border-color: #fcd34d;
-    }
-    .type-segment__btn--achat.type-segment__btn--active {
-      background: #fef3c7;
-      color: #92400e;
-      box-shadow: 0 0 0 2px rgba(146, 64, 14, 0.18);
-    }
-    .type-segment__btn:hover:not(.type-segment__btn--active) { filter: brightness(0.97); }
-    .type-segment__btn:focus-visible {
-      outline: 2px solid #6366f1;
-      outline-offset: 2px;
-    }
+    .badge--pick:not(.badge--pick-active) { opacity: 0.65; background: transparent; }
+    .badge--pick.badge--vente:not(.badge--pick-active) { border-color: #93c5fd; color: #1e40af; }
+    .badge--pick.badge--achat:not(.badge--pick-active) { border-color: #fcd34d; color: #92400e; }
+    .badge--pick.badge--pick-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.18); }
+    .badge--pick:hover { opacity: 1; }
+    .badge--pick:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+    .type-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.15rem; }
+
     .badge--brouillon { background: #f3f4f6; color: #6b7280; }
     .badge--emise { background: #dbeafe; color: #1e40af; }
     .badge--payee { background: #d1fae5; color: #065f46; }
@@ -534,8 +551,7 @@ interface LigneForm {
         flex-direction: column;
       }
 
-      .page-header .btn,
-      .filters-bar .form-control {
+      .page-header .btn {
         width: 100%;
       }
 
@@ -693,8 +709,16 @@ export class FacturesPage implements OnInit {
   }
 
   // ── Filtres / Pagination ──────────────────────────────────────
-  onTypeFilter(e: Event):   void { this.typeFilter.set((e.target as HTMLSelectElement).value);   this.skip.set(0); this.load(); }
-  onStatutFilter(e: Event): void { this.statutFilter.set((e.target as HTMLSelectElement).value); this.skip.set(0); this.load(); }
+  setTypeFilter(value: string): void {
+    this.typeFilter.set(value);
+    this.skip.set(0);
+    this.load();
+  }
+  setStatutFilter(value: string): void {
+    this.statutFilter.set(value);
+    this.skip.set(0);
+    this.load();
+  }
   prevPage(): void { this.skip.update(s => Math.max(0, s - this.limit)); this.load(); }
   nextPage(): void { this.skip.update(s => s + this.limit); this.load(); }
 

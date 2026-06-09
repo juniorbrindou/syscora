@@ -10,6 +10,7 @@ Gestion du backlog par fichiers Markdown.
 | **Epic 2 — Complétion post-MVP** | **v2.0.0** | ✅ Livré | [042–073](./Epic%202/) |
 | **Epic 3 — Multi-tenant & prod** | **v3.0.0** | ✅ Livré | [074–101](./Epic%203/) |
 | **Epic 4 — Répartition auto** | **v4.0.0** | ✅ Livré | [102–115](./Epic%204/) |
+| **Epic Fix 1 — Correctifs** | **v4.0.x** | 🔄 Actif | [116+](./Epic%20Fix%201/) — 1 bug = 1 ticket |
 
 ## Structure
 
@@ -19,13 +20,15 @@ tickets/
 ├── TEMPLATE.md            ← modèle nouveau ticket
 ├── AGENT.md               ← playbook agent
 ├── PROMPT-LANCEMENT.md
-├── PHASES.md              ← roadmap complète (Epics 1–4 livrés)
+├── PHASES.md              ← roadmap (Epics 1–4 livrés + Fix 1 actif)
+├── TICKET-116-*.md        ← tickets Fix 1 ouverts (116+)
 ├── Epic 1/                ← tickets Epic 1 terminés (001–041, v1.0.0)
 │   ├── README.md
 │   └── TICKET-NNN-*.md
 ├── Epic 2/                ← tickets Epic 2 terminés (042–073)
 ├── Epic 3/                ← tickets Epic 3 terminés (074–101)
-└── Epic 4/                ← tickets Epic 4 terminés (102–115)
+├── Epic 4/                ← tickets Epic 4 terminés (102–115)
+└── Epic Fix 1/            ← tickets Fix 1 terminés (116+) + TEMPLATE-FIX.md
 ```
 
 | Dossier | Contenu |
@@ -38,8 +41,9 @@ tickets/
 
 | Fichier | Rôle |
 |---|---|
-| [STATUS.md](./STATUS.md) | Statut global — tous Epics livrés (v4.0.0) |
-| [PHASES.md](./PHASES.md) | Roadmap Epic 1–4 (archivée) |
+| [STATUS.md](./STATUS.md) | Statut global — Epic Fix 1 actif (116+) |
+| [PHASES.md](./PHASES.md) | Roadmap Epic 1–4 + Fix 1 |
+| [Epic Fix 1/README.md](./Epic%20Fix%201/README.md) | Index correctifs (1 bug = 1 ticket) |
 | [Epic 1/README.md](./Epic%201/README.md) | Index Epic 1 (001–041, tag v1.0.0) |
 | [Epic 2/README.md](./Epic%202/README.md) | Index Epic 2 (042+) |
 | [AGENT.md](./AGENT.md) | Playbook, décisions produit |
@@ -85,7 +89,7 @@ tickets/
 
 ## Convention
 
-- Nouveau ticket Epic 2 : copier [TEMPLATE.md](./TEMPLATE.md) → `tickets/TICKET-NNN-titre.md` (Epic = 2)
-- Clôture Epic 2 : déplacer vers `Epic 2/` + mettre à jour `STATUS.md` et `Epic 2/README.md`
-- Branche : `feat/TICKET-NNN-court-resume`
-- Commit : `feat(compta): TICKET-NNN description`
+- **Epic Fix 1 (bug)** : copier [Epic Fix 1/TEMPLATE-FIX.md](./Epic%20Fix%201/TEMPLATE-FIX.md) → `tickets/TICKET-NNN-titre.md` (à partir de **116**)
+- Clôture Fix : déplacer vers `Epic Fix 1/` + maj `STATUS.md` et `Epic Fix 1/README.md`
+- Branche Fix : `fix/TICKET-NNN-court-titre` · Commit : `fix(module): TICKET-NNN description`
+- Feature Epic N : copier [TEMPLATE.md](./TEMPLATE.md) · branche `feat/…` · commit `feat(…)`

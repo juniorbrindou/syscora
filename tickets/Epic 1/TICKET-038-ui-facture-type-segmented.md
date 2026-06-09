@@ -7,9 +7,9 @@
 | **Statut** | terminé |
 | **Module** | Facturation |
 | **Effort estimé** | S (0,5–1 j) |
-| **Assigné à** | Cursor Agent |
+| **Assigné à** | Agent IA |
 | **Assigné le** | 2026-06-05 |
-| **Traité par** | Cursor Agent |
+| **Traité par** | Agent IA |
 | **Traité le** | 2026-06-05 |
 | **Dépendances** | TICKET-014 (PDF factures) — aucune hard |
 

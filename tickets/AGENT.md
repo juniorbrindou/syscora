@@ -3,6 +3,21 @@
 Document de référence pour l'exécution autonome des tickets.  
 La règle Cursor `.cursor/rules/tickets-workflow.mdc` pointe ici.
 
+## Epic Fix 1 — Correctifs (actif, 116+)
+
+| Règle | Décision |
+|---|---|
+| Numérotation | À partir de **116**, incrémenter à chaque nouveau bug |
+| Création ticket | Sur signalement utilisateur — 1 bug = 1 ticket à la racine `tickets/` |
+| Modèle | [Epic Fix 1/TEMPLATE-FIX.md](./Epic%20Fix%201/TEMPLATE-FIX.md) |
+| Priorité | P1 bloquant · P2 gênant · P3 cosmétique |
+| Branche | `fix/TICKET-NNN-court-titre` |
+| Commit | `fix(scope): TICKET-NNN description` |
+| Clôture | Archiver dans `Epic Fix 1/` + maj STATUS + README Fix 1 |
+| Version | Patch `v4.0.x` — tag release en fin de lot si demandé |
+
+Traiter les tickets Fix **dans l'ordre P1 → P2 → P3**, puis par numéro.
+
 ## Ordre d'exécution Epic 4 (archivé — v4.0.0 livré)
 
 Tickets 102–115 archivés dans `tickets/Epic 4/`. Voir [Epic 4/README.md](./Epic%204/README.md).
@@ -43,7 +58,7 @@ Traiter les tickets dans cet ordre (colonne **Ordre** dans `STATUS.md`) :
 | Démarrage (`en cours`) | **Assigné à**, **Assigné le** | Ticket + `STATUS.md` |
 | Livraison (`terminé`) | **Traité par**, **Traité le** | Ticket + `STATUS.md` |
 
-- **Assigné à** : responsable prévu (humain ou `Cursor Agent`).
+- **Assigné à** : responsable prévu (humain ou `Agent IA`).
 - **Traité par** : auteur effectif du code (peut différer si reprise).
 - Modèle vierge : [TEMPLATE.md](./TEMPLATE.md).
 
@@ -105,7 +120,7 @@ Après chaque ticket, modifier la ligne correspondante :
 
 ```
 | Statut | terminé |
-| Assigné à | Nom ou Cursor Agent |
+| Assigné à | Nom ou Agent IA |
 | Assigné le | YYYY-MM-DD |
 | Traité par | Nom de l'auteur réel du code |
 | Traité le | YYYY-MM-DD |

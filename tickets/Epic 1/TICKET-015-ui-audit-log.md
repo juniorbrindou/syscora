@@ -5,9 +5,9 @@
 | **Phase** | 3 — Frontend |
 | **Priorité** | P1 — Critique |
 | **Statut** | terminé |
-| **Assigné à** | Cursor Agent |
+| **Assigné à** | Agent IA |
 | **Assigné le** | 2026-06-05 |
-| **Traité par** | Cursor Agent |
+| **Traité par** | Agent IA |
 | **Traité le** | 2026-06-05 |
 
 ## Critères d'acceptation

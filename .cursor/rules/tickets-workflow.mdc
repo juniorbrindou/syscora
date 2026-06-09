@@ -22,7 +22,7 @@ S'applique quand l'utilisateur demande d'implémenter un ticket, de traiter le b
 - Prendre la ligne `Statut = ouvert` la plus haute dans **Ordre d'exécution** de `tickets/STATUS.md`.
 - Ne pas sauter un ticket sauf si ses **dépendances hard** ne sont pas `terminé`.
 - Une seule tâche active : marquer `en cours` avant de coder.
-- **Assignation** : renseigner `Assigné à` + `Assigné le` dans le ticket et `STATUS.md` (défaut : `Cursor Agent`).
+- **Assignation** : renseigner `Assigné à` + `Assigné le` dans le ticket et `STATUS.md` (défaut : `Agent IA`).
 
 ## Cycle par ticket
 

@@ -1,9 +1,10 @@
-# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (livré) · Epic 4 (livré)
+# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (livré) · Epic 4 (livré) · **Fix 1 (actif)**
 
 **Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (001–041, tag `v1.0.0`).  
 **Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (042–073, tag `v2.0.0`).  
 **Epic 3 — Entreprise & montée en charge** : terminé, archivé dans [Epic 3/](./Epic%203/) (074–101, tag `v3.0.0`).  
-**Epic 4 — Répartition analytique automatique** : livré v4.0.0 → [STATUS.md](./STATUS.md) · tickets 102–115 dans [Epic 4/](./Epic%204/)
+**Epic 4 — Répartition analytique automatique** : livré v4.0.0 → [Epic 4/](./Epic%204/)  
+**Epic Fix 1 — Correctifs post-v4.0.0** : backlog actif → [STATUS.md](./STATUS.md) · tickets **116+** · [Epic Fix 1/](./Epic%20Fix%201/)
 
 ## Epic 1 — MVP v1.0.0 (livré)
 
@@ -219,7 +220,20 @@ flowchart TD
 | Epic 2 archivé (042–073) | 32 |
 | Epic 3 archivé (074–101) | 28 |
 | Epic 4 archivé (102–115) | 14 |
-| **Total roadmap** | **115** |
+| Epic Fix 1 actif (116+) | 0 (en attente) |
+| **Total roadmap features** | **115** |
+| **Total avec Fix 1** | **115+** |
+
+## Epic Fix 1 — Correctifs post-v4.0.0 (backlog actif)
+
+Version cible : **v4.0.x** (patch). Index → [Epic Fix 1/README.md](./Epic%20Fix%201/README.md).
+
+| Règle | Détail |
+|---|---|
+| Granularité | 1 bug utilisateur = 1 ticket (116, 117, …) |
+| Fichiers actifs | `tickets/TICKET-NNN-*.md` à la racine |
+| Archivage | `tickets/Epic Fix 1/` une fois `terminé` |
+| Modèle | [TEMPLATE-FIX.md](./Epic%20Fix%201/TEMPLATE-FIX.md) |
 
 ## Déploiement migrations (PostgreSQL)
 
