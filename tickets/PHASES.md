@@ -212,6 +212,95 @@ flowchart TD
 | 109–112 | UI répartitions manuelles Epic 2 (058) |
 | 113–114 | Pattern tests 087 (isolation tenant), 088/064 (E2E) |
 
+## Epic 5 — Reporting analytique avancé & Clôture d'exercice v5.0.0 (backlog)
+
+Version cible : **v5.0.0**. Architecture → [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md).
+
+| Phase | Axe | Tickets | Focus |
+|---|---|---|---|
+| **1 — Architecture** | Doc & gouvernance | 117–118 | PRD, architecture entités, roadmap |
+| **2 — Backend clôture** | Clôture d'exercice | 119–121 | ExerciceComptable, service clôture, API REST |
+| **3 — Backend rapports** | Rapports analytiques | 122–124 | P&L par axe/section, balance, budget/réel multi-périodes |
+| **4 — Backend exports** | Exports | 125 | openpyxl Excel + CSV UTF-8 BOM |
+| **5 — Backend avoirs/relances** | Cycle facturation | 126–127 | Avoirs (crédit notes), relances clients email |
+| **6 — Frontend clôture** | UI wizard | 128–129 | api.service + wizard 3 étapes |
+| **7 — Frontend rapports** | UI analytique | 130–132 | P&L, balance, budget/réel + graphiques ECharts |
+| **8 — Frontend exports** | Composant export | 133 | ExportButtonComponent réutilisable |
+| **9 — Frontend avoirs/relances** | UI facturation | 134–135 | Avoirs depuis facture, relances niveaux 1–3 |
+| **10 — Qualité & release** | Tests & v5.0.0 | 136–138 | pytest, Playwright, tag release |
+
+### Ordre d'exécution recommandé (Epic 5)
+
+```mermaid
+flowchart TD
+    T117[117 Architecture doc]
+    T118[118 Roadmap Epic 5]
+    T119[119 Modèle DB]
+    T120[120 Service clôture]
+    T121[121 API clôture]
+    T122[122 API P&L]
+    T123[123 API balance]
+    T124[124 API budget/réel]
+    T125[125 Export Excel/CSV]
+    T126[126 API avoirs]
+    T127[127 API relances]
+    T128[128 api.service clôture]
+    T129[129 UI wizard clôture]
+    T130[130 api.service rapports]
+    T131[131 UI P&L + balance]
+    T132[132 UI budget/réel]
+    T133[133 UI exports]
+    T134[134 UI avoirs]
+    T135[135 UI relances]
+    T136[136 Tests pytest]
+    T137[137 Tests E2E]
+    T138[138 Tag v5.0.0]
+
+    T117 --> T118
+    T117 --> T119 --> T120 --> T121
+    T119 --> T122 --> T123
+    T122 --> T124
+    T123 --> T125
+    T124 --> T125
+    T119 --> T126
+    T119 --> T127
+    T121 --> T128 --> T129
+    T125 --> T130 --> T131 --> T132
+    T125 --> T133
+    T130 --> T133
+    T126 --> T134
+    T130 --> T134
+    T127 --> T135
+    T134 --> T135
+    T121 --> T136
+    T122 --> T136
+    T123 --> T136
+    T124 --> T136
+    T125 --> T136
+    T126 --> T136
+    T127 --> T136
+    T129 --> T137
+    T131 --> T137
+    T132 --> T137
+    T133 --> T137
+    T134 --> T137
+    T135 --> T137
+    T136 --> T137
+    T136 --> T138
+    T137 --> T138
+```
+
+### Dépendances Epic 4 → Epic 5
+
+| Ticket Epic 5 | Base existante |
+|---|---|
+| 119–121 | `PeriodeComptable`, `EcritureGrandLivre`, `Journal` (Epic 1) |
+| 122–124 | `EcritureAnalytique`, `RepartitionAnalytique`, `RegleRepartition` (Epics 2–4) |
+| 125 | Tous les routers existants (GET endpoints) |
+| 126–127 | `Facture`, `LigneFacture`, `Tiers`, `email_service` (Epics 1–2) |
+| 128–135 | Tous les services backend ci-dessus |
+| 136–137 | Pattern tests 087 (isolation), 088/064 (E2E), 113–114 (pytest+Playwright) |
+
 ## Statistiques
 
 | État | Nombre |
@@ -220,9 +309,10 @@ flowchart TD
 | Epic 2 archivé (042–073) | 32 |
 | Epic 3 archivé (074–101) | 28 |
 | Epic 4 archivé (102–115) | 14 |
-| Epic Fix 1 actif (116+) | 0 (en attente) |
-| **Total roadmap features** | **115** |
-| **Total avec Fix 1** | **115+** |
+| Epic Fix 1 actif (116+) | 1 en cours |
+| **Epic 5 backlog (117–138)** | **22** |
+| **Total roadmap features** | **137** |
+| **Total avec Fix 1** | **138+** |
 
 ## Epic Fix 1 — Correctifs post-v4.0.0 (backlog actif)
 
@@ -237,7 +327,7 @@ Version cible : **v4.0.x** (patch). Index → [Epic Fix 1/README.md](./Epic%20Fi
 
 ## Déploiement migrations (PostgreSQL)
 
-Chaîne Alembic : `0001` → … → `0009` → **`0011_regles_repartition_auto`**.
+Chaîne Alembic : `0001` → … → `0011_regles_repartition_auto` → **`0012_exercice_avoir_relance`** (Epic 5).
 
 ```powershell
 cd backend

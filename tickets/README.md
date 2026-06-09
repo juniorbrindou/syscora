@@ -11,6 +11,7 @@ Gestion du backlog par fichiers Markdown.
 | **Epic 3 — Multi-tenant & prod** | **v3.0.0** | ✅ Livré | [074–101](./Epic%203/) |
 | **Epic 4 — Répartition auto** | **v4.0.0** | ✅ Livré | [102–115](./Epic%204/) |
 | **Epic Fix 1 — Correctifs** | **v4.0.x** | 🔄 Actif | [116+](./Epic%20Fix%201/) — 1 bug = 1 ticket |
+| **Epic 5 — Reporting & Clôture** | **v5.0.0** | 🔲 Backlog | [117–138](./Epic%205/) — rapports analytiques, clôture, avoirs, relances |
 
 ## Structure
 

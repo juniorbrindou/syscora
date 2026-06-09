@@ -1,17 +1,22 @@
-"""Router rapports analytiques — TICKET-122 / 123 / 124."""
+"""Router rapports analytiques — TICKET-122 / 123 / 124 / 125."""
 import calendar
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from enum import Enum
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 import schemas
 from auth import get_current_user
 from database import get_db
+from export_service import (
+    balance_to_rows, budget_reel_to_rows, export_to_csv, export_to_xlsx,
+    make_csv_response, make_xlsx_response, pnl_to_rows, _today_str,
+)
 from models import (
     AxeAnalytique,
     Budget,

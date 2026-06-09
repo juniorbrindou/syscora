@@ -18,6 +18,60 @@ La règle Cursor `.cursor/rules/tickets-workflow.mdc` pointe ici.
 
 Traiter les tickets Fix **dans l'ordre P1 → P2 → P3**, puis par numéro.
 
+> **Plage réservée Epic 5 :** tickets **117–138**. Ne pas créer de tickets Fix dans cette plage.
+
+## Ordre d'exécution Epic 5 (backlog actif — v5.0.0)
+
+Tickets 117–138 à la racine `tickets/` pendant le traitement, archivage dans `tickets/Epic 5/`.
+
+| Ordre | ID | Dépendances hard |
+|---|---|---|
+| 1 | TICKET-117 | — |
+| 2 | TICKET-118 | 117 |
+| 3 | TICKET-119 | 117 |
+| 4 | TICKET-120 | 119 |
+| 5 | TICKET-121 | 120 |
+| 6 | TICKET-122 | 119 |
+| 7 | TICKET-123 | 122 |
+| 8 | TICKET-124 | 122 |
+| 9 | TICKET-125 | 122, 123, 124 |
+| 10 | TICKET-126 | 119 |
+| 11 | TICKET-127 | 119 |
+| 12 | TICKET-128 | 121 |
+| 13 | TICKET-129 | 128 |
+| 14 | TICKET-130 | 122, 123, 124, 125 |
+| 15 | TICKET-131 | 130 |
+| 16 | TICKET-132 | 130, 131 |
+| 17 | TICKET-133 | 125, 130 |
+| 18 | TICKET-134 | 126, 130 |
+| 19 | TICKET-135 | 127, 134 |
+| 20 | TICKET-136 | 121–127 |
+| 21 | TICKET-137 | 129, 131–136 |
+| 22 | TICKET-138 | 136, 137 |
+
+## Décisions produit Epic 5 (ne pas demander à l'utilisateur)
+
+| Sujet | Décision |
+|---|---|
+| Librairie export Excel | **openpyxl** (pur Python, aucune dépendance système) |
+| Export CSV encoding | UTF-8 avec BOM + séparateur `;` (compatibilité Excel français) |
+| Journal clôture | Code `CLOTURE` — créé automatiquement s'il n'existe pas |
+| Journal report à nouveau | Code `AN` (À-Nouveaux) — créé automatiquement s'il n'existe pas |
+| Compte résultat bénéficiaire | `120000` — Résultat de l'exercice (bénéfice) |
+| Compte résultat déficitaire | `129000` — Résultat de l'exercice (perte) |
+| Simulation clôture | Aucune écriture persistée, aucune transaction ouverte |
+| Annulation clôture | Possible si `EN_COURS_CLOTURE` uniquement ; `CLOS` irréversible |
+| Numérotation avoirs | `AV-YYYYMMDD-NNNNN` (même séquence que ECR-…) |
+| Montant avoir max | Ne peut pas dépasser le TTC de la facture d'origine → HTTP 422 |
+| Facture éligible à un avoir | Statuts `EMISE` et `PAYEE` uniquement |
+| Niveaux de relance | 1 = amiable · 2 = ferme · 3 = mise en demeure (plafonné à 3) |
+| Email relance si SMTP absent | Bouton désactivé + info-bulle explicative |
+| ExportButtonComponent | Composant standalone dans `shared/export-button/` |
+| Graphiques budget/réel | **ECharts** (déjà intégré sur le dashboard) |
+| ExerciceComptable unicité | Contrainte `UNIQUE(tenant_id, annee)` en BDD |
+| Migration Epic 5 | `0012_exercice_avoir_relance` (suite de `0011_regles_repartition_auto`) |
+| Données démo | Exercice 2025 (12 périodes closes) + budget 2025 + facture en retard |
+
 ## Ordre d'exécution Epic 4 (archivé — v4.0.0 livré)
 
 Tickets 102–115 archivés dans `tickets/Epic 4/`. Voir [Epic 4/README.md](./Epic%204/README.md).
