@@ -840,3 +840,123 @@ class FactureRetardInfo(BaseModel):
     date_echeance: datetime
     jours_retard: int
     nb_relances_anterieures: int
+
+
+# ── Rapports analytiques (TICKET-122 / 123 / 124) ────────────────────────────
+
+class PnlLigne(BaseModel):
+    axe_id: Optional[int] = None
+    axe_code: Optional[str] = None
+    axe_nom: Optional[str] = None
+    compte_id: int
+    compte_code: str
+    compte_nom: str
+    compte_type: str
+    total_debit: Decimal
+    total_credit: Decimal
+    charges: Decimal
+    produits: Decimal
+    solde: Decimal
+
+
+class PnlTotaux(BaseModel):
+    total_charges: Decimal
+    total_produits: Decimal
+    resultat_net: Decimal
+
+
+class PnlAnalytiqueData(BaseModel):
+    date_debut: datetime
+    date_fin: datetime
+    lignes: List[PnlLigne]
+    totaux: PnlTotaux
+    nb_ecritures: int
+
+
+class PnlAnalytiqueResponse(BaseModel):
+    model_config = {"from_attributes": True}
+    data: PnlAnalytiqueData
+
+
+class BalanceAnalytiqueLigne(BaseModel):
+    compte_id: int
+    compte_code: str
+    compte_nom: str
+    compte_type: str
+    axe_id: Optional[int] = None
+    axe_code: Optional[str] = None
+    solde_debit_cumul: Decimal
+    solde_credit_cumul: Decimal
+    solde_net: Decimal
+    nb_ecritures: int
+
+
+class BalanceTotaux(BaseModel):
+    total_debit: Decimal
+    total_credit: Decimal
+    equilibre: bool
+
+
+class BalanceAnalytiqueData(BaseModel):
+    lignes: List[BalanceAnalytiqueLigne]
+    totaux: BalanceTotaux
+
+
+class BalanceAnalytiqueResponse(BaseModel):
+    data: BalanceAnalytiqueData
+
+
+class BudgetReelCompte(BaseModel):
+    compte_code: str
+    compte_nom: str
+    prevu: Optional[Decimal]
+    realise: Decimal
+    ecart: Optional[Decimal]
+
+
+class BudgetReelPeriode(BaseModel):
+    label: str
+    date_debut: datetime
+    date_fin: datetime
+    prevu: Optional[Decimal]
+    realise: Decimal
+    ecart: Optional[Decimal]
+    taux_realisation: Optional[float]
+    comptes: List[BudgetReelCompte]
+
+
+class BudgetReelCumul(BaseModel):
+    prevu: Optional[Decimal]
+    realise: Decimal
+    ecart: Optional[Decimal]
+    taux_realisation: Optional[float]
+
+
+class BudgetReelData(BaseModel):
+    annee: int
+    budget_nom: Optional[str]
+    periodes: List[BudgetReelPeriode]
+    cumul: BudgetReelCumul
+
+
+class BudgetReelMultiPeriodesResponse(BaseModel):
+    data: BudgetReelData
+
+
+class EvolutionPeriode(BaseModel):
+    label: str
+    date_debut: datetime
+    date_fin: datetime
+    realise_n: Decimal
+    realise_n1: Decimal
+    ecart: Decimal
+    variation_pct: Optional[float]
+
+
+class EvolutionNn1Data(BaseModel):
+    annee: int
+    periodes: List[EvolutionPeriode]
+
+
+class EvolutionNn1Response(BaseModel):
+    data: EvolutionNn1Data
