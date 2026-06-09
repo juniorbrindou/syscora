@@ -39,6 +39,7 @@ from router_tiers import router as tiers_router
 from router_users import router as users_router
 from router_superadmin import router as superadmin_router
 from router_regles_repartition import router as regles_repartition_router
+from router_exercices import router as exercices_router
 
 _HTTP_ERROR_CODES: dict[int, str] = {
     400: "BAD_REQUEST",
@@ -256,6 +257,7 @@ app.include_router(lettrage_router, prefix=API_PREFIX)
 app.include_router(paiements_router, prefix=API_PREFIX)
 app.include_router(superadmin_router, prefix=API_PREFIX)
 app.include_router(regles_repartition_router, prefix=API_PREFIX)
+app.include_router(exercices_router, prefix=API_PREFIX)
 
 
 @app.get("/")
