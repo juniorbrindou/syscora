@@ -776,3 +776,121 @@ class ExecutionRepartitionLigne(Base):
     execution = relationship("ExecutionRepartition", back_populates="lignes")
     ecriture_source = relationship("EcritureAnalytique")
     repartition = relationship("RepartitionAnalytique")
+
+
+# ── Exercice comptable & Clôture (Epic 5) ─────────────────────────────────────
+
+class ExerciceStatut(str, enum.Enum):
+    OUVERT = "OUVERT"
+    EN_COURS_CLOTURE = "EN_COURS_CLOTURE"
+    CLOS = "CLOS"
+
+
+class ExerciceComptable(Base):
+    __tablename__ = "exercices_comptables"
+
+    id = Column(Integer, primary_key=True, index=True)
+    annee = Column(Integer, nullable=False)
+    date_debut = Column(DateTime(timezone=True), nullable=False)
+    date_fin = Column(DateTime(timezone=True), nullable=False)
+    statut = Column(SQLEnum(ExerciceStatut), nullable=False, default=ExerciceStatut.OUVERT)
+    date_cloture = Column(DateTime(timezone=True), nullable=True)
+    clos_par_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    resultat_net = Column(Numeric(15, 2), nullable=True)
+    ecritures_resultat_generees = Column(Boolean, default=False, nullable=False)
+    report_a_nouveau_genere = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+    clos_par = relationship("User", foreign_keys=[clos_par_id])
+
+    __table_args__ = (UniqueConstraint("annee", name="uq_exercice_annee"),)
+
+
+# ── Avoirs (crédit notes) (Epic 5) ────────────────────────────────────────────
+
+class AvoirStatut(str, enum.Enum):
+    BROUILLON = "BROUILLON"
+    EMIS = "EMIS"
+    ANNULE = "ANNULE"
+
+
+class Avoir(Base):
+    __tablename__ = "avoirs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    numero_avoir = Column(String(30), unique=True, index=True, nullable=False)
+    facture_origine_id = Column(Integer, ForeignKey("factures.id"), nullable=False)
+    tiers_id = Column(Integer, ForeignKey("tiers.id"), nullable=False)
+    date_avoir = Column(DateTime(timezone=True), nullable=False)
+    motif = Column(Text, nullable=False)
+    montant_ht = Column(Numeric(15, 2), default=0, nullable=False)
+    montant_tva = Column(Numeric(15, 2), default=0, nullable=False)
+    montant_ttc = Column(Numeric(15, 2), default=0, nullable=False)
+    statut = Column(SQLEnum(AvoirStatut), nullable=False, default=AvoirStatut.BROUILLON)
+    ecriture_gl_id = Column(Integer, ForeignKey("ecritures_grand_livre.id"), nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+    facture_origine = relationship("Facture", foreign_keys=[facture_origine_id])
+    tiers = relationship("Tiers", foreign_keys=[tiers_id])
+    ecriture_gl = relationship("EcritureGrandLivre", foreign_keys=[ecriture_gl_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])
+    lignes = relationship(
+        "LigneAvoir",
+        back_populates="avoir",
+        cascade="all, delete-orphan",
+        order_by="LigneAvoir.id",
+    )
+
+
+class LigneAvoir(Base):
+    __tablename__ = "lignes_avoir"
+
+    id = Column(Integer, primary_key=True, index=True)
+    avoir_id = Column(Integer, ForeignKey("avoirs.id"), nullable=False)
+    designation = Column(String(500), nullable=False)
+    quantite = Column(Numeric(10, 4), nullable=False)
+    prix_unitaire_ht = Column(Numeric(15, 4), nullable=False)
+    montant_ht = Column(Numeric(15, 2), nullable=False)
+    montant_tva = Column(Numeric(15, 2), default=0, nullable=False)
+    montant_ttc = Column(Numeric(15, 2), nullable=False)
+    taux_tva_id = Column(Integer, ForeignKey("taux_tva.id"), nullable=True)
+
+    avoir = relationship("Avoir", back_populates="lignes")
+    taux_tva = relationship("TauxTVA")
+
+
+# ── Relances clients (Epic 5) ─────────────────────────────────────────────────
+
+class RelanceCanal(str, enum.Enum):
+    EMAIL = "EMAIL"
+    MANUEL = "MANUEL"
+
+
+class RelanceStatut(str, enum.Enum):
+    ENVOYEE = "ENVOYEE"
+    ECHEC = "ECHEC"
+    IGNOREE = "IGNOREE"
+
+
+class RelanceClient(Base):
+    __tablename__ = "relances_clients"
+
+    id = Column(Integer, primary_key=True, index=True)
+    tiers_id = Column(Integer, ForeignKey("tiers.id"), nullable=False)
+    facture_id = Column(Integer, ForeignKey("factures.id"), nullable=False)
+    date_relance = Column(DateTime(timezone=True), default=_now, nullable=False)
+    niveau = Column(Integer, nullable=False, default=1)
+    canal = Column(SQLEnum(RelanceCanal), nullable=False, default=RelanceCanal.EMAIL)
+    statut = Column(SQLEnum(RelanceStatut), nullable=False, default=RelanceStatut.ENVOYEE)
+    email_destinataire = Column(String(255), nullable=True)
+    objet_email = Column(String(500), nullable=True)
+    corps_email = Column(Text, nullable=True)
+    created_by_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    tiers = relationship("Tiers", foreign_keys=[tiers_id])
+    facture = relationship("Facture", foreign_keys=[facture_id])
+    created_by = relationship("User", foreign_keys=[created_by_id])

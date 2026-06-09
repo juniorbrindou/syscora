@@ -7,7 +7,8 @@ from pydantic import BaseModel, EmailStr, field_validator, model_validator
 from gl_validation import assert_ecriture_equilibree
 
 from models import (
-    ActionAudit, PlanComptable, RoleEnum, SensEcriture, TypeAxe, TypeCompte,
+    ActionAudit, AvoirStatut, ExerciceStatut, PlanComptable, RelanceCanal,
+    RelanceStatut, RoleEnum, SensEcriture, TypeAxe, TypeCompte,
     TypeCompteGeneral, TypeJournal, TypeTiers, PlanCompteRole, SystemAccountRole,
 )
 
@@ -701,3 +702,141 @@ class RevisionBudgetResponse(BaseModel):
     lignes: List[LigneRevisionResponse] = []
 
     model_config = {"from_attributes": True}
+
+
+# ── Exercice comptable & Clôture (Epic 5) ─────────────────────────────────────
+
+class ExerciceComptableCreate(BaseModel):
+    annee: int
+    date_debut: datetime
+    date_fin: datetime
+
+
+class ExerciceComptableUpdate(BaseModel):
+    date_debut: Optional[datetime] = None
+    date_fin: Optional[datetime] = None
+
+
+class ExerciceComptableRead(BaseModel):
+    id: int
+    annee: int
+    date_debut: datetime
+    date_fin: datetime
+    statut: ExerciceStatut
+    date_cloture: Optional[datetime]
+    clos_par_id: Optional[int]
+    resultat_net: Optional[Decimal]
+    ecritures_resultat_generees: bool
+    report_a_nouveau_genere: bool
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class PreviewClotureResponse(BaseModel):
+    resultat_net: Decimal
+    total_charges: Decimal
+    total_produits: Decimal
+    nb_ecritures_charges: int
+    nb_ecritures_produits: int
+    warnings: List[str]
+
+
+# ── Avoirs (Epic 5) ───────────────────────────────────────────────────────────
+
+class LigneAvoirCreate(BaseModel):
+    designation: str
+    quantite: Decimal
+    prix_unitaire_ht: Decimal
+    montant_ht: Decimal
+    montant_tva: Decimal
+    montant_ttc: Decimal
+    taux_tva_id: Optional[int] = None
+
+
+class LigneAvoirRead(BaseModel):
+    id: int
+    avoir_id: int
+    designation: str
+    quantite: Decimal
+    prix_unitaire_ht: Decimal
+    montant_ht: Decimal
+    montant_tva: Decimal
+    montant_ttc: Decimal
+    taux_tva_id: Optional[int]
+
+    model_config = {"from_attributes": True}
+
+
+class AvoirCreate(BaseModel):
+    facture_origine_id: int
+    date_avoir: datetime
+    motif: str
+    lignes: List[LigneAvoirCreate]
+
+
+class AvoirUpdate(BaseModel):
+    date_avoir: Optional[datetime] = None
+    motif: Optional[str] = None
+    lignes: Optional[List[LigneAvoirCreate]] = None
+
+
+class AvoirRead(BaseModel):
+    id: int
+    numero_avoir: str
+    facture_origine_id: int
+    tiers_id: int
+    date_avoir: datetime
+    motif: str
+    montant_ht: Decimal
+    montant_tva: Decimal
+    montant_ttc: Decimal
+    statut: AvoirStatut
+    ecriture_gl_id: Optional[int]
+    created_by_id: int
+    created_at: datetime
+    updated_at: datetime
+    lignes: List[LigneAvoirRead] = []
+
+    model_config = {"from_attributes": True}
+
+
+# ── Relances clients (Epic 5) ─────────────────────────────────────────────────
+
+class RelanceClientCreate(BaseModel):
+    facture_id: int
+    niveau: int
+    canal: RelanceCanal = RelanceCanal.EMAIL
+    email_destinataire: Optional[str] = None
+    objet_email: Optional[str] = None
+    corps_email: Optional[str] = None
+
+
+class RelanceClientRead(BaseModel):
+    id: int
+    tiers_id: int
+    facture_id: int
+    date_relance: datetime
+    niveau: int
+    canal: RelanceCanal
+    statut: RelanceStatut
+    email_destinataire: Optional[str]
+    objet_email: Optional[str]
+    corps_email: Optional[str]
+    created_by_id: int
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class FactureRetardInfo(BaseModel):
+    facture_id: int
+    numero: str
+    tiers_id: int
+    tiers_nom: str
+    tiers_email: Optional[str]
+    montant_ttc: Decimal
+    date_echeance: datetime
+    jours_retard: int
+    nb_relances_anterieures: int
