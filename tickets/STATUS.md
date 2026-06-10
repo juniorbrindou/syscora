@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **128** | [api.service Angular : clôture + interfaces TS](./TICKET-128-api-service-angular-cloture.md) | ouvert |
+| **129** | [UI wizard clôture d'exercice](./TICKET-129-ui-wizard-cloture-exercice.md) | ouvert |
 
 ---
 
@@ -25,7 +25,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **11 livrés** · **11 à traiter** |
+| **Compteur** | **12 livrés** · **10 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -69,7 +69,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
-| 128 | api.service Angular : clôture + interfaces TS | S | ouvert | 121 |
+| 128 | api.service Angular : clôture + interfaces TS | S | ✅ livré | 121 |
 | 129 | UI wizard clôture d'exercice | L | ouvert | 128 |
 
 ### Phase 7 — Frontend rapports (130–132)

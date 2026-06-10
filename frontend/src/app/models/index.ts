@@ -545,3 +545,37 @@ export interface ExecutionRepartitionDetail {
     detail: SimulationPreviewEcriture;
   }[];
 }
+
+// ── Clôture d'exercice (Epic 5) ───────────────────────────────────────────────
+
+export type ExerciceStatut = 'OUVERT' | 'EN_COURS_CLOTURE' | 'CLOS';
+
+export interface ExerciceComptable {
+  id: number;
+  annee: number;
+  date_debut: string;
+  date_fin: string;
+  statut: ExerciceStatut;
+  date_cloture: string | null;
+  clos_par_id: number | null;
+  resultat_net: number | null;
+  ecritures_resultat_generees: boolean;
+  report_a_nouveau_genere: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExerciceComptableCreate {
+  annee: number;
+  date_debut: string;
+  date_fin: string;
+}
+
+export interface PreviewCloture {
+  resultat_net: number;
+  total_charges: number;
+  total_produits: number;
+  nb_ecritures_charges: number;
+  nb_ecritures_produits: number;
+  warnings: string[];
+}

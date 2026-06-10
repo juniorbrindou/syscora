@@ -21,6 +21,7 @@ import {
   RepartitionPeriodeParams, SimulationRepartitionResult, ExecutionRepartitionResult,
   ExecutionRepartitionSummary, ExecutionRepartitionDetail,
   CompteGeneralCreateRequest, CompteGeneralUpdateRequest, TauxTVACreateRequest,
+  ExerciceComptable, ExerciceComptableCreate, PreviewCloture,
 } from '../models';
 
 const API = '/api';
@@ -569,6 +570,39 @@ export class ApiService {
 
   getExecutionDetail(executionId: number): Observable<ExecutionRepartitionDetail> {
     return this.http.get<ApiResponse<ExecutionRepartitionDetail>>(`${API}/executions-repartition/${executionId}`).pipe(map(r => r.data));
+  }
+
+  // ── Exercices comptables & clôture (Epic 5) ────────────────────────────────
+
+  getExercices(params?: { annee?: number; statut?: string }): Observable<PaginatedResponse<ExerciceComptable>> {
+    let httpParams = new HttpParams();
+    if (params?.annee !== undefined) httpParams = httpParams.set('annee', params.annee);
+    if (params?.statut) httpParams = httpParams.set('statut', params.statut);
+    return this.http.get<PaginatedResponse<ExerciceComptable>>(`${API}/exercices/`, { params: httpParams });
+  }
+
+  getExercice(id: number): Observable<ApiResponse<ExerciceComptable>> {
+    return this.http.get<ApiResponse<ExerciceComptable>>(`${API}/exercices/${id}`);
+  }
+
+  createExercice(data: ExerciceComptableCreate): Observable<ApiResponse<ExerciceComptable>> {
+    return this.http.post<ApiResponse<ExerciceComptable>>(`${API}/exercices/`, data);
+  }
+
+  updateExercice(id: number, data: Partial<ExerciceComptableCreate>): Observable<ApiResponse<ExerciceComptable>> {
+    return this.http.put<ApiResponse<ExerciceComptable>>(`${API}/exercices/${id}`, data);
+  }
+
+  previewCloture(id: number): Observable<ApiResponse<PreviewCloture>> {
+    return this.http.get<ApiResponse<PreviewCloture>>(`${API}/exercices/${id}/preview-cloture`);
+  }
+
+  executerCloture(id: number): Observable<ApiResponse<ExerciceComptable>> {
+    return this.http.post<ApiResponse<ExerciceComptable>>(`${API}/exercices/${id}/cloture`, {});
+  }
+
+  annulerCloture(id: number): Observable<ApiResponse<ExerciceComptable>> {
+    return this.http.post<ApiResponse<ExerciceComptable>>(`${API}/exercices/${id}/annuler-cloture`, {});
   }
 
   // ── PCG admin ──────────────────────────────────────────────────────────────

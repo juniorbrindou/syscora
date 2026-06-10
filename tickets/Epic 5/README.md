@@ -29,7 +29,7 @@ Plan → [STATUS.md](../STATUS.md)
 | 125 | Service + API export Excel/CSV (openpyxl) | Backend exports | M | ✅ terminé |
 | 126 | Modèle + API avoirs (crédit notes) | Backend avoirs | M | ✅ terminé |
 | 127 | Service + API relances clients email | Backend relances | M | ✅ terminé |
-| 128 | api.service Angular : clôture + interfaces TS | Frontend clôture | S | ouvert |
+| 128 | api.service Angular : clôture + interfaces TS | Frontend clôture | S | ✅ terminé |
 | 129 | UI wizard clôture d'exercice | Frontend clôture | L | ouvert |
 | 130 | api.service Angular : rapports analytiques + interfaces TS | Frontend rapports | S | ouvert |
 | 131 | UI page P&L analytique + balance segmentée | Frontend rapports | L | ouvert |

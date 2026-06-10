@@ -6,13 +6,13 @@
 | **Version cible** | v5.0.0 |
 | **Phase** | 6 — Frontend clôture |
 | **Priorité** | P1 |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Frontend / Service |
 | **Effort estimé** | S |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Agent IA |
+| **Assigné le** | 2026-06-10 |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | 121 |
 
 ## Contexte
@@ -25,7 +25,7 @@ Les endpoints de clôture d'exercice (ticket 121) sont prêts côté backend. Av
 
 ## Critères d'acceptation
 
-- [ ] `frontend/src/app/models/index.ts` — ajout des interfaces :
+- [x] `frontend/src/app/models/index.ts` — ajout des interfaces :
   ```typescript
   export type ExerciceStatut = 'OUVERT' | 'EN_COURS_CLOTURE' | 'CLOS';
 
@@ -60,7 +60,7 @@ Les endpoints de clôture d'exercice (ticket 121) sont prêts côté backend. Av
   }
   ```
 
-- [ ] `frontend/src/app/services/api.service.ts` — ajout des méthodes :
+- [x] `frontend/src/app/services/api.service.ts` — ajout des méthodes :
   ```typescript
   // Exercices
   getExercices(params?: { annee?: number; statut?: string }): Observable<PaginatedResponse<ExerciceComptable>>
@@ -72,9 +72,9 @@ Les endpoints de clôture d'exercice (ticket 121) sont prêts côté backend. Av
   annulerCloture(id: number): Observable<ApiResponse<ExerciceComptable>>
   ```
 
-- [ ] Les URLs correspondent exactement aux endpoints backend `/api/exercices/...`
-- [ ] Aucune régression sur les méthodes existantes de `api.service.ts`
-- [ ] `npm test` passe
+- [x] Les URLs correspondent exactement aux endpoints backend `/api/exercices/...`
+- [x] Aucune régression sur les méthodes existantes de `api.service.ts`
+- [x] `npm test` passe
 
 ## Definition of Done
 
