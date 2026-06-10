@@ -1,13 +1,16 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
+import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
 import {
-  AxeAnalytique, BalanceAnalytiqueResponse, ExportFormat, PnlAnalytiqueResponse, PnlLigne,
+  AxeAnalytique, BalanceAnalytiqueResponse, Budget, BudgetReelResponse,
+  EvolutionNn1Response, ExerciceComptable, ExportFormat, PnlAnalytiqueResponse, PnlLigne,
 } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 
-type Onglet = 'pnl' | 'balance';
+type Onglet = 'pnl' | 'balance' | 'budget-reel';
 
 interface GroupePnl {
   axeLabel: string;
@@ -20,7 +23,7 @@ interface GroupePnl {
 @Component({
   selector: 'app-rapports-analytiques',
   standalone: true,
-  imports: [FormsModule, NgClass],
+  imports: [FormsModule, NgClass, RouterLink, ChartWrapperComponent],
   template: `
     <div class="page-header">
       <div>
@@ -32,6 +35,7 @@ interface GroupePnl {
     <div class="tabs">
       <button class="tab" [class.tab--active]="onglet() === 'pnl'" (click)="onglet.set('pnl')">Compte de résultat</button>
       <button class="tab" [class.tab--active]="onglet() === 'balance'" (click)="onglet.set('balance')">Balance analytique</button>
+      <button class="tab" [class.tab--active]="onglet() === 'budget-reel'" (click)="activerBudgetReel()">Budget vs Réel</button>
     </div>
 
     @if (error()) {
@@ -248,6 +252,140 @@ interface GroupePnl {
         </div>
       }
     }
+
+    <!-- ── Onglet Budget vs Réel ─────────────────────────────────────────── -->
+    @if (onglet() === 'budget-reel') {
+      @if (exercices().length === 0 && !loading()) {
+        <div class="card">
+          <p class="empty">
+            Aucun exercice comptable créé.
+            <a routerLink="/exercices">Créer un exercice</a> pour activer le suivi budgétaire multi-périodes.
+          </p>
+        </div>
+      } @else {
+        <div class="card mb-4">
+          <div class="filters">
+            <div class="form-group">
+              <label>Année</label>
+              <select class="form-control" [(ngModel)]="filtresBudget.annee">
+                @for (e of exercices(); track e.id) {
+                  <option [ngValue]="e.annee">{{ e.annee }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Budget</label>
+              <select class="form-control" [(ngModel)]="filtresBudget.budget_id">
+                <option [ngValue]="undefined">Budget actif</option>
+                @for (b of budgets(); track b.id) {
+                  <option [ngValue]="b.id">{{ b.libelle }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Axe</label>
+              <select class="form-control" [(ngModel)]="filtresBudget.axe_id">
+                <option [ngValue]="undefined">Tous les axes</option>
+                @for (a of axes(); track a.id) {
+                  <option [ngValue]="a.id">{{ a.code }} — {{ a.libelle }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Granularité</label>
+              <div class="radio-row">
+                <label><input type="radio" name="gran" value="MOIS" [(ngModel)]="filtresBudget.granularite" /> Mensuel</label>
+                <label><input type="radio" name="gran" value="TRIMESTRE" [(ngModel)]="filtresBudget.granularite" /> Trimestriel</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" [(ngModel)]="filtresBudget.comparerN1" />
+                Comparer avec N-1
+              </label>
+            </div>
+            <div class="form-group form-group--actions">
+              <button class="btn btn-primary" (click)="chargerBudgetReel()" [disabled]="loading()">
+                {{ loading() ? 'Chargement…' : 'Actualiser' }}
+              </button>
+              <button class="btn btn-secondary" (click)="exporterBudgetReel()" [disabled]="exporting()">Exporter Excel</button>
+            </div>
+          </div>
+        </div>
+
+        @if (budgetReel(); as br) {
+          <div class="mb-4">
+            <app-chart-wrapper
+              title="Prévu vs Réalisé"
+              [subtitle]="br.budget_nom ?? 'Aucun budget actif — réalisés uniquement'"
+              [options]="chartOptions()" />
+          </div>
+
+          <div class="card">
+            @if (loading()) {
+              <p class="empty">Chargement…</p>
+            } @else {
+              <table class="table">
+                <thead>
+                <tr>
+                  <th>Période</th>
+                  <th class="num">Prévu</th>
+                  <th class="num">Réalisé</th>
+                  @if (filtresBudget.comparerN1 && evolution()) {
+                    <th class="num">Réalisé N-1</th>
+                    <th class="num">Variation</th>
+                  }
+                  <th class="num">Écart</th>
+                  <th class="num progress-col">Taux réalisation</th>
+                </tr>
+                </thead>
+                <tbody>
+                  @for (p of br.periodes; track p.label; let i = $index) {
+                    <tr>
+                      <td>{{ p.label }}</td>
+                      <td class="num">{{ p.prevu !== null ? fmt(p.prevu) : '—' }}</td>
+                      <td class="num">{{ fmt(p.realise) }}</td>
+                      @if (filtresBudget.comparerN1 && evolution(); as evo) {
+                        <td class="num">{{ fmt(evo.periodes[i].realise_n1) }}</td>
+                        <td class="num" [ngClass]="(evo.periodes[i].variation_pct ?? 0) >= 0 ? 'positif' : 'negatif'">
+                          {{ evo.periodes[i].variation_pct !== null ? (evo.periodes[i].variation_pct + ' %') : '—' }}
+                        </td>
+                      }
+                      <td class="num" [ngClass]="ecartClass(p.ecart)">
+                        {{ p.ecart !== null ? fmt(p.ecart) : '—' }}
+                      </td>
+                      <td class="num progress-col">
+                        @if (p.taux_realisation !== null) {
+                          <div class="progress">
+                            <div class="progress-bar" [class.progress-bar--over]="p.taux_realisation > 100"
+                                 [style.width.%]="taux(p.taux_realisation)"></div>
+                          </div>
+                          <span class="progress-label">{{ p.taux_realisation }} %</span>
+                        } @else { — }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                <tr class="total">
+                  <td>Cumul {{ br.annee }}</td>
+                  <td class="num">{{ br.cumul.prevu !== null ? fmt(br.cumul.prevu) : '—' }}</td>
+                  <td class="num">{{ fmt(br.cumul.realise) }}</td>
+                  @if (filtresBudget.comparerN1 && evolution()) {
+                    <td class="num" colspan="2"></td>
+                  }
+                  <td class="num" [ngClass]="ecartClass(br.cumul.ecart)">
+                    {{ br.cumul.ecart !== null ? fmt(br.cumul.ecart) : '—' }}
+                  </td>
+                  <td class="num">{{ br.cumul.taux_realisation !== null ? (br.cumul.taux_realisation + ' %') : '—' }}</td>
+                </tr>
+                </tfoot>
+              </table>
+            }
+          </div>
+        }
+      }
+    }
   `,
   styles: [`
     .page-header { margin-bottom: 1rem; }
@@ -285,6 +423,12 @@ interface GroupePnl {
     .equilibre { display: inline-block; margin-bottom: 1rem; padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
     .equilibre--ok { background: #dcfce7; color: #166534; }
     .equilibre--ko { background: #fee2e2; color: #991b1b; }
+    .positif { color: #16a34a; }
+    .progress-col { min-width: 140px; }
+    .progress { display: inline-block; width: 80px; height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; vertical-align: middle; margin-right: 0.4rem; }
+    .progress-bar { height: 100%; background: #2563eb; border-radius: 999px; }
+    .progress-bar--over { background: #dc2626; }
+    .progress-label { font-size: 0.78rem; color: #4b5563; }
     .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
     .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -305,9 +449,52 @@ export class RapportsAnalytiquesPage implements OnInit {
   axes = signal<AxeAnalytique[]>([]);
   pnl = signal<PnlAnalytiqueResponse | null>(null);
   balance = signal<BalanceAnalytiqueResponse | null>(null);
+  exercices = signal<ExerciceComptable[]>([]);
+  budgets = signal<Budget[]>([]);
+  budgetReel = signal<BudgetReelResponse | null>(null);
+  evolution = signal<EvolutionNn1Response | null>(null);
   loading = signal(false);
   exporting = signal(false);
   error = signal('');
+
+  filtresBudget: {
+    annee: number;
+    budget_id?: number;
+    axe_id?: number;
+    granularite: 'MOIS' | 'TRIMESTRE';
+    comparerN1: boolean;
+  } = {
+    annee: new Date().getFullYear(),
+    budget_id: undefined,
+    axe_id: undefined,
+    granularite: 'MOIS',
+    comparerN1: false,
+  };
+
+  chartOptions = computed(() => {
+    const br = this.budgetReel();
+    if (!br) return null;
+    const labels = br.periodes.map(p => p.label);
+    const prevu = br.periodes.map(p => p.prevu !== null ? Number(p.prevu) : 0);
+    const realise = br.periodes.map(p => Number(p.realise));
+    return {
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['Prévu', 'Réalisé'] },
+      grid: { left: 60, right: 20, top: 40, bottom: 60 },
+      xAxis: { type: 'category', data: labels, axisLabel: { rotate: 35 } },
+      yAxis: { type: 'value' },
+      series: [
+        { name: 'Prévu', type: 'bar', data: prevu, itemStyle: { color: '#2563eb' } },
+        {
+          name: 'Réalisé', type: 'bar',
+          data: br.periodes.map(p => ({
+            value: Number(p.realise),
+            itemStyle: { color: (p.ecart ?? 0) > 0 ? '#dc2626' : '#16a34a' },
+          })),
+        },
+      ],
+    };
+  });
 
   filtres: {
     date_debut: string;
@@ -434,6 +621,89 @@ export class RapportsAnalytiquesPage implements OnInit {
         this.exporting.set(false);
       },
     });
+  }
+
+  activerBudgetReel(): void {
+    this.onglet.set('budget-reel');
+    if (this.exercices().length === 0) {
+      this.api.getExercices().subscribe({
+        next: (res) => {
+          const exos = [...res.data].sort((a, b) => b.annee - a.annee);
+          this.exercices.set(exos);
+          if (exos.length > 0) {
+            if (!exos.some(e => e.annee === this.filtresBudget.annee)) {
+              this.filtresBudget.annee = exos[0].annee;
+            }
+            this.chargerBudgetReel();
+          }
+        },
+        error: () => {},
+      });
+    }
+  }
+
+  chargerBudgetReel(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.getBudgets(this.filtresBudget.annee).subscribe({
+      next: (res) => this.budgets.set(res.data),
+      error: () => {},
+    });
+    this.api.getBudgetReelMultiPeriodes({
+      annee: this.filtresBudget.annee,
+      budget_id: this.filtresBudget.budget_id,
+      axe_id: this.filtresBudget.axe_id,
+      granularite: this.filtresBudget.granularite,
+    }).subscribe({
+      next: (res) => {
+        this.budgetReel.set(res.data);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(getApiErrorMessage(err, 'Impossible de charger le budget vs réel.'));
+        this.loading.set(false);
+      },
+    });
+    if (this.filtresBudget.comparerN1) {
+      this.api.getEvolutionNvsN1({
+        annee: this.filtresBudget.annee,
+        axe_id: this.filtresBudget.axe_id,
+        granularite: this.filtresBudget.granularite,
+      }).subscribe({
+        next: (res) => this.evolution.set(res.data),
+        error: () => this.evolution.set(null),
+      });
+    } else {
+      this.evolution.set(null);
+    }
+  }
+
+  exporterBudgetReel(): void {
+    this.exporting.set(true);
+    this.api.exportBudgetReel({
+      annee: this.filtresBudget.annee,
+      budget_id: this.filtresBudget.budget_id,
+      axe_id: this.filtresBudget.axe_id,
+      granularite: this.filtresBudget.granularite,
+    }).subscribe({
+      next: (blob) => {
+        this.telecharger(blob, 'budget-reel', 'xlsx');
+        this.exporting.set(false);
+      },
+      error: (err) => {
+        this.error.set(getApiErrorMessage(err, 'Export impossible.'));
+        this.exporting.set(false);
+      },
+    });
+  }
+
+  ecartClass(ecart: number | null): string {
+    if (ecart === null) return '';
+    return ecart > 0 ? 'negatif' : 'positif';
+  }
+
+  taux(t: number): number {
+    return Math.min(Math.max(t, 0), 100);
   }
 
   exporterBalance(format: ExportFormat): void {

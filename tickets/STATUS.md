@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **132** | [UI comparaison budget vs réel multi-périodes](./TICKET-132-ui-budget-reel-multi-periodes.md) | ouvert |
+| **133** | [UI exports Excel/CSV sur rapports et données](./TICKET-133-ui-exports-excel-csv.md) | ouvert |
 
 ---
 
@@ -25,7 +25,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **15 livrés** · **7 à traiter** |
+| **Compteur** | **16 livrés** · **6 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -78,7 +78,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|---|---|---|
 | 130 | api.service Angular : rapports analytiques + interfaces TS | S | ✅ livré | 122, 123, 124, 125 |
 | 131 | UI page P&L analytique + balance segmentée | L | ✅ livré | 130 |
-| 132 | UI comparaison budget vs réel multi-périodes | M | ouvert | 130, 131 |
+| 132 | UI comparaison budget vs réel multi-périodes | M | ✅ livré | 130, 131 |
 
 ### Phase 8 — Frontend exports (133)
 

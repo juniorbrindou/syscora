@@ -6,13 +6,13 @@
 | **Version cible** | v5.0.0 |
 | **Phase** | 7 — Frontend rapports |
 | **Priorité** | P2 |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Frontend / UI |
 | **Effort estimé** | M |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Agent IA |
+| **Assigné le** | 2026-06-10 |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | 130, 131 |
 
 ## Contexte
@@ -25,7 +25,7 @@ Ajouter un onglet "Budget vs Réel" dans `/rapports-analytiques` ou créer une p
 
 ## Critères d'acceptation
 
-- [ ] Accessible depuis la sidebar (section Rapports) ou depuis un onglet de `/rapports-analytiques`
+- [x] Accessible depuis la sidebar (section Rapports) ou depuis un onglet de `/rapports-analytiques` — implémenté en 3e onglet « Budget vs Réel » de `/rapports-analytiques`
 
 ### Filtres
 - Sélecteur d'année (liste des exercices existants)
@@ -55,8 +55,8 @@ Ajouter un onglet "Budget vs Réel" dans `/rapports-analytiques` ou créer une p
 ### Export
 - Bouton "Exporter" → Excel uniquement (format trop large pour CSV lisible)
 
-- [ ] Responsive (lecture tableau possible sur tablette 768px minimum)
-- [ ] Si aucun exercice créé : message d'invitation à créer un exercice + lien vers `/exercices`
+- [x] Responsive (lecture tableau possible sur tablette 768px minimum)
+- [x] Si aucun exercice créé : message d'invitation à créer un exercice + lien vers `/exercices`
 
 ## Definition of Done
 
