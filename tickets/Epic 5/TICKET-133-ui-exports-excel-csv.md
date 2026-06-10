@@ -7,12 +7,12 @@
 | **Module** | Frontend / UI |
 | **Phase** | 8 — Frontend exports |
 | **Priorité** | P2 |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Effort estimé** | M |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Agent IA |
+| **Assigné le** | 2026-06-10 |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | 125, 130 |
 
 ## Contexte
@@ -25,7 +25,7 @@ Créer un composant Angular `ExportButtonComponent` réutilisable et l'intégrer
 
 ## Critères d'acceptation
 
-- [ ] Composant `frontend/src/app/shared/export-button/export-button.ts` (standalone) :
+- [x] Composant `frontend/src/app/shared/export-button/export-button.ts` (standalone) :
   - Inputs : `label: string` (ex. "Exporter"), `formats: ExportFormat[]` (ex. `['xlsx', 'csv']`), `exportFn: (format: ExportFormat) => Observable<Blob>`, `filename: string`
   - Affiche un bouton avec icône téléchargement
   - Si `formats.length > 1` : dropdown avec les options ("Excel .xlsx" / "CSV .csv")
@@ -34,7 +34,7 @@ Créer un composant Angular `ExportButtonComponent` réutilisable et l'intégrer
   - Sur succès : déclenche le téléchargement via `URL.createObjectURL(blob)` + `a.click()`
   - Sur erreur : toast "Erreur lors de l'export"
 
-- [ ] Intégration du composant sur les pages suivantes :
+- [x] Intégration du composant sur les pages suivantes :
 
 | Page | Endpoint export | Formats |
 |---|---|---|
@@ -44,9 +44,9 @@ Créer un composant Angular `ExportButtonComponent` réutilisable et l'intégrer
 | `/ecritures` | `exportEcritures()` | xlsx, csv |
 | `/factures` | `exportFactures()` | xlsx, csv |
 
-- [ ] L'export respecte les filtres actifs sur la page (dates, axe, etc.) au moment du clic
-- [ ] Nom de fichier : `syscora-{rapport}-{YYYY-MM-DD}.{ext}` (date du jour)
-- [ ] `npm test` passe
+- [x] L'export respecte les filtres actifs sur la page (dates, axe, etc.) au moment du clic
+- [x] Nom de fichier : `syscora-{rapport}-{YYYY-MM-DD}.{ext}` (date du jour)
+- [x] `npm test` passe
 
 ## Definition of Done
 

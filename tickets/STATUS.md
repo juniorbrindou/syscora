@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **133** | [UI exports Excel/CSV sur rapports et données](./TICKET-133-ui-exports-excel-csv.md) | ouvert |
+| **134** | [UI avoirs : création depuis facture + liste](./TICKET-134-ui-avoirs.md) | ouvert |
 
 ---
 
@@ -25,7 +25,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **16 livrés** · **6 à traiter** |
+| **Compteur** | **17 livrés** · **5 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -84,7 +84,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
-| 133 | UI exports Excel/CSV sur rapports et données | M | ouvert | 125, 130 |
+| 133 | UI exports Excel/CSV sur rapports et données | M | ✅ livré | 125, 130 |
 
 ### Phase 9 — Frontend avoirs & relances (134–135)
 

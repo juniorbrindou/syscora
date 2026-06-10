@@ -3,13 +3,14 @@ import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
-import { AxeAnalytique, CompteAnalytique, EcritureAnalytique, SectionAnalytique } from '../../models';
+import { ExportButtonComponent } from '../../shared/export-button/export-button';
+import { AxeAnalytique, CompteAnalytique, EcritureAnalytique, ExportFormat, SectionAnalytique } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
   selector: 'app-ecritures',
   standalone: true,
-  imports: [ReactiveFormsModule, FormsModule, DatePipe, DecimalPipe, NgClass, RouterLink],
+  imports: [ReactiveFormsModule, FormsModule, DatePipe, DecimalPipe, NgClass, RouterLink, ExportButtonComponent],
   templateUrl: './ecritures.html',
   styleUrl: './ecritures.css',
 })
@@ -31,6 +32,9 @@ export class EcrituresPage implements OnInit {
   repartitionSaving = signal(false);
   error = signal('');
   success = signal('');
+
+  readonly exportFormats: ExportFormat[] = ['xlsx', 'csv'];
+  exportEcrituresFn = (format: ExportFormat) => this.api.exportEcritures({ format });
 
   form = this.fb.group({
     date_ecriture: ['', Validators.required],

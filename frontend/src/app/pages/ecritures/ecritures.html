@@ -4,6 +4,7 @@
       <h1>Écritures analytiques</h1>
       <p class="page-subtitle">Saisie et consultation des écritures ventilées</p>
     </div>
+    <app-export-button [formats]="exportFormats" filename="ecritures" [exportFn]="exportEcrituresFn" />
     <button class="btn-primary" (click)="toggleForm()">
       @if (showForm()) {
         Masquer le formulaire

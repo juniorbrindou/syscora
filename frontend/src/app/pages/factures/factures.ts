@@ -2,8 +2,9 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
-import { Facture, Tiers, TauxTVA, TiersCreateRequest, Paiement, CompteBancaire } from '../../models';
+import { ExportFormat, Facture, Tiers, TauxTVA, TiersCreateRequest, Paiement, CompteBancaire } from '../../models';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
+import { ExportButtonComponent } from '../../shared/export-button/export-button';
 import { getApiErrorMessage } from '../../utils/api-error';
 
 interface LigneForm {
@@ -19,7 +20,7 @@ interface LigneForm {
 @Component({
   selector: 'app-factures',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, FormsModule, SearchableSelectComponent],
+  imports: [DatePipe, DecimalPipe, NgClass, FormsModule, SearchableSelectComponent, ExportButtonComponent],
   template: `
     <!-- ── En-tête ─────────────────────────────────────────────── -->
     <div class="page-header">
@@ -27,9 +28,12 @@ interface LigneForm {
         <h1>Facturation</h1>
         <p class="subtitle">{{ total() }} facture(s) au total</p>
       </div>
-      <button class="btn btn-primary" (click)="openForm()">
-        <span class="btn-icon">＋</span> Nouvelle facture
-      </button>
+      <div class="header-actions">
+        <app-export-button [formats]="exportFormats" filename="factures" [exportFn]="exportFacturesFn" />
+        <button class="btn btn-primary" (click)="openForm()">
+          <span class="btn-icon">＋</span> Nouvelle facture
+        </button>
+      </div>
     </div>
 
     <!-- ── Filtres ─────────────────────────────────────────────── -->
@@ -406,6 +410,7 @@ interface LigneForm {
   styles: [`
     /* ── Layout ──────────────────────────────────────────────────── */
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
+    .header-actions { display: flex; gap: 0.5rem; align-items: center; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
     .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
 
@@ -637,6 +642,14 @@ export class FacturesPage implements OnInit {
   typeFilter   = signal('');
   statutFilter = signal('');
   pageMessage = signal('');
+
+  readonly exportFormats: ExportFormat[] = ['xlsx', 'csv'];
+  exportFacturesFn = (format: ExportFormat) =>
+    this.api.exportFactures({
+      type: this.typeFilter() || undefined,
+      statut: this.statutFilter() || undefined,
+      format,
+    });
   pdfLoadingId = signal<number | null>(null);
   showPaiementModal = signal(false);
   selectedFactureForPaiement = signal<Facture | null>(null);

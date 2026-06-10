@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
+import { ExportButtonComponent } from '../../shared/export-button/export-button';
 import {
   AxeAnalytique, BalanceAnalytiqueResponse, Budget, BudgetReelResponse,
   EvolutionNn1Response, ExerciceComptable, ExportFormat, PnlAnalytiqueResponse, PnlLigne,
@@ -23,7 +24,7 @@ interface GroupePnl {
 @Component({
   selector: 'app-rapports-analytiques',
   standalone: true,
-  imports: [FormsModule, NgClass, RouterLink, ChartWrapperComponent],
+  imports: [FormsModule, NgClass, RouterLink, ChartWrapperComponent, ExportButtonComponent],
   template: `
     <div class="page-header">
       <div>
@@ -74,10 +75,7 @@ interface GroupePnl {
             <button class="btn btn-primary" (click)="chargerPnl()" [disabled]="loading()">
               {{ loading() ? 'Chargement…' : 'Actualiser' }}
             </button>
-            <div class="export-split">
-              <button class="btn btn-secondary" (click)="exporterPnl('xlsx')" [disabled]="exporting()">Exporter Excel</button>
-              <button class="btn btn-secondary" (click)="exporterPnl('csv')" [disabled]="exporting()">CSV</button>
-            </div>
+            <app-export-button [formats]="xlsxCsv" filename="pnl" [exportFn]="exportPnlFn" />
           </div>
         </div>
       </div>
@@ -195,10 +193,7 @@ interface GroupePnl {
             <button class="btn btn-primary" (click)="chargerBalance()" [disabled]="loading()">
               {{ loading() ? 'Chargement…' : 'Actualiser' }}
             </button>
-            <div class="export-split">
-              <button class="btn btn-secondary" (click)="exporterBalance('xlsx')" [disabled]="exporting()">Exporter Excel</button>
-              <button class="btn btn-secondary" (click)="exporterBalance('csv')" [disabled]="exporting()">CSV</button>
-            </div>
+            <app-export-button [formats]="xlsxCsv" filename="balance" [exportFn]="exportBalanceFn" />
           </div>
         </div>
       </div>
@@ -308,7 +303,7 @@ interface GroupePnl {
               <button class="btn btn-primary" (click)="chargerBudgetReel()" [disabled]="loading()">
                 {{ loading() ? 'Chargement…' : 'Actualiser' }}
               </button>
-              <button class="btn btn-secondary" (click)="exporterBudgetReel()" [disabled]="exporting()">Exporter Excel</button>
+              <app-export-button [formats]="xlsxSeul" filename="budget-reel" [exportFn]="exportBudgetReelFn" />
             </div>
           </div>
         </div>
@@ -454,7 +449,6 @@ export class RapportsAnalytiquesPage implements OnInit {
   budgetReel = signal<BudgetReelResponse | null>(null);
   evolution = signal<EvolutionNn1Response | null>(null);
   loading = signal(false);
-  exporting = signal(false);
   error = signal('');
 
   filtresBudget: {
@@ -600,28 +594,22 @@ export class RapportsAnalytiquesPage implements OnInit {
     });
   }
 
-  private telecharger(blob: Blob, prefix: string, format: ExportFormat): void {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `syscora-${prefix}-${new Date().toISOString().slice(0, 10)}.${format}`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  readonly xlsxCsv: ExportFormat[] = ['xlsx', 'csv'];
+  readonly xlsxSeul: ExportFormat[] = ['xlsx'];
 
-  exporterPnl(format: ExportFormat): void {
-    this.exporting.set(true);
-    this.api.exportPnlAnalytique({ ...this.periodeIso(), axe_id: this.filtres.axe_id, format }).subscribe({
-      next: (blob) => {
-        this.telecharger(blob, 'pnl', format);
-        this.exporting.set(false);
-      },
-      error: (err) => {
-        this.error.set(getApiErrorMessage(err, 'Export impossible.'));
-        this.exporting.set(false);
-      },
+  exportPnlFn = (format: ExportFormat) =>
+    this.api.exportPnlAnalytique({ ...this.periodeIso(), axe_id: this.filtres.axe_id, format });
+
+  exportBalanceFn = (format: ExportFormat) =>
+    this.api.exportBalanceAnalytique({ ...this.periodeIso(), axe_id: this.filtres.axe_id, format });
+
+  exportBudgetReelFn = (_: ExportFormat) =>
+    this.api.exportBudgetReel({
+      annee: this.filtresBudget.annee,
+      budget_id: this.filtresBudget.budget_id,
+      axe_id: this.filtresBudget.axe_id,
+      granularite: this.filtresBudget.granularite,
     });
-  }
 
   activerBudgetReel(): void {
     this.onglet.set('budget-reel');
@@ -678,25 +666,6 @@ export class RapportsAnalytiquesPage implements OnInit {
     }
   }
 
-  exporterBudgetReel(): void {
-    this.exporting.set(true);
-    this.api.exportBudgetReel({
-      annee: this.filtresBudget.annee,
-      budget_id: this.filtresBudget.budget_id,
-      axe_id: this.filtresBudget.axe_id,
-      granularite: this.filtresBudget.granularite,
-    }).subscribe({
-      next: (blob) => {
-        this.telecharger(blob, 'budget-reel', 'xlsx');
-        this.exporting.set(false);
-      },
-      error: (err) => {
-        this.error.set(getApiErrorMessage(err, 'Export impossible.'));
-        this.exporting.set(false);
-      },
-    });
-  }
-
   ecartClass(ecart: number | null): string {
     if (ecart === null) return '';
     return ecart > 0 ? 'negatif' : 'positif';
@@ -704,19 +673,5 @@ export class RapportsAnalytiquesPage implements OnInit {
 
   taux(t: number): number {
     return Math.min(Math.max(t, 0), 100);
-  }
-
-  exporterBalance(format: ExportFormat): void {
-    this.exporting.set(true);
-    this.api.exportBalanceAnalytique({ ...this.periodeIso(), axe_id: this.filtres.axe_id, format }).subscribe({
-      next: (blob) => {
-        this.telecharger(blob, 'balance', format);
-        this.exporting.set(false);
-      },
-      error: (err) => {
-        this.error.set(getApiErrorMessage(err, 'Export impossible.'));
-        this.exporting.set(false);
-      },
-    });
   }
 }
