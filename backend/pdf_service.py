@@ -221,3 +221,131 @@ def generate_facture_pdf(facture: "models.Facture", societe: dict) -> bytes:
 
     doc.build(story)
     return buffer.getvalue()
+
+
+def generate_avoir_pdf(avoir: "models.Avoir", societe: dict) -> bytes:
+    """Construit le PDF d'un avoir (crédit note) émis."""
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=2 * cm,
+        leftMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+    )
+
+    styles = getSampleStyleSheet()
+    normal = ParagraphStyle(
+        "NormalFR", parent=styles["Normal"], fontName=_font_name(), fontSize=10, leading=14,
+    )
+    title = ParagraphStyle(
+        "TitleFR", parent=styles["Heading1"], fontName=_font_name(bold=True), fontSize=16, spaceAfter=12,
+    )
+    avoir_title = ParagraphStyle(
+        "AvoirTitle", parent=styles["Heading1"], fontName=_font_name(bold=True),
+        fontSize=20, spaceAfter=12, textColor=colors.HexColor("#B45309"),
+    )
+    subtitle = ParagraphStyle(
+        "SubtitleFR", parent=styles["Normal"], fontName=_font_name(bold=True), fontSize=11, spaceAfter=6,
+    )
+
+    story: list = []
+
+    story.append(Paragraph(societe.get("nom", ""), title))
+    for line in (societe.get("adresse") or "").split("\n"):
+        if line.strip():
+            story.append(Paragraph(line, normal))
+    if societe.get("siret"):
+        story.append(Paragraph(f"SIRET : {societe['siret']}", normal))
+    if societe.get("tva"):
+        story.append(Paragraph(f"TVA intracommunautaire : {societe['tva']}", normal))
+
+    story.append(Spacer(1, 0.5 * cm))
+
+    facture = avoir.facture_origine
+    story.append(Paragraph(f"AVOIR n° {avoir.numero_avoir}", avoir_title))
+    story.append(Paragraph(f"Date : {_fmt_date(avoir.date_avoir)}", normal))
+    if facture:
+        story.append(Paragraph(f"Facture d'origine : {facture.numero}", normal))
+    story.append(Paragraph(f"Motif : {avoir.motif}", normal))
+
+    story.append(Spacer(1, 0.5 * cm))
+
+    tiers = avoir.tiers
+    if tiers:
+        story.append(Paragraph("Tiers", subtitle))
+        story.append(Paragraph(tiers.raison_sociale, normal))
+        if tiers.adresse:
+            for line in tiers.adresse.split("\n"):
+                if line.strip():
+                    story.append(Paragraph(line, normal))
+        if tiers.siret:
+            story.append(Paragraph(f"SIRET : {tiers.siret}", normal))
+
+    story.append(Spacer(1, 0.5 * cm))
+
+    headers = ["Désignation", "Qté", "PU HT", "Montant HT", "TVA %", "Montant TTC"]
+    rows = [headers]
+    for ligne in avoir.lignes:
+        taux = ligne.taux_tva.taux if ligne.taux_tva else 0
+        rows.append([
+            ligne.designation,
+            str(ligne.quantite),
+            _fmt_money(ligne.prix_unitaire_ht),
+            _fmt_money(ligne.montant_ht),
+            f"{taux:g} %",
+            _fmt_money(ligne.montant_ttc),
+        ])
+
+    table = Table(
+        rows,
+        colWidths=[6.5 * cm, 1.5 * cm, 2.5 * cm, 2.5 * cm, 1.5 * cm, 2.5 * cm],
+        repeatRows=1,
+    )
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#B45309")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.whitesmoke),
+        ("FONTNAME", (0, 0), (-1, 0), _font_name(bold=True)),
+        ("FONTNAME", (0, 1), (-1, -1), _font_name()),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F2F2F2")]),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ]))
+    story.append(table)
+
+    story.append(Spacer(1, 0.5 * cm))
+
+    totals = Table(
+        [
+            ["Total HT", _fmt_money(avoir.montant_ht)],
+            ["Total TVA", _fmt_money(avoir.montant_tva)],
+            ["Total TTC", _fmt_money(avoir.montant_ttc)],
+        ],
+        colWidths=[4 * cm, 3 * cm],
+        hAlign="RIGHT",
+    )
+    totals.setStyle(TableStyle([
+        ("FONTNAME", (0, 0), (-1, -1), _font_name()),
+        ("FONTNAME", (0, -1), (-1, -1), _font_name(bold=True)),
+        ("ALIGN", (1, 0), (1, -1), "RIGHT"),
+        ("LINEABOVE", (0, -1), (-1, -1), 1, colors.black),
+        ("TOPPADDING", (0, 0), (-1, -1), 4),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+    ]))
+    story.append(totals)
+
+    if facture:
+        story.append(Spacer(1, 0.5 * cm))
+        portee = "totalement" if avoir.montant_ttc >= facture.total_ttc else "partiellement"
+        story.append(Paragraph(
+            f"Cet avoir annule et remplace {portee} la facture {facture.numero}.",
+            normal,
+        ))
+
+    doc.build(story)
+    return buffer.getvalue()
