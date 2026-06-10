@@ -34,6 +34,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "audit":               Permission.AUDIT_READ,
     "parametres-societe":  Permission.USERS_READ,
     "sections":            Permission.ANALYTIQUE_READ,
+    "exercices":           Permission.EXERCICE_READ,
 }
 
 # Associe chaque ref à la permission d'écriture pour can_write
@@ -52,6 +53,7 @@ _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "sections":    Permission.ANALYTIQUE_WRITE,
     "parametres-societe": Permission.USERS_WRITE,
     "users":       Permission.USERS_WRITE,
+    "exercices":   Permission.EXERCICE_WRITE,
 }
 
 # Associe chaque ref à la permission de suppression pour can_delete
@@ -175,6 +177,12 @@ MASTER_MENUS = [
                 "uri": "/periodes",
                 "icon": "calendar",
                 "ref": "periodes"
+            },
+            {
+                "label": "Exercices & clôture",
+                "uri": "/exercices",
+                "icon": "calendar",
+                "ref": "exercices"
             },
             {
                 "label": "Comptes analytiques",

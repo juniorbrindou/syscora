@@ -80,6 +80,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/periodes/periodes').then((m) => m.PeriodesPage),
       },
       {
+        path: 'exercices',
+        loadComponent: () => import('./pages/exercices/exercices').then((m) => m.ExercicesPage),
+      },
+      {
         path: 'tresorerie',
         loadComponent: () => import('./pages/tresorerie/tresorerie').then((m) => m.TresoreriePage),
       },
