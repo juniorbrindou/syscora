@@ -92,6 +92,10 @@ export const routes: Routes = [
         path: 'rapports',
         loadComponent: () => import('./pages/rapports/rapports').then((m) => m.RapportsPage),
       },
+      {
+        path: 'rapports-analytiques',
+        loadComponent: () => import('./pages/rapports-analytiques/rapports-analytiques').then((m) => m.RapportsAnalytiquesPage),
+      },
       // ── Administration ────────────────────────────────────────────────────
       {
         path: 'users',

@@ -26,6 +26,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "periodes":            Permission.PERIODES_READ,
     "rapports":            Permission.RAPPORTS_READ,
     "rapports-comptables": Permission.RAPPORTS_READ,
+    "rapports-analytiques": Permission.RAPPORTS_READ,
     "settings":            Permission.COMPTES_READ,
     "pcg":                 Permission.PCG_READ,
     "comptes":             Permission.COMPTES_READ,
@@ -157,6 +158,12 @@ MASTER_MENUS = [
                 "uri": "/rapports",
                 "icon": "file-chart",
                 "ref": "rapports-comptables"
+            },
+            {
+                "label": "Rapports analytiques",
+                "uri": "/rapports-analytiques",
+                "icon": "chart-pie",
+                "ref": "rapports-analytiques"
             },
         ],
     },

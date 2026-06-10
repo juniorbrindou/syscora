@@ -6,13 +6,13 @@
 | **Version cible** | v5.0.0 |
 | **Phase** | 7 — Frontend rapports |
 | **Priorité** | P1 |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Frontend / UI |
 | **Effort estimé** | L |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Agent IA |
+| **Assigné le** | 2026-06-10 |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | 130 |
 
 ## Contexte
@@ -26,9 +26,11 @@ Créer la page `/rapports-analytiques` avec deux onglets : P&L par axe/section e
 ## Critères d'acceptation
 
 ### Route et navigation
-- [ ] Route lazy-loadée : `{ path: 'rapports-analytiques', ... }` dans `app.routes.ts`
-- [ ] Lien dans la sidebar (section Rapports, visible comptable + manager + admin)
-- [ ] Deux onglets : "Compte de résultat" et "Balance analytique"
+- [x] Route lazy-loadée : `{ path: 'rapports-analytiques', ... }` dans `app.routes.ts`
+- [x] Lien dans la sidebar (section Rapports, visible comptable + manager + admin)
+- [x] Deux onglets : "Compte de résultat" et "Balance analytique"
+
+> Note : le filtre « section » n'est pas exposé par les endpoints backend (122/123) — filtres implémentés : période, axe, regroupement (P&L) ; période, axe, type compte, soldes zéro (balance).
 
 ### Onglet "Compte de résultat" (P&L analytique)
 
@@ -66,9 +68,9 @@ Créer la page `/rapports-analytiques` avec deux onglets : P&L par axe/section e
 - Ligne de totaux débit/crédit en bas
 - Export Excel/CSV
 
-- [ ] Page responsive (min 768px pour les tableaux larges)
-- [ ] État de chargement (skeleton ou spinner) pendant les appels API
-- [ ] Les nombres monétaires utilisent le format `Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`
+- [x] Page responsive (min 768px pour les tableaux larges)
+- [x] État de chargement (skeleton ou spinner) pendant les appels API
+- [x] Les nombres monétaires utilisent le format `Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })`
 
 ## Definition of Done
 
