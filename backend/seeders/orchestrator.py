@@ -225,6 +225,23 @@ def _seed_demo_epic5(db: Session, admin_id: int) -> None:
         db.add(facture)
         db.flush()
 
+        tva_20 = db.query(models.TauxTVA).filter(models.TauxTVA.taux == 20.0).first()
+        if not tva_20:
+            tva_20 = models.TauxTVA(taux=20.0, libelle="TVA 20% — Taux normal")
+            db.add(tva_20)
+            db.flush()
+        db.add(models.LigneFacture(
+            facture_id=facture.id,
+            designation="Prestation de conseil démo",
+            quantite=Decimal("1"),
+            prix_unitaire_ht=Decimal("1000.00"),
+            montant_ht=Decimal("1000.00"),
+            montant_tva=Decimal("200.00"),
+            montant_ttc=Decimal("1200.00"),
+            taux_tva_id=tva_20.id,
+        ))
+        db.flush()
+
         avoir = models.Avoir(
             numero_avoir="AV-DEMO-EPIC5-001",
             facture_origine_id=facture.id,

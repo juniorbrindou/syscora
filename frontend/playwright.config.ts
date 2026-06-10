@@ -34,6 +34,11 @@ export default defineConfig({
         DATABASE_URL: 'sqlite:///./e2e_playwright.db',
         CORS_ORIGINS: `http://127.0.0.1:${WEB_PORT}`,
         SEED_DEMO_DATA: 'true',
+        // SMTP factice : active les boutons de relance ; l'envoi échoue → relance tracée ECHEC
+        SMTP_HOST: '127.0.0.1',
+        SMTP_PORT: '2525',
+        SMTP_USER: 'e2e',
+        SMTP_PASSWORD: 'e2e',
       },
     },
     {

@@ -38,7 +38,7 @@ Plan → [STATUS.md](../STATUS.md)
 | 134 | UI avoirs : création depuis facture + liste | Frontend avoirs | L | ✅ terminé |
 | 135 | UI relances clients : envoi + historique | Frontend relances | M | ✅ terminé |
 | 136 | Tests pytest : clôture, rapports, exports, avoirs | Qualité | M | ✅ terminé |
-| 137 | Tests E2E Playwright | Qualité | M | ouvert |
+| 137 | Tests E2E Playwright | Qualité | M | ✅ terminé |
 | 138 | Tag v5.0.0 & release GitHub | Release | S | ouvert |
 
 **Total : 22 tickets (117–138)**

@@ -15,9 +15,15 @@ from auth import (
 from csrf import clear_csrf_cookie, set_csrf_cookie
 from database import get_db
 from master_database import get_master_db
-from permissions import Permission, PermissionChecker
+from permissions import Permission, PermissionChecker, get_effective_permissions
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
+
+
+def _user_response_with_permissions(user: models.User, db) -> schemas.UserResponse:
+    data = schemas.UserResponse.model_validate(user)
+    data.permissions = sorted(p.value for p in get_effective_permissions(user, db))
+    return data
 
 
 def _as_utc(dt):
@@ -142,7 +148,7 @@ def _login_in_db(
         commit=True,
     )
 
-    login_data = schemas.LoginResponse(user=schemas.UserResponse.model_validate(user))
+    login_data = schemas.LoginResponse(user=_user_response_with_permissions(user, db))
     return schemas.ApiResponse[schemas.LoginResponse](data=login_data)
 
 
@@ -185,9 +191,12 @@ def register(
 
 
 @router.get("/me", response_model=schemas.ApiResponse[schemas.UserResponse])
-def me(current_user: models.User = Depends(get_current_user)):
+def me(
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
     return schemas.ApiResponse[schemas.UserResponse](
-        data=schemas.UserResponse.model_validate(current_user),
+        data=_user_response_with_permissions(current_user, db),
     )
 
 
@@ -231,7 +240,7 @@ def switch_tenant(
         _set_auth_cookies(response, token, refresh_token)
 
         return schemas.ApiResponse[schemas.LoginResponse](
-            data=schemas.LoginResponse(user=schemas.UserResponse.model_validate(user)),
+            data=schemas.LoginResponse(user=_user_response_with_permissions(user, db)),
             message=f"Basculé vers la société '{tenant.name}'",
         )
     finally:

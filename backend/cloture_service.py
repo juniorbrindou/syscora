@@ -113,8 +113,8 @@ def preview_cloture(
     soldes_charges = _calcul_soldes_comptes(db, exercice, ("6",))
     soldes_produits = _calcul_soldes_comptes(db, exercice, ("7",))
 
-    total_charges = sum(max(v, Decimal("0")) for v in soldes_charges.values())
-    total_produits = sum(max(-v, Decimal("0")) for v in soldes_produits.values())
+    total_charges = sum((max(v, Decimal("0")) for v in soldes_charges.values()), Decimal("0"))
+    total_produits = sum((max(-v, Decimal("0")) for v in soldes_produits.values()), Decimal("0"))
     resultat_net = total_produits - total_charges
 
     return PreviewClotureResponse(
@@ -172,8 +172,8 @@ def executer_cloture(
         soldes_charges = _calcul_soldes_comptes(db, exercice, ("6",))
         soldes_produits = _calcul_soldes_comptes(db, exercice, ("7",))
 
-        total_charges = sum(max(v, Decimal("0")) for v in soldes_charges.values())
-        total_produits = sum(max(-v, Decimal("0")) for v in soldes_produits.values())
+        total_charges = sum((max(v, Decimal("0")) for v in soldes_charges.values()), Decimal("0"))
+        total_produits = sum((max(-v, Decimal("0")) for v in soldes_produits.values()), Decimal("0"))
         resultat_net = total_produits - total_charges
 
         # Compte de résultat à utiliser

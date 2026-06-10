@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **137** | [Tests E2E Playwright](./TICKET-137-tests-e2e-playwright-epic5.md) | ouvert |
+| **138** | [Tag v5.0.0 & release GitHub](./TICKET-138-tag-v5-release.md) | ouvert |
 
 ---
 
@@ -25,7 +25,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **20 livrés** · **2 à traiter** |
+| **Compteur** | **21 livrés** · **1 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -98,7 +98,7 @@ Dernière mise à jour : 2026-06-10
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
 | 136 | Tests pytest : clôture, rapports, exports, avoirs | M | ✅ livré | 121–127 |
-| 137 | Tests E2E Playwright | M | ouvert | 129, 131, 132, 133, 134, 135, 136 |
+| 137 | Tests E2E Playwright | M | ✅ livré | 129, 131, 132, 133, 134, 135, 136 |
 | 138 | Tag v5.0.0 & release GitHub | S | ouvert | 136, 137 |
 
 ---
