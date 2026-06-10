@@ -72,7 +72,7 @@ def _calcul_soldes_comptes(
     soldes: dict[int, Decimal] = {}
     for row in rows:
         compte = db.get(CompteGeneral, row.compte_id)
-        if compte and any(compte.code.startswith(p) for p in prefixes):
+        if compte and any(compte.numero.startswith(p) for p in prefixes):
             solde = Decimal(str(row.total_debit)) - Decimal(str(row.total_credit))
             if solde != 0:
                 soldes[row.compte_id] = solde
@@ -180,7 +180,7 @@ def executer_cloture(
         code_resultat = COMPTE_RESULTAT_BENEFICE if resultat_net >= 0 else COMPTE_RESULTAT_PERTE
         compte_resultat = (
             db.query(CompteGeneral)
-            .filter(CompteGeneral.code == code_resultat)
+            .filter(CompteGeneral.numero == code_resultat)
             .first()
         )
         if not compte_resultat:
@@ -222,13 +222,13 @@ def executer_cloture(
                 # Contrepartie résultat (sens inverse du résultat)
                 montant_contrepartie += solde
 
-            # Ligne contrepartie sur compte résultat
+            # Ligne contrepartie sur compte résultat (bénéfice → crédit 120000, perte → débit 129000)
             ligne_res = LigneEcriture(
                 ecriture_id=ecriture_resultat.id,
                 compte_id=compte_resultat.id,
                 libelle=f"Résultat exercice {exercice.annee}",
-                debit=max(-montant_contrepartie, Decimal("0")).quantize(Decimal("0.01")),
-                credit=max(montant_contrepartie, Decimal("0")).quantize(Decimal("0.01")),
+                debit=max(montant_contrepartie, Decimal("0")).quantize(Decimal("0.01")),
+                credit=max(-montant_contrepartie, Decimal("0")).quantize(Decimal("0.01")),
             )
             db.add(ligne_res)
 
@@ -239,7 +239,7 @@ def executer_cloture(
         # Exclure les comptes 12x (résultat — qu'on vient de solder)
         soldes_bilan = {
             cid: s for cid, s in soldes_bilan.items()
-            if not db.get(CompteGeneral, cid).code.startswith("12")
+            if not db.get(CompteGeneral, cid).numero.startswith("12")
         }
 
         if soldes_bilan:

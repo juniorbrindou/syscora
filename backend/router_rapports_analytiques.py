@@ -400,7 +400,7 @@ def _realise_periode(
     result: dict[int, Decimal] = {}
     for row in rows:
         compte = db.get(CompteGeneral, row.compte_id)
-        if compte and compte.code.startswith("6"):
+        if compte and compte.numero.startswith("6"):
             result[row.compte_id] = _d2(float(row.d or 0))
     return result
 
@@ -463,7 +463,7 @@ def budget_reel_multi_periodes(
             pv = (_d2(float(prevu_par_compte.get(cid, 0))) / nb_periodes) if budget else None
             rv = realise_dict.get(cid, Decimal("0"))
             comptes_lignes.append(schemas.BudgetReelCompte(
-                compte_code=c.code,
+                compte_code=c.numero,
                 compte_nom=c.libelle,
                 prevu=pv,
                 realise=rv,
