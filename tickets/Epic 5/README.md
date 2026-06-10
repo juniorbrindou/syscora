@@ -31,7 +31,7 @@ Plan → [STATUS.md](../STATUS.md)
 | 127 | Service + API relances clients email | Backend relances | M | ✅ terminé |
 | 128 | api.service Angular : clôture + interfaces TS | Frontend clôture | S | ✅ terminé |
 | 129 | UI wizard clôture d'exercice | Frontend clôture | L | ✅ terminé |
-| 130 | api.service Angular : rapports analytiques + interfaces TS | Frontend rapports | S | ouvert |
+| 130 | api.service Angular : rapports analytiques + interfaces TS | Frontend rapports | S | ✅ terminé |
 | 131 | UI page P&L analytique + balance segmentée | Frontend rapports | L | ouvert |
 | 132 | UI comparaison budget vs réel multi-périodes | Frontend rapports | M | ouvert |
 | 133 | UI exports Excel/CSV sur rapports et données | Frontend exports | M | ouvert |

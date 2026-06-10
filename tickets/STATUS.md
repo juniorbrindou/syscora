@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **130** | [api.service Angular : rapports analytiques + interfaces TS](./TICKET-130-api-service-angular-rapports-analytiques.md) | ouvert |
+| **131** | [UI page P&L analytique + balance segmentée](./TICKET-131-ui-pnl-analytique-balance.md) | ouvert |
 
 ---
 
@@ -25,7 +25,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **13 livrés** · **9 à traiter** |
+| **Compteur** | **14 livrés** · **8 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -76,7 +76,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
-| 130 | api.service Angular : rapports analytiques + interfaces TS | S | ouvert | 122, 123, 124, 125 |
+| 130 | api.service Angular : rapports analytiques + interfaces TS | S | ✅ livré | 122, 123, 124, 125 |
 | 131 | UI page P&L analytique + balance segmentée | L | ouvert | 130 |
 | 132 | UI comparaison budget vs réel multi-périodes | M | ouvert | 130, 131 |
 

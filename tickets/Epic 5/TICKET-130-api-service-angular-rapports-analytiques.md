@@ -6,13 +6,13 @@
 | **Version cible** | v5.0.0 |
 | **Phase** | 7 — Frontend rapports |
 | **Priorité** | P1 |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Frontend / Service |
 | **Effort estimé** | S |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Agent IA |
+| **Assigné le** | 2026-06-10 |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | 122, 123, 124, 125 |
 
 ## Contexte
@@ -25,7 +25,7 @@ Les endpoints de rapports analytiques (P&L, balance, budget/réel, exports) sont
 
 ## Critères d'acceptation
 
-- [ ] `frontend/src/app/models/index.ts` — ajout des interfaces :
+- [x] `frontend/src/app/models/index.ts` — ajout des interfaces (alignées sur les schémas backend réels : `BalanceAnalytiqueLigne` pour éviter la collision avec `BalanceLigne` GL existante) :
   ```typescript
   export interface PnlLigne {
     axe_code: string;
@@ -94,7 +94,7 @@ Les endpoints de rapports analytiques (P&L, balance, budget/réel, exports) sont
   export type ExportFormat = 'xlsx' | 'csv';
   ```
 
-- [ ] `api.service.ts` — ajout des méthodes :
+- [x] `api.service.ts` — ajout des méthodes :
   ```typescript
   // Rapports analytiques
   getPnlAnalytique(params: { date_debut: string; date_fin: string; axe_id?: number; section_id?: number; groupe_par?: string }): Observable<ApiResponse<PnlAnalytiqueResponse>>
@@ -110,8 +110,8 @@ Les endpoints de rapports analytiques (P&L, balance, budget/réel, exports) sont
   exportFactures(params: { date_debut?: string; date_fin?: string; format: ExportFormat }): Observable<Blob>
   ```
 
-- [ ] Les méthodes d'export utilisent `{ responseType: 'blob' }` dans le `HttpClient`
-- [ ] `npm test` passe
+- [x] Les méthodes d'export utilisent `{ responseType: 'blob' }` dans le `HttpClient`
+- [x] `npm test` passe
 
 ## Definition of Done
 

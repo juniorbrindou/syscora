@@ -22,6 +22,8 @@ import {
   ExecutionRepartitionSummary, ExecutionRepartitionDetail,
   CompteGeneralCreateRequest, CompteGeneralUpdateRequest, TauxTVACreateRequest,
   ExerciceComptable, ExerciceComptableCreate, PreviewCloture,
+  PnlAnalytiqueResponse, BalanceAnalytiqueResponse, BudgetReelResponse,
+  EvolutionNn1Response, ExportFormat,
 } from '../models';
 
 const API = '/api';
@@ -603,6 +605,88 @@ export class ApiService {
 
   annulerCloture(id: number): Observable<ApiResponse<ExerciceComptable>> {
     return this.http.post<ApiResponse<ExerciceComptable>>(`${API}/exercices/${id}/annuler-cloture`, {});
+  }
+
+  // ── Rapports analytiques & exports (Epic 5) ────────────────────────────────
+
+  private toParams(obj: Record<string, string | number | boolean | undefined>): HttpParams {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(obj)) {
+      if (value !== undefined && value !== null && value !== '') params = params.set(key, value);
+    }
+    return params;
+  }
+
+  getPnlAnalytique(params: {
+    date_debut: string; date_fin: string; axe_id?: number; groupe_par?: string;
+  }): Observable<ApiResponse<PnlAnalytiqueResponse>> {
+    return this.http.get<ApiResponse<PnlAnalytiqueResponse>>(
+      `${API}/rapports/analytique/pnl`, { params: this.toParams(params) },
+    );
+  }
+
+  getBalanceAnalytique(params: {
+    date_debut: string; date_fin: string; axe_id?: number; compte_type?: string; avec_solde_nul?: boolean;
+  }): Observable<ApiResponse<BalanceAnalytiqueResponse>> {
+    return this.http.get<ApiResponse<BalanceAnalytiqueResponse>>(
+      `${API}/rapports/analytique/balance`, { params: this.toParams(params) },
+    );
+  }
+
+  getBudgetReelMultiPeriodes(params: {
+    annee: number; budget_id?: number; axe_id?: number; granularite?: string;
+  }): Observable<ApiResponse<BudgetReelResponse>> {
+    return this.http.get<ApiResponse<BudgetReelResponse>>(
+      `${API}/rapports/analytique/budget-reel`, { params: this.toParams(params) },
+    );
+  }
+
+  getEvolutionNvsN1(params: {
+    annee: number; axe_id?: number; granularite?: string;
+  }): Observable<ApiResponse<EvolutionNn1Response>> {
+    return this.http.get<ApiResponse<EvolutionNn1Response>>(
+      `${API}/rapports/analytique/evolution-n-n1`, { params: this.toParams(params) },
+    );
+  }
+
+  exportPnlAnalytique(params: {
+    date_debut: string; date_fin: string; axe_id?: number; format?: ExportFormat;
+  }): Observable<Blob> {
+    return this.http.get(`${API}/rapports/analytique/pnl/export`, {
+      params: this.toParams(params), responseType: 'blob',
+    });
+  }
+
+  exportBalanceAnalytique(params: {
+    date_debut: string; date_fin: string; axe_id?: number; format?: ExportFormat;
+  }): Observable<Blob> {
+    return this.http.get(`${API}/rapports/analytique/balance/export`, {
+      params: this.toParams(params), responseType: 'blob',
+    });
+  }
+
+  exportBudgetReel(params: {
+    annee: number; budget_id?: number; axe_id?: number; granularite?: string;
+  }): Observable<Blob> {
+    return this.http.get(`${API}/rapports/analytique/budget-reel/export`, {
+      params: this.toParams(params), responseType: 'blob',
+    });
+  }
+
+  exportEcritures(params: {
+    compte_id?: number; axe_id?: number; date_debut?: string; date_fin?: string; format?: ExportFormat;
+  } = {}): Observable<Blob> {
+    return this.http.get(`${API}/ecritures/export`, {
+      params: this.toParams(params), responseType: 'blob',
+    });
+  }
+
+  exportFactures(params: {
+    type?: string; statut?: string; tiers_id?: number; format?: ExportFormat;
+  } = {}): Observable<Blob> {
+    return this.http.get(`${API}/factures/export`, {
+      params: this.toParams(params), responseType: 'blob',
+    });
   }
 
   // ── PCG admin ──────────────────────────────────────────────────────────────
