@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **127** | [Service + API relances clients](./TICKET-127-service-api-relances-clients.md) | ouvert |
+| **128** | [api.service Angular : clôture + interfaces TS](./TICKET-128-api-service-angular-cloture.md) | ouvert |
 
 ---
 
@@ -25,7 +25,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **10 livrés** · **12 à traiter** |
+| **Compteur** | **11 livrés** · **11 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -63,7 +63,7 @@ Dernière mise à jour : 2026-06-10
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
 | 126 | Modèle + API avoirs (crédit notes) | M | ✅ livré | 119 |
-| 127 | Service + API relances clients email | M | ouvert | 119 |
+| 127 | Service + API relances clients email | M | ✅ livré | 119 |
 
 ### Phase 6 — Frontend clôture (128–129)
 

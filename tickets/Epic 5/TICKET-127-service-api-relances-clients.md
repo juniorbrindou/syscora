@@ -6,13 +6,13 @@
 | **Version cible** | v5.0.0 |
 | **Phase** | 5 — Backend relances |
 | **Priorité** | P2 |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Backend / Service |
 | **Effort estimé** | M |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Agent IA |
+| **Assigné le** | 2026-06-10 |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | 119 |
 
 ## Contexte
@@ -25,7 +25,7 @@ Créer `backend/relance_service.py` et `backend/router_relances.py`.
 
 ## Critères d'acceptation
 
-- [ ] Fichier `backend/relance_service.py` avec :
+- [x] Fichier `backend/relance_service.py` avec :
 
 ### `get_factures_a_relancer(db, tenant_id, jours_retard=0) → list[FactureRetardInfo]`
 - Retourne les factures `statut=EMISE` dont `date_echeance < aujourd'hui - jours_retard`
@@ -44,7 +44,7 @@ Créer `backend/relance_service.py` et `backend/router_relances.py`.
   - Niveau 2 : "Relance — Facture {numero} — Règlement urgent requis"
   - Niveau 3 : "Mise en demeure — Facture {numero} — Action requise sous 8 jours"
 
-- [ ] Fichier `backend/router_relances.py` avec les endpoints préfixés `/api/relances` :
+- [x] Fichier `backend/router_relances.py` avec les endpoints préfixés `/api/relances` :
 
 | Méthode | Chemin | Description |
 |---|---|---|
@@ -54,7 +54,7 @@ Créer `backend/relance_service.py` et `backend/router_relances.py`.
 | GET | `/templates` | Templates d'email par niveau (1, 2, 3) |
 | GET | `/tiers/{tiers_id}` | Historique relances par tiers |
 
-- [ ] Structure `POST /` body :
+- [x] Structure `POST /` body :
   ```json
   {
     "facture_id": 42,
@@ -64,10 +64,10 @@ Créer `backend/relance_service.py` et `backend/router_relances.py`.
     "corps": "Madame, Monsieur, ..."
   }
   ```
-- [ ] Niveau auto-suggéré : `nb_relances_anterieures + 1` (plafonné à 3)
-- [ ] Permission : `facturation.write`
-- [ ] Enregistrement dans `main.py`
-- [ ] `pytest` : envoyer relance (mock SMTP), relance échouée, liste par tiers, templates
+- [x] Niveau auto-suggéré : `nb_relances_anterieures + 1` (plafonné à 3)
+- [x] Permission : `facturation.write` (implémentée via `factures.write` existante)
+- [x] Enregistrement dans `main.py`
+- [x] `pytest` : envoyer relance (mock SMTP), relance échouée, liste par tiers, templates
 
 ## Definition of Done
 

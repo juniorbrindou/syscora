@@ -18,8 +18,38 @@ SMTP_FROM = os.getenv("SMTP_FROM") or os.getenv("MAIL_FROM", "noreply@syscora.lo
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:4200").rstrip("/")
 
 
+class EmailSendError(Exception):
+    """Échec d'envoi SMTP (configuration absente ou erreur serveur)."""
+
+
 def _smtp_configured() -> bool:
     return bool(SMTP_USER and SMTP_PASSWORD)
+
+
+def smtp_configured() -> bool:
+    return _smtp_configured()
+
+
+def send_email(to_email: str, subject: str, body: str) -> None:
+    """Envoi générique texte brut. Lève EmailSendError en cas d'échec."""
+    if not _smtp_configured():
+        raise EmailSendError("SMTP non configuré")
+
+    message = MIMEMultipart("alternative")
+    message["Subject"] = subject
+    message["From"] = SMTP_FROM
+    message["To"] = to_email
+    message.attach(MIMEText(body, "plain"))
+
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=30) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.sendmail(SMTP_FROM, to_email, message.as_string())
+        logger.info("Email envoyé à %s — %s", to_email, subject)
+    except Exception as exc:
+        logger.exception("Erreur envoi email à %s", to_email)
+        raise EmailSendError(str(exc)) from exc
 
 
 def _frontend_link(path: str, token: str) -> str:
