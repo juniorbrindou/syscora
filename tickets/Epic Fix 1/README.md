@@ -24,7 +24,7 @@ Plan → [STATUS.md](../STATUS.md)
 
 | # | Fichier | Statut |
 |---|---|---|
-| 116 | [Filtres type factures badges](../TICKET-116-factures-filtres-type-badges.md) | en cours |
+| 116 | [Filtres type factures badges](./TICKET-116-factures-filtres-type-badges.md) | ✅ terminé |
 
 > Les liens seront ajoutés au fur et à mesure des tickets créés.
 

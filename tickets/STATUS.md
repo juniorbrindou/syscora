@@ -4,10 +4,10 @@
 > **Epic 2** (042–073) : livré — tag **`v2.0.0`** · [Epic 2/](./Epic%202/)  
 > **Epic 3** (074–101) : livré — tag **`v3.0.0`** · [Epic 3/](./Epic%203/)  
 > **Epic 4** (102–115) : livré — tag **`v4.0.0`** · [Epic 4/](./Epic%204/)  
-> **Epic Fix 1** (116+) : en cours · [Epic Fix 1/](./Epic%20Fix%201/)  
-> **Epic 5** (117–138) : backlog · [Epic 5/](./Epic%205/)
+> **Epic Fix 1** (116+) : à jour — 116 livré · [Epic Fix 1/](./Epic%20Fix%201/)  
+> **Epic 5** (117–138) : en cours — 8/22 livrés · [Epic 5/](./Epic%205/)
 
-Dernière mise à jour : 2026-06-09
+Dernière mise à jour : 2026-06-10
 
 ---
 
@@ -15,8 +15,7 @@ Dernière mise à jour : 2026-06-09
 
 | # | Ticket | Statut |
 |---|---|---|
-| **116** | [Filtres type factures en badges](./TICKET-116-factures-filtres-type-badges.md) | en cours |
-| **117** | [Architecture doc + PRD Epic 5](./TICKET-117-architecture-doc-prd-epic5.md) | ouvert |
+| **125** | [Service + API export Excel/CSV](./TICKET-125-service-export-excel-csv.md) | ouvert |
 
 ---
 
@@ -26,7 +25,7 @@ Dernière mise à jour : 2026-06-09
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **0 livré** · **22 à traiter** |
+| **Compteur** | **8 livrés** · **14 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -34,24 +33,24 @@ Dernière mise à jour : 2026-06-09
 
 | # | Titre | Effort | Statut |
 |---|---|---|---|
-| 117 | Architecture doc + PRD Epic 5 | M | ouvert |
-| 118 | Roadmap & priorités Epic 5 | S | ouvert |
+| 117 | Architecture doc + PRD Epic 5 | M | ✅ livré |
+| 118 | Roadmap & priorités Epic 5 | S | ✅ livré |
 
 ### Phase 2 — Backend clôture d'exercice (119–121)
 
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
-| 119 | Modèle DB ExerciceComptable + entités clôture | M | ouvert | 117 |
-| 120 | Service clôture automatique (résultat + report à nouveau) | L | ouvert | 119 |
-| 121 | API REST clôture d'exercice | M | ouvert | 120 |
+| 119 | Modèle DB ExerciceComptable + entités clôture | M | ✅ livré | 117 |
+| 120 | Service clôture automatique (résultat + report à nouveau) | L | ✅ livré | 119 |
+| 121 | API REST clôture d'exercice | M | ✅ livré | 120 |
 
 ### Phase 3 — Backend rapports analytiques (122–124)
 
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
-| 122 | API rapport P&L analytique par axe/section | M | ouvert | 119 |
-| 123 | API balance analytique segmentée | M | ouvert | 122 |
-| 124 | API comparaison budget vs réel multi-périodes | M | ouvert | 122 |
+| 122 | API rapport P&L analytique par axe/section | M | ✅ livré | 119 |
+| 123 | API balance analytique segmentée | M | ✅ livré | 122 |
+| 124 | API comparaison budget vs réel multi-périodes | M | ✅ livré | 122 |
 
 ### Phase 4 — Backend exports (125)
 
@@ -110,13 +109,13 @@ Dernière mise à jour : 2026-06-09
 |---|---|
 | **Version cible** | `v4.0.x` (patch) |
 | **Tickets** | 116+ · racine `tickets/` puis archivage `Epic Fix 1/` |
-| **Compteur** | **0 livré** · **1 en cours** |
+| **Compteur** | **1 livré** · **0 en cours** |
 | **Index** | [Epic Fix 1/README.md](./Epic%20Fix%201/README.md) |
 | **Modèle** | [Epic Fix 1/TEMPLATE-FIX.md](./Epic%20Fix%201/TEMPLATE-FIX.md) |
 
 | # | Titre | Priorité | Statut |
 |---|---|---|---|
-| 116 | Filtres type factures en badges | P3 | en cours |
+| 116 | Filtres type factures en badges | P3 | ✅ terminé (2026-06-10) |
 
 ---
 

@@ -18,14 +18,14 @@ Plan → [STATUS.md](../STATUS.md)
 
 | # | Titre | Phase | Effort | Statut |
 |---|---|---|---|---|
-| 117 | Architecture doc + PRD Epic 5 | Architecture | M | ouvert |
-| 118 | Roadmap & priorités Epic 5 | Architecture | S | ouvert |
-| 119 | Modèle DB ExerciceComptable + entités clôture | Backend clôture | M | ouvert |
-| 120 | Service clôture automatique (résultat + report à nouveau) | Backend clôture | L | ouvert |
-| 121 | API REST clôture d'exercice | Backend clôture | M | ouvert |
-| 122 | API rapport P&L analytique par axe/section | Backend rapports | M | ouvert |
-| 123 | API balance analytique segmentée | Backend rapports | M | ouvert |
-| 124 | API comparaison budget vs réel multi-périodes | Backend rapports | M | ouvert |
+| 117 | Architecture doc + PRD Epic 5 | Architecture | M | ✅ terminé |
+| 118 | Roadmap & priorités Epic 5 | Architecture | S | ✅ terminé |
+| 119 | Modèle DB ExerciceComptable + entités clôture | Backend clôture | M | ✅ terminé |
+| 120 | Service clôture automatique (résultat + report à nouveau) | Backend clôture | L | ✅ terminé |
+| 121 | API REST clôture d'exercice | Backend clôture | M | ✅ terminé |
+| 122 | API rapport P&L analytique par axe/section | Backend rapports | M | ✅ terminé |
+| 123 | API balance analytique segmentée | Backend rapports | M | ✅ terminé |
+| 124 | API comparaison budget vs réel multi-périodes | Backend rapports | M | ✅ terminé |
 | 125 | Service + API export Excel/CSV (openpyxl) | Backend exports | M | ouvert |
 | 126 | Modèle + API avoirs (crédit notes) | Backend avoirs | M | ouvert |
 | 127 | Service + API relances clients email | Backend relances | M | ouvert |

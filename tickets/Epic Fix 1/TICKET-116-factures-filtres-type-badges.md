@@ -6,13 +6,13 @@
 | **Version cible** | v4.0.x |
 | **Phase** | fix |
 | **Priorité** | P3 |
-| **Statut** | en cours |
+| **Statut** | terminé |
 | **Module** | Frontend / Facturation |
 | **Effort estimé** | S |
 | **Assigné à** | Agent IA |
 | **Assigné le** | 2026-06-06 |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | — |
 
 ## Contexte
@@ -36,12 +36,12 @@ Remplacer les selects par des rangées de badges cliquables avec état actif et 
 
 ## Critères d'acceptation
 
-- [ ] Badges type : Toutes, Ventes, Achats
-- [ ] Badges statut : Tous statuts, Brouillon, Émises, Payées, Annulées
-- [ ] Clic filtre la liste comme avant
-- [ ] État actif visuellement distinct
-- [ ] Couleurs alignées sur les badges du tableau
-- [ ] Modale création : badges pill Vente/Achat + aide contextuelle
+- [x] Badges type : Toutes, Ventes, Achats
+- [x] Badges statut : Tous statuts, Brouillon, Émises, Payées, Annulées
+- [x] Clic filtre la liste comme avant
+- [x] État actif visuellement distinct
+- [x] Couleurs alignées sur les badges du tableau
+- [x] Modale création : badges pill Vente/Achat + aide contextuelle
 
 ## Definition of Done
 
