@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { ExportFormat, Facture, Tiers, TauxTVA, TiersCreateRequest, Paiement, CompteBancaire } from '../../models';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
@@ -20,7 +21,7 @@ interface LigneForm {
 @Component({
   selector: 'app-factures',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, FormsModule, SearchableSelectComponent, ExportButtonComponent],
+  imports: [DatePipe, DecimalPipe, NgClass, FormsModule, RouterLink, SearchableSelectComponent, ExportButtonComponent],
   template: `
     <!-- ── En-tête ─────────────────────────────────────────────── -->
     <div class="page-header">
@@ -108,6 +109,8 @@ interface LigneForm {
                     <button class="btn btn-secondary btn-sm" (click)="openPaiementModal(f)">
                       Paiements
                     </button>
+                    <button class="btn btn-secondary btn-sm" (click)="openAvoirModal(f)">Créer un avoir</button>
+                    <a class="btn btn-secondary btn-sm" [routerLink]="['/avoirs']" [queryParams]="{ facture_id: f.id }">Avoirs</a>
                   }
                   @if (canDownloadPdf(f)) {
                     <button class="btn btn-secondary btn-sm" (click)="downloadPdf(f)" [disabled]="pdfLoadingId() === f.id">
@@ -126,6 +129,85 @@ interface LigneForm {
         </div>
       }
     </div>
+
+    <!-- ── Modal : création d'avoir ─────────────────────────────── -->
+    @if (showAvoirModal() && avoirFacture(); as fa) {
+      <div class="modal-backdrop" (click)="closeAvoirModal()"></div>
+      <div class="modal modal--avoir">
+        <div class="modal-header">
+          <h2>Créer un avoir — Facture {{ fa.numero }}</h2>
+          <button class="modal-close" (click)="closeAvoirModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          @if (avoirError()) {
+            <div class="alert-error">{{ avoirError() }}</div>
+          }
+          <div class="form-row">
+            <div class="form-group">
+              <label>Facture d'origine</label>
+              <input type="text" class="form-control" [value]="fa.numero" disabled />
+            </div>
+            <div class="form-group">
+              <label>Date de l'avoir *</label>
+              <input type="date" class="form-control" [(ngModel)]="avoirForm.date_avoir" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Motif *</label>
+            <input type="text" class="form-control" [(ngModel)]="avoirForm.motif"
+                   placeholder="Ex : remise commerciale, retour marchandise, erreur de facturation" />
+          </div>
+
+          <table class="table">
+            <thead>
+            <tr>
+              <th></th>
+              <th>Désignation</th>
+              <th class="text-right">Qté max</th>
+              <th class="text-right">Qté avoir</th>
+              <th class="text-right">PU HT</th>
+              <th class="text-right">TVA %</th>
+              <th class="text-right">TTC ligne</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (l of avoirForm.lignes; track $index) {
+                <tr [class.ligne--exclue]="!l.inclure">
+                  <td><input type="checkbox" [(ngModel)]="l.inclure" /></td>
+                  <td>{{ l.designation }}</td>
+                  <td class="text-right">{{ l.quantite_max | number:'1.0-4' }}</td>
+                  <td class="text-right">
+                    <input type="number" class="form-control qte" [(ngModel)]="l.quantite"
+                           [max]="l.quantite_max" min="0" step="any" [disabled]="!l.inclure" />
+                  </td>
+                  <td class="text-right">{{ l.prix_unitaire_ht | number:'1.2-2' }} €</td>
+                  <td class="text-right">{{ l.taux }} %</td>
+                  <td class="text-right">{{ ligneAvoirTtc(l) | number:'1.2-2' }} €</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="avoir-recap">
+            <span>HT : <strong>{{ avoirTotaux().ht | number:'1.2-2' }} €</strong></span>
+            <span>TVA : <strong>{{ avoirTotaux().tva | number:'1.2-2' }} €</strong></span>
+            <span [class.depassement]="avoirTotaux().ttc > fa.total_ttc">
+              TTC : <strong>{{ avoirTotaux().ttc | number:'1.2-2' }} €</strong>
+              / max {{ fa.total_ttc | number:'1.2-2' }} €
+            </span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="closeAvoirModal()">Annuler</button>
+          <button class="btn btn-secondary" (click)="saveAvoir(false)" [disabled]="savingAvoir() || !avoirValide()">
+            Enregistrer en brouillon
+          </button>
+          <button class="btn btn-primary" (click)="saveAvoir(true)" [disabled]="savingAvoir() || !avoirValide()">
+            {{ savingAvoir() ? 'Enregistrement…' : 'Enregistrer et émettre' }}
+          </button>
+        </div>
+      </div>
+    }
 
     <!-- ── Modal de création ───────────────────────────────────── -->
     <!-- ── Mini-modal : création rapide de tiers ─────────────────── -->
@@ -411,6 +493,11 @@ interface LigneForm {
     /* ── Layout ──────────────────────────────────────────────────── */
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
     .header-actions { display: flex; gap: 0.5rem; align-items: center; }
+    .modal--avoir { max-width: 760px; width: 100%; }
+    .modal--avoir .qte { width: 90px; text-align: right; padding: 0.3rem 0.45rem; }
+    .ligne--exclue td { opacity: 0.45; }
+    .avoir-recap { display: flex; gap: 1.5rem; justify-content: flex-end; margin-top: 0.75rem; font-size: 0.9rem; flex-wrap: wrap; }
+    .avoir-recap .depassement { color: #dc2626; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
     .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
 
@@ -650,6 +737,133 @@ export class FacturesPage implements OnInit {
       statut: this.statutFilter() || undefined,
       format,
     });
+
+  // ── Avoirs ─────────────────────────────────────────────────────
+  showAvoirModal = signal(false);
+  avoirFacture = signal<Facture | null>(null);
+  savingAvoir = signal(false);
+  avoirError = signal('');
+  avoirForm: {
+    date_avoir: string;
+    motif: string;
+    lignes: {
+      inclure: boolean;
+      designation: string;
+      quantite: number;
+      quantite_max: number;
+      prix_unitaire_ht: number;
+      taux: number;
+      taux_tva_id: number | null;
+    }[];
+  } = { date_avoir: '', motif: '', lignes: [] };
+
+  openAvoirModal(facture: Facture): void {
+    this.avoirFacture.set(facture);
+    this.avoirError.set('');
+    this.avoirForm = {
+      date_avoir: new Date().toISOString().slice(0, 10),
+      motif: '',
+      lignes: facture.lignes.map((l) => ({
+        inclure: true,
+        designation: l.designation,
+        quantite: Number(l.quantite),
+        quantite_max: Number(l.quantite),
+        prix_unitaire_ht: Number(l.prix_unitaire_ht),
+        taux: Number(l.taux_tva?.taux ?? 0),
+        taux_tva_id: l.taux_tva_id ?? null,
+      })),
+    };
+    this.showAvoirModal.set(true);
+  }
+
+  closeAvoirModal(): void {
+    this.showAvoirModal.set(false);
+    this.avoirFacture.set(null);
+  }
+
+  private ligneAvoirHt(l: { quantite: number; prix_unitaire_ht: number }): number {
+    return Math.round(Number(l.quantite) * Number(l.prix_unitaire_ht) * 100) / 100;
+  }
+
+  private ligneAvoirTva(l: { quantite: number; prix_unitaire_ht: number; taux: number }): number {
+    return Math.round(this.ligneAvoirHt(l) * Number(l.taux)) / 100;
+  }
+
+  ligneAvoirTtc(l: { inclure: boolean; quantite: number; prix_unitaire_ht: number; taux: number }): number {
+    if (!l.inclure) return 0;
+    return this.ligneAvoirHt(l) + this.ligneAvoirTva(l);
+  }
+
+  avoirTotaux(): { ht: number; tva: number; ttc: number } {
+    let ht = 0, tva = 0;
+    for (const l of this.avoirForm.lignes) {
+      if (!l.inclure) continue;
+      ht += this.ligneAvoirHt(l);
+      tva += this.ligneAvoirTva(l);
+    }
+    ht = Math.round(ht * 100) / 100;
+    tva = Math.round(tva * 100) / 100;
+    return { ht, tva, ttc: Math.round((ht + tva) * 100) / 100 };
+  }
+
+  avoirValide(): boolean {
+    const facture = this.avoirFacture();
+    if (!facture || !this.avoirForm.motif.trim() || !this.avoirForm.date_avoir) return false;
+    const lignes = this.avoirForm.lignes.filter((l) => l.inclure && l.quantite > 0);
+    if (lignes.length === 0) return false;
+    if (lignes.some((l) => l.quantite > l.quantite_max)) return false;
+    return this.avoirTotaux().ttc <= Number(facture.total_ttc);
+  }
+
+  saveAvoir(emettre: boolean): void {
+    const facture = this.avoirFacture();
+    if (!facture || !this.avoirValide()) return;
+    this.savingAvoir.set(true);
+    this.avoirError.set('');
+
+    const payload = {
+      facture_origine_id: facture.id,
+      date_avoir: new Date(this.avoirForm.date_avoir).toISOString(),
+      motif: this.avoirForm.motif.trim(),
+      lignes: this.avoirForm.lignes
+        .filter((l) => l.inclure && l.quantite > 0)
+        .map((l) => ({
+          designation: l.designation,
+          quantite: l.quantite,
+          prix_unitaire_ht: l.prix_unitaire_ht,
+          montant_ht: this.ligneAvoirHt(l),
+          montant_tva: this.ligneAvoirTva(l),
+          montant_ttc: this.ligneAvoirHt(l) + this.ligneAvoirTva(l),
+          taux_tva_id: l.taux_tva_id,
+        })),
+    };
+
+    this.api.createAvoir(payload).subscribe({
+      next: (avoir) => {
+        if (!emettre) {
+          this.savingAvoir.set(false);
+          this.closeAvoirModal();
+          this.pageMessage.set(`Avoir ${avoir.numero_avoir} enregistré en brouillon.`);
+          return;
+        }
+        this.api.emettreAvoir(avoir.id).subscribe({
+          next: (emis) => {
+            this.savingAvoir.set(false);
+            this.closeAvoirModal();
+            this.pageMessage.set(`Avoir ${emis.numero_avoir} émis.`);
+          },
+          error: (err) => {
+            this.savingAvoir.set(false);
+            this.avoirError.set(getApiErrorMessage(err, "L'avoir a été créé en brouillon mais l'émission a échoué."));
+          },
+        });
+      },
+      error: (err) => {
+        this.savingAvoir.set(false);
+        this.avoirError.set(getApiErrorMessage(err, "Création de l'avoir impossible."));
+      },
+    });
+  }
   pdfLoadingId = signal<number | null>(null);
   showPaiementModal = signal(false);
   selectedFactureForPaiement = signal<Facture | null>(null);

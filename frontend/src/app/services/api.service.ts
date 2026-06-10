@@ -24,6 +24,7 @@ import {
   ExerciceComptable, ExerciceComptableCreate, PreviewCloture,
   PnlAnalytiqueResponse, BalanceAnalytiqueResponse, BudgetReelResponse,
   EvolutionNn1Response, ExportFormat,
+  Avoir, AvoirCreate,
 } from '../models';
 
 const API = '/api';
@@ -687,6 +688,47 @@ export class ApiService {
     return this.http.get(`${API}/factures/export`, {
       params: this.toParams(params), responseType: 'blob',
     });
+  }
+
+  // ── Avoirs (Epic 5) ─────────────────────────────────────────────────────────
+
+  getAvoirs(params: {
+    skip?: number; limit?: number; tiers_id?: number; statut?: string;
+    date_debut?: string; date_fin?: string;
+  } = {}): Observable<PaginatedResponse<Avoir>> {
+    return this.http.get<PaginatedResponse<Avoir>>(`${API}/avoirs`, { params: this.toParams(params) });
+  }
+
+  getAvoir(id: number): Observable<Avoir> {
+    return this.http.get<ApiResponse<Avoir>>(`${API}/avoirs/${id}`).pipe(map(r => r.data));
+  }
+
+  createAvoir(data: AvoirCreate): Observable<Avoir> {
+    return this.http.post<ApiResponse<Avoir>>(`${API}/avoirs`, data).pipe(map(r => r.data));
+  }
+
+  updateAvoir(id: number, data: Partial<AvoirCreate>): Observable<Avoir> {
+    return this.http.put<ApiResponse<Avoir>>(`${API}/avoirs/${id}`, data).pipe(map(r => r.data));
+  }
+
+  deleteAvoir(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/avoirs/${id}`).pipe(map(() => undefined));
+  }
+
+  emettreAvoir(id: number): Observable<Avoir> {
+    return this.http.post<ApiResponse<Avoir>>(`${API}/avoirs/${id}/emettre`, {}).pipe(map(r => r.data));
+  }
+
+  annulerAvoir(id: number): Observable<Avoir> {
+    return this.http.post<ApiResponse<Avoir>>(`${API}/avoirs/${id}/annuler`, {}).pipe(map(r => r.data));
+  }
+
+  getPdfAvoir(id: number): Observable<Blob> {
+    return this.http.get(`${API}/avoirs/${id}/pdf`, { responseType: 'blob' });
+  }
+
+  getAvoirsParFacture(factureId: number): Observable<Avoir[]> {
+    return this.http.get<ApiResponse<Avoir[]>>(`${API}/avoirs/facture/${factureId}`).pipe(map(r => r.data));
   }
 
   // ── PCG admin ──────────────────────────────────────────────────────────────

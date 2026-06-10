@@ -671,3 +671,54 @@ export interface EvolutionNn1Response {
   annee: number;
   periodes: EvolutionNn1Periode[];
 }
+
+// ── Avoirs (Epic 5) ───────────────────────────────────────────────────────────
+
+export type AvoirStatut = 'BROUILLON' | 'EMIS' | 'ANNULE';
+
+export interface LigneAvoir {
+  id: number;
+  avoir_id: number;
+  designation: string;
+  quantite: number;
+  prix_unitaire_ht: number;
+  montant_ht: number;
+  montant_tva: number;
+  montant_ttc: number;
+  taux_tva_id: number | null;
+}
+
+export interface LigneAvoirCreate {
+  designation: string;
+  quantite: number;
+  prix_unitaire_ht: number;
+  montant_ht: number;
+  montant_tva: number;
+  montant_ttc: number;
+  taux_tva_id?: number | null;
+}
+
+export interface Avoir {
+  id: number;
+  numero_avoir: string;
+  facture_origine_id: number;
+  tiers_id: number;
+  date_avoir: string;
+  motif: string;
+  montant_ht: number;
+  montant_tva: number;
+  montant_ttc: number;
+  statut: AvoirStatut;
+  ecriture_gl_id: number | null;
+  created_by_id: number;
+  created_at: string;
+  updated_at: string;
+  lignes: LigneAvoir[];
+}
+
+export interface AvoirCreate {
+  facture_origine_id: number;
+  date_avoir: string;
+  motif: string;
+  lignes: LigneAvoirCreate[];
+}

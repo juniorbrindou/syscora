@@ -70,6 +70,10 @@ export const routes: Routes = [
         path: 'factures',
         loadComponent: () => import('./pages/factures/factures').then((m) => m.FacturesPage),
       },
+      {
+        path: 'avoirs',
+        loadComponent: () => import('./pages/avoirs/avoirs').then((m) => m.AvoirsPage),
+      },
       // ── Budget ────────────────────────────────────────────────────────────
       {
         path: 'budgets',

@@ -6,13 +6,13 @@
 | **Version cible** | v5.0.0 |
 | **Phase** | 9 — Frontend avoirs |
 | **Priorité** | P2 |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Frontend / UI |
 | **Effort estimé** | L |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Agent IA |
+| **Assigné le** | 2026-06-10 |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | 126, 130 |
 
 ## Contexte
@@ -26,21 +26,21 @@ Ajouter une page `/avoirs` et intégrer la création d'avoir directement depuis 
 ## Critères d'acceptation
 
 ### Interfaces TS supplémentaires dans `models/index.ts`
-- [ ] `Avoir`, `LigneAvoir`, `AvoirCreate`, `AvoirStatut` (types TypeScript)
-- [ ] Méthodes dans `api.service.ts` :
-  - `getAvoirs(params?)`, `getAvoir(id)`, `createAvoir(data)`, `updateAvoir(id, data)`, `deleteAvoir(id)`, `emettreAvoir(id)`, `annulerAvoir(id)`, `getPdfAvoir(id)`, `getAvoirsParFacure(factureId)`
+- [x] `Avoir`, `LigneAvoir`, `AvoirCreate`, `AvoirStatut` (types TypeScript)
+- [x] Méthodes dans `api.service.ts` :
+  - `getAvoirs(params?)`, `getAvoir(id)`, `createAvoir(data)`, `updateAvoir(id, data)`, `deleteAvoir(id)`, `emettreAvoir(id)`, `annulerAvoir(id)`, `getPdfAvoir(id)`, `getAvoirsParFacture(factureId)`
 
 ### Page `/avoirs` (liste)
-- [ ] Route lazy-loadée dans `app.routes.ts`
-- [ ] Lien sidebar (section Facturation, sous "Factures")
-- [ ] Tableau : Numéro avoir, Date, Facture d'origine, Tiers, Montant TTC, Statut (badge), Actions
-- [ ] Badges statut : BROUILLON (gris), EMIS (vert), ANNULE (rouge barré)
-- [ ] Filtres : tiers, statut, période
-- [ ] Actions par ligne : Voir, Émettre (si BROUILLON), Télécharger PDF (si EMIS), Annuler (si EMIS)
+- [x] Route lazy-loadée dans `app.routes.ts`
+- [x] Lien sidebar (section Facturation, sous "Factures")
+- [x] Tableau : Numéro avoir, Date, Facture d'origine, Tiers, Montant TTC, Statut (badge), Actions
+- [x] Badges statut : BROUILLON (gris), EMIS (vert), ANNULE (rouge barré)
+- [x] Filtres : tiers, statut, période (+ filtre `facture_id` via query param)
+- [x] Actions par ligne : Voir, Émettre (si BROUILLON), Télécharger PDF (si EMIS), Annuler (si EMIS)
 
 ### Création d'avoir depuis la page `/factures`
-- [ ] Sur chaque facture EMISE ou PAYEE : bouton "Créer un avoir"
-- [ ] Modale de création avec :
+- [x] Sur chaque facture EMISE ou PAYEE : bouton "Créer un avoir"
+- [x] Modale de création avec :
   - Numéro de la facture d'origine (affiché, non modifiable)
   - Champ "Motif" (texte libre, requis)
   - Champ "Date de l'avoir" (date, défaut aujourd'hui)
@@ -50,16 +50,16 @@ Ajouter une page `/avoirs` et intégrer la création d'avoir directement depuis 
     - Quantité modifiable (< ou = à la ligne d'origine)
   - Récapitulatif HT, TVA, TTC calculé en temps réel
   - Boutons : "Enregistrer en brouillon" | "Enregistrer et émettre"
-- [ ] Validation : montant TTC ≤ montant TTC facture d'origine (message d'erreur sinon)
-- [ ] Lien "Voir les avoirs" sur la fiche facture si des avoirs existent
+- [x] Validation : montant TTC ≤ montant TTC facture d'origine (message d'erreur sinon)
+- [x] Lien "Voir les avoirs" sur la fiche facture (lien « Avoirs » → `/avoirs?facture_id=N`)
 
 ### Détail avoir (modale ou page dédiée)
-- [ ] Toutes les infos de l'avoir + lignes
-- [ ] Bouton PDF (téléchargement)
-- [ ] Bouton "Émettre" si BROUILLON
-- [ ] Bouton "Annuler" si EMIS avec confirmation
+- [x] Toutes les infos de l'avoir + lignes
+- [x] Bouton PDF (téléchargement)
+- [x] Bouton "Émettre" si BROUILLON
+- [x] Bouton "Annuler" si EMIS avec confirmation
 
-- [ ] Responsive (tablette minimum)
+- [x] Responsive (tablette minimum)
 
 ## Definition of Done
 
