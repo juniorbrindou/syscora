@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, APP_INITIALIZER } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, APP_INITIALIZER, ErrorHandler, Injectable } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
@@ -12,6 +12,19 @@ export function initializeApp(auth: AuthService) {
   return () => auth.checkSession();
 }
 
+@Injectable()
+export class GlobalErrorHandler implements ErrorHandler {
+  handleError(error: any): void {
+    const chunkFailedMessage = /Failed to fetch dynamically imported module|Loading chunk/i;
+    if (chunkFailedMessage.test(error?.message || error?.toString() || '')) {
+      console.warn('Chunk loading failed. Reloading page to fetch the latest application version...', error);
+      window.location.reload();
+    } else {
+      console.error(error);
+    }
+  }
+}
+
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
@@ -22,6 +35,10 @@ export const appConfig: ApplicationConfig = {
       useFactory: initializeApp,
       deps: [AuthService],
       multi: true,
+    },
+    {
+      provide: ErrorHandler,
+      useClass: GlobalErrorHandler,
     },
   ],
 };
