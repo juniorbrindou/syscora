@@ -21,6 +21,7 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "facturation":         Permission.FACTURES_READ,
     "factures":            Permission.FACTURES_READ,
     "avoirs":              Permission.FACTURES_READ,
+    "relances":            Permission.FACTURES_READ,
     "budget":              Permission.BUDGETS_READ,
     "budgets":             Permission.BUDGETS_READ,
     "tresorerie":          Permission.TRESORERIE_READ,
@@ -47,6 +48,7 @@ _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "tiers":       Permission.TIERS_WRITE,
     "factures":    Permission.FACTURES_WRITE,
     "avoirs":      Permission.FACTURES_WRITE,
+    "relances":    Permission.FACTURES_WRITE,
     "budgets":     Permission.BUDGETS_WRITE,
     "tresorerie":  Permission.TRESORERIE_WRITE,
     "periodes":    Permission.PERIODES_WRITE,
@@ -131,6 +133,12 @@ MASTER_MENUS = [
                 "uri": "/avoirs",
                 "icon": "receipt",
                 "ref": "avoirs"
+            },
+            {
+                "label": "Relances clients",
+                "uri": "/relances",
+                "icon": "users",
+                "ref": "relances"
             },
         ],
     },

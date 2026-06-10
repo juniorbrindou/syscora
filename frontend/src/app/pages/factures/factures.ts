@@ -100,7 +100,12 @@ interface LigneForm {
                 <td class="text-right">{{ f.total_ht | number:'1.2-2' }} €</td>
                 <td class="text-right">{{ f.total_tva | number:'1.2-2' }} €</td>
                 <td class="text-right"><strong>{{ f.total_ttc | number:'1.2-2' }} €</strong></td>
-                <td><span class="badge" [ngClass]="statutBadge(f.statut)">{{ f.statut }}</span></td>
+                <td>
+                  <span class="badge" [ngClass]="statutBadge(f.statut)">{{ f.statut }}</span>
+                  @if (enRetard(f)) {
+                    <span class="badge badge--retard">En retard</span>
+                  }
+                </td>
                 <td class="actions">
                   @if (f.statut === 'BROUILLON') {
                     <button class="btn btn-success btn-sm" (click)="emettre(f)">Émettre</button>
@@ -111,6 +116,9 @@ interface LigneForm {
                     </button>
                     <button class="btn btn-secondary btn-sm" (click)="openAvoirModal(f)">Créer un avoir</button>
                     <a class="btn btn-secondary btn-sm" [routerLink]="['/avoirs']" [queryParams]="{ facture_id: f.id }">Avoirs</a>
+                    @if (enRetard(f)) {
+                      <a class="btn btn-danger btn-sm" [routerLink]="['/relances']">Relancer</a>
+                    }
                   }
                   @if (canDownloadPdf(f)) {
                     <button class="btn btn-secondary btn-sm" (click)="downloadPdf(f)" [disabled]="pdfLoadingId() === f.id">
@@ -493,6 +501,7 @@ interface LigneForm {
     /* ── Layout ──────────────────────────────────────────────────── */
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
     .header-actions { display: flex; gap: 0.5rem; align-items: center; }
+    .badge--retard { background: #fee2e2; color: #991b1b; margin-left: 0.3rem; }
     .modal--avoir { max-width: 760px; width: 100%; }
     .modal--avoir .qte { width: 90px; text-align: right; padding: 0.3rem 0.45rem; }
     .ligne--exclue td { opacity: 0.45; }
@@ -737,6 +746,10 @@ export class FacturesPage implements OnInit {
       statut: this.statutFilter() || undefined,
       format,
     });
+
+  enRetard(f: Facture): boolean {
+    return f.statut === 'EMISE' && !!f.date_echeance && new Date(f.date_echeance) < new Date();
+  }
 
   // ── Avoirs ─────────────────────────────────────────────────────
   showAvoirModal = signal(false);

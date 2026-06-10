@@ -25,6 +25,7 @@ import {
   PnlAnalytiqueResponse, BalanceAnalytiqueResponse, BudgetReelResponse,
   EvolutionNn1Response, ExportFormat,
   Avoir, AvoirCreate,
+  FactureRetardInfo, RelanceClient, RelanceClientCreate, TemplatesRelanceResponse,
 } from '../models';
 
 const API = '/api';
@@ -729,6 +730,33 @@ export class ApiService {
 
   getAvoirsParFacture(factureId: number): Observable<Avoir[]> {
     return this.http.get<ApiResponse<Avoir[]>>(`${API}/avoirs/facture/${factureId}`).pipe(map(r => r.data));
+  }
+
+  // ── Relances clients (Epic 5) ───────────────────────────────────────────────
+
+  getFacturesEnRetard(joursRetard = 0): Observable<FactureRetardInfo[]> {
+    const params = new HttpParams().set('jours_retard', joursRetard);
+    return this.http.get<ApiResponse<FactureRetardInfo[]>>(`${API}/relances/factures-en-retard`, { params })
+      .pipe(map(r => r.data));
+  }
+
+  envoyerRelance(data: RelanceClientCreate): Observable<RelanceClient> {
+    return this.http.post<ApiResponse<RelanceClient>>(`${API}/relances`, data).pipe(map(r => r.data));
+  }
+
+  getRelances(params: {
+    skip?: number; limit?: number; tiers_id?: number; facture_id?: number;
+    statut?: string; niveau?: number;
+  } = {}): Observable<PaginatedResponse<RelanceClient>> {
+    return this.http.get<PaginatedResponse<RelanceClient>>(`${API}/relances`, { params: this.toParams(params) });
+  }
+
+  getTemplatesRelance(): Observable<TemplatesRelanceResponse> {
+    return this.http.get<ApiResponse<TemplatesRelanceResponse>>(`${API}/relances/templates`).pipe(map(r => r.data));
+  }
+
+  getRelancesParTiers(tiersId: number): Observable<RelanceClient[]> {
+    return this.http.get<ApiResponse<RelanceClient[]>>(`${API}/relances/tiers/${tiersId}`).pipe(map(r => r.data));
   }
 
   // ── PCG admin ──────────────────────────────────────────────────────────────

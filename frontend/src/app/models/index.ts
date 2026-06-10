@@ -722,3 +722,55 @@ export interface AvoirCreate {
   motif: string;
   lignes: LigneAvoirCreate[];
 }
+
+// ── Relances clients (Epic 5) ─────────────────────────────────────────────────
+
+export type RelanceCanal = 'EMAIL' | 'MANUEL';
+export type RelanceStatut = 'ENVOYEE' | 'ECHEC' | 'IGNOREE';
+
+export interface RelanceClient {
+  id: number;
+  tiers_id: number;
+  facture_id: number;
+  date_relance: string;
+  niveau: number;
+  canal: RelanceCanal;
+  statut: RelanceStatut;
+  email_destinataire: string | null;
+  objet_email: string | null;
+  corps_email: string | null;
+  created_by_id: number;
+  created_at: string;
+}
+
+export interface RelanceClientCreate {
+  facture_id: number;
+  niveau: number;
+  canal?: RelanceCanal;
+  email_destinataire?: string;
+  objet_email?: string;
+  corps_email?: string;
+}
+
+export interface FactureRetardInfo {
+  facture_id: number;
+  numero: string;
+  tiers_id: number;
+  tiers_nom: string;
+  tiers_email: string | null;
+  montant_ttc: number;
+  date_echeance: string;
+  jours_retard: number;
+  nb_relances_anterieures: number;
+}
+
+export interface TemplateRelance {
+  objet: string;
+  corps: string;
+}
+
+export interface TemplatesRelanceResponse {
+  templates: Record<string, TemplateRelance>;
+  niveau_max: number;
+  smtp_configured: boolean;
+}

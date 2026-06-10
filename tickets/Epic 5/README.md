@@ -36,7 +36,7 @@ Plan → [STATUS.md](../STATUS.md)
 | 132 | UI comparaison budget vs réel multi-périodes | Frontend rapports | M | ✅ terminé |
 | 133 | UI exports Excel/CSV sur rapports et données | Frontend exports | M | ✅ terminé |
 | 134 | UI avoirs : création depuis facture + liste | Frontend avoirs | L | ✅ terminé |
-| 135 | UI relances clients : envoi + historique | Frontend relances | M | ouvert |
+| 135 | UI relances clients : envoi + historique | Frontend relances | M | ✅ terminé |
 | 136 | Tests pytest : clôture, rapports, exports, avoirs | Qualité | M | ouvert |
 | 137 | Tests E2E Playwright | Qualité | M | ouvert |
 | 138 | Tag v5.0.0 & release GitHub | Release | S | ouvert |

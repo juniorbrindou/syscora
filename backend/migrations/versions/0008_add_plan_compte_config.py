@@ -28,8 +28,6 @@ PLAN_ROLE_ENUM = sa.Enum(
 
 
 def upgrade() -> None:
-    PLAN_ROLE_ENUM.create(op.get_bind(), checkfirst=True)
-    
     conn = op.get_bind()
     inspector = sa.inspect(conn)
     tables = inspector.get_table_names()

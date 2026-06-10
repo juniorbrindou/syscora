@@ -40,8 +40,13 @@ def upgrade() -> None:
     )
     # Données existantes = PCG → déjà couvert par server_default
 
-    # Supprime l'ancien index unique global sur numero
-    op.drop_constraint("classes_comptables_numero_key", "classes_comptables", type_="unique")
+    # Supprime l'ancien index unique global sur numero s'il existe
+    bind = op.get_bind()
+    inspector = sa.inspect(bind)
+    classes_constraints = [c["name"] for c in inspector.get_unique_constraints("classes_comptables") if c.get("name")]
+    if "classes_comptables_numero_key" in classes_constraints:
+        op.drop_constraint("classes_comptables_numero_key", "classes_comptables", type_="unique")
+
     # Nouveau : unicité (numero, chart_of_accounts)
     op.create_unique_constraint(
         "uq_classes_numero_plan",
@@ -55,8 +60,11 @@ def upgrade() -> None:
         sa.Column("chart_of_accounts", sa.String(20), nullable=False, server_default="PCG"),
     )
 
-    # Supprime l'ancien index unique global sur numero
-    op.drop_constraint("comptes_generaux_numero_key", "comptes_generaux", type_="unique")
+    # Supprime l'ancien index unique global sur numero s'il existe
+    comptes_constraints = [c["name"] for c in inspector.get_unique_constraints("comptes_generaux") if c.get("name")]
+    if "comptes_generaux_numero_key" in comptes_constraints:
+        op.drop_constraint("comptes_generaux_numero_key", "comptes_generaux", type_="unique")
+
     # Supprime l'ancien index sur numero (sera recréé comme index partiel)
     op.drop_index("ix_comptes_generaux_numero", table_name="comptes_generaux")
     # Nouveau : unicité (numero, chart_of_accounts)

@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **135** | [UI relances clients : envoi + historique](./TICKET-135-ui-relances-clients.md) | ouvert |
+| **136** | [Tests pytest : clôture, rapports, exports, avoirs](./TICKET-136-tests-pytest-epic5.md) | ouvert |
 
 ---
 
@@ -25,7 +25,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **18 livrés** · **4 à traiter** |
+| **Compteur** | **19 livrés** · **3 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -91,7 +91,7 @@ Dernière mise à jour : 2026-06-10
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
 | 134 | UI avoirs : création depuis facture + liste | L | ✅ livré | 126, 130 |
-| 135 | UI relances clients : envoi + historique | M | ouvert | 127, 134 |
+| 135 | UI relances clients : envoi + historique | M | ✅ livré | 127, 134 |
 
 ### Phase 10 — Qualité & release (136–138)
 

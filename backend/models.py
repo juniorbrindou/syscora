@@ -106,7 +106,7 @@ class User(Base):
     email = Column(String(255), unique=True, index=True, nullable=False)
     full_name = Column(String(200), nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(SQLEnum(RoleEnum), default=RoleEnum.COMPTABLE, nullable=False)
+    role = Column(SQLEnum(RoleEnum, values_callable=lambda x: [e.value for e in x]), default=RoleEnum.COMPTABLE, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
     is_email_verified = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
