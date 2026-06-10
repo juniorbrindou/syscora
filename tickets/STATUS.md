@@ -15,7 +15,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **125** | [Service + API export Excel/CSV](./TICKET-125-service-export-excel-csv.md) | ouvert |
+| **126** | [Modèle + API avoirs](./TICKET-126-modele-api-avoirs.md) | ouvert |
 
 ---
 
@@ -25,7 +25,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **8 livrés** · **14 à traiter** |
+| **Compteur** | **9 livrés** · **13 à traiter** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -56,7 +56,7 @@ Dernière mise à jour : 2026-06-10
 
 | # | Titre | Effort | Statut | Dépendances |
 |---|---|---|---|---|
-| 125 | Service + API export Excel/CSV (openpyxl) | M | ouvert | 122, 123, 124 |
+| 125 | Service + API export Excel/CSV (openpyxl) | M | ✅ livré | 122, 123, 124 |
 
 ### Phase 5 — Backend avoirs & relances (126–127)
 

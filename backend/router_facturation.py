@@ -13,6 +13,10 @@ from audit_service import get_client_ip, log_audit
 from auth import get_current_user
 from facturation_comptable import generer_ecritures_comptables, supprimer_ecriture_facture
 from database import get_db
+from export_service import (
+    ExportFormat, export_to_csv, export_to_xlsx,
+    make_csv_response, make_xlsx_response, _today_str,
+)
 from pdf_service import generate_facture_pdf, get_societe_config
 from permissions import Permission, PermissionChecker
 
@@ -216,6 +220,55 @@ def create_facture(
         .first()
     )
     return schemas.ApiResponse(data=FactureResponse.model_validate(result), message="Facture créée avec succès")
+
+
+@router.get("/export")
+def export_factures(
+    type: str = Query(None),
+    statut: str = Query(None),
+    tiers_id: int = Query(None),
+    format: ExportFormat = Query(ExportFormat.XLSX),
+    db: Session = Depends(get_db),
+    _: models.User = Depends(PermissionChecker(Permission.FACTURES_READ, Permission.EXPORT_READ)),
+):
+    q = (
+        db.query(models.Facture)
+        .options(joinedload(models.Facture.tiers))
+        .order_by(models.Facture.date_facture.desc())
+    )
+    if type:
+        q = q.filter(models.Facture.type == type)
+    if statut:
+        q = q.filter(models.Facture.statut == statut)
+    if tiers_id:
+        q = q.filter(models.Facture.tiers_id == tiers_id)
+
+    cols = ["Numéro", "Type", "Statut", "Tiers", "Date facture", "Date échéance",
+            "Total HT", "Total TVA", "Total TTC"]
+    rows = []
+    total_ht = total_tva = total_ttc = 0.0
+    for f in q.all():
+        rows.append([
+            f.numero,
+            f.type,
+            f.statut,
+            f.tiers.raison_sociale if f.tiers else "",
+            f.date_facture.strftime("%Y-%m-%d"),
+            f.date_echeance.strftime("%Y-%m-%d") if f.date_echeance else "",
+            float(f.total_ht),
+            float(f.total_tva),
+            float(f.total_ttc),
+        ])
+        total_ht += float(f.total_ht)
+        total_tva += float(f.total_tva)
+        total_ttc += float(f.total_ttc)
+
+    filename = f"syscora-factures-{_today_str()}.{format.value}"
+    if format == ExportFormat.CSV:
+        return make_csv_response(export_to_csv(cols, rows), filename)
+    totaux = ["TOTAL", "", "", "", "", "",
+              round(total_ht, 2), round(total_tva, 2), round(total_ttc, 2)]
+    return make_xlsx_response(export_to_xlsx("Factures", cols, rows, totaux), filename)
 
 
 @router.get("/{facture_id}", response_model=schemas.ApiResponse[FactureResponse])

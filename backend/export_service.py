@@ -2,9 +2,15 @@
 import csv
 import io
 from datetime import date
+from enum import Enum
 from typing import Any, Optional
 
 from fastapi.responses import Response, StreamingResponse
+
+
+class ExportFormat(str, Enum):
+    XLSX = "xlsx"
+    CSV = "csv"
 
 
 def export_to_xlsx(

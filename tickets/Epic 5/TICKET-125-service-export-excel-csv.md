@@ -6,13 +6,13 @@
 | **Version cible** | v5.0.0 |
 | **Phase** | 4 — Backend exports |
 | **Priorité** | P2 |
-| **Statut** | ouvert |
+| **Statut** | terminé |
 | **Module** | Backend / Service |
 | **Effort estimé** | M |
-| **Assigné à** | — |
-| **Assigné le** | — |
-| **Traité par** | — |
-| **Traité le** | — |
+| **Assigné à** | Agent IA |
+| **Assigné le** | 2026-06-10 |
+| **Traité par** | Agent IA |
+| **Traité le** | 2026-06-10 |
 | **Dépendances** | 122, 123, 124 |
 
 ## Contexte
@@ -25,9 +25,9 @@ Créer `backend/export_service.py` (openpyxl) et brancher des endpoints d'export
 
 ## Critères d'acceptation
 
-- [ ] Ajout de `openpyxl` dans `backend/requirements.txt`
+- [x] Ajout de `openpyxl` dans `backend/requirements.txt`
 
-- [ ] Fichier `backend/export_service.py` avec les fonctions :
+- [x] Fichier `backend/export_service.py` avec les fonctions :
 
 ### `export_to_xlsx(titre, colonnes, lignes) → BytesIO`
 - Crée un workbook openpyxl
@@ -48,7 +48,7 @@ Créer `backend/export_service.py` (openpyxl) et brancher des endpoints d'export
 ### `make_csv_response(content, filename) → Response`
 - Content-Type : `text/csv; charset=utf-8-sig`
 
-- [ ] Endpoints d'export ajoutés :
+- [x] Endpoints d'export ajoutés :
 
 | Endpoint | Description | Formats |
 |---|---|---|
@@ -58,11 +58,11 @@ Créer `backend/export_service.py` (openpyxl) et brancher des endpoints d'export
 | `GET /api/ecritures/export` | Écritures analytiques filtrées | xlsx, csv |
 | `GET /api/factures/export` | Liste factures filtrée | xlsx, csv |
 
-- [ ] Paramètre `format` (query param) : `xlsx` (défaut) ou `csv`
-- [ ] Paramètre `date_debut` et `date_fin` repris identiques aux endpoints de rapport
-- [ ] Nom de fichier généré : `syscora-{rapport}-{YYYY-MM-DD}.{ext}` (date du jour)
-- [ ] Permission : `export.read` (attribuée par défaut aux rôles comptable, manager, admin)
-- [ ] Tests : générer un fichier xlsx et vérifier structure (colonnes, nb lignes, totaux)
+- [x] Paramètre `format` (query param) : `xlsx` (défaut) ou `csv`
+- [x] Paramètre `date_debut` et `date_fin` repris identiques aux endpoints de rapport
+- [x] Nom de fichier généré : `syscora-{rapport}-{YYYY-MM-DD}.{ext}` (date du jour)
+- [x] Permission : `export.read` (attribuée par défaut aux rôles comptable, manager, admin)
+- [x] Tests : générer un fichier xlsx et vérifier structure (colonnes, nb lignes, totaux)
 
 ## Definition of Done
 

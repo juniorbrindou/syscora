@@ -14,8 +14,8 @@ import schemas
 from auth import get_current_user
 from database import get_db
 from export_service import (
-    balance_to_rows, budget_reel_to_rows, export_to_csv, export_to_xlsx,
-    make_csv_response, make_xlsx_response, pnl_to_rows, _today_str,
+    ExportFormat, balance_to_rows, budget_reel_to_rows, export_to_csv,
+    export_to_xlsx, make_csv_response, make_xlsx_response, pnl_to_rows, _today_str,
 )
 from models import (
     AxeAnalytique,
@@ -35,6 +35,7 @@ from permissions import Permission, PermissionChecker
 router = APIRouter(prefix="/rapports/analytique", tags=["Rapports analytiques"])
 
 _require_rapports = PermissionChecker(Permission.RAPPORTS_READ)
+_require_export = PermissionChecker(Permission.RAPPORTS_READ, Permission.EXPORT_READ)
 
 
 class GroupePar(str, Enum):
@@ -224,6 +225,30 @@ def rapport_pnl_analytique(
     return schemas.ApiResponse(data=result_data)
 
 
+# ── TICKET-125 : Export P&L ───────────────────────────────────────────────────
+
+@router.get("/pnl/export")
+def export_pnl_analytique(
+    date_debut: datetime = Query(...),
+    date_fin: datetime = Query(...),
+    axe_id: Optional[int] = Query(None),
+    groupe_par: GroupePar = Query(GroupePar.AXE),
+    format: ExportFormat = Query(ExportFormat.XLSX),
+    db: Session = Depends(get_db),
+    user: User = Depends(_require_export),
+):
+    data = rapport_pnl_analytique(date_debut, date_fin, axe_id, groupe_par, db, user).data
+    cols, rows = pnl_to_rows(data.lignes)
+    filename = f"syscora-pnl-{_today_str()}.{format.value}"
+    if format == ExportFormat.CSV:
+        return make_csv_response(export_to_csv(cols, rows), filename)
+    totaux = ["TOTAL", "", "", "", "", "",
+              float(data.totaux.total_charges),
+              float(data.totaux.total_produits),
+              float(data.totaux.resultat_net)]
+    return make_xlsx_response(export_to_xlsx("P&L analytique", cols, rows, totaux), filename)
+
+
 # ── TICKET-123 : Balance analytique ───────────────────────────────────────────
 
 @router.get("/balance", response_model=schemas.ApiResponse[schemas.BalanceAnalytiqueData])
@@ -322,6 +347,32 @@ def balance_analytique(
         ),
     )
     return schemas.ApiResponse(data=result_data)
+
+
+# ── TICKET-125 : Export balance ───────────────────────────────────────────────
+
+@router.get("/balance/export")
+def export_balance_analytique(
+    date_debut: datetime = Query(...),
+    date_fin: datetime = Query(...),
+    axe_id: Optional[int] = Query(None),
+    compte_type: Optional[TypeCompte] = Query(None),
+    avec_solde_nul: bool = Query(False),
+    format: ExportFormat = Query(ExportFormat.XLSX),
+    db: Session = Depends(get_db),
+    user: User = Depends(_require_export),
+):
+    data = balance_analytique(date_debut, date_fin, axe_id, compte_type, avec_solde_nul, db, user).data
+    cols, rows = balance_to_rows(data.lignes)
+    filename = f"syscora-balance-{_today_str()}.{format.value}"
+    if format == ExportFormat.CSV:
+        return make_csv_response(export_to_csv(cols, rows), filename)
+    totaux = ["TOTAL", "", "", "",
+              float(data.totaux.total_debit),
+              float(data.totaux.total_credit),
+              float(data.totaux.total_debit - data.totaux.total_credit),
+              ""]
+    return make_xlsx_response(export_to_xlsx("Balance analytique", cols, rows, totaux), filename)
 
 
 # ── TICKET-124 : Budget vs Réel multi-périodes ────────────────────────────────
@@ -451,6 +502,28 @@ def budget_reel_multi_periodes(
         ),
     )
     return schemas.ApiResponse(data=result_data)
+
+
+# ── TICKET-125 : Export budget vs réel ────────────────────────────────────────
+
+@router.get("/budget-reel/export")
+def export_budget_reel(
+    annee: int = Query(..., ge=2000, le=2100),
+    budget_id: Optional[int] = Query(None),
+    axe_id: Optional[int] = Query(None),
+    granularite: Granularite = Query(Granularite.MOIS),
+    db: Session = Depends(get_db),
+    user: User = Depends(_require_export),
+):
+    data = budget_reel_multi_periodes(annee, budget_id, axe_id, granularite, db, user).data
+    cols, rows = budget_reel_to_rows(data.periodes)
+    filename = f"syscora-budget-reel-{_today_str()}.xlsx"
+    totaux = ["CUMUL",
+              float(data.cumul.prevu) if data.cumul.prevu is not None else "",
+              float(data.cumul.realise),
+              float(data.cumul.ecart) if data.cumul.ecart is not None else "",
+              data.cumul.taux_realisation if data.cumul.taux_realisation is not None else ""]
+    return make_xlsx_response(export_to_xlsx(f"Budget vs Réel {annee}", cols, rows, totaux), filename)
 
 
 @router.get("/evolution-n-n1", response_model=schemas.ApiResponse[schemas.EvolutionNn1Data])

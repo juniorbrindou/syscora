@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -8,6 +8,11 @@ import models
 import schemas
 from auth import get_current_user
 from database import get_db
+from export_service import (
+    ExportFormat, export_to_csv, export_to_xlsx,
+    make_csv_response, make_xlsx_response, _today_str,
+)
+from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/ecritures", tags=["Écritures analytiques"])
 
@@ -117,6 +122,56 @@ def create_ecriture(
         data=schemas.EcritureResponse.model_validate(db_ecriture),
         message="Écriture analytique enregistrée avec succès",
     )
+
+
+@router.get("/export")
+def export_ecritures(
+    compte_id: Optional[int] = Query(None),
+    axe_id: Optional[int] = Query(None),
+    date_debut: Optional[datetime] = Query(None),
+    date_fin: Optional[datetime] = Query(None),
+    format: ExportFormat = Query(ExportFormat.XLSX),
+    db: Session = Depends(get_db),
+    _: models.User = Depends(PermissionChecker(Permission.ECRITURES_READ, Permission.EXPORT_READ)),
+):
+    q = (
+        db.query(models.EcritureAnalytique)
+        .options(
+            joinedload(models.EcritureAnalytique.compte),
+            joinedload(models.EcritureAnalytique.axe),
+        )
+        .order_by(models.EcritureAnalytique.date_ecriture.desc())
+    )
+    if compte_id is not None:
+        q = q.filter(models.EcritureAnalytique.compte_id == compte_id)
+    if axe_id is not None:
+        q = q.filter(models.EcritureAnalytique.axe_id == axe_id)
+    if date_debut is not None:
+        q = q.filter(models.EcritureAnalytique.date_ecriture >= date_debut)
+    if date_fin is not None:
+        q = q.filter(models.EcritureAnalytique.date_ecriture <= date_fin)
+
+    cols = ["Référence", "Date", "Libellé", "Compte", "Axe", "Sens", "Montant", "Devise"]
+    rows = []
+    total = 0.0
+    for e in q.all():
+        rows.append([
+            e.reference,
+            e.date_ecriture.strftime("%Y-%m-%d"),
+            e.libelle,
+            f"{e.compte.code} — {e.compte.libelle}" if e.compte else "",
+            f"{e.axe.code} — {e.axe.libelle}" if e.axe else "",
+            e.sens.value,
+            float(e.montant),
+            e.devise,
+        ])
+        total += float(e.montant)
+
+    filename = f"syscora-ecritures-{_today_str()}.{format.value}"
+    if format == ExportFormat.CSV:
+        return make_csv_response(export_to_csv(cols, rows), filename)
+    totaux = ["TOTAL", "", "", "", "", "", round(total, 2), ""]
+    return make_xlsx_response(export_to_xlsx("Écritures analytiques", cols, rows, totaux), filename)
 
 
 @router.get("/{ecriture_id}", response_model=schemas.ApiResponse[schemas.EcritureResponse])

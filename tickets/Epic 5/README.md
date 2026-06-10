@@ -26,7 +26,7 @@ Plan → [STATUS.md](../STATUS.md)
 | 122 | API rapport P&L analytique par axe/section | Backend rapports | M | ✅ terminé |
 | 123 | API balance analytique segmentée | Backend rapports | M | ✅ terminé |
 | 124 | API comparaison budget vs réel multi-périodes | Backend rapports | M | ✅ terminé |
-| 125 | Service + API export Excel/CSV (openpyxl) | Backend exports | M | ouvert |
+| 125 | Service + API export Excel/CSV (openpyxl) | Backend exports | M | ✅ terminé |
 | 126 | Modèle + API avoirs (crédit notes) | Backend avoirs | M | ouvert |
 | 127 | Service + API relances clients email | Backend relances | M | ouvert |
 | 128 | api.service Angular : clôture + interfaces TS | Frontend clôture | S | ouvert |
