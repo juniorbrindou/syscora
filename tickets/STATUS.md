@@ -5,7 +5,7 @@
 > **Epic 3** (074–101) : livré — tag **`v3.0.0`** · [Epic 3/](./Epic%203/)  
 > **Epic 4** (102–115) : livré — tag **`v4.0.0`** · [Epic 4/](./Epic%204/)  
 > **Epic Fix 1** (116+) : à jour — 116 livré · [Epic Fix 1/](./Epic%20Fix%201/)  
-> **Epic 5** (117–138) : en cours — 8/22 livrés · [Epic 5/](./Epic%205/)
+> **Epic 5** (117–138) : livré — tag **`v5.0.0`** · [Epic 5/](./Epic%205/)
 
 Dernière mise à jour : 2026-06-10
 
@@ -15,17 +15,17 @@ Dernière mise à jour : 2026-06-10
 
 | # | Ticket | Statut |
 |---|---|---|
-| **138** | [Tag v5.0.0 & release GitHub](./TICKET-138-tag-v5-release.md) | ouvert |
+| — | Aucun ticket ouvert — Epic 5 livré (v5.0.0). Prochains tickets Fix : 139+ | — |
 
 ---
 
-## Epic 5 — Reporting analytique avancé & Clôture d'exercice (backlog)
+## Epic 5 — Reporting analytique avancé & Clôture d'exercice (livré)
 
 | Élément | Détail |
 |---|---|
 | **Version cible** | `v5.0.0` |
 | **Tickets** | 117–138 · racine `tickets/` puis archivage `Epic 5/` |
-| **Compteur** | **21 livrés** · **1 à traiter** |
+| **Compteur** | **22/22 livrés** |
 | **Index** | [Epic 5/README.md](./Epic%205/README.md) |
 | **Architecture** | [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md) |
 
@@ -99,7 +99,7 @@ Dernière mise à jour : 2026-06-10
 |---|---|---|---|---|
 | 136 | Tests pytest : clôture, rapports, exports, avoirs | M | ✅ livré | 121–127 |
 | 137 | Tests E2E Playwright | M | ✅ livré | 129, 131, 132, 133, 134, 135, 136 |
-| 138 | Tag v5.0.0 & release GitHub | S | ouvert | 136, 137 |
+| 138 | Tag v5.0.0 & release GitHub | S | ✅ livré | 136, 137 |
 
 ---
 

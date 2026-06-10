@@ -1,9 +1,10 @@
-# Roadmap tickets — Epic 1 (livré) · Epic 2 (livré) · Epic 3 (livré) · Epic 4 (livré) · **Fix 1 (actif)**
+# Roadmap tickets — Epic 1–5 (livrés) · **Fix 1 (actif)**
 
 **Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (001–041, tag `v1.0.0`).  
 **Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (042–073, tag `v2.0.0`).  
 **Epic 3 — Entreprise & montée en charge** : terminé, archivé dans [Epic 3/](./Epic%203/) (074–101, tag `v3.0.0`).  
 **Epic 4 — Répartition analytique automatique** : livré v4.0.0 → [Epic 4/](./Epic%204/)  
+**Epic 5 — Reporting analytique & Clôture d'exercice** : livré v5.0.0 → [Epic 5/](./Epic%205/) (117–138, tag `v5.0.0`)  
 **Epic Fix 1 — Correctifs post-v4.0.0** : backlog actif → [STATUS.md](./STATUS.md) · tickets **116+** · [Epic Fix 1/](./Epic%20Fix%201/)
 
 ## Epic 1 — MVP v1.0.0 (livré)
@@ -212,7 +213,7 @@ flowchart TD
 | 109–112 | UI répartitions manuelles Epic 2 (058) |
 | 113–114 | Pattern tests 087 (isolation tenant), 088/064 (E2E) |
 
-## Epic 5 — Reporting analytique avancé & Clôture d'exercice v5.0.0 (backlog)
+## Epic 5 — Reporting analytique avancé & Clôture d'exercice v5.0.0 (livré)
 
 Version cible : **v5.0.0**. Architecture → [Epic 5/ARCHITECTURE-REPORTING-CLOTURE.md](./Epic%205/ARCHITECTURE-REPORTING-CLOTURE.md).
 
@@ -310,7 +311,7 @@ flowchart TD
 | Epic 3 archivé (074–101) | 28 |
 | Epic 4 archivé (102–115) | 14 |
 | Epic Fix 1 actif (116+) | 1 en cours |
-| **Epic 5 backlog (117–138)** | **22** |
+| **Epic 5 livré (117–138, tag v5.0.0)** | **22** |
 | **Total roadmap features** | **137** |
 | **Total avec Fix 1** | **138+** |
 

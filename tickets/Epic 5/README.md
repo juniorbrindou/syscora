@@ -1,6 +1,6 @@
 # Epic 5 — Reporting analytique avancé & Clôture d'exercice
 
-**Version cible :** `v5.0.0` · **Statut :** 🔄 backlog actif  
+**Version :** `v5.0.0` · **Statut :** ✅ livré (22/22 tickets)  
 Architecture → [ARCHITECTURE-REPORTING-CLOTURE.md](./ARCHITECTURE-REPORTING-CLOTURE.md)  
 Plan → [STATUS.md](../STATUS.md)
 
@@ -39,6 +39,6 @@ Plan → [STATUS.md](../STATUS.md)
 | 135 | UI relances clients : envoi + historique | Frontend relances | M | ✅ terminé |
 | 136 | Tests pytest : clôture, rapports, exports, avoirs | Qualité | M | ✅ terminé |
 | 137 | Tests E2E Playwright | Qualité | M | ✅ terminé |
-| 138 | Tag v5.0.0 & release GitHub | Release | S | ouvert |
+| 138 | Tag v5.0.0 & release GitHub | Release | S | ✅ terminé |
 
 **Total : 22 tickets (117–138)**

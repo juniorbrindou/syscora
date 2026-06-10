@@ -122,6 +122,7 @@ On s'en inspire fonctionnellement, mais on adapte à FastAPI + PostgreSQL + Angu
 | **Epic 2 — Complétion post-MVP** | v2.0.0 | ✅ Livré (042–073) |
 | **Epic 3 — Entreprise & montée en charge** | v3.0.0 | ✅ Livré (074–101) |
 | **Epic 4 — Répartition analytique automatique** | v4.0.0 | ✅ Livré (102–115) |
+| **Epic 5 — Reporting analytique & Clôture d'exercice** | v5.0.0 | ✅ Livré (117–138) |
 
 Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md` · guide Epic 4 : `Docs/GUIDE-REPARTITION-AUTO.md`
 
@@ -131,6 +132,15 @@ Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md` · guide Epic 4 : `Do
 - API `/api/regles-repartition/*` + historique exécutions
 - UI `/regles-repartition` (CRUD, simulation, exécution batch)
 - Tests pytest + E2E Playwright `repartition-auto.spec.ts`
+
+### Epic 5 — livrables clés
+
+- Clôture d'exercice : `cloture_service.py`, API `/api/exercices/*`, wizard UI `/exercices`
+- Rapports analytiques : P&L, balance segmentée, budget vs réel (`/api/rapports/analytique/*`, UI `/rapports-analytiques`)
+- Exports Excel/CSV : `export_service.py` (openpyxl) + `ExportButtonComponent` partagé
+- Avoirs : `router_avoirs.py` (écriture GL inverse, PDF), UI `/avoirs` + modale depuis `/factures`
+- Relances clients : `relance_service.py` (templates 3 niveaux), UI `/relances`
+- Tests : `test_epic5_integration.py` + 4 specs E2E Playwright
 
 ---
 
