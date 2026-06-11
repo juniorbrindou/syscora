@@ -1,4 +1,5 @@
 """API règles de répartition automatique (Epic 4)."""
+from messages import ErrorMsg, SuccessMsg
 from __future__ import annotations
 
 import json
@@ -155,7 +156,7 @@ def get_regle(
 ):
     regle = _load_regle_query(db).filter(models.RegleRepartition.id == regle_id).first()
     if not regle:
-        raise HTTPException(status_code=404, detail="Règle introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.REGLE_INTROUVABLE)
     return schemas.ApiResponse(data=_regle_to_response(regle))
 
 
@@ -201,7 +202,7 @@ def create_regle(
     )
     db.commit()
     regle = _load_regle_query(db).filter(models.RegleRepartition.id == regle.id).first()
-    return schemas.ApiResponse(data=_regle_to_response(regle), message="Règle créée")
+    return schemas.ApiResponse(data=_regle_to_response(regle), message=SuccessMsg.REGLE_CREEE)
 
 
 @router.put("/regles-repartition/{regle_id}", response_model=schemas.ApiResponse[RegleResponse])
@@ -214,7 +215,7 @@ def update_regle(
 ):
     regle = db.query(models.RegleRepartition).filter(models.RegleRepartition.id == regle_id).first()
     if not regle:
-        raise HTTPException(status_code=404, detail="Règle introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.REGLE_INTROUVABLE)
     if data.lignes is not None:
         _validate_lignes_db(db, data, data.type_cle or regle.type_cle)
     for field, value in data.model_dump(exclude_none=True, exclude={"lignes"}).items():
@@ -247,7 +248,7 @@ def update_regle(
     )
     db.commit()
     regle = _load_regle_query(db).filter(models.RegleRepartition.id == regle.id).first()
-    return schemas.ApiResponse(data=_regle_to_response(regle), message="Règle mise à jour")
+    return schemas.ApiResponse(data=_regle_to_response(regle), message=SuccessMsg.REGLE_MISE_A_JOUR)
 
 
 @router.delete("/regles-repartition/{regle_id}", response_model=schemas.ApiResponse[None])
@@ -259,7 +260,7 @@ def delete_regle(
 ):
     regle = db.query(models.RegleRepartition).filter(models.RegleRepartition.id == regle_id).first()
     if not regle:
-        raise HTTPException(status_code=404, detail="Règle introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.REGLE_INTROUVABLE)
     libelle = regle.libelle
     db.delete(regle)
     log_audit(
@@ -272,7 +273,7 @@ def delete_regle(
         ip_address=get_client_ip(request),
     )
     db.commit()
-    return schemas.ApiResponse[None](message="Règle supprimée")
+    return schemas.ApiResponse[None](message=SuccessMsg.REGLE_SUPPRIMEE)
 
 
 @router.post("/regles-repartition/{regle_id}/duplicate", response_model=schemas.ApiResponse[RegleResponse])
@@ -283,7 +284,7 @@ def duplicate_regle(
 ):
     source = _load_regle_query(db).filter(models.RegleRepartition.id == regle_id).first()
     if not source:
-        raise HTTPException(status_code=404, detail="Règle introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.REGLE_INTROUVABLE)
     copy = models.RegleRepartition(
         libelle=f"{source.libelle} (copie)",
         type_cle=source.type_cle,
@@ -305,7 +306,7 @@ def duplicate_regle(
         )
     db.commit()
     copy = _load_regle_query(db).filter(models.RegleRepartition.id == copy.id).first()
-    return schemas.ApiResponse(data=_regle_to_response(copy), message="Règle dupliquée")
+    return schemas.ApiResponse(data=_regle_to_response(copy), message=SuccessMsg.REGLE_DUPLIQUEE)
 
 
 @router.post("/regles-repartition/{regle_id}/simuler", response_model=schemas.ApiResponse[SimulationResponse])
@@ -335,7 +336,7 @@ def simuler_regle(
         previews=[p.to_dict() for p in batch.previews],
         warnings=batch.warnings,
     )
-    return schemas.ApiResponse(data=payload, message="Simulation terminée")
+    return schemas.ApiResponse(data=payload, message=SuccessMsg.SIMULATION_TERMINEE)
 
 
 @router.post("/regles-repartition/{regle_id}/executer", response_model=schemas.ApiResponse[ExecutionResponse])
@@ -372,7 +373,7 @@ def executer_regle(
         warnings=batch.warnings,
         previews=[p.to_dict() for p in batch.previews if not p.skipped],
     )
-    return schemas.ApiResponse(data=payload, message="Exécution terminée")
+    return schemas.ApiResponse(data=payload, message=SuccessMsg.EXECUTION_TERMINEE)
 
 
 @router.get("/regles-repartition/{regle_id}/executions", response_model=schemas.PaginatedResponse[dict])
@@ -418,7 +419,7 @@ def get_execution(
         .first()
     )
     if not execution:
-        raise HTTPException(status_code=404, detail="Exécution introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.EXECUTION_INTROUVABLE)
     return schemas.ApiResponse(
         data={
             "id": execution.id,

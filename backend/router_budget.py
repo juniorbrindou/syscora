@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from decimal import Decimal
 from typing import List, Optional
 
@@ -177,7 +178,7 @@ def create_budget(
         .filter(models.Budget.id == budget.id)
         .first()
     )
-    return schemas.ApiResponse(data=BudgetResponse.model_validate(result), message="Budget créé avec succès")
+    return schemas.ApiResponse(data=BudgetResponse.model_validate(result), message=SuccessMsg.BUDGET_CREE_AVEC_SUCCES)
 
 
 @router.get("/{budget_id}", response_model=schemas.ApiResponse[BudgetResponse])
@@ -196,7 +197,7 @@ def get_budget(
         .first()
     )
     if not budget:
-        raise HTTPException(status_code=404, detail="Budget introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.BUDGET_INTROUVABLE)
     return schemas.ApiResponse(data=BudgetResponse.model_validate(budget))
 
 
@@ -216,7 +217,7 @@ def budget_vs_reel(
         .first()
     )
     if not budget:
-        raise HTTPException(status_code=404, detail="Budget introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.BUDGET_INTROUVABLE)
 
     debut, fin = exercice_bounds(budget.exercice)
     realises_by_compte = aggregate_realise_by_compte(db, debut, fin)
@@ -271,7 +272,7 @@ def lock_budget(
 ):
     budget = db.query(models.Budget).filter(models.Budget.id == budget_id).first()
     if not budget:
-        raise HTTPException(status_code=404, detail="Budget introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.BUDGET_INTROUVABLE)
     budget.is_locked = True
     log_audit(
         db,
@@ -283,7 +284,7 @@ def lock_budget(
         ip_address=get_client_ip(http_request),
     )
     db.commit()
-    return schemas.ApiResponse[None](message="Budget verrouillé")
+    return schemas.ApiResponse[None](message=SuccessMsg.BUDGET_VERROUILLE)
 
 
 @router.get("/{budget_id}/revisions", response_model=schemas.PaginatedResponse[schemas.RevisionBudgetResponse])
@@ -296,7 +297,7 @@ def list_revisions(
 ):
     budget = db.query(models.Budget).filter(models.Budget.id == budget_id).first()
     if not budget:
-        raise HTTPException(status_code=404, detail="Budget introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.BUDGET_INTROUVABLE)
 
     q = (
         db.query(models.RevisionBudget)
@@ -325,14 +326,14 @@ def create_revision(
 ):
     budget = db.query(models.Budget).filter(models.Budget.id == budget_id).first()
     if not budget:
-        raise HTTPException(status_code=404, detail="Budget introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.BUDGET_INTROUVABLE)
     if not budget.is_locked:
         raise HTTPException(
             status_code=400,
-            detail="Le budget doit être verrouillé pour créer une révision",
+            detail=ErrorMsg.LE_BUDGET_DOIT_ETRE_VERROUILLE_POUR_CREER_UNE,
         )
     if not data.lignes:
-        raise HTTPException(status_code=400, detail="Au moins une ligne de révision est requise")
+        raise HTTPException(status_code=400, detail=ErrorMsg.AU_MOINS_UNE_LIGNE_DE_REVISION_EST_REQUISE)
 
     revision = models.RevisionBudget(
         budget_id=budget.id,
@@ -370,7 +371,7 @@ def create_revision(
     )
     return schemas.ApiResponse(
         data=schemas.RevisionBudgetResponse.model_validate(result),
-        message="Révision créée en brouillon",
+        message=SuccessMsg.REVISION_CREEE_EN_BROUILLON,
     )
 
 
@@ -383,9 +384,9 @@ def delete_budget(
 ):
     budget = db.query(models.Budget).filter(models.Budget.id == budget_id).first()
     if not budget:
-        raise HTTPException(status_code=404, detail="Budget introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.BUDGET_INTROUVABLE)
     if budget.is_locked:
-        raise HTTPException(status_code=400, detail="Budget verrouillé, impossible de supprimer")
+        raise HTTPException(status_code=400, detail=ErrorMsg.BUDGET_VERROUILLE_IMPOSSIBLE_DE_SUPPRIMER)
     libelle = budget.libelle
     log_audit(
         db,
@@ -398,4 +399,4 @@ def delete_budget(
     )
     db.delete(budget)
     db.commit()
-    return schemas.ApiResponse[None](message="Budget supprimé")
+    return schemas.ApiResponse[None](message=SuccessMsg.BUDGET_SUPPRIME)

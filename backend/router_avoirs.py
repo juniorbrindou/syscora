@@ -1,4 +1,5 @@
 """Router avoirs (crédit notes) — TICKET-126."""
+from messages import ErrorMsg, SuccessMsg
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
@@ -62,7 +63,7 @@ def _get_avoir(db: Session, avoir_id: int) -> models.Avoir:
         .first()
     )
     if not avoir:
-        raise HTTPException(status_code=404, detail="Avoir introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.AVOIR_INTROUVABLE)
     return avoir
 
 
@@ -107,14 +108,14 @@ def create_avoir(
 ):
     facture = db.query(models.Facture).filter(models.Facture.id == data.facture_origine_id).first()
     if not facture:
-        raise HTTPException(status_code=404, detail="Facture d'origine introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_D_ORIGINE_INTROUVABLE)
     if facture.statut not in STATUTS_FACTURE_ELIGIBLES:
         raise HTTPException(
             status_code=400,
             detail=f"Un avoir ne peut être créé que sur une facture EMISE ou PAYEE (statut actuel : {facture.statut})",
         )
     if not data.lignes:
-        raise HTTPException(status_code=422, detail="Un avoir doit contenir au moins une ligne")
+        raise HTTPException(status_code=422, detail=ErrorMsg.UN_AVOIR_DOIT_CONTENIR_AU_MOINS_UNE_LIGNE)
 
     ht, tva, ttc = _totaux_lignes(data.lignes)
     _assert_plafond_facture(ttc, facture)
@@ -141,7 +142,7 @@ def create_avoir(
     db.refresh(avoir)
     return schemas.ApiResponse[schemas.AvoirRead](
         data=schemas.AvoirRead.model_validate(avoir),
-        message="Avoir créé en brouillon",
+        message=SuccessMsg.AVOIR_CREE_EN_BROUILLON,
     )
 
 
@@ -180,7 +181,7 @@ def update_avoir(
 ):
     avoir = _get_avoir(db, avoir_id)
     if avoir.statut != models.AvoirStatut.BROUILLON:
-        raise HTTPException(status_code=400, detail="Seul un avoir BROUILLON peut être modifié")
+        raise HTTPException(status_code=400, detail=ErrorMsg.SEUL_UN_AVOIR_BROUILLON_PEUT_ETRE_MODIFIE)
 
     if data.date_avoir is not None:
         avoir.date_avoir = data.date_avoir
@@ -188,7 +189,7 @@ def update_avoir(
         avoir.motif = data.motif
     if data.lignes is not None:
         if not data.lignes:
-            raise HTTPException(status_code=422, detail="Un avoir doit contenir au moins une ligne")
+            raise HTTPException(status_code=422, detail=ErrorMsg.UN_AVOIR_DOIT_CONTENIR_AU_MOINS_UNE_LIGNE)
         ht, tva, ttc = _totaux_lignes(data.lignes)
         _assert_plafond_facture(ttc, avoir.facture_origine)
         for ligne in list(avoir.lignes):
@@ -202,7 +203,7 @@ def update_avoir(
     db.refresh(avoir)
     return schemas.ApiResponse(
         data=schemas.AvoirRead.model_validate(avoir),
-        message="Avoir mis à jour",
+        message=SuccessMsg.AVOIR_MIS_A_JOUR,
     )
 
 
@@ -214,10 +215,10 @@ def delete_avoir(
 ):
     avoir = _get_avoir(db, avoir_id)
     if avoir.statut != models.AvoirStatut.BROUILLON:
-        raise HTTPException(status_code=400, detail="Seul un avoir BROUILLON peut être supprimé")
+        raise HTTPException(status_code=400, detail=ErrorMsg.SEUL_UN_AVOIR_BROUILLON_PEUT_ETRE_SUPPRIME)
     db.delete(avoir)
     db.commit()
-    return schemas.ApiResponse(data={"id": avoir_id}, message="Avoir supprimé")
+    return schemas.ApiResponse(data={"id": avoir_id}, message=SuccessMsg.AVOIR_SUPPRIME)
 
 
 @router.post("/{avoir_id}/emettre", response_model=schemas.ApiResponse[schemas.AvoirRead])
@@ -229,9 +230,9 @@ def emettre_avoir(
 ):
     avoir = _get_avoir(db, avoir_id)
     if avoir.statut != models.AvoirStatut.BROUILLON:
-        raise HTTPException(status_code=400, detail="Seul un avoir BROUILLON peut être émis")
+        raise HTTPException(status_code=400, detail=ErrorMsg.SEUL_UN_AVOIR_BROUILLON_PEUT_ETRE_EMIS)
     if avoir.montant_ttc <= 0:
-        raise HTTPException(status_code=422, detail="Le montant TTC de l'avoir doit être positif")
+        raise HTTPException(status_code=422, detail=ErrorMsg.LE_MONTANT_TTC_DE_L_AVOIR_DOIT_ETRE)
     for ligne in avoir.lignes:
         if ligne.montant_ht <= 0:
             raise HTTPException(
@@ -269,7 +270,7 @@ def annuler_avoir(
 ):
     avoir = _get_avoir(db, avoir_id)
     if avoir.statut != models.AvoirStatut.EMIS:
-        raise HTTPException(status_code=400, detail="Seul un avoir EMIS peut être annulé")
+        raise HTTPException(status_code=400, detail=ErrorMsg.SEUL_UN_AVOIR_EMIS_PEUT_ETRE_ANNULE)
 
     if avoir.ecriture_gl_id:
         ecriture = db.query(models.EcritureGrandLivre).filter(
@@ -277,7 +278,7 @@ def annuler_avoir(
         ).first()
         if ecriture:
             if ecriture.is_locked:
-                raise HTTPException(status_code=400, detail="Impossible d'annuler, période clôturée")
+                raise HTTPException(status_code=400, detail=ErrorMsg.IMPOSSIBLE_D_ANNULER_PERIODE_CLOTUREE)
             db.delete(ecriture)
         avoir.ecriture_gl_id = None
 
@@ -316,7 +317,7 @@ def pdf_avoir(
 ):
     avoir = _get_avoir(db, avoir_id)
     if avoir.statut == models.AvoirStatut.BROUILLON:
-        raise HTTPException(status_code=400, detail="Un avoir BROUILLON ne peut pas être exporté en PDF")
+        raise HTTPException(status_code=400, detail=ErrorMsg.UN_AVOIR_BROUILLON_NE_PEUT_PAS_ETRE_EXPORTE)
 
     pdf_bytes = generate_avoir_pdf(avoir, get_societe_config(db))
     return Response(

@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -91,14 +92,14 @@ def create_ecriture(
         models.CompteAnalytique.is_active == True,
     ).first()
     if not compte:
-        raise HTTPException(status_code=400, detail="Compte analytique introuvable ou inactif")
+        raise HTTPException(status_code=400, detail=ErrorMsg.COMPTE_ANALYTIQUE_INTROUVABLE_OU_INACTIF)
 
     axe = db.query(models.AxeAnalytique).filter(
         models.AxeAnalytique.id == ecriture.axe_id,
         models.AxeAnalytique.is_active == True,
     ).first()
     if not axe:
-        raise HTTPException(status_code=400, detail="Axe analytique introuvable ou inactif")
+        raise HTTPException(status_code=400, detail=ErrorMsg.AXE_ANALYTIQUE_INTROUVABLE_OU_INACTIF)
 
     db_ecriture = models.EcritureAnalytique(
         reference=_generate_reference(db, ecriture.date_ecriture),
@@ -120,7 +121,7 @@ def create_ecriture(
 
     return schemas.ApiResponse[schemas.EcritureResponse](
         data=schemas.EcritureResponse.model_validate(db_ecriture),
-        message="Écriture analytique enregistrée avec succès",
+        message=SuccessMsg.ECRITURE_ANALYTIQUE_ENREGISTREE_AVEC_SUCCES,
     )
 
 
@@ -190,7 +191,7 @@ def get_ecriture(
         .first()
     )
     if not ecriture:
-        raise HTTPException(status_code=404, detail="Écriture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.ECRITURE_INTROUVABLE)
     return schemas.ApiResponse[schemas.EcritureResponse](
         data=schemas.EcritureResponse.model_validate(ecriture),
     )

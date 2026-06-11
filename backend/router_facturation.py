@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from datetime import datetime
 from decimal import Decimal
 from typing import List, Optional
@@ -142,7 +143,7 @@ def create_facture(
 ):
     tiers = db.query(models.Tiers).filter(models.Tiers.id == data.tiers_id, models.Tiers.is_active == True).first()
     if not tiers:
-        raise HTTPException(status_code=404, detail="Tiers introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.TIERS_INTROUVABLE)
 
     # Validate taux TVA
     tva_map = {}
@@ -219,7 +220,7 @@ def create_facture(
         .filter(models.Facture.id == facture.id)
         .first()
     )
-    return schemas.ApiResponse(data=FactureResponse.model_validate(result), message="Facture créée avec succès")
+    return schemas.ApiResponse(data=FactureResponse.model_validate(result), message=SuccessMsg.FACTURE_CREEE_AVEC_SUCCES)
 
 
 @router.get("/export")
@@ -300,7 +301,7 @@ def get_facture(
         .first()
     )
     if not facture:
-        raise HTTPException(status_code=404, detail="Facture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
     data = FactureResponse.model_validate(facture)
     if include and "ecriture" in include and facture.ecriture_gl:
         data.ecriture = schemas.EcritureGLResponse.model_validate(facture.ecriture_gl)
@@ -341,16 +342,16 @@ def export_facture_pdf(
         .first()
     )
     if not facture:
-        raise HTTPException(status_code=404, detail="Facture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
     if facture.statut == "BROUILLON":
         raise HTTPException(
             status_code=400,
-            detail="La facture doit être émise pour générer un PDF",
+            detail=ErrorMsg.LA_FACTURE_DOIT_ETRE_EMISE_POUR_GENERER_UN,
         )
     if facture.statut == "ANNULEE":
         raise HTTPException(
             status_code=400,
-            detail="Impossible de générer un PDF pour une facture annulée",
+            detail=ErrorMsg.IMPOSSIBLE_DE_GENERER_UN_PDF_POUR_UNE_FACTURE,
         )
 
     log_audit(
@@ -388,7 +389,7 @@ def emettre_facture(
         .first()
     )
     if not facture:
-        raise HTTPException(status_code=404, detail="Facture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
     factura = facture
     if factura.statut != "BROUILLON":
         raise HTTPException(status_code=400, detail=f"La facture est déjà en statut '{factura.statut}'")
@@ -417,7 +418,7 @@ def emettre_facture(
         .filter(models.Facture.id == factura.id)
         .first()
     )
-    return schemas.ApiResponse(data=FactureResponse.model_validate(result), message="Facture émise — écritures comptables générées")
+    return schemas.ApiResponse(data=FactureResponse.model_validate(result), message=SuccessMsg.FACTURE_EMISE_ECRITURES_COMPTABLES_GENEREES)
 
 
 @router.patch("/{facture_id}/annuler", response_model=schemas.ApiResponse[None])
@@ -429,11 +430,11 @@ def annuler_facture(
 ):
     facture = db.query(models.Facture).filter(models.Facture.id == facture_id).first()
     if not facture:
-        raise HTTPException(status_code=404, detail="Facture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
     if facture.statut == "ANNULEE":
-        raise HTTPException(status_code=400, detail="Facture déjà annulée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.FACTURE_DEJA_ANNULEE)
     if facture.statut == "PAYEE":
-        raise HTTPException(status_code=400, detail="Impossible d'annuler une facture payée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.IMPOSSIBLE_D_ANNULER_UNE_FACTURE_PAYEE)
     if facture.statut == "EMISE":
         supprimer_ecriture_facture(db, facture)
     facture.statut = "ANNULEE"
@@ -447,7 +448,7 @@ def annuler_facture(
         ip_address=get_client_ip(http_request),
     )
     db.commit()
-    return schemas.ApiResponse[None](message="Facture annulée")
+    return schemas.ApiResponse[None](message=SuccessMsg.FACTURE_ANNULEE)
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────

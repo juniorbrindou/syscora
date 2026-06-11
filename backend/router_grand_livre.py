@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from sqlalchemy.orm import Session, joinedload
@@ -34,12 +35,12 @@ def create_journal(
     _: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
 ):
     if db.query(models.Journal).filter(models.Journal.code == data.code).first():
-        raise HTTPException(status_code=400, detail="Ce code journal existe déjà")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CE_CODE_JOURNAL_EXISTE_DEJA)
     journal = models.Journal(**data.model_dump())
     db.add(journal)
     db.commit()
     db.refresh(journal)
-    return schemas.ApiResponse(data=schemas.JournalResponse.model_validate(journal), message="Journal créé")
+    return schemas.ApiResponse(data=schemas.JournalResponse.model_validate(journal), message=SuccessMsg.JOURNAL_CREE)
 
 
 # ── Écritures Grand Livre ─────────────────────────────────────────────────────
@@ -94,7 +95,7 @@ def create_ecriture_gl(
 ):
     journal = db.query(models.Journal).filter(models.Journal.id == data.journal_id, models.Journal.is_active == True).first()
     if not journal:
-        raise HTTPException(status_code=404, detail="Journal introuvable ou inactif")
+        raise HTTPException(status_code=404, detail=ErrorMsg.JOURNAL_INTROUVABLE_OU_INACTIF)
 
     assert_date_ecriture_autorisee(db, data.date_ecriture)
     active_plan = get_active_plan(db)
@@ -148,7 +149,7 @@ def create_ecriture_gl(
     )
     return schemas.ApiResponse(
         data=schemas.EcritureGLResponse.model_validate(result),
-        message="Écriture comptable créée avec succès",
+        message=SuccessMsg.ECRITURE_COMPTABLE_CREEE_AVEC_SUCCES,
     )
 
 
@@ -168,7 +169,7 @@ def get_ecriture_gl(
         .first()
     )
     if not ecriture:
-        raise HTTPException(status_code=404, detail="Écriture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.ECRITURE_INTROUVABLE)
     data = schemas.EcritureGLResponse.model_validate(ecriture)
     data.facture_id = trouver_facture_par_ecriture(db, ecriture_id)
     return schemas.ApiResponse(data=data)
@@ -183,9 +184,9 @@ def delete_ecriture_gl(
 ):
     ecriture = db.query(models.EcritureGrandLivre).filter(models.EcritureGrandLivre.id == ecriture_id).first()
     if not ecriture:
-        raise HTTPException(status_code=404, detail="Écriture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.ECRITURE_INTROUVABLE)
     if ecriture.is_locked:
-        raise HTTPException(status_code=400, detail="Cette écriture est verrouillée (période clôturée)")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CETTE_ECRITURE_EST_VERROUILLEE_PERIODE_CLOTUREE)
     ref = ecriture.reference
     log_audit(
         db,
@@ -198,7 +199,7 @@ def delete_ecriture_gl(
     )
     db.delete(ecriture)
     db.commit()
-    return schemas.ApiResponse[None](message="Écriture supprimée")
+    return schemas.ApiResponse[None](message=SuccessMsg.ECRITURE_SUPPRIMEE)
 
 
 @router.patch("/grand-livre/{ecriture_id}/lock", response_model=schemas.ApiResponse[None])
@@ -210,7 +211,7 @@ def lock_ecriture_gl(
 ):
     ecriture = db.query(models.EcritureGrandLivre).filter(models.EcritureGrandLivre.id == ecriture_id).first()
     if not ecriture:
-        raise HTTPException(status_code=404, detail="Écriture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.ECRITURE_INTROUVABLE)
     ecriture.is_locked = True
     log_audit(
         db,
@@ -222,4 +223,4 @@ def lock_ecriture_gl(
         ip_address=get_client_ip(http_request),
     )
     db.commit()
-    return schemas.ApiResponse[None](message="Écriture verrouillée")
+    return schemas.ApiResponse[None](message=SuccessMsg.ECRITURE_VERROUILLEE)

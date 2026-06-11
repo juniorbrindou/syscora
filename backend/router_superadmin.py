@@ -1,4 +1,5 @@
 """Routes SuperAdmin : gestion des tenants de la plateforme."""
+from messages import ErrorMsg, SuccessMsg
 from __future__ import annotations
 
 import re
@@ -79,7 +80,7 @@ def _require_superadmin(
     token = credentials.credentials if credentials else superadmin_token
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Authentification super-admin requise",
+        detail=ErrorMsg.AUTHENTIFICATION_SUPER_ADMIN_REQUISE,
         headers={"WWW-Authenticate": "Bearer"},
     )
     if not token:
@@ -126,16 +127,16 @@ def superadmin_login(
     if not admin or not verify_password(body.password, admin.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Email ou mot de passe incorrect",
+            detail=ErrorMsg.EMAIL_OU_MOT_DE_PASSE_INCORRECT,
         )
     if not admin.is_active:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte désactivé")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ErrorMsg.COMPTE_DESACTIVE)
 
     token = create_superadmin_access_token(admin.email)
     _set_superadmin_cookie(response, token)
     return schemas.ApiResponse[SuperadminMeResponse](
         data=SuperadminMeResponse(email=admin.email),
-        message="Connexion super-admin réussie",
+        message=SuccessMsg.CONNEXION_SUPER_ADMIN_REUSSIE,
     )
 
 
@@ -149,7 +150,7 @@ def superadmin_me(admin: mm.SuperAdmin = Depends(_require_superadmin)):
 @router.post("/logout", response_model=schemas.ApiResponse[None])
 def superadmin_logout(response: Response, _: mm.SuperAdmin = Depends(_require_superadmin)):
     response.delete_cookie("superadmin_token")
-    return schemas.ApiResponse[None](message="Déconnexion super-admin réussie")
+    return schemas.ApiResponse[None](message=SuccessMsg.DECONNEXION_SUPER_ADMIN_REUSSIE)
 
 
 # ── Endpoints tenants ─────────────────────────────────────────────────────────
@@ -243,7 +244,7 @@ def suspend_tenant(slug: str, _admin: mm.SuperAdmin = Depends(_require_superadmi
     if not tenant:
         raise HTTPException(status_code=404, detail=f"Tenant '{slug}' introuvable")
     if tenant.status == mm.TenantStatus.SUSPENDED:
-        raise HTTPException(status_code=409, detail="Tenant déjà suspendu")
+        raise HTTPException(status_code=409, detail=ErrorMsg.TENANT_DEJA_SUSPENDU)
 
     tenant.status = mm.TenantStatus.SUSPENDED
     master_db.commit()
@@ -257,7 +258,7 @@ def activate_tenant(slug: str, _admin: mm.SuperAdmin = Depends(_require_superadm
     if not tenant:
         raise HTTPException(status_code=404, detail=f"Tenant '{slug}' introuvable")
     if tenant.status == mm.TenantStatus.ARCHIVED:
-        raise HTTPException(status_code=409, detail="Impossible de réactiver un tenant archivé")
+        raise HTTPException(status_code=409, detail=ErrorMsg.IMPOSSIBLE_DE_REACTIVER_UN_TENANT_ARCHIVE)
 
     tenant.status = mm.TenantStatus.ACTIVE
     master_db.commit()

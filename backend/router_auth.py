@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from fastapi import APIRouter, Depends, HTTPException, status, Response, Cookie, BackgroundTasks, Request
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session, sessionmaker
@@ -96,7 +97,7 @@ def login(
             return schemas.ApiResponse[schemas.TenantListResponse](
                 success=True,
                 data=schemas.TenantListResponse(tenants=tenants),
-                message="Sélectionnez votre société pour continuer",
+                message=SuccessMsg.SELECTIONNEZ_VOTRE_SOCIETE_POUR_CONTINUER,
             )
     else:
         tenant_slug = request.tenant_slug
@@ -123,14 +124,14 @@ def _login_in_db(
     if not user or not verify_password(request.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Email ou mot de passe incorrect",
+            detail=ErrorMsg.EMAIL_OU_MOT_DE_PASSE_INCORRECT,
         )
     if not user.is_active:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte désactivé")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ErrorMsg.COMPTE_DESACTIVE)
     if not user.is_email_verified:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="EMAIL_NOT_VERIFIED",
+            detail=ErrorMsg.EMAIL_NOT_VERIFIED,
         )
 
     token = create_access_token(user.id, tenant_slug)
@@ -165,9 +166,9 @@ def register(
     http_request: Request = None,
 ):
     if not user_data.password:
-        raise HTTPException(status_code=400, detail="Mot de passe requis pour l'inscription directe")
+        raise HTTPException(status_code=400, detail=ErrorMsg.MOT_DE_PASSE_REQUIS_POUR_L_INSCRIPTION_DIRECTE)
     if db.query(models.User).filter(models.User.email == user_data.email).first():
-        raise HTTPException(status_code=400, detail="Cet email est déjà utilisé")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CET_EMAIL_EST_DEJA_UTILISE)
     user = models.User(
         email=user_data.email,
         full_name=user_data.full_name,
@@ -186,7 +187,7 @@ def register(
 
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(user),
-        message="Utilisateur créé avec succès",
+        message=SuccessMsg.UTILISATEUR_CREE_AVEC_SUCCES,
     )
 
 
@@ -223,7 +224,7 @@ def switch_tenant(
     if not user_map:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Vous n'avez pas accès à cette société",
+            detail=ErrorMsg.VOUS_N_AVEZ_PAS_ACCES_A_CETTE_SOCIETE,
         )
 
     tenant = tenant_registry.get_tenant(body.tenant_slug, master_db)
@@ -233,7 +234,7 @@ def switch_tenant(
     try:
         user = db.query(models.User).filter(models.User.email == current_user.email).first()
         if not user or not user.is_active:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Compte introuvable dans cette société")
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ErrorMsg.COMPTE_INTROUVABLE_DANS_CETTE_SOCIETE)
 
         token = create_access_token(user.id, body.tenant_slug)
         refresh_token = create_refresh_token(user.id, body.tenant_slug)
@@ -254,7 +255,7 @@ def refresh(
 ):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Session expirée, veuillez vous reconnecter",
+        detail=ErrorMsg.SESSION_EXPIREE_VEUILLEZ_VOUS_RECONNECTER,
         headers={"WWW-Authenticate": "Bearer"},
     )
     if not refresh_token:
@@ -301,7 +302,7 @@ def refresh(
     finally:
         db.close()
 
-    return schemas.ApiResponse[None](message="Jeton rafraîchi avec succès")
+    return schemas.ApiResponse[None](message=SuccessMsg.JETON_RAFRAICHI_AVEC_SUCCES)
 
 
 @router.post("/logout", response_model=schemas.ApiResponse[None])
@@ -340,7 +341,7 @@ def logout(
         commit=True,
     )
 
-    return schemas.ApiResponse[None](message="Déconnexion réussie")
+    return schemas.ApiResponse[None](message=SuccessMsg.DECONNEXION_REUSSIE)
 
 
 @router.post("/forgot-password", response_model=schemas.ApiResponse[None], dependencies=[Depends(rate_limit_forgot_password)])
@@ -375,7 +376,7 @@ def forgot_password(
         )
 
     return schemas.ApiResponse[None](
-        message="Si cette adresse email est valide, un email de réinitialisation de mot de passe a été envoyé."
+        message=SuccessMsg.SI_CETTE_ADRESSE_EMAIL_EST_VALIDE_UN_EMAIL
     )
 
 
@@ -395,21 +396,21 @@ def reset_password(
     if not reset_token:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Jeton de réinitialisation invalide ou déjà utilisé"
+            detail=ErrorMsg.JETON_DE_REINITIALISATION_INVALIDE_OU_DEJA_UTILISE
         )
 
     now = datetime.now(timezone.utc)
     if _as_utc(reset_token.expires_at) < now:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Jeton de réinitialisation expiré"
+            detail=ErrorMsg.JETON_DE_REINITIALISATION_EXPIRE
         )
 
     user = db.query(models.User).filter(models.User.id == reset_token.user_id).first()
     if not user or not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Utilisateur introuvable ou désactivé"
+            detail=ErrorMsg.UTILISATEUR_INTROUVABLE_OU_DESACTIVE
         )
 
     user.hashed_password = hash_password(request.new_password)
@@ -417,7 +418,7 @@ def reset_password(
     db.commit()
 
     return schemas.ApiResponse[None](
-        message="Votre mot de passe a été réinitialisé avec succès."
+        message=SuccessMsg.VOTRE_MOT_DE_PASSE_A_ETE_REINITIALISE_AVEC
     )
 
 
@@ -434,14 +435,14 @@ def verify_email(
     ).first()
 
     if not token_row:
-        raise HTTPException(status_code=400, detail="Lien de vérification invalide ou déjà utilisé")
+        raise HTTPException(status_code=400, detail=ErrorMsg.LIEN_DE_VERIFICATION_INVALIDE_OU_DEJA_UTILISE)
 
     if _as_utc(token_row.expires_at) < datetime.now(timezone.utc):
-        raise HTTPException(status_code=400, detail="Lien de vérification expiré")
+        raise HTTPException(status_code=400, detail=ErrorMsg.LIEN_DE_VERIFICATION_EXPIRE)
 
     user = db.query(models.User).filter(models.User.id == token_row.user_id).first()
     if not user or not user.is_active:
-        raise HTTPException(status_code=400, detail="Utilisateur introuvable ou désactivé")
+        raise HTTPException(status_code=400, detail=ErrorMsg.UTILISATEUR_INTROUVABLE_OU_DESACTIVE)
 
     user.is_email_verified = True
     if request.new_password:
@@ -492,5 +493,5 @@ def resend_verification(
         )
 
     return schemas.ApiResponse[None](
-        message="Si cette adresse est associée à un compte non vérifié, un nouvel email a été envoyé."
+        message=SuccessMsg.SI_CETTE_ADRESSE_EST_ASSOCIEE_A_UN_COMPTE
     )

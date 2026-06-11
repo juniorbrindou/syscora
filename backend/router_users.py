@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -46,7 +47,7 @@ def create_user(
     current_user: models.User = Depends(PermissionChecker(Permission.USERS_WRITE)),
 ):
     if db.query(models.User).filter(models.User.email == user_data.email).first():
-        raise HTTPException(status_code=400, detail="Cet email est déjà utilisé")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CET_EMAIL_EST_DEJA_UTILISE)
 
     initial_password = user_data.password or secrets.token_urlsafe(32)
     user = models.User(
@@ -87,7 +88,7 @@ def create_user(
 
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(user),
-        message="Utilisateur créé. Un email d'activation avec lien sécurisé a été envoyé.",
+        message=SuccessMsg.UTILISATEUR_CREE_UN_EMAIL_D_ACTIVATION_AVEC_LIEN,
     )
 
 
@@ -101,20 +102,20 @@ def update_user(
 ):
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not db_user:
-        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.UTILISATEUR_INTROUVABLE)
 
     update_data = user_data.model_dump(exclude_none=True)
 
     if "role" in update_data and current_user.role != models.RoleEnum.ADMIN:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Seul un administrateur peut modifier le rôle d'un utilisateur",
+            detail=ErrorMsg.SEUL_UN_ADMINISTRATEUR_PEUT_MODIFIER_LE_ROLE_D,
         )
 
     # Email uniqueness check if changed
     if user_data.email and user_data.email != db_user.email:
         if db.query(models.User).filter(models.User.email == user_data.email).first():
-            raise HTTPException(status_code=400, detail="Cet email est déjà utilisé par un autre compte")
+            raise HTTPException(status_code=400, detail=ErrorMsg.CET_EMAIL_EST_DEJA_UTILISE_PAR_UN_AUTRE)
 
     for field, value in update_data.items():
         setattr(db_user, field, value)
@@ -132,7 +133,7 @@ def update_user(
     db.refresh(db_user)
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(db_user),
-        message="Utilisateur mis à jour avec succès",
+        message=SuccessMsg.UTILISATEUR_MIS_A_JOUR_AVEC_SUCCES,
     )
 
 
@@ -146,7 +147,7 @@ def reset_password(
 ):
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not db_user:
-        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.UTILISATEUR_INTROUVABLE)
 
     db_user.hashed_password = hash_password(reset_data.new_password)
     log_audit(
@@ -159,7 +160,7 @@ def reset_password(
         ip_address=get_client_ip(http_request),
     )
     db.commit()
-    return schemas.ApiResponse[None](message="Mot de passe réinitialisé avec succès")
+    return schemas.ApiResponse[None](message=SuccessMsg.MOT_DE_PASSE_REINITIALISE_AVEC_SUCCES)
 
 
 @router.get("/{user_id}/permissions", response_model=schemas.ApiResponse[schemas.UserPermissionsResponse])
@@ -170,7 +171,7 @@ def get_user_permissions(
 ):
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not db_user:
-        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.UTILISATEUR_INTROUVABLE)
 
     role_perms = ROLE_PERMISSIONS.get(db_user.role, set())
     overrides = db.query(models.UserPermission).filter(models.UserPermission.user_id == user_id).all()
@@ -197,17 +198,17 @@ def set_user_permissions(
 ):
     db_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not db_user:
-        raise HTTPException(status_code=404, detail="Utilisateur introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.UTILISATEUR_INTROUVABLE)
 
     if user_id == current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Vous ne pouvez pas modifier vos propres permissions",
+            detail=ErrorMsg.VOUS_NE_POUVEZ_PAS_MODIFIER_VOS_PROPRES_PERMISSIONS,
         )
     if db_user.role == models.RoleEnum.ADMIN:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Les permissions d'un administrateur ne peuvent pas être modifiées",
+            detail=ErrorMsg.LES_PERMISSIONS_D_UN_ADMINISTRATEUR_NE_PEUVENT_PAS,
         )
 
     # Containment : on ne peut octroyer que des permissions que l'on possède soi-même
@@ -253,5 +254,5 @@ def set_user_permissions(
             overrides=[schemas.PermissionOverride(permission=o.permission, granted=o.granted) for o in overrides_saved],
             effective_permissions=sorted(p.value for p in effective),
         ),
-        message="Permissions mises à jour avec succès",
+        message=SuccessMsg.PERMISSIONS_MISES_A_JOUR_AVEC_SUCCES,
     )

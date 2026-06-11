@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session, joinedload
 
@@ -168,14 +169,14 @@ def create_compte_general(
     plan = data.chart_of_accounts or get_active_plan(db)
 
     if _compte_numero_existe(db, data.numero, plan):
-        raise HTTPException(status_code=400, detail="Ce numéro de compte existe déjà dans ce plan comptable")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CE_NUMERO_DE_COMPTE_EXISTE_DEJA_DANS_CE)
 
     classe = db.query(models.ClasseComptable).filter(
         models.ClasseComptable.id == data.classe_id,
         models.ClasseComptable.chart_of_accounts == plan.value,
     ).first()
     if not classe:
-        raise HTTPException(status_code=404, detail="Classe comptable introuvable dans ce plan")
+        raise HTTPException(status_code=404, detail=ErrorMsg.CLASSE_COMPTABLE_INTROUVABLE_DANS_CE_PLAN)
 
     payload = data.model_dump()
     payload["chart_of_accounts"] = plan
@@ -185,7 +186,7 @@ def create_compte_general(
     db.refresh(compte)
     return schemas.ApiResponse(
         data=schemas.CompteGeneralResponse.model_validate(compte),
-        message="Compte créé avec succès",
+        message=SuccessMsg.COMPTE_CREE_AVEC_SUCCES,
     )
 
 
@@ -202,7 +203,7 @@ def get_compte_general(
         .first()
     )
     if not compte:
-        raise HTTPException(status_code=404, detail="Compte introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_INTROUVABLE)
     return schemas.ApiResponse(data=schemas.CompteGeneralResponse.model_validate(compte))
 
 
@@ -215,7 +216,7 @@ def update_compte_general(
 ):
     compte = db.query(models.CompteGeneral).filter(models.CompteGeneral.id == compte_id).first()
     if not compte:
-        raise HTTPException(status_code=404, detail="Compte introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_INTROUVABLE)
 
     for field, value in data.model_dump(exclude_none=True).items():
         setattr(compte, field, value)
@@ -223,7 +224,7 @@ def update_compte_general(
     db.refresh(compte)
     return schemas.ApiResponse(
         data=schemas.CompteGeneralResponse.model_validate(compte),
-        message="Compte mis à jour",
+        message=SuccessMsg.COMPTE_MIS_A_JOUR,
     )
 
 
@@ -248,7 +249,7 @@ def create_taux_tva(
     db.add(tva)
     db.commit()
     db.refresh(tva)
-    return schemas.ApiResponse(data=schemas.TauxTVAResponse.model_validate(tva), message="Taux TVA créé")
+    return schemas.ApiResponse(data=schemas.TauxTVAResponse.model_validate(tva), message=SuccessMsg.TAUX_TVA_CREE)
 
 
 @router.get("/pcg/config", response_model=schemas.ApiResponse[schemas.PlanCompteConfigResponse])

@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 import mimetypes
 import uuid
 from pathlib import Path
@@ -70,7 +71,7 @@ def upsert_parametres_societe(
     db.refresh(parametres)
     return schemas.ApiResponse(
         data=schemas.ParametresSocieteResponse.model_validate(parametres),
-        message="Paramètres société mis à jour",
+        message=SuccessMsg.PARAMETRES_SOCIETE_MIS_A_JOUR,
     )
 
 
@@ -85,14 +86,14 @@ async def upload_logo(
     if content_type not in _ALLOWED_MIME:
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail="Format non supporté. Utilisez PNG, JPG, WEBP ou SVG.",
+            detail=ErrorMsg.FORMAT_NON_SUPPORTE_UTILISEZ_PNG_JPG_WEBP_OU,
         )
 
     data = await file.read()
     if len(data) > _MAX_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="Le logo ne doit pas dépasser 2 Mo.",
+            detail=ErrorMsg.LE_LOGO_NE_DOIT_PAS_DEPASSER_2_MO,
         )
 
     ext = mimetypes.guess_extension(content_type) or Path(file.filename or "logo.png").suffix
@@ -119,7 +120,7 @@ async def upload_logo(
 
     return schemas.ApiResponse(
         data=schemas.ParametresSocieteResponse.model_validate(parametres),
-        message="Logo mis à jour",
+        message=SuccessMsg.LOGO_MIS_A_JOUR,
     )
 
 
@@ -133,7 +134,7 @@ def get_logo(
     uploads_dir = tenant_file_service.get_uploads_dir(slug)
     matches = list(uploads_dir.glob("logo_societe.*")) if uploads_dir.exists() else []
     if not matches:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aucun logo défini.")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ErrorMsg.AUCUN_LOGO_DEFINI)
     logo_file = matches[0]
     media_type = mimetypes.guess_type(str(logo_file))[0] or "image/png"
     return FileResponse(str(logo_file), media_type=media_type)
@@ -157,5 +158,5 @@ def delete_logo(
 
     return schemas.ApiResponse(
         data=schemas.ParametresSocieteResponse.model_validate(parametres),
-        message="Logo supprimé",
+        message=SuccessMsg.LOGO_SUPPRIME,
     )

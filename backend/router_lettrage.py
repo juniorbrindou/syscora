@@ -5,6 +5,7 @@ Le lettrage consiste à associer des LigneEcriture qui s'annulent mutuellement
 sur un compte (ex: facture client 411 + règlement 411 = lettrées).
 Règle : sum(débit) == sum(crédit) pour les lignes du même groupe/lettre.
 """
+from messages import ErrorMsg, SuccessMsg
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
@@ -96,7 +97,7 @@ def lignes_non_lettrees(
 ):
     """Liste les lignes d'écriture d'un compte, filtrable par statut de lettrage."""
     if not db.query(models.CompteGeneral).filter(models.CompteGeneral.id == compte_id).first():
-        raise HTTPException(status_code=404, detail="Compte général introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_GENERAL_INTROUVABLE)
 
     q = (
         db.query(models.LigneEcriture)
@@ -143,10 +144,10 @@ def creer_lettrage(
     La somme des débits doit égaler la somme des crédits.
     """
     if not db.query(models.CompteGeneral).filter(models.CompteGeneral.id == data.compte_id).first():
-        raise HTTPException(status_code=404, detail="Compte général introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_GENERAL_INTROUVABLE)
 
     if len(data.ligne_ids) < 2:
-        raise HTTPException(status_code=400, detail="Le lettrage requiert au moins 2 lignes")
+        raise HTTPException(status_code=400, detail=ErrorMsg.LE_LETTRAGE_REQUIERT_AU_MOINS_2_LIGNES)
 
     lignes = (
         db.query(models.LigneEcriture)
@@ -158,7 +159,7 @@ def creer_lettrage(
     )
 
     if len(lignes) != len(data.ligne_ids):
-        raise HTTPException(status_code=404, detail="Une ou plusieurs lignes introuvables sur ce compte")
+        raise HTTPException(status_code=404, detail=ErrorMsg.UNE_OU_PLUSIEURS_LIGNES_INTROUVABLES_SUR_CE_COMPTE)
 
     deja_lettrees = [lg for lg in lignes if lg.lettre is not None]
     if deja_lettrees:

@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from decimal import Decimal
 from typing import List, Optional
 
@@ -42,14 +43,14 @@ def create_section(
     _: models.User = Depends(get_current_user),
 ):
     if db.query(models.SectionAnalytique).filter(models.SectionAnalytique.code == data.code).first():
-        raise HTTPException(status_code=400, detail="Ce code section existe déjà")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CE_CODE_SECTION_EXISTE_DEJA)
     if not db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == data.axe_id).first():
-        raise HTTPException(status_code=404, detail="Axe analytique introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.AXE_ANALYTIQUE_INTROUVABLE)
     section = models.SectionAnalytique(**data.model_dump())
     db.add(section)
     db.commit()
     db.refresh(section)
-    return schemas.ApiResponse(data=schemas.SectionResponse.model_validate(section), message="Section créée")
+    return schemas.ApiResponse(data=schemas.SectionResponse.model_validate(section), message=SuccessMsg.SECTION_CREEE)
 
 
 @router.put("/sections/{section_id}", response_model=schemas.ApiResponse[schemas.SectionResponse])
@@ -61,12 +62,12 @@ def update_section(
 ):
     section = db.query(models.SectionAnalytique).filter(models.SectionAnalytique.id == section_id).first()
     if not section:
-        raise HTTPException(status_code=404, detail="Section introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.SECTION_INTROUVABLE)
     for field, value in data.model_dump(exclude_none=True).items():
         setattr(section, field, value)
     db.commit()
     db.refresh(section)
-    return schemas.ApiResponse(data=schemas.SectionResponse.model_validate(section), message="Section mise à jour")
+    return schemas.ApiResponse(data=schemas.SectionResponse.model_validate(section), message=SuccessMsg.SECTION_MISE_A_JOUR)
 
 
 @router.delete("/sections/{section_id}", response_model=schemas.ApiResponse[None])
@@ -77,10 +78,10 @@ def delete_section(
 ):
     section = db.query(models.SectionAnalytique).filter(models.SectionAnalytique.id == section_id).first()
     if not section:
-        raise HTTPException(status_code=404, detail="Section introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.SECTION_INTROUVABLE)
     db.delete(section)
     db.commit()
-    return schemas.ApiResponse[None](message="Section supprimée")
+    return schemas.ApiResponse[None](message=SuccessMsg.SECTION_SUPPRIMEE)
 
 
 # ── Répartitions analytiques ──────────────────────────────────────────────────
@@ -139,10 +140,10 @@ def create_repartition(
 ):
     ecriture = db.query(models.EcritureAnalytique).filter(models.EcritureAnalytique.id == data.ecriture_id).first()
     if not ecriture:
-        raise HTTPException(status_code=404, detail="Écriture analytique introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.ECRITURE_ANALYTIQUE_INTROUVABLE)
 
     if db.query(models.RepartitionAnalytique).filter(models.RepartitionAnalytique.ecriture_id == data.ecriture_id).first():
-        raise HTTPException(status_code=400, detail="Une répartition existe déjà pour cette écriture")
+        raise HTTPException(status_code=400, detail=ErrorMsg.UNE_REPARTITION_EXISTE_DEJA_POUR_CETTE_ECRITURE)
 
     for l in data.lignes:
         if not db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == l.axe_id).first():
@@ -180,7 +181,7 @@ def create_repartition(
         .filter(models.RepartitionAnalytique.id == repartition.id)
         .first()
     )
-    return schemas.ApiResponse(data=RepartitionResponse.model_validate(result), message="Répartition analytique créée")
+    return schemas.ApiResponse(data=RepartitionResponse.model_validate(result), message=SuccessMsg.REPARTITION_ANALYTIQUE_CREEE)
 
 
 @router.get("/repartitions/{ecriture_id}", response_model=schemas.ApiResponse[RepartitionResponse])
@@ -199,7 +200,7 @@ def get_repartition(
         .first()
     )
     if not repartition:
-        raise HTTPException(status_code=404, detail="Aucune répartition pour cette écriture")
+        raise HTTPException(status_code=404, detail=ErrorMsg.AUCUNE_REPARTITION_POUR_CETTE_ECRITURE)
     return schemas.ApiResponse(data=RepartitionResponse.model_validate(repartition))
 
 
@@ -211,7 +212,7 @@ def delete_repartition(
 ):
     repartition = db.query(models.RepartitionAnalytique).filter(models.RepartitionAnalytique.id == repartition_id).first()
     if not repartition:
-        raise HTTPException(status_code=404, detail="Répartition introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.REPARTITION_INTROUVABLE)
     db.delete(repartition)
     db.commit()
-    return schemas.ApiResponse[None](message="Répartition supprimée")
+    return schemas.ApiResponse[None](message=SuccessMsg.REPARTITION_SUPPRIMEE)

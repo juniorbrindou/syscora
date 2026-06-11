@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -43,7 +44,7 @@ def create_tiers(
     _: models.User = Depends(get_current_user),
 ):
     if db.query(models.Tiers).filter(models.Tiers.code == data.code).first():
-        raise HTTPException(status_code=400, detail="Ce code tiers existe déjà")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CE_CODE_TIERS_EXISTE_DEJA)
 
     _validate_comptes(db, data.compte_client_id, data.compte_fournisseur_id)
 
@@ -55,7 +56,7 @@ def create_tiers(
     db.refresh(tiers)
     return schemas.ApiResponse(
         data=schemas.TiersResponse.model_validate(tiers),
-        message="Tiers créé avec succès",
+        message=SuccessMsg.TIERS_CREE_AVEC_SUCCES,
     )
 
 
@@ -67,7 +68,7 @@ def get_tiers(
 ):
     tiers = db.query(models.Tiers).filter(models.Tiers.id == tiers_id).first()
     if not tiers:
-        raise HTTPException(status_code=404, detail="Tiers introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.TIERS_INTROUVABLE)
     return schemas.ApiResponse(data=schemas.TiersResponse.model_validate(tiers))
 
 
@@ -80,7 +81,7 @@ def update_tiers(
 ):
     tiers = db.query(models.Tiers).filter(models.Tiers.id == tiers_id).first()
     if not tiers:
-        raise HTTPException(status_code=404, detail="Tiers introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.TIERS_INTROUVABLE)
 
     updates = data.model_dump(exclude_none=True)
     _validate_comptes(
@@ -95,7 +96,7 @@ def update_tiers(
     db.refresh(tiers)
     return schemas.ApiResponse(
         data=schemas.TiersResponse.model_validate(tiers),
-        message="Tiers mis à jour",
+        message=SuccessMsg.TIERS_MIS_A_JOUR,
     )
 
 
@@ -107,10 +108,10 @@ def delete_tiers(
 ):
     tiers = db.query(models.Tiers).filter(models.Tiers.id == tiers_id).first()
     if not tiers:
-        raise HTTPException(status_code=404, detail="Tiers introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.TIERS_INTROUVABLE)
     db.delete(tiers)
     db.commit()
-    return schemas.ApiResponse[None](message="Tiers supprimé")
+    return schemas.ApiResponse[None](message=SuccessMsg.TIERS_SUPPRIME)
 
 
 def _validate_comptes(db: Session, client_id: int = None, fournisseur_id: int = None):

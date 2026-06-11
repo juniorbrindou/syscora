@@ -6,6 +6,7 @@ Suivi des paiements — règlement des factures.
 2. Lettrage automatique du compte tiers (411/401) entre la ligne de la facture et le paiement
 3. Passe la facture en PAYEE si le total réglé atteint le montant TTC
 """
+from messages import ErrorMsg, SuccessMsg
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import List, Optional
@@ -70,7 +71,7 @@ def list_paiements(
 ):
     facture = db.query(models.Facture).filter(models.Facture.id == facture_id).first()
     if not facture:
-        raise HTTPException(status_code=404, detail="Facture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
 
     paiements = (
         db.query(models.Paiement)
@@ -107,13 +108,13 @@ def enregistrer_paiement(
         .first()
     )
     if not facture:
-        raise HTTPException(status_code=404, detail="Facture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
     if facture.statut == "ANNULEE":
-        raise HTTPException(status_code=400, detail="Impossible de régler une facture annulée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.IMPOSSIBLE_DE_REGLER_UNE_FACTURE_ANNULEE)
     if facture.statut == "PAYEE":
-        raise HTTPException(status_code=400, detail="Facture déjà intégralement réglée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.FACTURE_DEJA_INTEGRALEMENT_REGLEE)
     if facture.statut == "BROUILLON":
-        raise HTTPException(status_code=400, detail="La facture doit être émise avant d'être réglée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.LA_FACTURE_DOIT_ETRE_EMISE_AVANT_D_ETRE)
 
     # Vérifier le montant restant dû
     total_deja_regle = sum(Decimal(str(p.montant)) for p in facture.paiements)
@@ -130,7 +131,7 @@ def enregistrer_paiement(
         models.CompteBancaire.is_active == True,
     ).first()
     if not compte_banque:
-        raise HTTPException(status_code=404, detail="Compte bancaire introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_BANCAIRE_INTROUVABLE)
 
     # Créer l'écriture GL
     ecriture_gl = _creer_ecriture_paiement(db, facture, data, compte_banque, current_user)
@@ -167,7 +168,7 @@ def enregistrer_paiement(
 
     return schemas.ApiResponse(
         data=PaiementResponse.model_validate(paiement),
-        message="Paiement enregistré" + (" — Facture soldée" if facture.statut == "PAYEE" else
+        message=SuccessMsg.PAIEMENT_ENREGISTRE + (" — Facture soldée" if facture.statut == "PAYEE" else
                                           f" — Reste dû : {restant_du - data.montant:.2f} €")
     )
 
@@ -181,7 +182,7 @@ def supprimer_paiement(
 ):
     paiement = db.query(models.Paiement).filter(models.Paiement.id == paiement_id).first()
     if not paiement:
-        raise HTTPException(status_code=404, detail="Paiement introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.PAIEMENT_INTROUVABLE)
 
     facture = db.query(models.Facture).filter(models.Facture.id == paiement.facture_id).first()
 
@@ -191,7 +192,7 @@ def supprimer_paiement(
             models.EcritureGrandLivre.id == paiement.ecriture_gl_id
         ).first()
         if ecriture and ecriture.is_locked:
-            raise HTTPException(status_code=400, detail="L'écriture GL est verrouillée, impossible d'annuler ce paiement")
+            raise HTTPException(status_code=400, detail=ErrorMsg.L_ECRITURE_GL_EST_VERROUILLEE_IMPOSSIBLE_D_ANNULER)
         if ecriture:
             # Délettrage des lignes associées
             for lg in ecriture.lignes:
@@ -215,7 +216,7 @@ def supprimer_paiement(
         ip_address=get_client_ip(http_request),
     )
     db.commit()
-    return schemas.ApiResponse[None](message="Paiement annulé et écriture GL supprimée")
+    return schemas.ApiResponse[None](message=SuccessMsg.PAIEMENT_ANNULE_ET_ECRITURE_GL_SUPPRIMEE)
 
 
 # ── Helpers privés ────────────────────────────────────────────────────────────

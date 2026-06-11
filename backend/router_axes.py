@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -36,14 +37,14 @@ def create_axe(
     _=_require_write,
 ):
     if db.query(models.AxeAnalytique).filter(models.AxeAnalytique.code == axe.code).first():
-        raise HTTPException(status_code=400, detail="Ce code d'axe est déjà utilisé")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CE_CODE_D_AXE_EST_DEJA_UTILISE)
     db_axe = models.AxeAnalytique(**axe.model_dump())
     db.add(db_axe)
     db.commit()
     db.refresh(db_axe)
     return schemas.ApiResponse[schemas.AxeResponse](
         data=schemas.AxeResponse.model_validate(db_axe),
-        message="Axe analytique créé avec succès",
+        message=SuccessMsg.AXE_ANALYTIQUE_CREE_AVEC_SUCCES,
     )
 
 
@@ -56,14 +57,14 @@ def update_axe(
 ):
     db_axe = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == axe_id).first()
     if not db_axe:
-        raise HTTPException(status_code=404, detail="Axe introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.AXE_INTROUVABLE)
     for field, value in axe.model_dump(exclude_none=True).items():
         setattr(db_axe, field, value)
     db.commit()
     db.refresh(db_axe)
     return schemas.ApiResponse[schemas.AxeResponse](
         data=schemas.AxeResponse.model_validate(db_axe),
-        message="Axe analytique mis à jour",
+        message=SuccessMsg.AXE_ANALYTIQUE_MIS_A_JOUR,
     )
 
 
@@ -75,6 +76,6 @@ def delete_axe(
 ):
     db_axe = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == axe_id).first()
     if not db_axe:
-        raise HTTPException(status_code=404, detail="Axe introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.AXE_INTROUVABLE)
     db_axe.is_active = False
     db.commit()

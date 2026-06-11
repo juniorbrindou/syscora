@@ -1,4 +1,5 @@
 """Router exercices comptables — TICKET-121."""
+from messages import ErrorMsg, SuccessMsg
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -54,7 +55,7 @@ def create_exercice(
     if body.date_debut >= body.date_fin:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="date_debut doit être antérieure à date_fin",
+            detail=ErrorMsg.DATE_DEBUT_DOIT_ETRE_ANTERIEURE_A_DATE_FIN,
         )
     exercice = ExerciceComptable(
         annee=body.annee,
@@ -68,10 +69,10 @@ def create_exercice(
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="EXERCICE_ANNEE_DUPLIQUEE",
+            detail=ErrorMsg.EXERCICE_ANNEE_DUPLIQUEE,
         )
     db.refresh(exercice)
-    return schemas.ApiResponse(data=exercice, message="Exercice créé")
+    return schemas.ApiResponse(data=exercice, message=SuccessMsg.EXERCICE_CREE)
 
 
 # ── Détail ────────────────────────────────────────────────────────────────────
@@ -84,7 +85,7 @@ def get_exercice(
 ):
     exercice = db.get(ExerciceComptable, exercice_id)
     if not exercice:
-        raise HTTPException(status_code=404, detail="Exercice introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.EXERCICE_INTROUVABLE)
     return schemas.ApiResponse(data=exercice)
 
 
@@ -99,11 +100,11 @@ def update_exercice(
 ):
     exercice = db.get(ExerciceComptable, exercice_id)
     if not exercice:
-        raise HTTPException(status_code=404, detail="Exercice introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.EXERCICE_INTROUVABLE)
     if exercice.statut != ExerciceStatut.OUVERT:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Seul un exercice OUVERT peut être modifié",
+            detail=ErrorMsg.SEUL_UN_EXERCICE_OUVERT_PEUT_ETRE_MODIFIE,
         )
     if body.date_debut is not None:
         exercice.date_debut = body.date_debut
@@ -111,7 +112,7 @@ def update_exercice(
         exercice.date_fin = body.date_fin
     db.commit()
     db.refresh(exercice)
-    return schemas.ApiResponse(data=exercice, message="Exercice mis à jour")
+    return schemas.ApiResponse(data=exercice, message=SuccessMsg.EXERCICE_MIS_A_JOUR)
 
 
 # ── Simulation (preview) ──────────────────────────────────────────────────────
@@ -147,4 +148,4 @@ def annuler_cloture(
     current_user: User = Depends(_require_cloture),
 ):
     exercice = annuler_cloture_en_cours(db, exercice_id, current_user)
-    return schemas.ApiResponse(data=exercice, message="Clôture annulée — exercice remis à OUVERT")
+    return schemas.ApiResponse(data=exercice, message=SuccessMsg.CLOTURE_ANNULEE_EXERCICE_REMIS_A_OUVERT)

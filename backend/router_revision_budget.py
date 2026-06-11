@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session, joinedload
 
@@ -20,7 +21,7 @@ def _load_revision(db: Session, revision_id: int) -> models.RevisionBudget:
         .first()
     )
     if not revision:
-        raise HTTPException(status_code=404, detail="Révision introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.REVISION_INTROUVABLE)
     return revision
 
 
@@ -44,7 +45,7 @@ def valider_revision(
     revision = _load_revision(db, revision_id)
 
     if revision.statut != models.StatutRevisionBudget.BROUILLON.value:
-        raise HTTPException(status_code=400, detail="Seule une révision en brouillon peut être validée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.SEULE_UNE_REVISION_EN_BROUILLON_PEUT_ETRE_VALIDEE)
 
     apply_revision_to_budget(db, revision)
 
@@ -62,7 +63,7 @@ def valider_revision(
 
     return schemas.ApiResponse(
         data=schemas.RevisionBudgetResponse.model_validate(revision),
-        message="Révision validée et appliquée au budget",
+        message=SuccessMsg.REVISION_VALIDEE_ET_APPLIQUEE_AU_BUDGET,
     )
 
 
@@ -76,7 +77,7 @@ def annuler_revision(
     revision = _load_revision(db, revision_id)
 
     if revision.statut != models.StatutRevisionBudget.BROUILLON.value:
-        raise HTTPException(status_code=400, detail="Seule une révision en brouillon peut être annulée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.SEULE_UNE_REVISION_EN_BROUILLON_PEUT_ETRE_ANNULEE)
 
     revision.statut = models.StatutRevisionBudget.ANNULEE.value
 
@@ -94,5 +95,5 @@ def annuler_revision(
 
     return schemas.ApiResponse(
         data=schemas.RevisionBudgetResponse.model_validate(revision),
-        message="Révision annulée",
+        message=SuccessMsg.REVISION_ANNULEE,
     )

@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
@@ -90,7 +91,7 @@ def create_periode(
     _: models.User = Depends(PermissionChecker(Permission.PERIODES_WRITE)),
 ):
     if data.mois_debut > data.mois_fin:
-        raise HTTPException(status_code=400, detail="Le mois de début doit être ≤ au mois de fin")
+        raise HTTPException(status_code=400, detail=ErrorMsg.LE_MOIS_DE_DEBUT_DOIT_ETRE_AU_MOIS)
 
     # Vérifier chevauchement
     existante = db.query(models.PeriodeComptable).filter(
@@ -108,7 +109,7 @@ def create_periode(
     db.add(periode)
     db.commit()
     db.refresh(periode)
-    return schemas.ApiResponse(data=PeriodeResponse.model_validate(periode), message="Période créée")
+    return schemas.ApiResponse(data=PeriodeResponse.model_validate(periode), message=SuccessMsg.PERIODE_CREEE)
 
 
 @router.patch("/{periode_id}/cloturer", response_model=schemas.ApiResponse[PeriodeResponse])
@@ -124,9 +125,9 @@ def cloturer_periode(
     """
     periode = db.query(models.PeriodeComptable).filter(models.PeriodeComptable.id == periode_id).first()
     if not periode:
-        raise HTTPException(status_code=404, detail="Période introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.PERIODE_INTROUVABLE)
     if periode.is_closed:
-        raise HTTPException(status_code=400, detail="Période déjà clôturée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.PERIODE_DEJA_CLOTUREE)
 
     from datetime import date
     debut, fin = periode_bounds(periode)
@@ -178,9 +179,9 @@ def reouvrir_periode(
     """
     periode = db.query(models.PeriodeComptable).filter(models.PeriodeComptable.id == periode_id).first()
     if not periode:
-        raise HTTPException(status_code=404, detail="Période introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.PERIODE_INTROUVABLE)
     if not periode.is_closed:
-        raise HTTPException(status_code=400, detail="Période déjà ouverte")
+        raise HTTPException(status_code=400, detail=ErrorMsg.PERIODE_DEJA_OUVERTE)
 
     later_closed = find_closed_later_periode(db, periode)
     if later_closed:
@@ -220,5 +221,5 @@ def get_periode(
 ):
     periode = db.query(models.PeriodeComptable).filter(models.PeriodeComptable.id == periode_id).first()
     if not periode:
-        raise HTTPException(status_code=404, detail="Période introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.PERIODE_INTROUVABLE)
     return schemas.ApiResponse(data=PeriodeResponse.model_validate(periode))

@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
@@ -18,7 +19,7 @@ def get_tenant_info(
 ):
     tenant_slug = getattr(request.state, "tenant_slug", None)
     if not tenant_slug:
-        raise HTTPException(status_code=404, detail="Aucun tenant actif dans ce contexte")
+        raise HTTPException(status_code=404, detail=ErrorMsg.AUCUN_TENANT_ACTIF_DANS_CE_CONTEXTE)
 
     try:
         from master_database import get_master_db as _get_master_db
@@ -69,7 +70,7 @@ def update_profile(
 ):
     if data.email and data.email != current_user.email:
         if db.query(models.User).filter(models.User.email == data.email).first():
-            raise HTTPException(status_code=400, detail="Cet email est déjà utilisé")
+            raise HTTPException(status_code=400, detail=ErrorMsg.CET_EMAIL_EST_DEJA_UTILISE)
         current_user.email = data.email
 
     if data.full_name is not None:
@@ -87,7 +88,7 @@ def update_profile(
     db.refresh(current_user)
     return schemas.ApiResponse[schemas.UserResponse](
         data=schemas.UserResponse.model_validate(current_user),
-        message="Profil mis à jour avec succès",
+        message=SuccessMsg.PROFIL_MIS_A_JOUR_AVEC_SUCCES,
     )
 
 
@@ -98,7 +99,7 @@ def change_own_password(
     current_user: models.User = Depends(get_current_user),
 ):
     if not verify_password(data.current_password, current_user.hashed_password):
-        raise HTTPException(status_code=400, detail="Mot de passe actuel incorrect")
+        raise HTTPException(status_code=400, detail=ErrorMsg.MOT_DE_PASSE_ACTUEL_INCORRECT)
 
     current_user.hashed_password = hash_password(data.new_password)
     log_audit(
@@ -110,7 +111,7 @@ def change_own_password(
         details="Changement de mot de passe",
     )
     db.commit()
-    return schemas.ApiResponse[None](message="Mot de passe modifié avec succès")
+    return schemas.ApiResponse[None](message=SuccessMsg.MOT_DE_PASSE_MODIFIE_AVEC_SUCCES)
 
 
 @router.get("/audit-logs", response_model=schemas.PaginatedResponse[schemas.AuditLogResponse])

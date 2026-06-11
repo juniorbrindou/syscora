@@ -12,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 import schemas
 from config import ALLOWED_HOSTS, CORS_ORIGINS, EXPOSE_ERROR_DETAILS, IS_PRODUCTION
+from messages import ErrorMsg
 from csrf import CSRFMiddleware
 from logging_config import configure_logging
 from metrics import record_request, metrics_response
@@ -212,7 +213,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
     errors = exc.errors()
     first = errors[0] if errors else {}
     field = " → ".join(str(loc) for loc in first.get("loc", []))
-    msg = first.get("msg", "Données invalides")
+    msg = first.get("msg", ErrorMsg.VALIDATION_ERROR_DEFAULT)
     human_msg = f"Champ '{field}' : {msg}" if field else msg
     error_detail = schemas.ErrorDetail(code="VALIDATION_ERROR")
     if EXPOSE_ERROR_DETAILS:
@@ -229,7 +230,7 @@ async def generic_exception_handler(request: Request, exc: Exception):
     if EXPOSE_ERROR_DETAILS:
         error_detail.detail = str(exc)
     body = schemas.ErrorResponse(
-        message="Une erreur interne est survenue. Veuillez réessayer ou contacter le support.",
+        message=ErrorMsg.INTERNAL_SERVER_ERROR,
         error=error_detail,
         trace_id=trace,
     )

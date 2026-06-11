@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from decimal import Decimal
 from typing import Optional
 
@@ -41,7 +42,7 @@ async def _run_bank_import(
     http_request: Request,
 ) -> schemas.ApiResponse[dict]:
     if not db.query(models.CompteBancaire).filter(models.CompteBancaire.id == compte_id).first():
-        raise HTTPException(status_code=404, detail="Compte bancaire introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_BANCAIRE_INTROUVABLE)
 
     filename = (file.filename or "").lower()
     allowed = _IMPORT_EXTENSIONS[fmt]
@@ -55,7 +56,7 @@ async def _run_bank_import(
     if len(content) > _MAX_IMPORT_FILE_SIZE:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-            detail="Le fichier dépasse la taille maximale autorisée (10 Mo)",
+            detail=ErrorMsg.LE_FICHIER_DEPASSE_LA_TAILLE_MAXIMALE_AUTORISEE_10,
         )
     try:
         if fmt == "csv":
@@ -179,11 +180,11 @@ def create_compte_bancaire(
     _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_WRITE)),
 ):
     if db.query(models.CompteBancaire).filter(models.CompteBancaire.code == data.code).first():
-        raise HTTPException(status_code=400, detail="Ce code compte bancaire existe déjà")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CE_CODE_COMPTE_BANCAIRE_EXISTE_DEJA)
 
     compte_gl = db.query(models.CompteGeneral).filter(models.CompteGeneral.id == data.compte_gl_id).first()
     if not compte_gl:
-        raise HTTPException(status_code=404, detail="Compte général introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_GENERAL_INTROUVABLE)
     active_plan = get_active_plan(db)
     compte_banque_cfg = get_compte(
         db,
@@ -192,13 +193,13 @@ def create_compte_bancaire(
         required=False,
     )
     if compte_banque_cfg and compte_gl.chart_of_accounts != compte_banque_cfg.chart_of_accounts:
-        raise HTTPException(status_code=400, detail="Le compte GL doit appartenir au plan actif")
+        raise HTTPException(status_code=400, detail=ErrorMsg.LE_COMPTE_GL_DOIT_APPARTENIR_AU_PLAN_ACTIF)
 
     cb = models.CompteBancaire(**data.model_dump())
     db.add(cb)
     db.commit()
     db.refresh(cb)
-    return schemas.ApiResponse(data=CompteBancaireResponse.model_validate(cb), message="Compte bancaire créé")
+    return schemas.ApiResponse(data=CompteBancaireResponse.model_validate(cb), message=SuccessMsg.COMPTE_BANCAIRE_CREE)
 
 
 # ── Transactions bancaires ────────────────────────────────────────────────────
@@ -213,7 +214,7 @@ def list_transactions(
     _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
 ):
     if not db.query(models.CompteBancaire).filter(models.CompteBancaire.id == compte_id).first():
-        raise HTTPException(status_code=404, detail="Compte bancaire introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_BANCAIRE_INTROUVABLE)
 
     q = (
         db.query(models.TransactionBancaire)
@@ -274,7 +275,7 @@ async def import_mt940(
 def _get_compte_bancaire(db: Session, compte_id: int) -> models.CompteBancaire:
     compte = db.query(models.CompteBancaire).filter(models.CompteBancaire.id == compte_id).first()
     if not compte:
-        raise HTTPException(status_code=404, detail="Compte bancaire introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_BANCAIRE_INTROUVABLE)
     return compte
 
 
@@ -377,11 +378,11 @@ def reconcilier_transaction(
     """Rapproche manuellement une transaction bancaire avec une ligne GL banque."""
     tx = db.query(models.TransactionBancaire).filter(models.TransactionBancaire.id == tx_id).first()
     if not tx:
-        raise HTTPException(status_code=404, detail="Transaction introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.TRANSACTION_INTROUVABLE)
     if tx.is_reconciled or db.query(models.RapprochementBancaire).filter(
         models.RapprochementBancaire.transaction_id == tx_id
     ).first():
-        raise HTTPException(status_code=400, detail="Transaction déjà rapprochée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.TRANSACTION_DEJA_RAPPROCHEE)
 
     ligne = (
         db.query(models.LigneEcriture)
@@ -390,7 +391,7 @@ def reconcilier_transaction(
         .first()
     )
     if not ligne:
-        raise HTTPException(status_code=404, detail="Ligne d'écriture introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.LIGNE_D_ECRITURE_INTROUVABLE)
 
     compte = tx.compte_bancaire or db.query(models.CompteBancaire).filter(
         models.CompteBancaire.id == tx.compte_bancaire_id
@@ -398,18 +399,18 @@ def reconcilier_transaction(
     if ligne.compte_id != compte.compte_gl_id:
         raise HTTPException(
             status_code=400,
-            detail="La ligne GL ne correspond pas au compte banque du compte bancaire",
+            detail=ErrorMsg.LA_LIGNE_GL_NE_CORRESPOND_PAS_AU_COMPTE,
         )
 
     if db.query(models.RapprochementBancaire).filter(
         models.RapprochementBancaire.ligne_ecriture_id == ligne_ecriture_id
     ).first():
-        raise HTTPException(status_code=400, detail="Ligne GL déjà rapprochée")
+        raise HTTPException(status_code=400, detail=ErrorMsg.LIGNE_GL_DEJA_RAPPROCHEE)
 
     if not force and not montant_coherent(tx, ligne, montant_tolerance=montant_tolerance):
         raise HTTPException(
             status_code=400,
-            detail="Montant incohérent entre transaction et ligne GL (utiliser force=true pour forcer)",
+            detail=ErrorMsg.MONTANT_INCOHERENT_ENTRE_TRANSACTION_ET_LIGNE_GL_UTILISER,
         )
 
     score, _ = score_match(tx, ligne, ligne.ecriture, montant_tolerance=montant_tolerance)
@@ -431,4 +432,4 @@ def reconcilier_transaction(
         ip_address=get_client_ip(http_request),
     )
     db.commit()
-    return schemas.ApiResponse[None](message="Transaction rapprochée avec succès")
+    return schemas.ApiResponse[None](message=SuccessMsg.TRANSACTION_RAPPROCHEE_AVEC_SUCCES)

@@ -1,3 +1,4 @@
+from messages import ErrorMsg, SuccessMsg
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -36,14 +37,14 @@ def create_compte(
     _=_require_write,
 ):
     if db.query(models.CompteAnalytique).filter(models.CompteAnalytique.code == compte.code).first():
-        raise HTTPException(status_code=400, detail="Ce code de compte est déjà utilisé")
+        raise HTTPException(status_code=400, detail=ErrorMsg.CE_CODE_DE_COMPTE_EST_DEJA_UTILISE)
     db_compte = models.CompteAnalytique(**compte.model_dump())
     db.add(db_compte)
     db.commit()
     db.refresh(db_compte)
     return schemas.ApiResponse[schemas.CompteResponse](
         data=schemas.CompteResponse.model_validate(db_compte),
-        message="Compte analytique créé avec succès",
+        message=SuccessMsg.COMPTE_ANALYTIQUE_CREE_AVEC_SUCCES,
     )
 
 
@@ -55,7 +56,7 @@ def get_compte(
 ):
     db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
     if not db_compte:
-        raise HTTPException(status_code=404, detail="Compte introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_INTROUVABLE)
     return schemas.ApiResponse[schemas.CompteResponse](
         data=schemas.CompteResponse.model_validate(db_compte),
     )
@@ -70,14 +71,14 @@ def update_compte(
 ):
     db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
     if not db_compte:
-        raise HTTPException(status_code=404, detail="Compte introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_INTROUVABLE)
     for field, value in compte.model_dump(exclude_none=True).items():
         setattr(db_compte, field, value)
     db.commit()
     db.refresh(db_compte)
     return schemas.ApiResponse[schemas.CompteResponse](
         data=schemas.CompteResponse.model_validate(db_compte),
-        message="Compte analytique mis à jour",
+        message=SuccessMsg.COMPTE_ANALYTIQUE_MIS_A_JOUR,
     )
 
 
@@ -89,6 +90,6 @@ def delete_compte(
 ):
     db_compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == compte_id).first()
     if not db_compte:
-        raise HTTPException(status_code=404, detail="Compte introuvable")
+        raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_INTROUVABLE)
     db_compte.is_active = False
     db.commit()
