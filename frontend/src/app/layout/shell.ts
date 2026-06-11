@@ -5,6 +5,7 @@ import { AuthService } from '../services/auth.service';
 import { ApiService } from '../services/api.service';
 import { ThemeService } from '../services/theme.service';
 import { TenantStoreService } from '../services/tenant-store.service';
+import { LanguageService } from '../services/language.service';
 import { User, MenuItem } from '../models';
 
 // ── Icônes SVG (Lucide style, 16×16 viewport, stroke) ─────────────────────
@@ -44,6 +45,7 @@ export class Shell implements OnInit {
   private san        = inject(DomSanitizer);
   private themeS     = inject(ThemeService);
   private tenantStore = inject(TenantStoreService);
+  private langService = inject(LanguageService);
 
   user         = signal<User | null>(null);
   currentTenant = this.tenantStore.currentTenant;
@@ -51,6 +53,7 @@ export class Shell implements OnInit {
   collapsed = signal(this._loadCollapsed());
   mobileNavOpen = signal(false);
   theme     = this.themeS.theme;
+  displayLang = this.langService.displayLang;
 
   standaloneItems = computed(() => this.menus().filter(m => !m.sub_menu));
   groupedItems    = computed(() => this.menus().filter(m => !!m.sub_menu && m.ref !== 'settings'));
@@ -93,6 +96,8 @@ export class Shell implements OnInit {
   closeMobileNav(): void { this.mobileNavOpen.set(false); }
 
   toggleTheme(): void { this.themeS.toggle(); }
+  
+  toggleLanguage(): void { this.langService.toggleLanguage(); }
 
   logout(): void { this.auth.logout(); }
 

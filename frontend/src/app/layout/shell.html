@@ -116,6 +116,13 @@
           </div>
         </a>
       }
+      <button class="theme-btn lang-btn" (click)="toggleLanguage()"
+              aria-label="Changer la langue" data-label="Changer la langue">
+        <span class="nav-icon" style="font-weight:700; font-size: 11px;">
+          {{ displayLang() }}
+        </span>
+        <span class="nav-label">Langue : {{ displayLang() }}</span>
+      </button>
       <button class="theme-btn" (click)="toggleTheme()"
               [attr.aria-label]="theme() === 'dark' ? 'Passer au thème clair' : 'Passer au thème sombre'"
               [attr.data-label]="theme() === 'dark' ? 'Thème clair' : 'Thème sombre'">
