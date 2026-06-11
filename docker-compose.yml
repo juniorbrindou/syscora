@@ -13,7 +13,7 @@ services:
       - MASTER_DATABASE_URL=${MASTER_DATABASE_URL:-postgresql://syscora_user:syscora_pass@db:5432/syscora_master}
       - ENV=${ENV:-development}
       - SECRET_KEY=${SECRET_KEY:-syscora-dev-secret-change-in-production}
-      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200,http://localhost:8085}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200,http://localhost:8085,https://syscora.brindoujunior.com}
       - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1,api,syscora.brindoujunior.com}
       - ADMIN_INITIAL_PASSWORD=${ADMIN_INITIAL_PASSWORD:-}
       - SUPERADMIN_INITIAL_PASSWORD=${SUPERADMIN_INITIAL_PASSWORD:-}

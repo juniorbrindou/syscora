@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -266,9 +266,11 @@ app.include_router(avoirs_router, prefix=API_PREFIX)
 app.include_router(relances_router, prefix=API_PREFIX)
 
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 def root():
-    return {"message": "Syscora API v3.0 — Multi-Tenant", "docs": "/docs"}
+    if IS_PRODUCTION:
+        return {"message": "Syscora API v3.0 — Multi-Tenant"}
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")

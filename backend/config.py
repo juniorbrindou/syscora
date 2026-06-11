@@ -18,6 +18,10 @@ CORS_ORIGINS: list[str] = [
     for origin in os.getenv("CORS_ORIGINS", _DEFAULT_CORS).split(",")
     if origin.strip()
 ]
+# Auto-inclure FRONTEND_URL dans les origines CORS autorisées
+_frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+if _frontend_url and _frontend_url not in CORS_ORIGINS:
+    CORS_ORIGINS.append(_frontend_url)
 
 _DEFAULT_HOSTS = "localhost,127.0.0.1,api,syscora.brindoujunior.com"
 ALLOWED_HOSTS: list[str] = [

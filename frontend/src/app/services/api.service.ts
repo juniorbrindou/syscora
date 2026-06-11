@@ -473,6 +473,16 @@ export class ApiService {
     return this.http.put<ApiResponse<ParametresSociete>>(`${API}/parametres-societe`, payload).pipe(map(r => r.data));
   }
 
+  uploadLogoSociete(file: File): Observable<ParametresSociete> {
+    const fd = new FormData();
+    fd.append('file', file);
+    return this.http.post<ApiResponse<ParametresSociete>>(`${API}/parametres-societe/logo`, fd).pipe(map(r => r.data));
+  }
+
+  deleteLogoSociete(): Observable<ParametresSociete> {
+    return this.http.delete<ApiResponse<ParametresSociete>>(`${API}/parametres-societe/logo`).pipe(map(r => r.data));
+  }
+
   // ── Lettrage GL ────────────────────────────────────────────────────────────
 
   getLignesNonLettrees(

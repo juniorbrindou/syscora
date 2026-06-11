@@ -1,12 +1,21 @@
-from fastapi import APIRouter, Depends
+import mimetypes
+import uuid
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 import models
 import schemas
 from auth import require_admin
 from database import get_db
+from tenant_file_service import tenant_file_service
 
 router = APIRouter(prefix="/parametres-societe", tags=["Paramètres société"])
+
+_ALLOWED_MIME = {"image/png", "image/jpeg", "image/webp", "image/svg+xml"}
+_MAX_SIZE = 2 * 1024 * 1024  # 2 Mo
 
 
 def _get_or_create_singleton(db: Session) -> models.ParametresSociete:
@@ -26,6 +35,14 @@ def _get_or_create_singleton(db: Session) -> models.ParametresSociete:
     db.commit()
     db.refresh(parametres)
     return parametres
+
+
+def _logo_path(slug: str, ext: str) -> Path:
+    return tenant_file_service.get_uploads_dir(slug) / f"logo_societe{ext}"
+
+
+def _tenant_slug(request: Request) -> str:
+    return getattr(request.state, "tenant_slug", None) or "default"
 
 
 @router.get("", response_model=schemas.ApiResponse[schemas.ParametresSocieteResponse])
@@ -54,4 +71,91 @@ def upsert_parametres_societe(
     return schemas.ApiResponse(
         data=schemas.ParametresSocieteResponse.model_validate(parametres),
         message="Paramètres société mis à jour",
+    )
+
+
+@router.post("/logo", response_model=schemas.ApiResponse[schemas.ParametresSocieteResponse])
+async def upload_logo(
+    request: Request,
+    file: UploadFile,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(require_admin),
+):
+    content_type = file.content_type or ""
+    if content_type not in _ALLOWED_MIME:
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail="Format non supporté. Utilisez PNG, JPG, WEBP ou SVG.",
+        )
+
+    data = await file.read()
+    if len(data) > _MAX_SIZE:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail="Le logo ne doit pas dépasser 2 Mo.",
+        )
+
+    ext = mimetypes.guess_extension(content_type) or Path(file.filename or "logo.png").suffix
+    # Normalise les extensions connues mal résolues par mimetypes
+    ext = {".jpe": ".jpg", ".jpeg": ".jpg"}.get(ext, ext)
+
+    slug = _tenant_slug(request)
+    uploads_dir = tenant_file_service.get_uploads_dir(slug)
+    uploads_dir.mkdir(parents=True, exist_ok=True)
+
+    # Supprime l'ancien logo quelle que soit son extension
+    for old in uploads_dir.glob("logo_societe.*"):
+        old.unlink(missing_ok=True)
+
+    dest = _logo_path(slug, ext)
+    dest.write_bytes(data)
+
+    # On stocke un identifiant stable + version (cache busting)
+    logo_token = f"logo:{uuid.uuid4()}"
+    parametres = _get_or_create_singleton(db)
+    parametres.logo_url = logo_token
+    db.commit()
+    db.refresh(parametres)
+
+    return schemas.ApiResponse(
+        data=schemas.ParametresSocieteResponse.model_validate(parametres),
+        message="Logo mis à jour",
+    )
+
+
+@router.get("/logo")
+def get_logo(
+    request: Request,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(require_admin),
+):
+    slug = _tenant_slug(request)
+    uploads_dir = tenant_file_service.get_uploads_dir(slug)
+    matches = list(uploads_dir.glob("logo_societe.*")) if uploads_dir.exists() else []
+    if not matches:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Aucun logo défini.")
+    logo_file = matches[0]
+    media_type = mimetypes.guess_type(str(logo_file))[0] or "image/png"
+    return FileResponse(str(logo_file), media_type=media_type)
+
+
+@router.delete("/logo", response_model=schemas.ApiResponse[schemas.ParametresSocieteResponse])
+def delete_logo(
+    request: Request,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(require_admin),
+):
+    slug = _tenant_slug(request)
+    uploads_dir = tenant_file_service.get_uploads_dir(slug)
+    for old in uploads_dir.glob("logo_societe.*"):
+        old.unlink(missing_ok=True)
+
+    parametres = _get_or_create_singleton(db)
+    parametres.logo_url = None
+    db.commit()
+    db.refresh(parametres)
+
+    return schemas.ApiResponse(
+        data=schemas.ParametresSocieteResponse.model_validate(parametres),
+        message="Logo supprimé",
     )
