@@ -3,6 +3,7 @@ from decimal import Decimal
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import Response
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session, joinedload
 
@@ -11,6 +12,7 @@ import schemas
 from audit_service import get_client_ip, log_audit
 from database import get_db
 from messages import ErrorMsg, SuccessMsg
+from pdf_service import generate_devis_pdf, get_societe_config
 from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/devis", tags=["Devis"])
@@ -406,3 +408,112 @@ def refuser_devis(
     db.commit()
     db.refresh(devis)
     return schemas.ApiResponse(data=_to_response(devis), message=SuccessMsg.DEVIS_REFUSE)
+
+
+# ── PDF & conversion (TICKET-160) ─────────────────────────────────────────────
+
+@router.get("/{devis_id}/pdf")
+def export_devis_pdf(
+    devis_id: int,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(_require_read),
+):
+    devis = (
+        db.query(models.Devis)
+        .options(
+            joinedload(models.Devis.tiers),
+            joinedload(models.Devis.lignes).joinedload(models.LigneDevis.taux_tva),
+        )
+        .filter(models.Devis.id == devis_id)
+        .first()
+    )
+    if not devis:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ErrorMsg.DEVIS_INTROUVABLE)
+    if devis.statut == models.DevisStatut.BROUILLON:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=ErrorMsg.PDF_INDISPONIBLE_POUR_DEVIS_BROUILLON,
+        )
+    pdf_bytes = generate_devis_pdf(devis, get_societe_config(db))
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{devis.numero}.pdf"'},
+    )
+
+
+@router.post("/{devis_id}/convertir")
+def convertir_devis(
+    devis_id: int,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.FACTURES_WRITE)),
+):
+    from routers.facturation.factures import FactureResponse, _next_numero as _next_numero_facture
+
+    devis = _get_devis_or_404(db, devis_id)
+    if devis.statut == models.DevisStatut.CONVERTI:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=ErrorMsg.DEVIS_DEJA_CONVERTI)
+    if devis.statut != models.DevisStatut.ACCEPTE:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=ErrorMsg.SEUL_UN_DEVIS_ACCEPTE_PEUT_ETRE_CONVERTI,
+        )
+
+    date_facture = datetime.now(timezone.utc)
+    facture = models.Facture(
+        numero=_next_numero_facture(db, "VENTE", date_facture),
+        type="VENTE",
+        statut="BROUILLON",
+        tiers_id=devis.tiers_id,
+        date_facture=date_facture,
+        reference_externe=devis.numero,
+        notes=devis.notes,
+        total_ht=devis.total_ht,
+        total_tva=devis.total_tva,
+        total_ttc=devis.total_ttc,
+        user_id=current_user.id,
+    )
+    try:
+        db.add(facture)
+        db.flush()
+        for ligne in devis.lignes:
+            db.add(models.LigneFacture(
+                facture_id=facture.id,
+                designation=ligne.designation,
+                quantite=ligne.quantite,
+                prix_unitaire_ht=ligne.prix_unitaire_ht,
+                montant_ht=ligne.montant_ht,
+                montant_tva=ligne.montant_tva,
+                montant_ttc=ligne.montant_ttc,
+                taux_tva_id=ligne.taux_tva_id,
+            ))
+        devis.statut = models.DevisStatut.CONVERTI
+        devis.facture_id = facture.id
+        log_audit(
+            db,
+            user_id=current_user.id,
+            action=models.ActionAudit.CREATE,
+            resource_type="Devis",
+            resource_id=str(devis.id),
+            details=f"Conversion devis {devis.numero} en facture {facture.numero}",
+            ip_address=get_client_ip(http_request),
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    result = (
+        db.query(models.Facture)
+        .options(
+            joinedload(models.Facture.tiers),
+            joinedload(models.Facture.lignes).joinedload(models.LigneFacture.taux_tva),
+        )
+        .filter(models.Facture.id == facture.id)
+        .first()
+    )
+    return schemas.ApiResponse(
+        data=FactureResponse.model_validate(result),
+        message=SuccessMsg.DEVIS_CONVERTI,
+    )
