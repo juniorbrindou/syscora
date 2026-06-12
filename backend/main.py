@@ -1,4 +1,5 @@
 import logging
+import os
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -117,11 +118,39 @@ def _init_fallback_db() -> None:
         db.close()
 
 
+def _start_recurrence_scheduler():
+    """Job quotidien de génération des factures récurrentes (TICKET-162).
+
+    Chaque worker gunicorn démarre son scheduler ; l'advisory lock PostgreSQL
+    dans run_scheduled_generation garantit une exécution unique.
+    """
+    from apscheduler.schedulers.background import BackgroundScheduler
+    from recurrence_service import run_scheduled_generation
+
+    scheduler = BackgroundScheduler(timezone="UTC")
+    scheduler.add_job(
+        run_scheduled_generation,
+        trigger="cron",
+        hour=6,
+        minute=0,
+        id="factures_recurrentes",
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.start()
+    return scheduler
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _init_master_db()
     _init_fallback_db()
+    scheduler = None
+    if os.getenv("DISABLE_SCHEDULER", "").lower() not in ("1", "true", "yes"):
+        scheduler = _start_recurrence_scheduler()
     yield
+    if scheduler:
+        scheduler.shutdown(wait=False)
     # Ferme tous les engines tenant à l'arrêt
     from tenant_registry import tenant_registry
     tenant_registry.close_all()

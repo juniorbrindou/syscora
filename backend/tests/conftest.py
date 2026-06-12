@@ -6,6 +6,10 @@ Stratégie :
 - Chaque test obtient une session isolée via transaction rollback
 - Client HTTP TestClient sans seed PostgreSQL (lifespan neutralisé)
 """
+import os
+
+os.environ.setdefault("DISABLE_SCHEDULER", "1")
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
