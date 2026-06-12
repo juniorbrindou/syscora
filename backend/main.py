@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from exceptions import SyscoraException
 
 import schemas
 from config import ALLOWED_HOSTS, CORS_ORIGINS, EXPOSE_ERROR_DETAILS, IS_PRODUCTION
@@ -220,6 +221,17 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         error_detail.detail = str(errors)
     body = schemas.ErrorResponse(message=human_msg, error=error_detail, trace_id=trace)
     return JSONResponse(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, content=body.model_dump())
+
+
+@app.exception_handler(SyscoraException)
+async def syscora_exception_handler(request: Request, exc: SyscoraException):
+    trace = _request_trace_id(request)
+    body = schemas.ErrorResponse(
+        message=exc.detail,
+        error=schemas.ErrorDetail(code=exc.error_code, detail=f"HTTP {exc.status_code}"),
+        trace_id=trace,
+    )
+    return JSONResponse(status_code=exc.status_code, content=body.model_dump())
 
 
 @app.exception_handler(Exception)
