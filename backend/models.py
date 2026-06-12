@@ -920,3 +920,56 @@ class Article(Base):
 
     taux_tva = relationship("TauxTVA")
     compte_produit = relationship("CompteGeneral", foreign_keys=[compte_produit_id])
+
+
+# ── Devis (Epic 7) ────────────────────────────────────────────────────────────
+
+class DevisStatut(str, enum.Enum):
+    BROUILLON = "BROUILLON"
+    ENVOYE = "ENVOYE"
+    ACCEPTE = "ACCEPTE"
+    REFUSE = "REFUSE"
+    EXPIRE = "EXPIRE"
+    CONVERTI = "CONVERTI"
+
+
+class Devis(Base):
+    __tablename__ = "devis"
+
+    id = Column(Integer, primary_key=True, index=True)
+    numero = Column(String(30), unique=True, index=True, nullable=False)
+    statut = Column(SQLEnum(DevisStatut), nullable=False, default=DevisStatut.BROUILLON)
+    tiers_id = Column(Integer, ForeignKey("tiers.id"), nullable=False)
+    date_devis = Column(DateTime(timezone=True), nullable=False)
+    date_validite = Column(DateTime(timezone=True), nullable=False)
+    notes = Column(Text, nullable=True)
+    total_ht = Column(Numeric(15, 2), default=0, nullable=False)
+    total_tva = Column(Numeric(15, 2), default=0, nullable=False)
+    total_ttc = Column(Numeric(15, 2), default=0, nullable=False)
+    facture_id = Column(Integer, ForeignKey("factures.id"), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+    tiers = relationship("Tiers", foreign_keys=[tiers_id])
+    facture = relationship("Facture", foreign_keys=[facture_id])
+    lignes = relationship("LigneDevis", back_populates="devis", cascade="all, delete-orphan")
+
+
+class LigneDevis(Base):
+    __tablename__ = "lignes_devis"
+
+    id = Column(Integer, primary_key=True, index=True)
+    devis_id = Column(Integer, ForeignKey("devis.id"), nullable=False)
+    article_id = Column(Integer, ForeignKey("articles.id"), nullable=True)
+    designation = Column(String(500), nullable=False)
+    quantite = Column(Numeric(10, 4), nullable=False)
+    prix_unitaire_ht = Column(Numeric(15, 4), nullable=False)
+    montant_ht = Column(Numeric(15, 2), nullable=False)
+    montant_tva = Column(Numeric(15, 2), default=0, nullable=False)
+    montant_ttc = Column(Numeric(15, 2), nullable=False)
+    taux_tva_id = Column(Integer, ForeignKey("taux_tva.id"), nullable=False)
+
+    devis = relationship("Devis", back_populates="lignes")
+    article = relationship("Article")
+    taux_tva = relationship("TauxTVA")
