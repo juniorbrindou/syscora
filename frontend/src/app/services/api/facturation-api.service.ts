@@ -5,7 +5,10 @@ import { map } from 'rxjs/operators';
 import {
   ApiResponse, PaginatedResponse, Tiers, TiersCreateRequest, Facture, FactureCreateRequest,
   Paiement, PaiementCreateRequest, Avoir, AvoirCreate, FactureRetardInfo, RelanceClient,
-  RelanceClientCreate, TemplatesRelanceResponse
+  RelanceClientCreate, TemplatesRelanceResponse,
+  Article, ArticleCreateRequest, Devis, DevisCreateRequest,
+  FactureRecurrente, FactureRecurrenteCreateRequest, FactureGenereeInfo,
+  PieceJointe, EntitePieceJointe, FacturXVerification
 } from '../../models';
 
 const API = '/api';
@@ -109,5 +112,106 @@ export class FacturationApiService {
   }
   getRelancesParTiers(tiersId: number): Observable<RelanceClient[]> {
     return this.http.get<ApiResponse<RelanceClient[]>>(`${API}/relances/tiers/${tiersId}`).pipe(map(r => r.data));
+  }
+
+  // ── Epic 7 — Articles ───────────────────────────────────────────────────────
+
+  getArticles(params: { skip?: number; limit?: number; type?: string; actif?: boolean; search?: string } = {}): Observable<PaginatedResponse<Article>> {
+    return this.http.get<PaginatedResponse<Article>>(`${API}/articles`, { params: this.toParams(params) });
+  }
+  getArticle(id: number): Observable<Article> {
+    return this.http.get<ApiResponse<Article>>(`${API}/articles/${id}`).pipe(map(r => r.data));
+  }
+  createArticle(payload: ArticleCreateRequest): Observable<Article> {
+    return this.http.post<ApiResponse<Article>>(`${API}/articles`, payload).pipe(map(r => r.data));
+  }
+  updateArticle(id: number, payload: Partial<ArticleCreateRequest & { is_active: boolean }>): Observable<Article> {
+    return this.http.put<ApiResponse<Article>>(`${API}/articles/${id}`, payload).pipe(map(r => r.data));
+  }
+  deleteArticle(id: number): Observable<string | undefined> {
+    return this.http.delete<ApiResponse<void>>(`${API}/articles/${id}`).pipe(map(r => r.message));
+  }
+
+  // ── Epic 7 — Devis ──────────────────────────────────────────────────────────
+
+  getDevisList(params: { skip?: number; limit?: number; statut?: string; tiers_id?: number; search?: string } = {}): Observable<PaginatedResponse<Devis>> {
+    return this.http.get<PaginatedResponse<Devis>>(`${API}/devis`, { params: this.toParams(params) });
+  }
+  getDevis(id: number): Observable<Devis> {
+    return this.http.get<ApiResponse<Devis>>(`${API}/devis/${id}`).pipe(map(r => r.data));
+  }
+  createDevis(payload: DevisCreateRequest): Observable<Devis> {
+    return this.http.post<ApiResponse<Devis>>(`${API}/devis`, payload).pipe(map(r => r.data));
+  }
+  updateDevis(id: number, payload: Partial<DevisCreateRequest>): Observable<Devis> {
+    return this.http.put<ApiResponse<Devis>>(`${API}/devis/${id}`, payload).pipe(map(r => r.data));
+  }
+  deleteDevis(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/devis/${id}`).pipe(map(() => undefined));
+  }
+  envoyerDevis(id: number): Observable<Devis> {
+    return this.http.post<ApiResponse<Devis>>(`${API}/devis/${id}/envoyer`, {}).pipe(map(r => r.data));
+  }
+  accepterDevis(id: number): Observable<Devis> {
+    return this.http.post<ApiResponse<Devis>>(`${API}/devis/${id}/accepter`, {}).pipe(map(r => r.data));
+  }
+  refuserDevis(id: number): Observable<Devis> {
+    return this.http.post<ApiResponse<Devis>>(`${API}/devis/${id}/refuser`, {}).pipe(map(r => r.data));
+  }
+  convertirDevis(id: number): Observable<Facture> {
+    return this.http.post<ApiResponse<Facture>>(`${API}/devis/${id}/convertir`, {}).pipe(map(r => r.data));
+  }
+  downloadDevisPdf(id: number): Observable<Blob> {
+    return this.http.get(`${API}/devis/${id}/pdf`, { responseType: 'blob' });
+  }
+
+  // ── Epic 7 — Factures récurrentes ───────────────────────────────────────────
+
+  getFacturesRecurrentes(params: { skip?: number; limit?: number; actif?: boolean; tiers_id?: number } = {}): Observable<PaginatedResponse<FactureRecurrente>> {
+    return this.http.get<PaginatedResponse<FactureRecurrente>>(`${API}/factures-recurrentes`, { params: this.toParams(params) });
+  }
+  getFactureRecurrente(id: number): Observable<FactureRecurrente> {
+    return this.http.get<ApiResponse<FactureRecurrente>>(`${API}/factures-recurrentes/${id}`).pipe(map(r => r.data));
+  }
+  createFactureRecurrente(payload: FactureRecurrenteCreateRequest): Observable<FactureRecurrente> {
+    return this.http.post<ApiResponse<FactureRecurrente>>(`${API}/factures-recurrentes`, payload).pipe(map(r => r.data));
+  }
+  updateFactureRecurrente(id: number, payload: Partial<FactureRecurrenteCreateRequest>): Observable<FactureRecurrente> {
+    return this.http.put<ApiResponse<FactureRecurrente>>(`${API}/factures-recurrentes/${id}`, payload).pipe(map(r => r.data));
+  }
+  toggleFactureRecurrente(id: number): Observable<FactureRecurrente> {
+    return this.http.post<ApiResponse<FactureRecurrente>>(`${API}/factures-recurrentes/${id}/toggle`, {}).pipe(map(r => r.data));
+  }
+  deleteFactureRecurrente(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/factures-recurrentes/${id}`).pipe(map(() => undefined));
+  }
+  genererFactureRecurrente(id: number): Observable<FactureGenereeInfo> {
+    return this.http.post<ApiResponse<FactureGenereeInfo>>(`${API}/factures-recurrentes/${id}/generer`, {}).pipe(map(r => r.data));
+  }
+
+  // ── Epic 7 — Pièces jointes ─────────────────────────────────────────────────
+
+  getPiecesJointes(entiteType: EntitePieceJointe, entiteId: number): Observable<PieceJointe[]> {
+    return this.http.get<ApiResponse<PieceJointe[]>>(`${API}/pieces-jointes/${entiteType}/${entiteId}`).pipe(map(r => r.data));
+  }
+  uploadPieceJointe(entiteType: EntitePieceJointe, entiteId: number, file: File): Observable<PieceJointe> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<ApiResponse<PieceJointe>>(`${API}/pieces-jointes/${entiteType}/${entiteId}`, form).pipe(map(r => r.data));
+  }
+  downloadPieceJointe(id: number): Observable<Blob> {
+    return this.http.get(`${API}/pieces-jointes/${id}/download`, { responseType: 'blob' });
+  }
+  deletePieceJointe(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(`${API}/pieces-jointes/${id}`).pipe(map(() => undefined));
+  }
+
+  // ── Epic 7 — Factur-X ───────────────────────────────────────────────────────
+
+  verifierFacturX(factureId: number): Observable<FacturXVerification> {
+    return this.http.get<ApiResponse<FacturXVerification>>(`${API}/factures/${factureId}/facturx/verifier`).pipe(map(r => r.data));
+  }
+  downloadFacturX(factureId: number): Observable<Blob> {
+    return this.http.get(`${API}/factures/${factureId}/facturx`, { responseType: 'blob' });
   }
 }
