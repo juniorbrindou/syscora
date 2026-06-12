@@ -22,6 +22,8 @@ _FALLBACK_URL = os.getenv(
 )
 _fallback_engine: Engine = create_engine(_FALLBACK_URL, pool_pre_ping=True)
 _FallbackSession = sessionmaker(autocommit=False, autoflush=False, bind=_fallback_engine)
+SessionLocal = _FallbackSession
+
 
 
 class Base(DeclarativeBase):
