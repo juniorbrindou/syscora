@@ -1,7 +1,7 @@
 # Epic 7 — Cycle de vente & facturation électronique
 
-**Version cible :** `v7.0.0` · **Statut :** 🔧 actif (0/18 tickets) · créé le 2026-06-12  
-Plan → [STATUS.md](../STATUS.md) · Phases → [PHASES.md](../PHASES.md)
+**Version :** `v7.0.0` · **Statut :** ✅ Livré (18/18 tickets) — tag `v7.0.0` · 2026-06-12  
+Plan → [STATUS.md](../STATUS.md) · Phases → [PHASES.md](../PHASES.md) · Architecture → [ARCHITECTURE-CYCLE-VENTE-EINVOICING.md](./ARCHITECTURE-CYCLE-VENTE-EINVOICING.md)
 
 ## Contexte
 
@@ -35,24 +35,24 @@ Chaîne Alembic : `0012_exercice_avoir_relance` → `0013_articles` → `0014_de
 
 | # | Titre | Phase | Priorité | Effort | Statut |
 |---|---|---|---|---|---|
-| 156 | Architecture doc + PRD Epic 7 | Architecture | P2 | M | 🔲 ouvert |
-| 157 | Roadmap & priorités Epic 7 | Architecture | P2 | S | 🔲 ouvert |
-| 158 | Catalogue articles — modèle DB + API CRUD | Backend articles | **P1** | M | 🔲 ouvert |
-| 159 | Devis — modèle DB + API CRUD + workflow statuts | Backend devis | **P1** | L | 🔲 ouvert |
-| 160 | Devis — PDF + conversion devis → facture | Backend devis | **P1** | M | 🔲 ouvert |
-| 161 | Factures récurrentes — modèle DB + API CRUD | Backend récurrentes | P2 | M | 🔲 ouvert |
-| 162 | Scheduler — génération automatique récurrentes | Backend récurrentes | P2 | M | 🔲 ouvert |
-| 163 | Pièces jointes — modèle, stockage + API sécurisée | Backend PJ | **P1** | M | 🔲 ouvert |
-| 164 | Factur-X — PDF/A-3 + XML EN 16931 | Backend e-invoicing | **P1** | L | 🔲 ouvert |
-| 165 | api.service Angular + interfaces TS Epic 7 | Frontend | P2 | S | 🔲 ouvert |
-| 166 | UI catalogue articles + picker facture | Frontend | P2 | M | 🔲 ouvert |
-| 167 | UI devis — liste, formulaire, workflow, conversion | Frontend | **P1** | L | 🔲 ouvert |
-| 168 | UI factures récurrentes | Frontend | P2 | M | 🔲 ouvert |
-| 169 | UI pièces jointes — composant partagé | Frontend | P2 | M | 🔲 ouvert |
-| 170 | UI Factur-X + champs légaux tiers + menu | Frontend | P2 | S | 🔲 ouvert |
-| 171 | Tests pytest Epic 7 (5 fichiers, ≥ 30 tests) | Qualité | P2 | M | 🔲 ouvert |
-| 172 | Tests E2E Playwright Epic 7 (3 specs) | Qualité | P2 | M | 🔲 ouvert |
-| 173 | Tag v7.0.0 & documentation finale | Release | P3 | S | 🔲 ouvert |
+| 156 | Architecture doc + PRD Epic 7 | Architecture | P2 | M | ✅ livré |
+| 157 | Roadmap & priorités Epic 7 | Architecture | P2 | S | ✅ livré |
+| 158 | Catalogue articles — modèle DB + API CRUD | Backend articles | **P1** | M | ✅ livré |
+| 159 | Devis — modèle DB + API CRUD + workflow statuts | Backend devis | **P1** | L | ✅ livré |
+| 160 | Devis — PDF + conversion devis → facture | Backend devis | **P1** | M | ✅ livré |
+| 161 | Factures récurrentes — modèle DB + API CRUD | Backend récurrentes | P2 | M | ✅ livré |
+| 162 | Scheduler — génération automatique récurrentes | Backend récurrentes | P2 | M | ✅ livré |
+| 163 | Pièces jointes — modèle, stockage + API sécurisée | Backend PJ | **P1** | M | ✅ livré |
+| 164 | Factur-X — PDF/A-3 + XML EN 16931 | Backend e-invoicing | **P1** | L | ✅ livré |
+| 165 | api.service Angular + interfaces TS Epic 7 | Frontend | P2 | S | ✅ livré |
+| 166 | UI catalogue articles + picker facture | Frontend | P2 | M | ✅ livré |
+| 167 | UI devis — liste, formulaire, workflow, conversion | Frontend | **P1** | L | ✅ livré |
+| 168 | UI factures récurrentes | Frontend | P2 | M | ✅ livré |
+| 169 | UI pièces jointes — composant partagé | Frontend | P2 | M | ✅ livré |
+| 170 | UI Factur-X + champs légaux tiers + menu | Frontend | P2 | S | ✅ livré |
+| 171 | Tests pytest Epic 7 (5 fichiers, ≥ 30 tests) | Qualité | P2 | M | ✅ livré |
+| 172 | Tests E2E Playwright Epic 7 (3 specs) | Qualité | P2 | M | ✅ livré |
+| 173 | Tag v7.0.0 & documentation finale | Release | P3 | S | ✅ livré |
 
 **Total : 18 tickets (156–173)**
 

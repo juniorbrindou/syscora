@@ -7,7 +7,7 @@
 > **Epic Fix 1** (116+) : à jour — 116 livré · [Epic Fix 1/](./Epic%20Fix%201/)  
 > **Epic 5** (117–138) : livré — tag **`v5.0.0`** · [Epic 5/](./Epic%205/)  
 > **Epic 6** (139–155) : livré — tag **`v6.0.0`** · [Epic 6/](./Epic%206/)  
-> **Epic 7** (156–173) : 🔧 actif — cible **`v7.0.0`** · [Epic 7/](./Epic%207/)
+> **Epic 7** (156–173) : livré — tag **`v7.0.0`** · [Epic 7/](./Epic%207/)
 
 Dernière mise à jour : 2026-06-12
 
@@ -15,40 +15,42 @@ Dernière mise à jour : 2026-06-12
 
 ## Prochain ticket
 
-> **TICKET-158** — Catalogue articles — modèle DB + API CRUD · [Epic 7/TICKET-158-catalogue-articles-modele-api.md](./Epic%207/TICKET-158-catalogue-articles-modele-api.md)
+> **Epic 7 livrée** — 18/18 tickets terminés · tag `v7.0.0` · 2026-06-12
 
 ---
 
-## Epic 7 — Cycle de vente & facturation électronique (🔧 actif)
+## Epic 7 — Cycle de vente & facturation électronique (✅ livré)
 
 | Élément | Détail |
 |---|---|
-| **Version cible** | `v7.0.0` |
+| **Version** | `v7.0.0` |
 | **Tickets** | 156–173 · dossier `Epic 7/` |
-| **Compteur** | **2/18 livrés** |
+| **Compteur** | **18/18 livrés** |
 | **Index** | [Epic 7/README.md](./Epic%207/README.md) |
-| **Contexte** | Réforme facturation électronique FR : réception obligatoire sept. 2026 — Factur-X requis |
+| **Architecture** | [Epic 7/ARCHITECTURE-CYCLE-VENTE-EINVOICING.md](./Epic%207/ARCHITECTURE-CYCLE-VENTE-EINVOICING.md) |
+| **Guide utilisateur** | [Docs/GUIDE-CYCLE-VENTE.md](../Docs/GUIDE-CYCLE-VENTE.md) |
+| **Changelog** | [Docs/CHANGELOG-v7.md](../Docs/CHANGELOG-v7.md) |
 
 | # | Titre | Priorité | Phase | Statut |
 |---|---|---|---|---|
 | 156 | Architecture doc + PRD Epic 7 | P2 | Architecture | ✅ livré |
 | 157 | Roadmap & priorités Epic 7 | P2 | Architecture | ✅ livré |
-| 158 | Catalogue articles — modèle DB + API CRUD | **P1** | Backend articles | 🔲 ouvert |
-| 159 | Devis — modèle DB + API CRUD + workflow statuts | **P1** | Backend devis | 🔲 ouvert |
-| 160 | Devis — PDF + conversion devis → facture | **P1** | Backend devis | 🔲 ouvert |
-| 161 | Factures récurrentes — modèle DB + API CRUD | P2 | Backend récurrentes | 🔲 ouvert |
-| 162 | Scheduler — génération automatique récurrentes | P2 | Backend récurrentes | 🔲 ouvert |
-| 163 | Pièces jointes — modèle, stockage + API sécurisée | **P1** | Backend PJ | 🔲 ouvert |
-| 164 | Factur-X — PDF/A-3 + XML EN 16931 | **P1** | Backend e-invoicing | 🔲 ouvert |
-| 165 | api.service Angular + interfaces TS Epic 7 | P2 | Frontend | 🔲 ouvert |
-| 166 | UI catalogue articles + picker facture | P2 | Frontend | 🔲 ouvert |
-| 167 | UI devis — liste, formulaire, workflow, conversion | **P1** | Frontend | 🔲 ouvert |
-| 168 | UI factures récurrentes | P2 | Frontend | 🔲 ouvert |
-| 169 | UI pièces jointes — composant partagé | P2 | Frontend | 🔲 ouvert |
-| 170 | UI Factur-X + champs légaux tiers + menu | P2 | Frontend | 🔲 ouvert |
-| 171 | Tests pytest Epic 7 (5 fichiers, ≥ 30 tests) | P2 | Qualité | 🔲 ouvert |
-| 172 | Tests E2E Playwright Epic 7 (3 specs) | P2 | Qualité | 🔲 ouvert |
-| 173 | Tag v7.0.0 & documentation finale | P3 | Release | 🔲 ouvert |
+| 158 | Catalogue articles — modèle DB + API CRUD | **P1** | Backend articles | ✅ livré |
+| 159 | Devis — modèle DB + API CRUD + workflow statuts | **P1** | Backend devis | ✅ livré |
+| 160 | Devis — PDF + conversion devis → facture | **P1** | Backend devis | ✅ livré |
+| 161 | Factures récurrentes — modèle DB + API CRUD | P2 | Backend récurrentes | ✅ livré |
+| 162 | Scheduler — génération automatique récurrentes | P2 | Backend récurrentes | ✅ livré |
+| 163 | Pièces jointes — modèle, stockage + API sécurisée | **P1** | Backend PJ | ✅ livré |
+| 164 | Factur-X — PDF/A-3 + XML EN 16931 | **P1** | Backend e-invoicing | ✅ livré |
+| 165 | api.service Angular + interfaces TS Epic 7 | P2 | Frontend | ✅ livré |
+| 166 | UI catalogue articles + picker facture | P2 | Frontend | ✅ livré |
+| 167 | UI devis — liste, formulaire, workflow, conversion | **P1** | Frontend | ✅ livré |
+| 168 | UI factures récurrentes | P2 | Frontend | ✅ livré |
+| 169 | UI pièces jointes — composant partagé | P2 | Frontend | ✅ livré |
+| 170 | UI Factur-X + champs légaux tiers + menu | P2 | Frontend | ✅ livré |
+| 171 | Tests pytest Epic 7 (59 tests, 5 fichiers) | P2 | Qualité | ✅ livré |
+| 172 | Tests E2E Playwright Epic 7 (3 specs) | P2 | Qualité | ✅ livré |
+| 173 | Tag v7.0.0 & documentation finale | P3 | Release | ✅ livré |
 
 ---
 

@@ -1,4 +1,4 @@
-# Roadmap tickets — Epic 1–6 (livrés) · **Epic 7 (actif)**
+# Roadmap tickets — Epic 1–7 (livrés)
 
 **Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (001–041, tag `v1.0.0`).  
 **Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (042–073, tag `v2.0.0`).  
@@ -7,7 +7,7 @@
 **Epic 5 — Reporting analytique & Clôture d'exercice** : livré v5.0.0 → [Epic 5/](./Epic%205/) (117–138, tag `v5.0.0`)  
 **Epic Fix 1 — Correctifs post-v4.0.0** : backlog actif → [STATUS.md](./STATUS.md) · tickets **116+** · [Epic Fix 1/](./Epic%20Fix%201/)  
 **Epic 6 — Sécurité, Qualité & Infrastructure** : livré v6.0.0 → [Epic 6/](./Epic%206/) (139–155, tag `v6.0.0`)  
-**Epic 7 — Cycle de vente & facturation électronique** : backlog actif → [Epic 7/](./Epic%207/) (156–173, cible `v7.0.0`)
+**Epic 7 — Cycle de vente & facturation électronique** : livré v7.0.0 → [Epic 7/](./Epic%207/) (156–173, tag `v7.0.0`)
 
 ## Epic 1 — MVP v1.0.0 (livré)
 
@@ -373,9 +373,9 @@ flowchart TD
 | 151–153 | `docker-compose.yml`, `Dockerfile`, `nginx.conf` |
 | 154 | Tests existants + patterns conftest |
 
-## Epic 7 — Cycle de vente & facturation électronique v7.0.0 (actif)
+## Epic 7 — Cycle de vente & facturation électronique v7.0.0 (livré)
 
-Version cible : **v7.0.0**. Index → [Epic 7/README.md](./Epic%207/README.md).
+Version : **v7.0.0** (tag posé le 2026-06-12). Index → [Epic 7/README.md](./Epic%207/README.md).
 Contexte réglementaire : réforme facturation électronique FR — réception obligatoire **septembre 2026**, Factur-X requis.
 
 | Phase | Axe | Tickets | Focus |
@@ -440,7 +440,7 @@ flowchart TD
 | Epic Fix 1 actif (116+) | 1 en cours |
 | **Epic 5 livré (117–138, tag v5.0.0)** | **22** |
 | **Epic 6 livré (139–155, tag v6.0.0)** | **17** |
-| **Epic 7 actif (156–173, cible v7.0.0)** | **0/18 livrés** |
+| **Epic 7 livré (156–173, tag v7.0.0)** | **18** |
 | **Total roadmap features** | **172** |
 | **Total avec Fix 1** | **173+** |
 
@@ -457,7 +457,7 @@ Version cible : **v4.0.x** (patch). Index → [Epic Fix 1/README.md](./Epic%20Fi
 
 ## Déploiement migrations (PostgreSQL)
 
-Chaîne Alembic : `0001` → … → `0011_regles_repartition_auto` → `0012_exercice_avoir_relance` (Epic 5) → **`0013_articles` → `0014_devis` → `0015_factures_recurrentes` → `0016_pieces_jointes` → `0017_facturx_champs_legaux`** (Epic 7, planifiées).
+Chaîne Alembic : `0001` → … → `0011_regles_repartition_auto` → `0012_exercice_avoir_relance` (Epic 5) → `0013_articles` → `0014_devis` → `0015_factures_recurrentes` → `0016_pieces_jointes` → **`0017_facturx_champs_legaux`** (Epic 7).
 
 ```powershell
 cd backend

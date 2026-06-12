@@ -124,18 +124,19 @@ On s'en inspire fonctionnellement, mais on adapte à FastAPI + PostgreSQL + Angu
 | **Epic 4 — Répartition analytique automatique** | v4.0.0 | ✅ Livré (102–115) |
 | **Epic 5 — Reporting analytique & Clôture d'exercice** | v5.0.0 | ✅ Livré (117–138) |
 | **Epic 6 — Sécurité, Qualité & Infrastructure** | v6.0.0 | ✅ Livré (139–155) |
-| **Epic 7 — Cycle de vente & facturation électronique** | v7.0.0 | 🔧 Actif (156–173) |
+| **Epic 7 — Cycle de vente & facturation électronique** | v7.0.0 | ✅ Livré (156–173) |
 
-Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md` · guide Epic 4 : `Docs/GUIDE-REPARTITION-AUTO.md`
+Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md` · guide Epic 4 : `Docs/GUIDE-REPARTITION-AUTO.md` · guide Epic 7 : `Docs/GUIDE-CYCLE-VENTE.md`
 
-### Epic 7 — périmètre
+### Epic 7 — livrables clés
 
-- **Catalogue articles** : modèle `Article` + API `/api/articles` + picker dans les formulaires facture/devis
-- **Devis** : workflow BROUILLON → ENVOYE → ACCEPTE/REFUSE/EXPIRE → CONVERTI, PDF, conversion en facture
-- **Factures récurrentes** : 4 périodicités, scheduler APScheduler + advisory lock PostgreSQL (gunicorn multi-workers)
-- **Pièces jointes** : GED polymorphe (FACTURE, ECRITURE_GL, DEVIS, AVOIR), composant UI partagé
-- **Factur-X** : PDF/A-3 + XML CII profil EN 16931 (réforme e-invoicing FR sept. 2026), champs légaux tiers
-- Migrations planifiées : `0013_articles` → `0017_facturx_champs_legaux`
+- **Catalogue articles** : modèle `Article`, API `/api/articles`, picker dans les formulaires facture/devis/récurrente
+- **Devis** : workflow BROUILLON → ENVOYE → ACCEPTE/REFUSE/EXPIRE (dérivé) → CONVERTI, PDF, conversion atomique en facture
+- **Factures récurrentes** : `recurrence_service.py`, 4 périodicités, scheduler APScheduler quotidien + advisory lock PostgreSQL (gunicorn multi-workers), UI pause/reprise/génération manuelle
+- **Pièces jointes** : `piece_jointe_service.py`, GED polymorphe (FACTURE, ECRITURE_GL, DEVIS, AVOIR), magic bytes + UUID disque, composant UI partagé `shared/pieces-jointes`
+- **Factur-X** : `facturx_service.py` — PDF/A-3 + XML CII EN 16931 (lib `factur-x`), endpoint `/facturx/verifier` de pré-contrôle, champs légaux `tiers.tva_intracom`/`code_pays`
+- Migrations : `0013_articles` → `0017_facturx_champs_legaux` · permissions `articles.*`, `devis.*`
+- Tests : 59 pytest (`test_articles`, `test_devis`, `test_factures_recurrentes`, `test_pieces_jointes`, `test_facturx`) + 3 specs Playwright
 
 ### Epic 4 — livrables clés
 
