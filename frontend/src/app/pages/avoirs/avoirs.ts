@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import { FacturationApiService } from '../../services/api/facturation-api.service';
 import { Avoir, AvoirStatut, Tiers } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 
@@ -199,7 +199,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
   `],
 })
 export class AvoirsPage implements OnInit {
-  private api = inject(ApiService);
+  private facturationApi = inject(FacturationApiService);
   private route = inject(ActivatedRoute);
 
   avoirs = signal<Avoir[]>([]);
@@ -221,7 +221,7 @@ export class AvoirsPage implements OnInit {
   ngOnInit(): void {
     const factureId = this.route.snapshot.queryParamMap.get('facture_id');
     if (factureId) this.filtres.facture_id = Number(factureId);
-    this.api.getTiers(0, 200).subscribe({ next: (t) => this.tiers.set(t.data), error: () => {} });
+    this.facturationApi.getTiers(0, 200).subscribe({ next: (t) => this.tiers.set(t.data), error: () => {} });
     this.load();
   }
 
@@ -242,12 +242,12 @@ export class AvoirsPage implements OnInit {
     this.error.set('');
 
     if (this.filtres.facture_id) {
-      this.api.getAvoirsParFacture(this.filtres.facture_id).subscribe({
+      this.facturationApi.getAvoirsParFacture(this.filtres.facture_id).subscribe({
         next: (avoirs) => {
           this.avoirs.set(avoirs);
           this.loading.set(false);
         },
-        error: (err) => {
+        error: (err: any) => {
           this.error.set(getApiErrorMessage(err, 'Impossible de charger les avoirs.'));
           this.loading.set(false);
         },
@@ -255,18 +255,18 @@ export class AvoirsPage implements OnInit {
       return;
     }
 
-    this.api.getAvoirs({
+    this.facturationApi.getAvoirs({
       limit: 100,
       tiers_id: this.filtres.tiers_id,
       statut: this.filtres.statut,
       date_debut: this.filtres.date_debut ? new Date(this.filtres.date_debut).toISOString() : undefined,
       date_fin: this.filtres.date_fin ? new Date(`${this.filtres.date_fin}T23:59:59`).toISOString() : undefined,
     }).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.avoirs.set(res.data);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les avoirs.'));
         this.loading.set(false);
       },
@@ -280,14 +280,14 @@ export class AvoirsPage implements OnInit {
   emettre(avoir: Avoir): void {
     if (!confirm(`Émettre l'avoir ${avoir.numero_avoir} ? Une écriture comptable inverse sera générée.`)) return;
     this.saving.set(true);
-    this.api.emettreAvoir(avoir.id).subscribe({
+    this.facturationApi.emettreAvoir(avoir.id).subscribe({
       next: (maj) => {
         this.saving.set(false);
         this.success.set(`Avoir ${maj.numero_avoir} émis.`);
         this.detail.set(null);
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Émission impossible.'));
         this.saving.set(false);
       },
@@ -297,14 +297,14 @@ export class AvoirsPage implements OnInit {
   annuler(avoir: Avoir): void {
     if (!confirm(`Annuler l'avoir ${avoir.numero_avoir} ? L'écriture comptable liée sera supprimée.`)) return;
     this.saving.set(true);
-    this.api.annulerAvoir(avoir.id).subscribe({
+    this.facturationApi.annulerAvoir(avoir.id).subscribe({
       next: () => {
         this.saving.set(false);
         this.success.set(`Avoir ${avoir.numero_avoir} annulé.`);
         this.detail.set(null);
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Annulation impossible.'));
         this.saving.set(false);
       },
@@ -314,13 +314,13 @@ export class AvoirsPage implements OnInit {
   supprimer(avoir: Avoir): void {
     if (!confirm(`Supprimer définitivement le brouillon ${avoir.numero_avoir} ?`)) return;
     this.saving.set(true);
-    this.api.deleteAvoir(avoir.id).subscribe({
+    this.facturationApi.deleteAvoir(avoir.id).subscribe({
       next: () => {
         this.saving.set(false);
         this.success.set('Avoir supprimé.');
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Suppression impossible.'));
         this.saving.set(false);
       },
@@ -328,7 +328,7 @@ export class AvoirsPage implements OnInit {
   }
 
   pdf(avoir: Avoir): void {
-    this.api.getPdfAvoir(avoir.id).subscribe({
+    this.facturationApi.getPdfAvoir(avoir.id).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -337,7 +337,7 @@ export class AvoirsPage implements OnInit {
         a.click();
         URL.revokeObjectURL(url);
       },
-      error: (err) => this.error.set(getApiErrorMessage(err, 'Téléchargement du PDF impossible.')),
+      error: (err: any) => this.error.set(getApiErrorMessage(err, 'Téléchargement du PDF impossible.')),
     });
   }
 }

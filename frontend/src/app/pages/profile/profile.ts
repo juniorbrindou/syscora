@@ -1,7 +1,8 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DatePipe, UpperCasePipe } from '@angular/common';
-import { ApiService } from '../../services/api.service';
+import { AuthApiService } from '../../services/api/auth-api.service';
+import { AdminApiService } from '../../services/api/admin-api.service';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -13,7 +14,8 @@ import { AuthService } from '../../services/auth.service';
 })
 export class ProfilePage implements OnInit {
   private fb = inject(FormBuilder);
-  private api = inject(ApiService);
+  private authApi = inject(AuthApiService);
+  private adminApi = inject(AdminApiService);
   private auth = inject(AuthService);
 
   activeTab = signal<'profil' | 'permissions' | 'tenant' | 'audit'>('profil');
@@ -153,7 +155,7 @@ export class ProfilePage implements OnInit {
 
   loadTenantInfo(): void {
     this.tenantLoading.set(true);
-    this.api.getTenantInfo().subscribe({
+    this.authApi.getTenantInfo().subscribe({
       next: (res: any) => {
         this.tenantInfo.set(res.data);
         this.tenantLoading.set(false);
@@ -167,7 +169,7 @@ export class ProfilePage implements OnInit {
   loadAuditLogs(): void {
     if (!this.hasAuditRead()) return;
     this.auditLoading.set(true);
-    this.api.getAuditLogs(this.auditSkip(), this.auditLimit).subscribe({
+    this.adminApi.getAuditLogs(this.auditSkip(), this.auditLimit).subscribe({
       next: (res: any) => {
         this.auditLogs.set(res.data ?? []);
         this.auditTotal.set(res.meta?.total ?? 0);
@@ -205,7 +207,7 @@ export class ProfilePage implements OnInit {
     this.infoError.set('');
 
     const { full_name, email } = this.infoForm.value;
-    this.api.updateMe({ full_name: full_name!, email: email! }).subscribe({
+    this.authApi.updateMe({ full_name: full_name!, email: email! }).subscribe({
       next: (updatedUser: any) => {
         this.auth.updateUser(updatedUser);
         this.infoSuccess.set('Informations personnelles mises à jour avec succès.');
@@ -225,7 +227,7 @@ export class ProfilePage implements OnInit {
     this.passwordError.set('');
 
     const { current_password, new_password } = this.passwordForm.value;
-    this.api.changePassword(current_password!, new_password!).subscribe({
+    this.authApi.changePassword(current_password!, new_password!).subscribe({
       next: () => {
         this.passwordSuccess.set('Mot de passe mis à jour avec succès.');
         this.passwordLoading.set(false);

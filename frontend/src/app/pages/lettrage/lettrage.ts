@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AuthService } from '../../services/auth.service';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
 import { CompteGeneral, LigneNonLettree } from '../../models';
@@ -145,7 +145,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
   `],
 })
 export class LettragePage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
   private auth = inject(AuthService);
 
   comptes = signal<CompteGeneral[]>([]);
@@ -173,8 +173,8 @@ export class LettragePage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.api.getComptesGeneraux({ limit: 500 }).subscribe({
-      next: (res) => this.comptes.set(res.data),
+    this.comptaApi.getComptesGeneraux({ limit: 500 }).subscribe({
+      next: (res: any) => this.comptes.set(res.data),
     });
   }
 
@@ -198,14 +198,15 @@ export class LettragePage implements OnInit {
     this.loading.set(true);
     this.error.set('');
     const mode = this.filterMode;
-    this.api.getLignesNonLettrees(compteId, 0, 200, mode !== 'non').subscribe({
-      next: (res) => {
+    this.comptaApi.getLignesNonLettrees(compteId, 0, 200, mode !== 'non').subscribe({
+      next: (res: any) => {
         let data = res.data;
-        if (mode === 'lettrees') data = data.filter(l => !!l.lettre);
+        if (mode === 'non') data = data.filter((l: any) => !l.lettre);
+        if (mode === 'lettrees') data = data.filter((l: any) => !!l.lettre);
         this.lignes.set(data);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les lignes.'));
         this.loading.set(false);
       },
@@ -230,14 +231,14 @@ export class LettragePage implements OnInit {
     if (!compteId || this.selectedIds().size < 2) return;
     this.saving.set(true);
     this.error.set('');
-    this.api.creerLettrage({ compte_id: compteId, ligne_ids: [...this.selectedIds()] }).subscribe({
-      next: (r) => {
+    this.comptaApi.creerLettrage({ compte_id: compteId, ligne_ids: [...this.selectedIds()] }).subscribe({
+      next: (r: any) => {
         this.success.set(`Lettrage « ${r.lettre} » créé (${r.nb_lignes} lignes).`);
         this.selectedIds.set(new Set());
         this.loadLignes();
         this.saving.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Lettrage impossible.'));
         this.saving.set(false);
       },
@@ -248,14 +249,14 @@ export class LettragePage implements OnInit {
     const compteId = this.selectedCompteId;
     if (!compteId) return;
     this.saving.set(true);
-    this.api.supprimerLettrage(compteId, lettre).subscribe({
+    this.comptaApi.supprimerLettrage(compteId, lettre).subscribe({
       next: () => {
         this.success.set(`Lettrage « ${lettre} » supprimé.`);
         this.lettreToDelete.set(null);
         this.loadLignes();
         this.saving.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Délettrage impossible.'));
         this.saving.set(false);
       },

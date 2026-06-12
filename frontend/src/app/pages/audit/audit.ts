@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
-import { ApiService } from '../../services/api.service';
+import { AdminApiService } from '../../services/api/admin-api.service';
 import { AuditLog } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 
@@ -104,7 +104,7 @@ const RESOURCE_TYPES = [
   `],
 })
 export class AuditPage implements OnInit {
-  private api = inject(ApiService);
+  private adminApi = inject(AdminApiService);
 
   logs = signal<AuditLog[]>([]);
   total = signal(0);
@@ -120,13 +120,13 @@ export class AuditPage implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getAuditLogs(this.skip(), this.limit, this.resourceFilter() || undefined).subscribe({
-      next: (r) => {
+    this.adminApi.getAuditLogs(this.skip(), this.limit, this.resourceFilter() || undefined).subscribe({
+      next: (r: any) => {
         this.logs.set(r.data);
         this.total.set(r.meta.total);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger le journal d\'audit.'));
         this.loading.set(false);
       },

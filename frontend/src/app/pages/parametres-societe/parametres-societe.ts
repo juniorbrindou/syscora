@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { AdminApiService } from '../../services/api/admin-api.service';
 import { ParametresSociete, ParametresSocieteUpdate } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 
@@ -130,7 +130,7 @@ const MAX_SIZE = 2 * 1024 * 1024;
   `],
 })
 export class ParametresSocietePage implements OnInit {
-  private api = inject(ApiService);
+  private adminApi = inject(AdminApiService);
 
   @ViewChild('fileInput') fileInputRef!: ElementRef<HTMLInputElement>;
 
@@ -148,7 +148,7 @@ export class ParametresSocietePage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.api.getParametresSociete().subscribe({
+    this.adminApi.getParametresSociete().subscribe({
       next: (p) => {
         this.form = {
           nom: p.nom,
@@ -160,7 +160,7 @@ export class ParametresSocietePage implements OnInit {
         this.hasLogo.set(!!p.logo_url);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les paramètres.'));
         this.loading.set(false);
       },
@@ -186,14 +186,14 @@ export class ParametresSocietePage implements OnInit {
     this.error.set('');
     this.success.set('');
 
-    this.api.uploadLogoSociete(file).subscribe({
+    this.adminApi.uploadLogoSociete(file).subscribe({
       next: (p) => {
         this.hasLogo.set(!!p.logo_url);
         this.cacheBuster.set(Date.now());
         this.success.set('Logo mis à jour.');
         this.uploadingLogo.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, "Erreur lors de l'envoi du logo."));
         this.uploadingLogo.set(false);
       },
@@ -208,14 +208,14 @@ export class ParametresSocietePage implements OnInit {
     this.uploadingLogo.set(true);
     this.error.set('');
     this.success.set('');
-    this.api.deleteLogoSociete().subscribe({
+    this.adminApi.deleteLogoSociete().subscribe({
       next: () => {
         this.hasLogo.set(false);
         this.form.logo_url = null;
         this.success.set('Logo supprimé.');
         this.uploadingLogo.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Erreur lors de la suppression du logo.'));
         this.uploadingLogo.set(false);
       },
@@ -232,12 +232,12 @@ export class ParametresSocietePage implements OnInit {
     this.error.set('');
     this.success.set('');
     const payload: ParametresSocieteUpdate = { ...this.form };
-    this.api.updateParametresSociete(payload).subscribe({
+    this.adminApi.updateParametresSociete(payload).subscribe({
       next: () => {
         this.success.set('Paramètres enregistrés avec succès.');
         this.saving.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, "Erreur lors de l'enregistrement."));
         this.saving.set(false);
       },

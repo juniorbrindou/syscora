@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import { AuthApiService } from '../../services/api/auth-api.service';
 import { AuthService } from '../../services/auth.service';
 import { TenantInfo, TenantListResponse, LoginResponse } from '../../models';
 import { getApiErrorMessage, isEmailNotVerifiedError } from '../../utils/api-error';
@@ -16,7 +16,7 @@ import { CommonModule } from '@angular/common';
 })
 export class LoginPage {
   private fb = inject(FormBuilder);
-  private api = inject(ApiService);
+  private authApi = inject(AuthApiService);
   private auth = inject(AuthService);
   private router = inject(Router);
 
@@ -44,7 +44,7 @@ export class LoginPage {
     this.showTenantSelector.set(false);
 
     const { email, password } = this.form.value;
-    this.api.login(email!, password!).subscribe({
+    this.authApi.login(email!, password!).subscribe({
       next: (res: any) => {
         this.loading.set(false);
         // Cas multi-tenant : le backend retourne une liste de sociétés
@@ -83,7 +83,7 @@ export class LoginPage {
     this.error.set('');
 
     const { email, password } = this.form.value;
-    this.api.loginWithTenant(email!, password!, tenant.slug).subscribe({
+    this.authApi.loginWithTenant(email!, password!, tenant.slug).subscribe({
       next: (res: any) => {
         this.loading.set(false);
         if (res?.data?.user) {
@@ -102,7 +102,7 @@ export class LoginPage {
     const email = this.form.get('email')?.value;
     if (!email) return;
     this.resendLoading.set(true);
-    this.api.resendVerification(email).subscribe({
+    this.authApi.resendVerification(email).subscribe({
       next: () => {
         this.resendSuccess.set(true);
         this.resendLoading.set(false);

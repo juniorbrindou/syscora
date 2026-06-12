@@ -34,7 +34,7 @@ export class SuperAdminLoginPage {
         this.loading.set(false);
         this.router.navigate(['/superadmin']);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Connexion impossible.'));
         this.loading.set(false);
       },

@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal } from '@angular/core';
 import { DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { TresorerieApiService } from '../../services/api/tresorerie-api.service';
 import { AuthService } from '../../services/auth.service';
 import { CompteBancaire, RapprochementAutoResponse, RapprochementSuggestion } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
@@ -114,7 +114,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 export class RapprochementPanelComponent implements OnChanges {
   @Input({ required: true }) compte: CompteBancaire | null = null;
 
-  private api = inject(ApiService);
+  private tresorerieApi = inject(TresorerieApiService);
   private auth = inject(AuthService);
 
   suggestions = signal<RapprochementSuggestion[]>([]);
@@ -142,14 +142,14 @@ export class RapprochementPanelComponent implements OnChanges {
     if (!this.compte) return;
     this.loading.set(true);
     this.error.set('');
-    this.api.getRapprochementSuggestions(this.compte.id).subscribe({
+    this.tresorerieApi.getRapprochementSuggestions(this.compte.id).subscribe({
       next: (data) => {
         this.suggestions.set(data.suggestions);
         this.unmatchedTx.set(data.unmatched_transactions);
         this.unmatchedLg.set(data.unmatched_lignes);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les suggestions.'));
         this.loading.set(false);
       },
@@ -169,14 +169,14 @@ export class RapprochementPanelComponent implements OnChanges {
     if (!this.compte) return;
     this.loading.set(true);
     this.error.set('');
-    this.api.runRapprochementAuto(this.compte.id, { score_min: 90, dry_run: dryRun }).subscribe({
+    this.tresorerieApi.runRapprochementAuto(this.compte.id, { score_min: 90, dry_run: dryRun }).subscribe({
       next: (data) => {
         this.dryRunResult.set(data);
         this.message.set(`${data.matched} rapprochement(s)${dryRun ? ' (simulation)' : ''}`);
         this.loading.set(false);
         if (!dryRun) this.loadSuggestions();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Rapprochement auto impossible.'));
         this.loading.set(false);
       },
@@ -199,13 +199,13 @@ export class RapprochementPanelComponent implements OnChanges {
   private reconcilier(txId: number, ligneId: number, force: boolean): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.reconcilierTransaction(txId, ligneId, force).subscribe({
+    this.tresorerieApi.reconcilierTransaction(txId, ligneId, force).subscribe({
       next: () => {
         this.message.set('Transaction rapprochée.');
         this.loading.set(false);
         this.loadSuggestions();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Rapprochement manuel impossible.'));
         this.loading.set(false);
       },

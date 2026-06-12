@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { EcritureGL, Journal, CompteGeneral } from '../../models';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
 
@@ -228,7 +228,7 @@ import { SearchableSelectComponent } from '../../components/ui/searchable-select
   `],
 })
 export class GrandLivrePage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
   private fb = inject(FormBuilder);
 
   ecritures = signal<EcritureGL[]>([]);
@@ -257,8 +257,8 @@ export class GrandLivrePage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.api.getJournaux().subscribe(j => this.journaux.set(j));
-    this.api.getComptesGeneraux({ limit: 500 }).subscribe(r => {
+    this.comptaApi.getJournaux().subscribe(j => this.journaux.set(j));
+    this.comptaApi.getComptesGeneraux({ limit: 500 }).subscribe(r => {
       this.comptes.set(r.data);
       this.compteOptions.set(r.data.map(c => ({
         value: c.id,
@@ -270,7 +270,7 @@ export class GrandLivrePage implements OnInit {
   }
 
   load(): void {
-    this.api.getEcrituresGL(this.skip(), this.limit, this.journalFilter() ?? undefined)
+    this.comptaApi.getEcrituresGL(this.skip(), this.limit, this.journalFilter() ?? undefined)
       .subscribe(r => this.ecritures.set(r.data));
   }
 
@@ -322,7 +322,7 @@ export class GrandLivrePage implements OnInit {
         credit: Number(l.credit) || 0,
       })),
     };
-    this.api.createEcritureGL(payload).subscribe({
+    this.comptaApi.createEcritureGL(payload).subscribe({
       next: () => { this.toggleForm(); this.skip.set(0); this.load(); this.submitting.set(false); },
       error: err => { this.error.set(err.error?.message ?? 'Erreur'); this.submitting.set(false); },
     });

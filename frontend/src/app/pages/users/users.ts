@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { NgClass, DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { AdminApiService } from '../../services/api/admin-api.service';
 import { User, Role } from '../../models';
 import { UiBadgeComponent } from '../../components/ui/badge';
 import { UiModalComponent } from '../../components/ui/modal';
@@ -14,7 +14,7 @@ import { UiModalComponent } from '../../components/ui/modal';
   styleUrl: './users.css',
 })
 export class UsersPage implements OnInit {
-  private api = inject(ApiService);
+  private adminApi = inject(AdminApiService);
   private fb = inject(FormBuilder);
 
   // Core signals
@@ -83,12 +83,12 @@ export class UsersPage implements OnInit {
   }
 
   load(): void {
-    this.api.getUsers(this.skip(), this.limit()).subscribe({
-      next: (res) => {
+    this.adminApi.getUsers(this.skip(), this.limit()).subscribe({
+      next: (res: any) => {
         this.usersList.set(res.data);
         this.totalUsers.set(res.meta.total);
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Erreur de chargement des utilisateurs:', err);
       }
     });
@@ -163,13 +163,13 @@ export class UsersPage implements OnInit {
       };
       const id = this.editUser()!.id;
 
-      this.api.updateUser(id, payload).subscribe({
+      this.adminApi.updateUser(id, payload).subscribe({
         next: () => {
           this.load();
           this.showModal.set(false);
           this.submitting.set(false);
         },
-        error: (err) => {
+        error: (err: any) => {
           this.error.set(err.error?.message ?? 'Erreur lors de la modification');
           this.submitting.set(false);
         },
@@ -181,13 +181,13 @@ export class UsersPage implements OnInit {
         role: formVal.role!,
       };
 
-      this.api.createUser(payload).subscribe({
+      this.adminApi.createUser(payload).subscribe({
         next: () => {
           this.load();
           this.showModal.set(false);
           this.submitting.set(false);
         },
-        error: (err) => {
+        error: (err: any) => {
           this.error.set(err.error?.message ?? 'Erreur lors de la création');
           this.submitting.set(false);
         },
@@ -205,12 +205,12 @@ export class UsersPage implements OnInit {
       new_password: this.passwordForm.value.new_password!,
     };
 
-    this.api.resetUserPassword(id, payload).subscribe({
+    this.adminApi.resetUserPassword(id, payload).subscribe({
       next: () => {
         this.showPasswordModal.set(false);
         this.submitting.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(err.error?.message ?? 'Erreur lors de la réinitialisation');
         this.submitting.set(false);
       },
@@ -218,11 +218,11 @@ export class UsersPage implements OnInit {
   }
 
   toggleActive(u: User): void {
-    this.api.updateUser(u.id, { is_active: !u.is_active }).subscribe({
+    this.adminApi.updateUser(u.id, { is_active: !u.is_active }).subscribe({
       next: () => {
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Erreur lors du changement de statut:', err);
       }
     });

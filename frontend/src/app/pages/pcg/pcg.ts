@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AuthService } from '../../services/auth.service';
 import {
   ClasseComptable, CompteGeneral, PlanComptableCode, PlanComptableInfo, TauxTVA, TypeCompteGeneral,
@@ -167,7 +167,7 @@ interface CompteTreeNode extends CompteGeneral {
   `],
 })
 export class PcgPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
   private auth = inject(AuthService);
 
   plan = signal<PlanComptableInfo | null>(null);
@@ -206,7 +206,7 @@ export class PcgPage implements OnInit {
   ngOnInit(): void {
     this.loadHeader();
     this.loadTree();
-    this.api.getTauxTVA().subscribe(t => this.tauxTva.set(t));
+    this.comptaApi.getTauxTVA().subscribe(t => this.tauxTva.set(t));
   }
 
   treeByClasse(classeId: number): CompteTreeNode[] {
@@ -214,20 +214,20 @@ export class PcgPage implements OnInit {
   }
 
   loadHeader(): void {
-    this.api.getPcgPlan().subscribe({ next: p => this.plan.set(p) });
+    this.comptaApi.getPcgPlan().subscribe({ next: p => this.plan.set(p) });
   }
 
   loadTree(): void {
     this.loading.set(true);
-    this.api.getClasses().subscribe({
+    this.comptaApi.getClasses().subscribe({
       next: (classes) => {
         this.classes.set(classes);
-        this.api.getComptesGeneraux({ limit: 500, search: this.search || undefined }).subscribe({
-          next: (res) => { this.comptes.set(res.data); this.loading.set(false); },
-          error: (err) => { this.error.set(getApiErrorMessage(err)); this.loading.set(false); },
+        this.comptaApi.getComptesGeneraux({ limit: 500, search: this.search || undefined }).subscribe({
+          next: (res: any) => { this.comptes.set(res.data); this.loading.set(false); },
+          error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.loading.set(false); },
         });
       },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.loading.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.loading.set(false); },
     });
   }
 
@@ -237,7 +237,7 @@ export class PcgPage implements OnInit {
     if (!plan || plan === this.plan()?.plan) { this.pendingPlan = null; return; }
     if (!confirm(`Basculer vers le plan ${plan} ?`)) { this.pendingPlan = null; return; }
     this.saving.set(true);
-    this.api.setPlanComptable({ plan }).subscribe({
+    this.comptaApi.setPlanComptable({ plan }).subscribe({
       next: (p) => {
         this.plan.set(p);
         this.success.set(`Plan basculé vers ${p.plan}.`);
@@ -245,7 +245,7 @@ export class PcgPage implements OnInit {
         this.loadTree();
         this.saving.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Bascule impossible.'));
         this.pendingPlan = null;
         this.saving.set(false);
@@ -271,24 +271,24 @@ export class PcgPage implements OnInit {
     this.saving.set(true);
     const id = this.editCompteId();
     const obs = id
-      ? this.api.updateCompteGeneral(id, { libelle: this.compteForm.libelle, type: this.compteForm.type, is_active: this.compteForm.is_active })
-      : this.api.createCompteGeneral({ numero: this.compteForm.numero, libelle: this.compteForm.libelle, type: this.compteForm.type, classe_id: this.compteForm.classe_id });
+      ? this.comptaApi.updateCompteGeneral(id, { libelle: this.compteForm.libelle, type: this.compteForm.type, is_active: this.compteForm.is_active })
+      : this.comptaApi.createCompteGeneral({ numero: this.compteForm.numero, libelle: this.compteForm.libelle, type: this.compteForm.type, classe_id: this.compteForm.classe_id });
     obs.subscribe({
       next: () => { this.loadTree(); this.closeCompteForm(); this.saving.set(false); },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.saving.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.saving.set(false); },
     });
   }
 
   saveTva(): void {
     this.saving.set(true);
-    this.api.createTauxTVA(this.tvaForm).subscribe({
+    this.comptaApi.createTauxTVA(this.tvaForm).subscribe({
       next: () => {
-        this.api.getTauxTVA().subscribe(t => this.tauxTva.set(t));
+        this.comptaApi.getTauxTVA().subscribe(t => this.tauxTva.set(t));
         this.tvaForm = { libelle: '', taux: 20 };
         this.showTvaForm.set(false);
         this.saving.set(false);
       },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.saving.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.saving.set(false); },
     });
   }
 }

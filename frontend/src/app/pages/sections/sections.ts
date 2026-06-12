@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AxeAnalytique, SectionAnalytique } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 
@@ -111,7 +111,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
   `],
 })
 export class SectionsPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
 
   sections = signal<SectionAnalytique[]>([]);
   axes = signal<AxeAnalytique[]>([]);
@@ -124,15 +124,15 @@ export class SectionsPage implements OnInit {
   form = { code: '', libelle: '', axe_id: 0 };
 
   ngOnInit(): void {
-    this.api.getAxes().subscribe(a => this.axes.set(a));
+    this.comptaApi.getAxes().subscribe((a: any) => this.axes.set(a));
     this.load();
   }
 
   load(): void {
     this.loading.set(true);
-    this.api.getSections(0, 200, this.axeFilter ?? undefined).subscribe({
-      next: (r) => { this.sections.set(r.data); this.loading.set(false); },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.loading.set(false); },
+    this.comptaApi.getSections(0, 200, this.axeFilter ?? undefined).subscribe({
+      next: (r: any) => { this.sections.set(r.data); this.loading.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.loading.set(false); },
     });
   }
 
@@ -159,19 +159,19 @@ export class SectionsPage implements OnInit {
     this.saving.set(true);
     const id = this.editId();
     const obs = id
-      ? this.api.updateSection(id, this.form)
-      : this.api.createSection(this.form);
+      ? this.comptaApi.updateSection(id, this.form)
+      : this.comptaApi.createSection(this.form);
     obs.subscribe({
       next: () => { this.load(); this.closeForm(); this.saving.set(false); },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.saving.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.saving.set(false); },
     });
   }
 
   remove(s: SectionAnalytique): void {
     if (!confirm(`Supprimer la section ${s.code} ?`)) return;
-    this.api.deleteSection(s.id).subscribe({
+    this.comptaApi.deleteSection(s.id).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(getApiErrorMessage(err)),
+      error: (err: any) => this.error.set(getApiErrorMessage(err)),
     });
   }
 }

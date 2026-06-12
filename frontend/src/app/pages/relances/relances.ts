@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { FacturationApiService } from '../../services/api/facturation-api.service';
 import {
   FactureRetardInfo, RelanceClient, RelanceStatut, TemplatesRelanceResponse, Tiers,
 } from '../../models';
@@ -296,7 +296,7 @@ type Onglet = 'retard' | 'historique';
   `],
 })
 export class RelancesPage implements OnInit {
-  private api = inject(ApiService);
+  private facturationApi = inject(FacturationApiService);
 
   onglet = signal<Onglet>('retard');
   facturesRetard = signal<FactureRetardInfo[]>([]);
@@ -319,8 +319,8 @@ export class RelancesPage implements OnInit {
   smtpOk = computed(() => this.templates()?.smtp_configured ?? false);
 
   ngOnInit(): void {
-    this.api.getTemplatesRelance().subscribe({ next: (t) => this.templates.set(t), error: () => {} });
-    this.api.getTiers(0, 200).subscribe({ next: (t) => this.tiers.set(t.data), error: () => {} });
+    this.facturationApi.getTemplatesRelance().subscribe({ next: (t) => this.templates.set(t), error: () => {} });
+    this.facturationApi.getTiers(0, 200).subscribe({ next: (t) => this.tiers.set(t.data), error: () => {} });
     this.loadRetard();
   }
 
@@ -344,12 +344,12 @@ export class RelancesPage implements OnInit {
     this.loading.set(true);
     this.error.set('');
     this.selection.set([]);
-    this.api.getFacturesEnRetard(Number(this.joursRetard) || 0).subscribe({
+    this.facturationApi.getFacturesEnRetard(Number(this.joursRetard) || 0).subscribe({
       next: (data) => {
         this.facturesRetard.set([...data].sort((a, b) => b.jours_retard - a.jours_retard));
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les factures en retard.'));
         this.loading.set(false);
       },
@@ -364,17 +364,17 @@ export class RelancesPage implements OnInit {
   loadHistorique(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getRelances({
+    this.facturationApi.getRelances({
       limit: 100,
       tiers_id: this.filtres.tiers_id,
       statut: this.filtres.statut,
       niveau: this.filtres.niveau,
     }).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.relances.set(res.data);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, "Impossible de charger l'historique."));
         this.loading.set(false);
       },
@@ -423,7 +423,7 @@ export class RelancesPage implements OnInit {
     if (!f) return;
     this.sending.set(true);
     this.modaleError.set('');
-    this.api.envoyerRelance({
+    this.facturationApi.envoyerRelance({
       facture_id: f.facture_id,
       niveau: this.envoi.niveau,
       email_destinataire: this.envoi.email,
@@ -440,7 +440,7 @@ export class RelancesPage implements OnInit {
         );
         this.loadRetard();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.sending.set(false);
         this.modaleError.set(getApiErrorMessage(err, "Envoi impossible."));
       },
@@ -459,8 +459,8 @@ export class RelancesPage implements OnInit {
     let echecs = 0;
 
     for (const f of factures) {
-      this.api.envoyerRelance({ facture_id: f.facture_id, niveau: this.niveauSuggere(f) }).subscribe({
-        next: (r) => {
+      this.facturationApi.envoyerRelance({ facture_id: f.facture_id, niveau: this.niveauSuggere(f) }).subscribe({
+        next: (r: any) => {
           if (r.statut !== 'ENVOYEE') echecs++;
           if (--restant === 0) this.finBatch(factures.length, echecs);
         },

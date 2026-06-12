@@ -2,7 +2,9 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
+import { RapportsApiService } from '../../services/api/rapports-api.service';
+import { BudgetApiService } from '../../services/api/budget-api.service';
 import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
 import { ExportButtonComponent } from '../../shared/export-button/export-button';
 import {
@@ -438,7 +440,9 @@ interface GroupePnl {
   `],
 })
 export class RapportsAnalytiquesPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
+  private rapportsApi = inject(RapportsApiService);
+  private budgetApi = inject(BudgetApiService);
 
   onglet = signal<Onglet>('pnl');
   axes = signal<AxeAnalytique[]>([]);
@@ -530,7 +534,7 @@ export class RapportsAnalytiquesPage implements OnInit {
   }
 
   ngOnInit(): void {
-    this.api.getAxes().subscribe({ next: (a) => this.axes.set(a), error: () => {} });
+    this.comptaApi.getAxes().subscribe({ next: (a) => this.axes.set(a), error: () => {} });
     this.chargerPnl();
   }
 
@@ -558,16 +562,16 @@ export class RapportsAnalytiquesPage implements OnInit {
   chargerPnl(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getPnlAnalytique({
+    this.rapportsApi.getPnlAnalytique({
       ...this.periodeIso(),
       axe_id: this.filtres.axe_id,
       groupe_par: this.filtres.groupe_par,
     }).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.pnl.set(res.data);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger le P&L analytique.'));
         this.loading.set(false);
       },
@@ -577,17 +581,17 @@ export class RapportsAnalytiquesPage implements OnInit {
   chargerBalance(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getBalanceAnalytique({
+    this.rapportsApi.getBalanceAnalytique({
       ...this.periodeIso(),
       axe_id: this.filtres.axe_id,
       compte_type: this.filtres.compte_type,
       avec_solde_nul: this.filtres.avec_solde_nul,
     }).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.balance.set(res.data);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger la balance analytique.'));
         this.loading.set(false);
       },
@@ -598,13 +602,13 @@ export class RapportsAnalytiquesPage implements OnInit {
   readonly xlsxSeul: ExportFormat[] = ['xlsx'];
 
   exportPnlFn = (format: ExportFormat) =>
-    this.api.exportPnlAnalytique({ ...this.periodeIso(), axe_id: this.filtres.axe_id, format });
+    this.rapportsApi.exportPnlAnalytique({ ...this.periodeIso(), axe_id: this.filtres.axe_id, format });
 
   exportBalanceFn = (format: ExportFormat) =>
-    this.api.exportBalanceAnalytique({ ...this.periodeIso(), axe_id: this.filtres.axe_id, format });
+    this.rapportsApi.exportBalanceAnalytique({ ...this.periodeIso(), axe_id: this.filtres.axe_id, format });
 
   exportBudgetReelFn = (_: ExportFormat) =>
-    this.api.exportBudgetReel({
+    this.rapportsApi.exportBudgetReel({
       annee: this.filtresBudget.annee,
       budget_id: this.filtresBudget.budget_id,
       axe_id: this.filtresBudget.axe_id,
@@ -614,8 +618,8 @@ export class RapportsAnalytiquesPage implements OnInit {
   activerBudgetReel(): void {
     this.onglet.set('budget-reel');
     if (this.exercices().length === 0) {
-      this.api.getExercices().subscribe({
-        next: (res) => {
+      this.comptaApi.getExercices().subscribe({
+        next: (res: any) => {
           const exos = [...res.data].sort((a, b) => b.annee - a.annee);
           this.exercices.set(exos);
           if (exos.length > 0) {
@@ -633,32 +637,32 @@ export class RapportsAnalytiquesPage implements OnInit {
   chargerBudgetReel(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getBudgets(this.filtresBudget.annee).subscribe({
-      next: (res) => this.budgets.set(res.data),
+    this.budgetApi.getBudgets(this.filtresBudget.annee).subscribe({
+      next: (res: any) => this.budgets.set(res.data),
       error: () => {},
     });
-    this.api.getBudgetReelMultiPeriodes({
+    this.rapportsApi.getBudgetReelMultiPeriodes({
       annee: this.filtresBudget.annee,
       budget_id: this.filtresBudget.budget_id,
       axe_id: this.filtresBudget.axe_id,
       granularite: this.filtresBudget.granularite,
     }).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.budgetReel.set(res.data);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger le budget vs réel.'));
         this.loading.set(false);
       },
     });
     if (this.filtresBudget.comparerN1) {
-      this.api.getEvolutionNvsN1({
+      this.rapportsApi.getEvolutionNvsN1({
         annee: this.filtresBudget.annee,
         axe_id: this.filtresBudget.axe_id,
         granularite: this.filtresBudget.granularite,
       }).subscribe({
-        next: (res) => this.evolution.set(res.data),
+        next: (res: any) => this.evolution.set(res.data),
         error: () => this.evolution.set(null),
       });
     } else {

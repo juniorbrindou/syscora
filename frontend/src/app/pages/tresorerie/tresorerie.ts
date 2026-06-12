@@ -1,7 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
+import { TresorerieApiService } from '../../services/api/tresorerie-api.service';
 import { AuthService } from '../../services/auth.service';
 import { RapprochementPanelComponent } from './rapprochement-panel';
 import {
@@ -287,7 +288,8 @@ type TresorerieTab = 'releves' | 'rapprochement';
   `],
 })
 export class TresoreriePage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
+  private tresorerieApi = inject(TresorerieApiService);
   private auth = inject(AuthService);
   private fb = inject(FormBuilder);
 
@@ -322,8 +324,8 @@ export class TresoreriePage implements OnInit {
 
   ngOnInit(): void {
     this.loadComptes(true);
-    this.api.getComptesGeneraux({ search: '512', limit: 200 }).subscribe({
-      next: (r) => this.comptesGl.set(r.data.filter(c => c.numero.startsWith('5'))),
+    this.comptaApi.getComptesGeneraux({ search: '512', limit: 200 }).subscribe({
+      next: (r: any) => this.comptesGl.set(r.data.filter((c: any) => c.numero.startsWith('5'))),
       error: () => {},
     });
   }
@@ -331,7 +333,7 @@ export class TresoreriePage implements OnInit {
   loadComptes(selectFirst = false): void {
     this.loadingComptes.set(true);
     this.error.set('');
-    this.api.getComptesBancaires().subscribe({
+    this.tresorerieApi.getComptesBancaires().subscribe({
       next: (data) => {
         this.comptes.set(data);
         this.loadingComptes.set(false);
@@ -342,7 +344,7 @@ export class TresoreriePage implements OnInit {
           if (updated) this.selectedCompte.set(updated);
         }
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les comptes bancaires.'));
         this.loadingComptes.set(false);
       },
@@ -365,13 +367,13 @@ export class TresoreriePage implements OnInit {
     const filter = this.reconcileFilter();
     const isReconciled = filter === '' ? undefined : filter === 'true';
 
-    this.api.getTransactionsBancaires(compte.id, this.txSkip(), this.txLimit, isReconciled).subscribe({
-      next: (r) => {
+    this.tresorerieApi.getTransactionsBancaires(compte.id, this.txSkip(), this.txLimit, isReconciled).subscribe({
+      next: (r: any) => {
         this.transactions.set(r.data);
         this.txTotal.set(r.meta.total);
         this.loadingTx.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les transactions.'));
         this.loadingTx.set(false);
       },
@@ -389,21 +391,21 @@ export class TresoreriePage implements OnInit {
     this.submitting.set(true);
     this.formError.set('');
     const v = this.form.getRawValue();
-    this.api.createCompteBancaire({
+    this.tresorerieApi.createCompteBancaire({
       code: v.code!,
       libelle: v.libelle!,
       iban: v.iban || undefined,
       bic: v.bic || undefined,
       compte_gl_id: v.compte_gl_id!,
     }).subscribe({
-      next: (created) => {
+      next: (created: any) => {
         this.submitting.set(false);
         this.showForm.set(false);
         this.form.reset();
         this.loadComptes();
         this.selectCompte(created);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.formError.set(getApiErrorMessage(err, 'Création impossible.'));
         this.submitting.set(false);
       },
@@ -438,14 +440,14 @@ export class TresoreriePage implements OnInit {
     this.lastImportFormat.set(format);
     this.error.set('');
 
-    this.api.importReleveBancaire(compte.id, format, file).subscribe({
-      next: (res) => {
+    this.tresorerieApi.importReleveBancaire(compte.id, format, file).subscribe({
+      next: (res: any) => {
         this.importResult.set(res.data);
         this.importing.set(false);
         this.txSkip.set(0);
         this.loadTransactions();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Import impossible.'));
         this.importing.set(false);
       },

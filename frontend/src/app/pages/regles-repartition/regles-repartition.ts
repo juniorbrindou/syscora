@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NgClass, DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AuthService } from '../../services/auth.service';
 import {
   AxeAnalytique,
@@ -311,7 +311,7 @@ interface LigneForm {
   `],
 })
 export class ReglesRepartitionPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
   private auth = inject(AuthService);
 
   regles = signal<RegleRepartition[]>([]);
@@ -361,16 +361,16 @@ export class ReglesRepartitionPage implements OnInit {
   );
 
   ngOnInit(): void {
-    this.api.getAxes().subscribe(a => this.axes.set(a));
-    this.api.getSections(0, 500).subscribe(r => this.sections.set(r.data));
+    this.comptaApi.getAxes().subscribe((a: any) => this.axes.set(a));
+    this.comptaApi.getSections(0, 500).subscribe(r => this.sections.set(r.data));
     this.load();
   }
 
   load(): void {
     this.loading.set(true);
-    this.api.getReglesRepartition(0, 200).subscribe({
-      next: (r) => { this.regles.set(r.data); this.loading.set(false); },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.loading.set(false); },
+    this.comptaApi.getReglesRepartition(0, 200).subscribe({
+      next: (r: any) => { this.regles.set(r.data); this.loading.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.loading.set(false); },
     });
   }
 
@@ -449,8 +449,8 @@ export class ReglesRepartitionPage implements OnInit {
     };
     const id = this.editId();
     const obs = id
-      ? this.api.updateRegleRepartition(id, payload)
-      : this.api.createRegleRepartition(payload);
+      ? this.comptaApi.updateRegleRepartition(id, payload)
+      : this.comptaApi.createRegleRepartition(payload);
     obs.subscribe({
       next: () => {
         this.load();
@@ -458,29 +458,29 @@ export class ReglesRepartitionPage implements OnInit {
         this.saving.set(false);
         this.success.set('Règle enregistrée.');
       },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.saving.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.saving.set(false); },
     });
   }
 
   remove(r: RegleRepartition): void {
     if (!confirm(`Supprimer la règle « ${r.libelle} » ?`)) return;
-    this.api.deleteRegleRepartition(r.id).subscribe({
+    this.comptaApi.deleteRegleRepartition(r.id).subscribe({
       next: () => { this.load(); this.success.set('Règle supprimée.'); },
-      error: (err) => this.error.set(getApiErrorMessage(err)),
+      error: (err: any) => this.error.set(getApiErrorMessage(err)),
     });
   }
 
   duplicate(r: RegleRepartition): void {
-    this.api.duplicateRegleRepartition(r.id).subscribe({
+    this.comptaApi.duplicateRegleRepartition(r.id).subscribe({
       next: () => { this.load(); this.success.set('Règle dupliquée.'); },
-      error: (err) => this.error.set(getApiErrorMessage(err)),
+      error: (err: any) => this.error.set(getApiErrorMessage(err)),
     });
   }
 
   toggleActive(r: RegleRepartition): void {
-    this.api.updateRegleRepartition(r.id, { is_active: !r.is_active }).subscribe({
+    this.comptaApi.updateRegleRepartition(r.id, { is_active: !r.is_active }).subscribe({
       next: () => this.load(),
-      error: (err) => this.error.set(getApiErrorMessage(err)),
+      error: (err: any) => this.error.set(getApiErrorMessage(err)),
     });
   }
 
@@ -503,9 +503,9 @@ export class ReglesRepartitionPage implements OnInit {
     const r = this.simulerRegle();
     if (!r) return;
     this.simulating.set(true);
-    this.api.simulerRepartition(r.id, this.periodeParams()).subscribe({
-      next: (res) => { this.simResult.set(res); this.simulating.set(false); },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.simulating.set(false); },
+    this.comptaApi.simulerRepartition(r.id, this.periodeParams()).subscribe({
+      next: (res: any) => { this.simResult.set(res); this.simulating.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.simulating.set(false); },
     });
   }
 
@@ -519,13 +519,13 @@ export class ReglesRepartitionPage implements OnInit {
       : `Exécuter la répartition sur ${res.nb_traitees} écriture(s) pour ${total} € ?`;
     if (!confirm(msg)) return;
     if (res.nb_traitees > 50 && !confirm('Dernière confirmation : cette action est irréversible.')) return;
-    this.api.executerRepartition(r.id, this.periodeParams()).subscribe({
-      next: (exec) => {
+    this.comptaApi.executerRepartition(r.id, this.periodeParams()).subscribe({
+      next: (exec: any) => {
         this.success.set(`Exécution #${exec.execution_id} terminée — ${exec.nb_traitees} écriture(s) ventilée(s).`);
         this.closeSimuler();
         this.load();
       },
-      error: (err) => this.error.set(getApiErrorMessage(err)),
+      error: (err: any) => this.error.set(getApiErrorMessage(err)),
     });
   }
 
@@ -534,18 +534,18 @@ export class ReglesRepartitionPage implements OnInit {
     this.executionDetail.set(null);
     this.showHistorique.set(true);
     this.histLoading.set(true);
-    this.api.getExecutionsRepartition(r.id).subscribe({
-      next: (res) => { this.executions.set(res.data); this.histLoading.set(false); },
-      error: (err) => { this.error.set(getApiErrorMessage(err)); this.histLoading.set(false); },
+    this.comptaApi.getExecutionsRepartition(r.id).subscribe({
+      next: (res: any) => { this.executions.set(res.data); this.histLoading.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err)); this.histLoading.set(false); },
     });
   }
 
   closeHistorique(): void { this.showHistorique.set(false); }
 
   loadExecutionDetail(id: number): void {
-    this.api.getExecutionDetail(id).subscribe({
-      next: (d) => this.executionDetail.set(d),
-      error: (err) => this.error.set(getApiErrorMessage(err)),
+    this.comptaApi.getExecutionDetail(id).subscribe({
+      next: (d: any) => this.executionDetail.set(d),
+      error: (err: any) => this.error.set(getApiErrorMessage(err)),
     });
   }
 

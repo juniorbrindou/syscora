@@ -2,7 +2,10 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import { RapportsApiService } from '../../services/api/rapports-api.service';
+import { FacturationApiService } from '../../services/api/facturation-api.service';
+import { TresorerieApiService } from '../../services/api/tresorerie-api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { ExportFormat, Facture, Tiers, TauxTVA, TiersCreateRequest, Paiement, CompteBancaire } from '../../models';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
 import { ExportButtonComponent } from '../../shared/export-button/export-button';
@@ -729,7 +732,10 @@ interface LigneForm {
   `],
 })
 export class FacturesPage implements OnInit {
-  private api = inject(ApiService);
+  private rapportsApi = inject(RapportsApiService);
+  private facturationApi = inject(FacturationApiService);
+  private tresorerieApi = inject(TresorerieApiService);
+  private comptaApi = inject(ComptaApiService);
 
   // ── Liste ──────────────────────────────────────────────────────
   factures = signal<Facture[]>([]);
@@ -741,7 +747,7 @@ export class FacturesPage implements OnInit {
 
   readonly exportFormats: ExportFormat[] = ['xlsx', 'csv'];
   exportFacturesFn = (format: ExportFormat) =>
-    this.api.exportFactures({
+    this.rapportsApi.exportFactures({
       type: this.typeFilter() || undefined,
       statut: this.statutFilter() || undefined,
       format,
@@ -851,7 +857,7 @@ export class FacturesPage implements OnInit {
         })),
     };
 
-    this.api.createAvoir(payload).subscribe({
+    this.facturationApi.createAvoir(payload).subscribe({
       next: (avoir) => {
         if (!emettre) {
           this.savingAvoir.set(false);
@@ -859,19 +865,19 @@ export class FacturesPage implements OnInit {
           this.pageMessage.set(`Avoir ${avoir.numero_avoir} enregistré en brouillon.`);
           return;
         }
-        this.api.emettreAvoir(avoir.id).subscribe({
+        this.facturationApi.emettreAvoir(avoir.id).subscribe({
           next: (emis) => {
             this.savingAvoir.set(false);
             this.closeAvoirModal();
             this.pageMessage.set(`Avoir ${emis.numero_avoir} émis.`);
           },
-          error: (err) => {
+          error: (err: any) => {
             this.savingAvoir.set(false);
             this.avoirError.set(getApiErrorMessage(err, "L'avoir a été créé en brouillon mais l'émission a échoué."));
           },
         });
       },
-      error: (err) => {
+      error: (err: any) => {
         this.savingAvoir.set(false);
         this.avoirError.set(getApiErrorMessage(err, "Création de l'avoir impossible."));
       },
@@ -944,7 +950,7 @@ export class FacturesPage implements OnInit {
   ngOnInit(): void { this.load(); }
 
   load(): void {
-    this.api.getFactures(this.skip(), this.limit, this.typeFilter() || undefined, this.statutFilter() || undefined)
+    this.facturationApi.getFactures(this.skip(), this.limit, this.typeFilter() || undefined, this.statutFilter() || undefined)
       .subscribe(r => { this.factures.set(r.data); this.total.set(r.meta.total); });
   }
 
@@ -964,7 +970,7 @@ export class FacturesPage implements OnInit {
 
   // ── Action Émettre ─────────────────────────────────────────────
   emettre(f: Facture): void {
-    this.api.emettreFacture(f.id).subscribe(() => this.load());
+    this.facturationApi.emettreFacture(f.id).subscribe(() => this.load());
   }
 
   canDownloadPdf(f: Facture): boolean {
@@ -983,7 +989,7 @@ export class FacturesPage implements OnInit {
       reference: '',
     };
     if (this.comptesBancaires().length === 0) {
-      this.api.getComptesBancaires().subscribe({
+      this.tresorerieApi.getComptesBancaires().subscribe({
         next: (list) => {
           this.comptesBancaires.set(list);
           if (list.length && !this.paiementForm.compte_bancaire_id) this.paiementForm.compte_bancaire_id = list[0].id;
@@ -1002,9 +1008,9 @@ export class FacturesPage implements OnInit {
   loadPaiements(): void {
     const facture = this.selectedFactureForPaiement();
     if (!facture) return;
-    this.api.listPaiements(facture.id).subscribe({
+    this.facturationApi.listPaiements(facture.id).subscribe({
       next: (list) => this.paiements.set(list),
-      error: (err) => this.paiementError.set(getApiErrorMessage(err, 'Impossible de charger les paiements.')),
+      error: (err: any) => this.paiementError.set(getApiErrorMessage(err, 'Impossible de charger les paiements.')),
     });
   }
 
@@ -1024,7 +1030,7 @@ export class FacturesPage implements OnInit {
       return;
     }
     const dateIso = parsedDate.toISOString();
-    this.api.createPaiement(facture.id, {
+    this.facturationApi.createPaiement(facture.id, {
       montant: Number(this.paiementForm.montant),
       date_paiement: dateIso,
       mode: this.paiementForm.mode,
@@ -1036,7 +1042,7 @@ export class FacturesPage implements OnInit {
         this.loadPaiements();
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.paiementError.set(getApiErrorMessage(err, 'Paiement impossible.'));
         this.savingPaiement.set(false);
       },
@@ -1046,13 +1052,13 @@ export class FacturesPage implements OnInit {
   cancelPaiement(p: Paiement): void {
     if (!confirm('Annuler ce paiement ?')) return;
     this.savingPaiement.set(true);
-    this.api.cancelPaiement(p.id).subscribe({
+    this.facturationApi.cancelPaiement(p.id).subscribe({
       next: () => {
         this.savingPaiement.set(false);
         this.loadPaiements();
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.paiementError.set(getApiErrorMessage(err, 'Annulation impossible.'));
         this.savingPaiement.set(false);
       },
@@ -1062,7 +1068,7 @@ export class FacturesPage implements OnInit {
   downloadPdf(f: Facture): void {
     this.pageMessage.set('');
     this.pdfLoadingId.set(f.id);
-    this.api.downloadFacturePdf(f.id).subscribe({
+    this.facturationApi.downloadFacturePdf(f.id).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -1098,10 +1104,10 @@ export class FacturesPage implements OnInit {
 
     // Charger tiers & TVA si pas encore fait
     if (this.tiers().length === 0) {
-      this.api.getTiers(0, 200).subscribe(r => this.tiers.set(r.data));
+      this.facturationApi.getTiers(0, 200).subscribe(r => this.tiers.set(r.data));
     }
     if (this.tauxTVA().length === 0) {
-      this.api.getTauxTVA().subscribe(list => {
+      this.comptaApi.getTauxTVA().subscribe(list => {
         this.tauxTVA.set(list);
         // Pré-sélectionner le premier taux sur chaque ligne existante
         if (list.length > 0) {
@@ -1176,13 +1182,13 @@ export class FacturesPage implements OnInit {
       })),
     };
 
-    this.api.createFacture(payload).subscribe({
+    this.facturationApi.createFacture(payload).subscribe({
       next: () => {
         this.saving.set(false);
         this.closeForm();
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.saving.set(false);
         this.formError.set(err?.error?.message ?? 'Erreur lors de la création de la facture.');
       },
@@ -1227,14 +1233,14 @@ export class FacturesPage implements OnInit {
       email: this.tiersForm.email || undefined,
     };
 
-    this.api.createTiers(payload).subscribe({
-      next: (created) => {
+    this.facturationApi.createTiers(payload).subscribe({
+      next: (created: any) => {
         this.savingTiers.set(false);
         this.tiers.update(list => [...list, created]);
         this.form.tiers_id = created.id;
         this.closeTiersForm();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.savingTiers.set(false);
         this.tiersFormError.set(err?.error?.message ?? 'Erreur lors de la création du tiers.');
       },

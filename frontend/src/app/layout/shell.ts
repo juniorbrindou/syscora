@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '../services/auth.service';
-import { ApiService } from '../services/api.service';
+import { RapportsApiService } from '../services/api/rapports-api.service';
 import { ThemeService } from '../services/theme.service';
 import { TenantStoreService } from '../services/tenant-store.service';
 import { LanguageService } from '../services/language.service';
@@ -41,7 +41,7 @@ const SIDEBAR_COLLAPSED_KEY = 'syscora_sidebar_collapsed';
 })
 export class Shell implements OnInit {
   private auth       = inject(AuthService);
-  private api        = inject(ApiService);
+  private rapportsApi = inject(RapportsApiService);
   private san        = inject(DomSanitizer);
   private themeS     = inject(ThemeService);
   private tenantStore = inject(TenantStoreService);
@@ -61,7 +61,7 @@ export class Shell implements OnInit {
 
   ngOnInit(): void {
     this.user.set(this.auth.user());
-    this.api.getMenu().subscribe({ next: m => this.menus.set(m), error: () => {} });
+    this.rapportsApi.getMenu().subscribe({ next: m => this.menus.set(m), error: () => {} });
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', this._onResize);
       this._onResize();

@@ -1,7 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
+import { BudgetApiService } from '../../services/api/budget-api.service';
 import { Budget, BudgetVsReel, CompteGeneral, RevisionBudget } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 
@@ -298,7 +299,8 @@ import { getApiErrorMessage } from '../../utils/api-error';
   `],
 })
 export class BudgetsPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
+  private budgetApi = inject(BudgetApiService);
 
   budgets = signal<Budget[]>([]);
   revisions = signal<RevisionBudget[]>([]);
@@ -334,8 +336,8 @@ export class BudgetsPage implements OnInit {
   };
 
   ngOnInit(): void {
-    this.api.getComptesGeneraux({ limit: 500 }).subscribe({
-      next: (r) => {
+    this.comptaApi.getComptesGeneraux({ limit: 500 }).subscribe({
+      next: (r: any) => {
         this.comptes.set(r.data);
         if (r.data.length && this.createForm.ligne_compte_id === 0) {
           this.createForm.ligne_compte_id = r.data[0].id;
@@ -347,12 +349,12 @@ export class BudgetsPage implements OnInit {
   }
 
   loadBudgets(): void {
-    this.api.getBudgets().subscribe({
-      next: (r) => {
+    this.budgetApi.getBudgets().subscribe({
+      next: (r: any) => {
         this.budgets.set(r.data);
         if (!this.selectedBudget() && r.data.length) this.selectBudget(r.data[0]);
       },
-      error: (err) => this.error.set(getApiErrorMessage(err, 'Impossible de charger les budgets.')),
+      error: (err: any) => this.error.set(getApiErrorMessage(err, 'Impossible de charger les budgets.')),
     });
   }
 
@@ -367,17 +369,17 @@ export class BudgetsPage implements OnInit {
     if (!this.selectedBudget()) return;
     this.loading.set(true);
     this.error.set('');
-    this.api.getBudgetComparaison(this.selectedBudget()!.id).subscribe({
+    this.budgetApi.getBudgetComparaison(this.selectedBudget()!.id).subscribe({
       next: c => { this.comparaison.set(c); this.loading.set(false); },
-      error: (err) => { this.error.set(getApiErrorMessage(err, 'Comparaison indisponible.')); this.loading.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err, 'Comparaison indisponible.')); this.loading.set(false); },
     });
   }
 
   loadRevisions(): void {
     const budget = this.selectedBudget();
     if (!budget) return;
-    this.api.listBudgetRevisions(budget.id).subscribe({
-      next: (r) => this.revisions.set(r.data),
+    this.budgetApi.listBudgetRevisions(budget.id).subscribe({
+      next: (r: any) => this.revisions.set(r.data),
       error: () => this.revisions.set([]),
     });
   }
@@ -390,7 +392,7 @@ export class BudgetsPage implements OnInit {
   createBudget(): void {
     if (!this.createForm.libelle || !this.createForm.ligne_compte_id) return;
     this.saving.set(true);
-    this.api.createBudget({
+    this.budgetApi.createBudget({
       libelle: this.createForm.libelle,
       exercice: this.createForm.exercice,
       type: this.createForm.type,
@@ -407,7 +409,7 @@ export class BudgetsPage implements OnInit {
         this.loadBudgets();
         this.selectBudget(budget);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Création du budget impossible.'));
         this.saving.set(false);
       },
@@ -418,14 +420,14 @@ export class BudgetsPage implements OnInit {
     const budget = this.selectedBudget();
     if (!budget) return;
     this.saving.set(true);
-    this.api.lockBudget(budget.id).subscribe({
+    this.budgetApi.lockBudget(budget.id).subscribe({
       next: () => {
         this.saving.set(false);
         budget.is_locked = true;
         this.selectedBudget.set({ ...budget });
         this.loadBudgets();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Verrouillage impossible.'));
         this.saving.set(false);
       },
@@ -445,7 +447,7 @@ export class BudgetsPage implements OnInit {
     const budget = this.selectedBudget();
     if (!budget || !this.revisionForm.libelle) return;
     this.saving.set(true);
-    this.api.createBudgetRevision(budget.id, {
+    this.budgetApi.createBudgetRevision(budget.id, {
       libelle: this.revisionForm.libelle,
       commentaire: this.revisionForm.commentaire || undefined,
       lignes: [{
@@ -460,7 +462,7 @@ export class BudgetsPage implements OnInit {
         this.revisionForm.commentaire = '';
         this.loadRevisions();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Création de la révision impossible.'));
         this.saving.set(false);
       },
@@ -469,13 +471,13 @@ export class BudgetsPage implements OnInit {
 
   validerRevision(id: number): void {
     this.saving.set(true);
-    this.api.validerBudgetRevision(id).subscribe({
+    this.budgetApi.validerBudgetRevision(id).subscribe({
       next: () => {
         this.saving.set(false);
         this.loadRevisions();
         this.loadComparaison();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Validation impossible.'));
         this.saving.set(false);
       },
@@ -484,12 +486,12 @@ export class BudgetsPage implements OnInit {
 
   annulerRevision(id: number): void {
     this.saving.set(true);
-    this.api.annulerBudgetRevision(id).subscribe({
+    this.budgetApi.annulerBudgetRevision(id).subscribe({
       next: () => {
         this.saving.set(false);
         this.loadRevisions();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Annulation impossible.'));
         this.saving.set(false);
       },

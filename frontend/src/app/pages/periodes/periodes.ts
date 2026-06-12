@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AuthService } from '../../services/auth.service';
 import { PeriodeComptable } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
@@ -136,7 +136,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
   `],
 })
 export class PeriodesPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
   private auth = inject(AuthService);
 
   periodes = signal<PeriodeComptable[]>([]);
@@ -166,12 +166,12 @@ export class PeriodesPage implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getPeriodes(0, 100, this.exerciceFilter()).subscribe({
-      next: (res) => {
+    this.comptaApi.getPeriodes(0, 100, this.exerciceFilter()).subscribe({
+      next: (res: any) => {
         this.periodes.set(res.data);
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les périodes.'));
         this.loading.set(false);
       },
@@ -181,14 +181,14 @@ export class PeriodesPage implements OnInit {
   create(): void {
     this.saving.set(true);
     this.error.set('');
-    this.api.createPeriode(this.form).subscribe({
+    this.comptaApi.createPeriode(this.form).subscribe({
       next: () => {
         this.saving.set(false);
         this.showForm.set(false);
         this.form.libelle = '';
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Création impossible.'));
         this.saving.set(false);
       },
@@ -198,12 +198,12 @@ export class PeriodesPage implements OnInit {
   cloturer(periode: PeriodeComptable): void {
     if (!confirm(`Clôturer la période ${periode.libelle} ?`)) return;
     this.saving.set(true);
-    this.api.cloturerPeriode(periode.id).subscribe({
+    this.comptaApi.cloturerPeriode(periode.id).subscribe({
       next: () => {
         this.saving.set(false);
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Clôture impossible.'));
         this.saving.set(false);
       },
@@ -214,12 +214,12 @@ export class PeriodesPage implements OnInit {
     const motif = prompt(`Motif de réouverture pour "${periode.libelle}" (min 10 caractères)`, '');
     if (!motif) return;
     this.saving.set(true);
-    this.api.reouvrirPeriode(periode.id, motif).subscribe({
+    this.comptaApi.reouvrirPeriode(periode.id, motif).subscribe({
       next: () => {
         this.saving.set(false);
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Réouverture impossible.'));
         this.saving.set(false);
       },

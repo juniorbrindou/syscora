@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import { AuthApiService } from '../../services/api/auth-api.service';
 import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
@@ -13,7 +13,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 })
 export class ResetPasswordPage implements OnInit {
   private fb = inject(FormBuilder);
-  private api = inject(ApiService);
+  private authApi = inject(AuthApiService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -47,7 +47,7 @@ export class ResetPasswordPage implements OnInit {
 
     const new_password = this.form.get('password')?.value;
 
-    this.api.resetPassword({ token: this.token, new_password }).subscribe({
+    this.authApi.resetPassword({ token: this.token, new_password }).subscribe({
       next: () => {
         this.success.set(true);
         this.loading.set(false);

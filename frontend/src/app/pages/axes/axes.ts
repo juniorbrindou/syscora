@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AxeAnalytique, TypeAxe } from '../../models';
 
 @Component({
@@ -12,7 +12,7 @@ import { AxeAnalytique, TypeAxe } from '../../models';
   styleUrl: './axes.css',
 })
 export class AxesPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
   private fb = inject(FormBuilder);
 
   axes = signal<AxeAnalytique[]>([]);
@@ -38,7 +38,7 @@ export class AxesPage implements OnInit {
   }
 
   load(): void {
-    this.api.getAxes().subscribe((a) => this.axes.set(a));
+    this.comptaApi.getAxes().subscribe((a) => this.axes.set(a));
   }
 
   openCreate(): void {
@@ -68,8 +68,8 @@ export class AxesPage implements OnInit {
     const id = this.editId();
 
     const obs = id
-      ? this.api.updateAxe(id, payload)
-      : this.api.createAxe(payload);
+      ? this.comptaApi.updateAxe(id, payload)
+      : this.comptaApi.createAxe(payload);
 
     obs.subscribe({
       next: () => {
@@ -77,7 +77,7 @@ export class AxesPage implements OnInit {
         this.showModal.set(false);
         this.submitting.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(err.error?.detail ?? 'Une erreur est survenue');
         this.submitting.set(false);
       },
@@ -85,7 +85,7 @@ export class AxesPage implements OnInit {
   }
 
   toggleActive(a: AxeAnalytique): void {
-    this.api.updateAxe(a.id, { is_active: !a.is_active }).subscribe(() => this.load());
+    this.comptaApi.updateAxe(a.id, { is_active: !a.is_active }).subscribe(() => this.load());
   }
 
   typeBadgeClass(type: TypeAxe): string {

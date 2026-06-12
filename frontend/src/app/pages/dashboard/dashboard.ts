@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { ApiService } from '../../services/api.service';
+import { RapportsApiService } from '../../services/api/rapports-api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { EcritureAnalytique, EvolutionItem, KPIs, RepartitionItem } from '../../models';
 import { KpiCardComponent } from '../../components/ui/kpi-card';
 import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
@@ -13,7 +14,8 @@ import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
   styleUrl: './dashboard.css',
 })
 export class DashboardPage implements OnInit {
-  private api = inject(ApiService);
+  private rapportsApi = inject(RapportsApiService);
+  private comptaApi = inject(ComptaApiService);
 
   kpis = signal<KPIs | null>(null);
   recentEcritures = signal<EcritureAnalytique[]>([]);
@@ -53,20 +55,20 @@ export class DashboardPage implements OnInit {
       if (pending <= 0) this.loading.set(false);
     };
 
-    this.api.getKPIs().subscribe({
+    this.rapportsApi.getKPIs().subscribe({
       next: (k) => { this.kpis.set(k); done(); },
       error: () => { this.error.set('Impossible de charger les KPIs.'); done(); },
     });
-    this.api.getEcritures(0, 8).subscribe({
+    this.comptaApi.getEcritures(0, 8).subscribe({
       next: (e) => { this.recentEcritures.set(e); done(); },
       error: () => { done(); },
     });
-    this.api.getEvolution().subscribe({
+    this.rapportsApi.getEvolution().subscribe({
       next: (ev) => { this.evolutionData.set(ev); done(); },
       error: () => { this.chartsError.set('Impossible de charger les graphiques.'); done(); },
     });
-    this.api.getRepartition().subscribe({
-      next: (r) => { this.repartitionData.set(r); done(); },
+    this.rapportsApi.getRepartition().subscribe({
+      next: (r: any) => { this.repartitionData.set(r); done(); },
       error: () => { this.chartsError.set('Impossible de charger les graphiques.'); done(); },
     });
   }

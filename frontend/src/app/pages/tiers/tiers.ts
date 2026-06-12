@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { FacturationApiService } from '../../services/api/facturation-api.service';
 import { Tiers, TypeTiers } from '../../models';
 
 @Component({
@@ -169,7 +169,7 @@ import { Tiers, TypeTiers } from '../../models';
   `],
 })
 export class TiersPage implements OnInit {
-  private api = inject(ApiService);
+  private facturationApi = inject(FacturationApiService);
   private fb = inject(FormBuilder);
 
   tiers = signal<Tiers[]>([]);
@@ -195,7 +195,7 @@ export class TiersPage implements OnInit {
   ngOnInit(): void { this.load(); }
 
   load(): void {
-    this.api.getTiers(this.skip(), this.limit, this.typeFilter() || undefined, this.searchQuery() || undefined)
+    this.facturationApi.getTiers(this.skip(), this.limit, this.typeFilter() || undefined, this.searchQuery() || undefined)
       .subscribe(r => { this.tiers.set(r.data); this.total.set(r.meta.total); });
   }
 
@@ -234,12 +234,12 @@ export class TiersPage implements OnInit {
     const payload = { ...v, siret: v.siret?.replace(/\s/g, '') || undefined };
 
     if (this.editing()) {
-      this.api.updateTiers(this.editing()!.id, payload).subscribe({
+      this.facturationApi.updateTiers(this.editing()!.id, payload).subscribe({
         next: () => { this.toggleForm(); this.load(); this.submitting.set(false); },
         error: err => { this.error.set(err.error?.message ?? 'Erreur'); this.submitting.set(false); },
       });
     } else {
-      this.api.createTiers(payload).subscribe({
+      this.facturationApi.createTiers(payload).subscribe({
         next: () => { this.toggleForm(); this.load(); this.submitting.set(false); },
         error: err => { this.error.set(err.error?.message ?? 'Erreur'); this.submitting.set(false); },
       });

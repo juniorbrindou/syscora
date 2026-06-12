@@ -1,7 +1,7 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { AuthApiService } from '../../services/api/auth-api.service';
 import { getApiErrorMessage } from '../../utils/api-error';
 
 interface TenantSummary {
@@ -25,7 +25,7 @@ interface TenantsListData {
   styleUrl: './superadmin.css',
 })
 export class SuperAdminPage implements OnInit {
-  private api = inject(ApiService);
+  private authApi = inject(AuthApiService);
   private fb = inject(FormBuilder);
 
   tenants = signal<TenantSummary[]>([]);
@@ -51,7 +51,7 @@ export class SuperAdminPage implements OnInit {
   loadTenants(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getSuperadminTenants().subscribe({
+    this.authApi.getSuperadminTenants().subscribe({
       next: (res: any) => {
         const data: TenantsListData = res?.data ?? { tenants: [], total: 0 };
         this.tenants.set(data.tenants ?? []);
@@ -70,7 +70,7 @@ export class SuperAdminPage implements OnInit {
     this.error.set('');
     this.successMsg.set('');
 
-    this.api.createSuperadminTenant(this.createForm.value as any).subscribe({
+    this.authApi.createSuperadminTenant(this.createForm.value as any).subscribe({
       next: () => {
         this.successMsg.set('Tenant créé avec succès.');
         this.showCreateForm.set(false);
@@ -88,7 +88,7 @@ export class SuperAdminPage implements OnInit {
   suspend(slug: string): void {
     this.actionLoading.set(slug + ':suspend');
     this.error.set('');
-    this.api.suspendTenant(slug).subscribe({
+    this.authApi.suspendTenant(slug).subscribe({
       next: () => { this.loadTenants(); this.actionLoading.set(null); },
       error: (err: unknown) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de suspendre.'));
@@ -100,7 +100,7 @@ export class SuperAdminPage implements OnInit {
   activate(slug: string): void {
     this.actionLoading.set(slug + ':activate');
     this.error.set('');
-    this.api.activateTenant(slug).subscribe({
+    this.authApi.activateTenant(slug).subscribe({
       next: () => { this.loadTenants(); this.actionLoading.set(null); },
       error: (err: unknown) => {
         this.error.set(getApiErrorMessage(err, "Impossible d'activer."));

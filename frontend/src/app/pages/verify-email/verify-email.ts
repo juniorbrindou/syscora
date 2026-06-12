@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import { AuthApiService } from '../../services/api/auth-api.service';
 import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
   styleUrl: './verify-email.css',
 })
 export class VerifyEmailPage implements OnInit {
-  private api    = inject(ApiService);
+  private authApi = inject(AuthApiService);
   private route  = inject(ActivatedRoute);
   private router = inject(Router);
   private fb     = inject(FormBuilder);
@@ -48,7 +48,7 @@ export class VerifyEmailPage implements OnInit {
     this.state.set('loading');
     this.errorMsg.set('');
 
-    this.api.verifyEmail(this.token(), new_password!).subscribe({
+    this.authApi.verifyEmail(this.token(), new_password!).subscribe({
       next: () => {
         this.state.set('success');
         setTimeout(() => this.router.navigate(['/login']), 3000);

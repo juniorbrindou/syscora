@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { CompteAnalytique, TypeCompte } from '../../models';
 
 @Component({
@@ -12,7 +12,7 @@ import { CompteAnalytique, TypeCompte } from '../../models';
   styleUrl: './comptes.css',
 })
 export class ComptesPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
   private fb = inject(FormBuilder);
 
   comptes = signal<CompteAnalytique[]>([]);
@@ -38,7 +38,7 @@ export class ComptesPage implements OnInit {
   }
 
   load(): void {
-    this.api.getComptes().subscribe((c) => this.comptes.set(c));
+    this.comptaApi.getComptes().subscribe((c) => this.comptes.set(c));
   }
 
   openCreate(): void {
@@ -68,8 +68,8 @@ export class ComptesPage implements OnInit {
     const id = this.editId();
 
     const obs = id
-      ? this.api.updateCompte(id, payload)
-      : this.api.createCompte(payload);
+      ? this.comptaApi.updateCompte(id, payload)
+      : this.comptaApi.createCompte(payload);
 
     obs.subscribe({
       next: () => {
@@ -77,7 +77,7 @@ export class ComptesPage implements OnInit {
         this.showModal.set(false);
         this.submitting.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(err.error?.detail ?? 'Une erreur est survenue');
         this.submitting.set(false);
       },
@@ -85,7 +85,7 @@ export class ComptesPage implements OnInit {
   }
 
   toggleActive(c: CompteAnalytique): void {
-    this.api.updateCompte(c.id, { is_active: !c.is_active }).subscribe(() => this.load());
+    this.comptaApi.updateCompte(c.id, { is_active: !c.is_active }).subscribe(() => this.load());
   }
 
   typeBadgeClass(type: TypeCompte): string {

@@ -1,6 +1,6 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { ApiService } from '../../services/api.service';
+import { RapportsApiService } from '../../services/api/rapports-api.service';
 import { Balance, Resultat, Bilan } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 
@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
   styleUrl: './rapports.css',
 })
 export class RapportsPage {
-  private api = inject(ApiService);
+  private rapportsApi = inject(RapportsApiService);
 
   exercice   = signal(new Date().getFullYear());
   tab        = signal<'balance' | 'resultat' | 'bilan' | 'fec'>('balance');
@@ -26,7 +26,7 @@ export class RapportsPage {
   error      = signal('');
   fecDownloading = signal(false);
 
-  fecUrl = computed(() => this.api.getFecUrl(this.exercice()));
+  fecUrl = computed(() => this.rapportsApi.getFecUrl(this.exercice()));
 
   setTab(t: 'balance' | 'resultat' | 'bilan' | 'fec'): void {
     this.tab.set(t);
@@ -58,19 +58,19 @@ export class RapportsPage {
     this.generated.set(false);
     this.error.set('');
     if (this.tab() === 'balance') {
-      this.api.getBalance(this.exercice(), this.moisDebut(), this.moisFin()).subscribe({
+      this.rapportsApi.getBalance(this.exercice(), this.moisDebut(), this.moisFin()).subscribe({
         next: b => { this.balance.set(b); this.loading.set(false); this.generated.set(true); },
-        error: (err) => { this.error.set(getApiErrorMessage(err, 'Erreur de génération de balance.')); this.loading.set(false); },
+        error: (err: any) => { this.error.set(getApiErrorMessage(err, 'Erreur de génération de balance.')); this.loading.set(false); },
       });
     } else if (this.tab() === 'resultat') {
-      this.api.getResultat(this.exercice()).subscribe({
+      this.rapportsApi.getResultat(this.exercice()).subscribe({
         next: r => { this.resultat.set(r); this.loading.set(false); this.generated.set(true); },
-        error: (err) => { this.error.set(getApiErrorMessage(err, 'Erreur de génération du résultat.')); this.loading.set(false); },
+        error: (err: any) => { this.error.set(getApiErrorMessage(err, 'Erreur de génération du résultat.')); this.loading.set(false); },
       });
     } else if (this.tab() === 'bilan') {
-      this.api.getBilan(this.exercice()).subscribe({
+      this.rapportsApi.getBilan(this.exercice()).subscribe({
         next: b => { this.bilan.set(b); this.loading.set(false); this.generated.set(true); },
-        error: (err) => { this.error.set(getApiErrorMessage(err, 'Erreur de génération du bilan.')); this.loading.set(false); },
+        error: (err: any) => { this.error.set(getApiErrorMessage(err, 'Erreur de génération du bilan.')); this.loading.set(false); },
       });
     } else {
       this.loading.set(false);
@@ -81,7 +81,7 @@ export class RapportsPage {
   downloadFec(): void {
     this.error.set('');
     this.fecDownloading.set(true);
-    this.api.downloadFec(this.exercice()).subscribe({
+    this.rapportsApi.downloadFec(this.exercice()).subscribe({
       next: (blob) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -91,7 +91,7 @@ export class RapportsPage {
         URL.revokeObjectURL(url);
         this.fecDownloading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Téléchargement FEC impossible.'));
         this.fecDownloading.set(false);
       },
@@ -115,7 +115,7 @@ export class RapportsPage {
     const seen = new Set<number>();
     return (this.balance()?.lignes ?? [])
       .map(l => l.classe)
-      .filter(c => { if (seen.has(c)) return false; seen.add(c); return true; });
+      .filter((c: any) => { if (seen.has(c)) return false; seen.add(c); return true; });
   }
 
   lignesByClasse(classe: number) {

@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AuthService } from '../../services/auth.service';
 import { ExerciceComptable, PreviewCloture } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
@@ -261,7 +261,7 @@ type WizardStep = 1 | 2 | 3;
   `],
 })
 export class ExercicesPage implements OnInit {
-  private api = inject(ApiService);
+  private comptaApi = inject(ComptaApiService);
   private auth = inject(AuthService);
 
   exercices = signal<ExerciceComptable[]>([]);
@@ -322,12 +322,12 @@ export class ExercicesPage implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.getExercices().subscribe({
-      next: (res) => {
+    this.comptaApi.getExercices().subscribe({
+      next: (res: any) => {
         this.exercices.set([...res.data].sort((a, b) => b.annee - a.annee));
         this.loading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Impossible de charger les exercices.'));
         this.loading.set(false);
       },
@@ -337,7 +337,7 @@ export class ExercicesPage implements OnInit {
   create(): void {
     this.saving.set(true);
     this.error.set('');
-    this.api.createExercice({
+    this.comptaApi.createExercice({
       annee: Number(this.form.annee),
       date_debut: new Date(this.form.date_debut).toISOString(),
       date_fin: new Date(`${this.form.date_fin}T23:59:59`).toISOString(),
@@ -348,7 +348,7 @@ export class ExercicesPage implements OnInit {
         this.success.set(`Exercice ${this.form.annee} créé.`);
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Création impossible.'));
         this.saving.set(false);
       },
@@ -365,12 +365,12 @@ export class ExercicesPage implements OnInit {
     this.confirmationSaisie = '';
     this.previewLoading.set(true);
 
-    this.api.previewCloture(exercice.id).subscribe({
-      next: (res) => {
+    this.comptaApi.previewCloture(exercice.id).subscribe({
+      next: (res: any) => {
         this.preview.set(res.data);
         this.previewLoading.set(false);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.wizardError.set(getApiErrorMessage(err, 'Simulation de clôture impossible.'));
         this.previewLoading.set(false);
       },
@@ -384,13 +384,13 @@ export class ExercicesPage implements OnInit {
     this.clotureEnCours.set(true);
     this.wizardError.set('');
 
-    this.api.executerCloture(exercice.id).subscribe({
-      next: (res) => {
+    this.comptaApi.executerCloture(exercice.id).subscribe({
+      next: (res: any) => {
         this.clotureEnCours.set(false);
         this.clotureOk.set(true);
         this.resultatFinal.set(res.data.resultat_net);
       },
-      error: (err) => {
+      error: (err: any) => {
         this.clotureEnCours.set(false);
         this.clotureOk.set(false);
         this.wizardError.set(getApiErrorMessage(err, 'La clôture a échoué.'));
@@ -401,13 +401,13 @@ export class ExercicesPage implements OnInit {
   annulerCloture(exercice: ExerciceComptable): void {
     if (!confirm(`Annuler la clôture en cours de l'exercice ${exercice.annee} ?`)) return;
     this.saving.set(true);
-    this.api.annulerCloture(exercice.id).subscribe({
+    this.comptaApi.annulerCloture(exercice.id).subscribe({
       next: () => {
         this.saving.set(false);
         this.success.set(`Clôture de l'exercice ${exercice.annee} annulée.`);
         this.load();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Annulation impossible.'));
         this.saving.set(false);
       },

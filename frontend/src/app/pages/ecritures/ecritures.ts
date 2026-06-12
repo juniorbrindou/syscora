@@ -2,7 +2,8 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
-import { ApiService } from '../../services/api.service';
+import { RapportsApiService } from '../../services/api/rapports-api.service';
+import { ComptaApiService } from '../../services/api/compta-api.service';
 import { ExportButtonComponent } from '../../shared/export-button/export-button';
 import { AxeAnalytique, CompteAnalytique, EcritureAnalytique, ExportFormat, SectionAnalytique } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
@@ -15,7 +16,8 @@ import { getApiErrorMessage } from '../../utils/api-error';
   styleUrl: './ecritures.css',
 })
 export class EcrituresPage implements OnInit {
-  private api = inject(ApiService);
+  private rapportsApi = inject(RapportsApiService);
+  private comptaApi = inject(ComptaApiService);
   private fb = inject(FormBuilder);
 
   ecritures = signal<EcritureAnalytique[]>([]);
@@ -34,7 +36,7 @@ export class EcrituresPage implements OnInit {
   success = signal('');
 
   readonly exportFormats: ExportFormat[] = ['xlsx', 'csv'];
-  exportEcrituresFn = (format: ExportFormat) => this.api.exportEcritures({ format });
+  exportEcrituresFn = (format: ExportFormat) => this.rapportsApi.exportEcritures({ format });
 
   form = this.fb.group({
     date_ecriture: ['', Validators.required],
@@ -51,10 +53,10 @@ export class EcrituresPage implements OnInit {
   }
 
   loadAll(): void {
-    this.api.getEcritures().subscribe((e) => this.ecritures.set(e));
-    this.api.getComptes().subscribe((c) => this.comptes.set(c.filter((x) => x.is_active)));
-    this.api.getAxes().subscribe((a) => this.axes.set(a.filter((x) => x.is_active)));
-    this.api.getSections(0, 200).subscribe((r) => this.sections.set(r.data));
+    this.comptaApi.getEcritures().subscribe((e) => this.ecritures.set(e));
+    this.comptaApi.getComptes().subscribe((c) => this.comptes.set(c.filter((x) => x.is_active)));
+    this.comptaApi.getAxes().subscribe((a) => this.axes.set(a.filter((x) => x.is_active)));
+    this.comptaApi.getSections(0, 200).subscribe((r) => this.sections.set(r.data));
   }
 
   toggleForm(): void {
@@ -88,14 +90,14 @@ export class EcrituresPage implements OnInit {
       axe_id: Number(v.axe_id),
     };
 
-    this.api.createEcriture(payload).subscribe({
+    this.comptaApi.createEcriture(payload).subscribe({
       next: (e) => {
         this.success.set(`Écriture ${e.reference} enregistrée avec succès.`);
         this.form.reset({ sens: 'DEBIT', devise: 'EUR' });
         this.submitting.set(false);
-        this.api.getEcritures().subscribe((list) => this.ecritures.set(list));
+        this.comptaApi.getEcritures().subscribe((list) => this.ecritures.set(list));
       },
-      error: (err) => {
+      error: (err: any) => {
         this.error.set(err.error?.detail ?? 'Erreur lors de l\'enregistrement');
         this.submitting.set(false);
       },
@@ -136,9 +138,9 @@ export class EcrituresPage implements OnInit {
       return;
     }
     this.repartitionSaving.set(true);
-    this.api.createRepartition({ ecriture_id: ecritureId, lignes: this.repartitionLignes() }).subscribe({
+    this.comptaApi.createRepartition({ ecriture_id: ecritureId, lignes: this.repartitionLignes() }).subscribe({
       next: () => { this.closeRepartition(); this.repartitionSaving.set(false); },
-      error: (err) => { this.error.set(getApiErrorMessage(err, 'Répartition impossible.')); this.repartitionSaving.set(false); },
+      error: (err: any) => { this.error.set(getApiErrorMessage(err, 'Répartition impossible.')); this.repartitionSaving.set(false); },
     });
   }
 
