@@ -8,6 +8,7 @@ import { ComptaApiService } from '../../services/api/compta-api.service';
 import { Article, Devis, DevisStatut, TauxTVA, Tiers } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
 import { DevisFormComponent } from './components/devis-form/devis-form';
+import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-jointes-modal';
 
 const STATUTS: { value: DevisStatut | ''; label: string }[] = [
   { value: '', label: 'Tous' },
@@ -22,7 +23,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
 @Component({
   selector: 'app-devis',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, RouterLink, DevisFormComponent],
+  imports: [DatePipe, DecimalPipe, NgClass, RouterLink, DevisFormComponent, PiecesJointesModalComponent],
   template: `
     <div class="page-header">
       <div>
@@ -81,6 +82,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
                     {{ pdfLoadingId() === d.id ? '…' : 'PDF' }}
                   </button>
                 }
+                <button class="btn btn-secondary btn-sm" (click)="pjDevis.set(d)" title="Pièces jointes">📎</button>
               </td>
             </tr>
           } @empty {
@@ -100,6 +102,12 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
                       [devis]="editingDevis()"
                       (close)="showForm.set(false)"
                       (saved)="onSaved()" />
+    }
+
+    @if (pjDevis(); as d) {
+      <app-pieces-jointes-modal entiteType="DEVIS" [entiteId]="d.id"
+                                [titre]="d.numero"
+                                (close)="pjDevis.set(null)" />
     }
   `,
   styles: [`
@@ -169,6 +177,7 @@ export class DevisPage implements OnInit {
 
   showForm = signal(false);
   editingDevis = signal<Devis | null>(null);
+  pjDevis = signal<Devis | null>(null);
 
   readonly limit = 20;
   readonly statuts = STATUTS;

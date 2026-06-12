@@ -5,11 +5,12 @@ import { ActivatedRoute } from '@angular/router';
 import { FacturationApiService } from '../../services/api/facturation-api.service';
 import { Avoir, AvoirStatut, Tiers } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
+import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-jointes-modal';
 
 @Component({
   selector: 'app-avoirs',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, FormsModule],
+  imports: [DatePipe, DecimalPipe, NgClass, FormsModule, PiecesJointesModalComponent],
   template: `
     <div class="page-header">
       <div>
@@ -93,6 +94,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
                     <button class="btn btn-secondary btn-sm" (click)="pdf(a)" [disabled]="saving()">PDF</button>
                     <button class="btn btn-danger btn-sm" (click)="annuler(a)" [disabled]="saving()">Annuler</button>
                   }
+                  <button class="btn btn-secondary btn-sm" (click)="pjAvoir.set(a)" title="Pièces jointes">📎</button>
                 </td>
               </tr>
             }
@@ -159,6 +161,12 @@ import { getApiErrorMessage } from '../../utils/api-error';
         </div>
       </div>
     }
+
+    @if (pjAvoir(); as a) {
+      <app-pieces-jointes-modal entiteType="AVOIR" [entiteId]="a.id"
+                                [titre]="a.numero_avoir"
+                                (close)="pjAvoir.set(null)" />
+    }
   `,
   styles: [`
     .page-header { margin-bottom: 1rem; }
@@ -205,6 +213,7 @@ export class AvoirsPage implements OnInit {
   avoirs = signal<Avoir[]>([]);
   tiers = signal<Tiers[]>([]);
   detail = signal<Avoir | null>(null);
+  pjAvoir = signal<Avoir | null>(null);
   loading = signal(false);
   saving = signal(false);
   error = signal('');
