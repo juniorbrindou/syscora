@@ -165,7 +165,7 @@
       <input type="email" formControlName="email" placeholder="ex: jean.dupont@syscora.com" />
     </div>
     <div class="field-group">
-      <label>Role attribue <span class="required">*</span></label>
+      <label data-tooltip="Administrateur : Accès total. Manager : Décisionnel sans configuration. Comptable : Saisie et gestion journalière.">Role attribue <span class="required">*</span></label>
       <select formControlName="role">
         @for (opt of roleOptions; track opt.value) {
           <option [value]="opt.value">{{ opt.label }}</option>

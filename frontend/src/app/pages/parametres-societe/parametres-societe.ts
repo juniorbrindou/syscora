@@ -81,11 +81,11 @@ const MAX_SIZE = 2 * 1024 * 1024;
             <textarea class="form-control" rows="3" [(ngModel)]="form.adresse"></textarea>
           </div>
           <div class="form-group">
-            <label>SIRET *</label>
+            <label data-tooltip="Numéro d'identification à 14 chiffres. Apparaît sur vos documents officiels.">SIRET *</label>
             <input class="form-control" [(ngModel)]="form.siret" maxlength="14" />
           </div>
           <div class="form-group">
-            <label>TVA intracommunautaire *</label>
+            <label data-tooltip="Numéro d'identification fiscal. Requis pour les facturations.">TVA intracommunautaire *</label>
             <input class="form-control" [(ngModel)]="form.tva_intracom" />
           </div>
         </div>

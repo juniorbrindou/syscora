@@ -20,7 +20,8 @@ import { MenuItem } from '../../models';
         @for (tab of tabs(); track tab.ref) {
           <a [routerLink]="tab.uri"
              routerLinkActive="active"
-             class="tab-item">
+             class="tab-item"
+             [attr.data-tooltip]="getTooltip(tab.ref)">
             {{ tab.label }}
           </a>
         }
@@ -71,5 +72,18 @@ export class SettingsPage implements OnInit {
         }
       }
     });
+  }
+
+  getTooltip(ref: string): string {
+    const tips: Record<string, string> = {
+      'pcg': "Plan Comptable Général : Liste des comptes de l'entreprise.",
+      'comptes': "Comptes Analytiques : Ventilation pour la comptabilité analytique.",
+      'axes': "Axes Analytiques : Sections et départements d'analyse.",
+      'users': "Gestion des accès et rôles des utilisateurs.",
+      'audit': "Journal d'audit : Historique des actions de l'application.",
+      'parametres-societe': "Informations légales et fiscales de la société.",
+      'exercices': "Gestion des exercices comptables et de leurs clôtures."
+    };
+    return tips[ref] || '';
   }
 }
