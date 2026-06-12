@@ -1,6 +1,7 @@
 """API règles de répartition automatique (Epic 4)."""
-from messages import ErrorMsg, SuccessMsg
 from __future__ import annotations
+
+from messages import ErrorMsg, SuccessMsg
 
 import json
 from datetime import datetime
