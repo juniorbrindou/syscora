@@ -48,9 +48,19 @@ import { Tiers, TypeTiers } from '../../models';
               <input type="text" formControlName="telephone" class="form-control" />
             </div>
           </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>SIRET (14 chiffres)</label>
+              <input type="text" formControlName="siret" class="form-control" placeholder="12345678901234" maxlength="14" />
+            </div>
+            <div class="form-group">
+              <label>N° TVA intracommunautaire</label>
+              <input type="text" formControlName="tva_intracom" class="form-control" placeholder="FR32123456789" maxlength="20" />
+            </div>
+          </div>
           <div class="form-group">
-            <label>SIRET (14 chiffres)</label>
-            <input type="text" formControlName="siret" class="form-control" placeholder="12345678901234" maxlength="14" />
+            <label>Pays (code ISO)</label>
+            <input type="text" formControlName="code_pays" class="form-control" placeholder="FR" maxlength="2" style="text-transform:uppercase; max-width: 100px;" />
           </div>
           @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
           <button type="submit" class="btn btn-primary" [disabled]="form.invalid || submitting()">
@@ -190,6 +200,8 @@ export class TiersPage implements OnInit {
     email: [''],
     telephone: [''],
     siret: [''],
+    tva_intracom: [''],
+    code_pays: ['FR'],
   });
 
   ngOnInit(): void { this.load(); }
@@ -219,7 +231,11 @@ export class TiersPage implements OnInit {
 
   edit(t: Tiers): void {
     this.editing.set(t);
-    this.form.patchValue({ code: t.code, raison_sociale: t.raison_sociale, type: t.type, email: t.email ?? '', telephone: t.telephone ?? '', siret: t.siret ?? '' });
+    this.form.patchValue({
+      code: t.code, raison_sociale: t.raison_sociale, type: t.type,
+      email: t.email ?? '', telephone: t.telephone ?? '', siret: t.siret ?? '',
+      tva_intracom: t.tva_intracom ?? '', code_pays: t.code_pays ?? 'FR',
+    });
     this.showForm.set(true);
   }
 
@@ -231,7 +247,12 @@ export class TiersPage implements OnInit {
     this.submitting.set(true);
     this.error.set('');
     const v = this.form.value as any;
-    const payload = { ...v, siret: v.siret?.replace(/\s/g, '') || undefined };
+    const payload = {
+      ...v,
+      siret: v.siret?.replace(/\s/g, '') || undefined,
+      tva_intracom: v.tva_intracom?.replace(/\s/g, '') || undefined,
+      code_pays: v.code_pays?.toUpperCase() || 'FR',
+    };
 
     if (this.editing()) {
       this.facturationApi.updateTiers(this.editing()!.id, payload).subscribe({

@@ -8,6 +8,8 @@ import { FacturationApiService } from '../../services/api/facturation-api.servic
 import { TresorerieApiService } from '../../services/api/tresorerie-api.service';
 import { ComptaApiService } from '../../services/api/compta-api.service';
 import { Article, ExportFormat, Facture, Tiers, TauxTVA, CompteBancaire } from '../../models';
+import { getApiErrorMessage } from '../../utils/api-error';
+import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-jointes-modal';
 import { ExportButtonComponent } from '../../shared/export-button/export-button';
 import { AvoirModalComponent } from './components/avoir-modal/avoir-modal';
 import { PaiementModalComponent } from './components/paiement-modal/paiement-modal';
@@ -17,7 +19,8 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
   selector: 'app-factures',
   standalone: true,
   imports: [DatePipe, DecimalPipe, NgClass, RouterLink, ExportButtonComponent,
-            AvoirModalComponent, PaiementModalComponent, FactureFormComponent],
+            AvoirModalComponent, PaiementModalComponent, FactureFormComponent,
+            PiecesJointesModalComponent],
   template: `
     <div class="page-header">
       <div>
@@ -96,6 +99,12 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
                       @if (pdfLoadingId() === f.id) { … } @else { PDF }
                     </button>
                   }
+                  @if (f.type === 'VENTE' && (f.statut === 'EMISE' || f.statut === 'PAYEE')) {
+                    <button class="btn btn-secondary btn-sm" (click)="exportFacturX(f)" [disabled]="facturxLoadingId() === f.id" title="Facture électronique Factur-X">
+                      {{ facturxLoadingId() === f.id ? '…' : 'Factur-X' }}
+                    </button>
+                  }
+                  <button class="btn btn-secondary btn-sm" (click)="pjFacture.set(f)" title="Pièces jointes">📎</button>
                 </td>
               </tr>
             }
@@ -126,6 +135,34 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
                         (close)="showForm.set(false)"
                         (saved)="load()"
                         (tiersAdded)="tiers.update(list => [...list, $event])" />
+    }
+
+    @if (pjFacture(); as f) {
+      <app-pieces-jointes-modal entiteType="FACTURE" [entiteId]="f.id"
+                                [titre]="f.numero"
+                                (close)="pjFacture.set(null)" />
+    }
+
+    @if (facturxManquants(); as champs) {
+      <div class="modal-backdrop" (click)="facturxManquants.set(null)"></div>
+      <div class="modal modal--facturx">
+        <div class="modal-header">
+          <h2>Factur-X — informations manquantes</h2>
+          <button class="modal-close" (click)="facturxManquants.set(null)">✕</button>
+        </div>
+        <div class="modal-body">
+          <p>Les informations légales suivantes sont requises pour générer une facture électronique conforme EN 16931 :</p>
+          <ul class="facturx-list">
+            @for (champ of champs; track champ) {
+              <li>{{ champ }}</li>
+            }
+          </ul>
+          <p class="facturx-hint">Complétez la <a routerLink="/tiers">fiche tiers</a> ou les <a routerLink="/parametres-societe">paramètres société</a>, puis réessayez.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" (click)="facturxManquants.set(null)">Fermer</button>
+        </div>
+      </div>
     }
   `,
   styles: [`
@@ -175,6 +212,19 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
     .alert-error { padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444;
                    border-radius: 4px; font-size: 0.875rem; color: #991b1b; }
     .page-alert { margin-bottom: 1rem; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; }
+    .modal--facturx { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                      background: var(--bg-card, white); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+                      width: min(520px, 96vw); max-height: 80vh; display: flex; flex-direction: column; z-index: 101; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center;
+                    padding: 1.25rem 1.5rem; border-bottom: 1px solid #f3f4f6; }
+    .modal-header h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #9ca3af; }
+    .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; font-size: 0.875rem; }
+    .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end; }
+    .facturx-list { margin: 0.75rem 0; padding-left: 1.25rem; color: #991b1b; }
+    .facturx-list li { margin-bottom: 0.3rem; }
+    .facturx-hint { color: #6b7280; font-size: 0.8rem; }
     @media (max-width: 760px) {
       .page-header { flex-direction: column; }
       .page-header .btn { width: 100%; }
@@ -207,6 +257,9 @@ export class FacturesPage implements OnInit {
   showForm                  = signal(false);
   avoirFacture              = signal<Facture | null>(null);
   selectedFactureForPaiement = signal<Facture | null>(null);
+  pjFacture                 = signal<Facture | null>(null);
+  facturxManquants          = signal<string[] | null>(null);
+  facturxLoadingId          = signal<number | null>(null);
 
   readonly limit = 20;
   readonly exportFormats: ExportFormat[] = ['xlsx', 'csv'];
@@ -284,6 +337,39 @@ export class FacturesPage implements OnInit {
         } else {
           this.pageMessage.set('Impossible de télécharger le PDF.');
         }
+      },
+    });
+  }
+
+  exportFacturX(f: Facture): void {
+    this.pageMessage.set('');
+    this.facturxLoadingId.set(f.id);
+    this.facturationApi.verifierFacturX(f.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (verif) => {
+        if (!verif.conforme) {
+          this.facturxLoadingId.set(null);
+          this.facturxManquants.set(verif.champs_manquants);
+          return;
+        }
+        this.facturationApi.downloadFacturX(f.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+          next: (blob) => {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `facturx-${f.numero}.pdf`;
+            link.click();
+            URL.revokeObjectURL(url);
+            this.facturxLoadingId.set(null);
+          },
+          error: () => {
+            this.facturxLoadingId.set(null);
+            this.pageMessage.set('Impossible de générer le Factur-X.');
+          },
+        });
+      },
+      error: (err: unknown) => {
+        this.facturxLoadingId.set(null);
+        this.pageMessage.set(getApiErrorMessage(err, 'Vérification Factur-X impossible.'));
       },
     });
   }

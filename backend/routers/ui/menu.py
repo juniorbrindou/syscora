@@ -19,6 +19,9 @@ _MENU_READ_PERMISSION: dict[str, Permission] = {
     "tiers":               Permission.TIERS_READ,
     "facturation":         Permission.FACTURES_READ,
     "factures":            Permission.FACTURES_READ,
+    "devis":               Permission.DEVIS_READ,
+    "articles":            Permission.ARTICLES_READ,
+    "factures-recurrentes": Permission.FACTURES_READ,
     "avoirs":              Permission.FACTURES_READ,
     "relances":            Permission.FACTURES_READ,
     "budget":              Permission.BUDGETS_READ,
@@ -45,6 +48,9 @@ _MENU_WRITE_PERMISSION: dict[str, Permission] = {
     "ecritures":   Permission.ECRITURES_WRITE,
     "tiers":       Permission.TIERS_WRITE,
     "factures":    Permission.FACTURES_WRITE,
+    "devis":       Permission.DEVIS_WRITE,
+    "articles":    Permission.ARTICLES_WRITE,
+    "factures-recurrentes": Permission.FACTURES_WRITE,
     "avoirs":      Permission.FACTURES_WRITE,
     "relances":    Permission.FACTURES_WRITE,
     "budgets":     Permission.BUDGETS_WRITE,
@@ -65,6 +71,8 @@ _MENU_DELETE_PERMISSION: dict[str, Permission] = {
     "axes":      Permission.AXES_DELETE,
     "tiers":     Permission.TIERS_DELETE,
     "factures":  Permission.FACTURES_DELETE,
+    "devis":     Permission.DEVIS_DELETE,
+    "articles":  Permission.ARTICLES_DELETE,
 }
 
 MASTER_MENUS = [
@@ -120,10 +128,28 @@ MASTER_MENUS = [
         "ref": "facturation",
         "sub_menu": [
             {
+                "label": "Devis",
+                "uri": "/devis",
+                "icon": "file-chart",
+                "ref": "devis"
+            },
+            {
                 "label": "Factures",
                 "uri": "/factures",
                 "icon": "receipt",
                 "ref": "factures"
+            },
+            {
+                "label": "Factures récurrentes",
+                "uri": "/factures-recurrentes",
+                "icon": "calendar",
+                "ref": "factures-recurrentes"
+            },
+            {
+                "label": "Articles",
+                "uri": "/articles",
+                "icon": "list",
+                "ref": "articles"
             },
             {
                 "label": "Avoirs",
