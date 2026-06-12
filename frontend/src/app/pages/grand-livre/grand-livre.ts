@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ComptaApiService } from '../../services/api/compta-api.service';
@@ -9,7 +9,7 @@ import { SearchableSelectComponent } from '../../components/ui/searchable-select
 @Component({
   selector: 'app-grand-livre',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NgClass, FormsModule, SearchableSelectComponent],
+  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, FormsModule, SearchableSelectComponent],
   template: `
     <div class="page-header">
       <h1>Grand Livre</h1>

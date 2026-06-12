@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal } from '@angular/core';
-import { DecimalPipe, NgClass } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TresorerieApiService } from '../../services/api/tresorerie-api.service';
 import { AuthService } from '../../services/auth.service';
@@ -9,7 +9,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 @Component({
   selector: 'app-rapprochement-panel',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, NgClass],
+  imports: [FormsModule, DecimalPipe],
   template: `
     @if (!compte) {
       <div class="card empty-card"><p>Sélectionnez un compte bancaire.</p></div>
