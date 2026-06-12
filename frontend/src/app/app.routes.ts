@@ -109,7 +109,6 @@ export const routes: Routes = [
         path: 'settings',
         loadComponent: () => import('./pages/settings/settings').then((m) => m.SettingsPage),
         children: [
-          { path: '', redirectTo: 'parametres-societe', pathMatch: 'full' },
           {
             path: 'users',
             loadComponent: () => import('./pages/users/users').then((m) => m.UsersPage),

@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { RapportsApiService } from '../../services/api/rapports-api.service';
 import { MenuItem } from '../../models';
 
@@ -53,14 +53,21 @@ import { MenuItem } from '../../models';
 })
 export class SettingsPage implements OnInit {
   private api = inject(RapportsApiService);
+  private router = inject(Router);
   tabs = signal<MenuItem[]>([]);
 
   ngOnInit() {
     this.api.getMenu().subscribe({
       next: (menus) => {
         const settingsMenu = menus.find(m => m.ref === 'settings');
-        if (settingsMenu && settingsMenu.sub_menu) {
+        if (settingsMenu && settingsMenu.sub_menu && settingsMenu.sub_menu.length > 0) {
           this.tabs.set(settingsMenu.sub_menu);
+          if (this.router.url === '/settings') {
+            const firstTabUri = settingsMenu.sub_menu[0].uri;
+            if (firstTabUri) {
+              this.router.navigateByUrl(firstTabUri);
+            }
+          }
         }
       }
     });
