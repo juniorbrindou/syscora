@@ -71,6 +71,18 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/factures/factures').then((m) => m.FacturesPage),
       },
       {
+        path: 'articles',
+        loadComponent: () => import('./pages/articles/articles').then((m) => m.ArticlesPage),
+      },
+      {
+        path: 'devis',
+        loadComponent: () => import('./pages/devis/devis').then((m) => m.DevisPage),
+      },
+      {
+        path: 'factures-recurrentes',
+        loadComponent: () => import('./pages/factures-recurrentes/factures-recurrentes').then((m) => m.FacturesRecurrentesPage),
+      },
+      {
         path: 'avoirs',
         loadComponent: () => import('./pages/avoirs/avoirs').then((m) => m.AvoirsPage),
       },
