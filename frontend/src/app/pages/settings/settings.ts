@@ -66,7 +66,7 @@ export class SettingsPage implements OnInit {
           if (this.router.url === '/settings') {
             const firstTabUri = settingsMenu.sub_menu[0].uri;
             if (firstTabUri) {
-              this.router.navigateByUrl(firstTabUri);
+              this.router.navigateByUrl(firstTabUri as string);
             }
           }
         }

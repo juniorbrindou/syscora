@@ -58,7 +58,7 @@ def cmd_tenant_create(args):
             demo_data=args.demo_data,
         )
         _log_operation(master_db, "create_tenant", slug, f"admin={args.admin_email}")
-        print(f"✓ Tenant '{tenant.slug}' créé avec succès")
+        print(f"[OK] Tenant '{tenant.slug}' créé avec succès")
         print(f"  Admin    : {args.admin_email}")
         print(f"  Password : {password}  ← CONSERVEZ CE MOT DE PASSE")
         print(f"  Plan     : {tenant.plan.value}")

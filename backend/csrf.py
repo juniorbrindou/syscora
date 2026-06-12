@@ -84,6 +84,6 @@ class CSRFMiddleware(BaseHTTPMiddleware):
 
             origin = request.headers.get("origin")
             if not _origin_allowed(origin, CORS_ORIGINS):
-                return _csrf_error(request, "Origine de la requête non autorisée.")
+                return _csrf_error(request, f"Origine de la requête non autorisée: {origin}")
 
         return await call_next(request)

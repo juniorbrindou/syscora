@@ -12,7 +12,7 @@ IS_PRODUCTION = ENV == "production"
 IS_DEVELOPMENT = ENV == "development"
 EXPOSE_ERROR_DETAILS = os.getenv("EXPOSE_ERROR_DETAILS", "false").lower() == "true" or not IS_PRODUCTION
 
-_DEFAULT_CORS = "http://localhost:4200,http://127.0.0.1:4200,http://localhost:8085,http://localhost:8502"
+_DEFAULT_CORS = "http://localhost:4200,http://127.0.0.1:4200,http://localhost:8085,http://localhost:8502,http://127.0.0.1:8502,http://[::1]:8502"
 CORS_ORIGINS: list[str] = [
     origin.strip()
     for origin in os.getenv("CORS_ORIGINS", _DEFAULT_CORS).split(",")
