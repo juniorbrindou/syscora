@@ -166,9 +166,9 @@ interface LigneForm {
         </div>
 
         <div class="totaux">
-          <div class="total-row"><span>Total HT</span><span>{{ totalHT() | number:'1.2-2' }} €</span></div>
-          <div class="total-row"><span>Total TVA</span><span>{{ totalTVA() | number:'1.2-2' }} €</span></div>
-          <div class="total-row total-ttc"><span>Total TTC</span><span>{{ totalTTC() | number:'1.2-2' }} €</span></div>
+          <div class="total-row"><span>Total HT</span><span>{{ totalHT | number:'1.2-2' }} €</span></div>
+          <div class="total-row"><span>Total TVA</span><span>{{ totalTVA | number:'1.2-2' }} €</span></div>
+          <div class="total-row total-ttc"><span>Total TTC</span><span>{{ totalTTC | number:'1.2-2' }} €</span></div>
         </div>
 
         @if (formError()) {
