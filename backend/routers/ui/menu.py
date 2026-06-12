@@ -285,4 +285,5 @@ def get_menu(
     db: Session = Depends(get_db),
 ):
     effective = get_effective_permissions(current_user, db)
-    return schemas.ApiResponse[List[schemas.MenuItem]](data=_filter_menu(MASTER_MENUS, effective))
+    sorted_menus = sorted(MASTER_MENUS, key=lambda x: x.get('order', 999))
+    return schemas.ApiResponse[List[schemas.MenuItem]](data=_filter_menu(sorted_menus, effective))
