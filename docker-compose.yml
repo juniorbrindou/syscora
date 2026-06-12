@@ -20,11 +20,23 @@ services:
       - FRONTEND_URL=${FRONTEND_URL:-http://localhost:8085}
       - TENANTS_FILES_ROOT=${TENANTS_FILES_ROOT:-/app/data/tenants}
       - TENANT_DB_POOL_SIZE=${TENANT_DB_POOL_SIZE:-5}
+      - WEB_CONCURRENCY=${WEB_CONCURRENCY:-4}
     volumes:
       - tenants_files_data:/app/data/tenants
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+          cpus: '1.5'
 
   web:
     build:
@@ -35,7 +47,19 @@ services:
     ports:
       - "8085:80"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: '0.5'
 
   db:
     image: postgres:15-alpine
@@ -52,7 +76,38 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1.0'
+
+  backup:
+    image: postgres:15-alpine
+    container_name: syscora_backup
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-syscora_user}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-syscora_pass}
+      PGDATABASE: ${POSTGRES_DB:-syscora}
+      PGDATABASE_MASTER: ${POSTGRES_MASTER_DB:-syscora_master}
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - backup_data:/backups
+      - ./scripts/backup-container.sh:/usr/local/bin/backup.sh:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: |
+      sh -c "
+        chmod +x /usr/local/bin/backup.sh
+        echo '0 2 * * * /usr/local/bin/backup.sh >> /backups/cron.log 2>&1' | crontab -
+        crond -f -l 6
+      "
 
 volumes:
   syscora_postgres_data:
   tenants_files_data:
+  backup_data:

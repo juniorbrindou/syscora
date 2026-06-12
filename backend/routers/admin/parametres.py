@@ -107,13 +107,25 @@ async def upload_logo(
         old.unlink(missing_ok=True)
 
     dest = _logo_path(slug, ext)
-    dest.write_bytes(data)
+    try:
+        dest.write_bytes(data)
+    except OSError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Impossible d'écrire le logo sur le disque.",
+        ) from exc
 
     logo_token = f"logo:{uuid.uuid4()}"
     parametres = _get_or_create_singleton(db)
     parametres.logo_url = logo_token
-    db.commit()
-    db.refresh(parametres)
+    try:
+        db.commit()
+        db.refresh(parametres)
+    except Exception:
+        dest.unlink(missing_ok=True)
+        db.rollback()
+        raise
 
     return schemas.ApiResponse(
         data=schemas.ParametresSocieteResponse.model_validate(parametres),

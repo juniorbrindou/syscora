@@ -11,17 +11,19 @@ from pydantic import BaseModel, field_validator
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
-from auth import get_current_user
 from facturation_comptable import generer_ecritures_comptables, supprimer_ecriture_facture
 from database import get_db
 from export_service import (
     ExportFormat, export_to_csv, export_to_xlsx,
-    make_csv_response, make_xlsx_response, _today_str,
+    make_csv_response, make_xlsx_response, _today_str, check_export_limit,
 )
 from pdf_service import generate_facture_pdf, get_societe_config
 from permissions import Permission, PermissionChecker
 
 router = APIRouter(prefix="/factures", tags=["Facturation"])
+
+_require_read = PermissionChecker(Permission.FACTURES_READ)
+_require_write = PermissionChecker(Permission.FACTURES_WRITE)
 
 
 # ── Schemas Facturation ───────────────────────────────────────────────────────
@@ -109,7 +111,7 @@ def list_factures(
     statut: str = Query(None),
     tiers_id: int = Query(None),
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(_require_read),
 ):
     q = (
         db.query(models.Facture)
@@ -139,7 +141,7 @@ def create_facture(
     data: FactureCreate,
     http_request: Request,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(_require_write),
 ):
     tiers = db.query(models.Tiers).filter(models.Tiers.id == data.tiers_id, models.Tiers.is_active == True).first()
     if not tiers:
@@ -183,33 +185,37 @@ def create_facture(
         total_ttc=total_ttc,
         user_id=current_user.id,
     )
-    db.add(facture)
-    db.flush()
+    try:
+        db.add(facture)
+        db.flush()
 
-    for l, ht, tva_montant in lignes_data:
-        ligne = models.LigneFacture(
-            facture_id=facture.id,
-            designation=l.designation,
-            quantite=l.quantite,
-            prix_unitaire_ht=l.prix_unitaire_ht,
-            montant_ht=ht,
-            montant_tva=tva_montant,
-            montant_ttc=ht + tva_montant,
-            taux_tva_id=l.taux_tva_id,
+        for l, ht, tva_montant in lignes_data:
+            ligne = models.LigneFacture(
+                facture_id=facture.id,
+                designation=l.designation,
+                quantite=l.quantite,
+                prix_unitaire_ht=l.prix_unitaire_ht,
+                montant_ht=ht,
+                montant_tva=tva_montant,
+                montant_ttc=ht + tva_montant,
+                taux_tva_id=l.taux_tva_id,
+            )
+            db.add(ligne)
+
+        log_audit(
+            db,
+            user_id=current_user.id,
+            action=models.ActionAudit.CREATE,
+            resource_type="Facture",
+            resource_id=str(facture.id),
+            details=f"Création facture {numero}",
+            ip_address=get_client_ip(http_request),
         )
-        db.add(ligne)
-
-    log_audit(
-        db,
-        user_id=current_user.id,
-        action=models.ActionAudit.CREATE,
-        resource_type="Facture",
-        resource_id=str(facture.id),
-        details=f"Création facture {numero}",
-        ip_address=get_client_ip(http_request),
-    )
-    db.commit()
-    db.refresh(facture)
+        db.commit()
+        db.refresh(facture)
+    except Exception:
+        db.rollback()
+        raise
 
     result = (
         db.query(models.Facture)
@@ -244,11 +250,14 @@ def export_factures(
     if tiers_id:
         q = q.filter(models.Facture.tiers_id == tiers_id)
 
+    all_factures = q.all()
+    check_export_limit(all_factures)
+
     cols = ["Numéro", "Type", "Statut", "Tiers", "Date facture", "Date échéance",
             "Total HT", "Total TVA", "Total TTC"]
     rows = []
     total_ht = total_tva = total_ttc = 0.0
-    for f in q.all():
+    for f in all_factures:
         rows.append([
             f.numero,
             f.type,
@@ -277,7 +286,7 @@ def get_facture(
     facture_id: int,
     include: Optional[str] = Query(None, description="Relations à inclure, ex. ecriture"),
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(_require_read),
 ):
     options = [
         joinedload(models.Facture.tiers),
@@ -379,7 +388,7 @@ def emettre_facture(
     facture_id: int,
     http_request: Request,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(_require_write),
 ):
     """Émet la facture et génère les écritures comptables automatiquement."""
     facture = (

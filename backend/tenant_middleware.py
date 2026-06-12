@@ -33,7 +33,7 @@ _BYPASS_PREFIXES = (
 def _extract_tenant_slug(token: str) -> str | None:
     """Décode le JWT sans vérifier l'expiration pour extraire le tenant."""
     try:
-        secret = os.getenv("SECRET_KEY", "syscora-super-secret-key-change-this-in-production-2024")
+        secret = os.getenv("SECRET_KEY") or "syscora-super-secret-key-change-this-in-production-2024"
         payload = jwt.decode(
             token,
             secret,

@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ComptaApiService } from '../../services/api/compta-api.service';
@@ -261,8 +262,9 @@ type WizardStep = 1 | 2 | 3;
   `],
 })
 export class ExercicesPage implements OnInit {
-  private comptaApi = inject(ComptaApiService);
-  private auth = inject(AuthService);
+  private comptaApi  = inject(ComptaApiService);
+  private auth       = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
 
   exercices = signal<ExerciceComptable[]>([]);
   loading = signal(false);
@@ -322,7 +324,7 @@ export class ExercicesPage implements OnInit {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.comptaApi.getExercices().subscribe({
+    this.comptaApi.getExercices().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res: any) => {
         this.exercices.set([...res.data].sort((a, b) => b.annee - a.annee));
         this.loading.set(false);
@@ -341,7 +343,7 @@ export class ExercicesPage implements OnInit {
       annee: Number(this.form.annee),
       date_debut: new Date(this.form.date_debut).toISOString(),
       date_fin: new Date(`${this.form.date_fin}T23:59:59`).toISOString(),
-    }).subscribe({
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
         this.showForm.set(false);
@@ -365,7 +367,7 @@ export class ExercicesPage implements OnInit {
     this.confirmationSaisie = '';
     this.previewLoading.set(true);
 
-    this.comptaApi.previewCloture(exercice.id).subscribe({
+    this.comptaApi.previewCloture(exercice.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res: any) => {
         this.preview.set(res.data);
         this.previewLoading.set(false);
@@ -384,7 +386,7 @@ export class ExercicesPage implements OnInit {
     this.clotureEnCours.set(true);
     this.wizardError.set('');
 
-    this.comptaApi.executerCloture(exercice.id).subscribe({
+    this.comptaApi.executerCloture(exercice.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (res: any) => {
         this.clotureEnCours.set(false);
         this.clotureOk.set(true);
@@ -401,7 +403,7 @@ export class ExercicesPage implements OnInit {
   annulerCloture(exercice: ExerciceComptable): void {
     if (!confirm(`Annuler la clôture en cours de l'exercice ${exercice.annee} ?`)) return;
     this.saving.set(true);
-    this.comptaApi.annulerCloture(exercice.id).subscribe({
+    this.comptaApi.annulerCloture(exercice.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
         this.success.set(`Clôture de l'exercice ${exercice.annee} annulée.`);

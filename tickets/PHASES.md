@@ -1,11 +1,12 @@
-# Roadmap tickets — Epic 1–5 (livrés) · **Fix 1 (actif)**
+# Roadmap tickets — Epic 1–5 (livrés) · **Epic 6 (actif)**
 
 **Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (001–041, tag `v1.0.0`).  
 **Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (042–073, tag `v2.0.0`).  
 **Epic 3 — Entreprise & montée en charge** : terminé, archivé dans [Epic 3/](./Epic%203/) (074–101, tag `v3.0.0`).  
 **Epic 4 — Répartition analytique automatique** : livré v4.0.0 → [Epic 4/](./Epic%204/)  
 **Epic 5 — Reporting analytique & Clôture d'exercice** : livré v5.0.0 → [Epic 5/](./Epic%205/) (117–138, tag `v5.0.0`)  
-**Epic Fix 1 — Correctifs post-v4.0.0** : backlog actif → [STATUS.md](./STATUS.md) · tickets **116+** · [Epic Fix 1/](./Epic%20Fix%201/)
+**Epic Fix 1 — Correctifs post-v4.0.0** : backlog actif → [STATUS.md](./STATUS.md) · tickets **116+** · [Epic Fix 1/](./Epic%20Fix%201/)  
+**Epic 6 — Sécurité, Qualité & Infrastructure** : backlog actif → [Epic 6/](./Epic%206/) (139–155, cible `v6.0.0`)
 
 ## Epic 1 — MVP v1.0.0 (livré)
 
@@ -302,6 +303,75 @@ flowchart TD
 | 128–135 | Tous les services backend ci-dessus |
 | 136–137 | Pattern tests 087 (isolation), 088/064 (E2E), 113–114 (pytest+Playwright) |
 
+## Epic 6 — Sécurité, Qualité & Infrastructure v6.0.0 (actif)
+
+Version cible : **v6.0.0**. Architecture → [Epic 6/ARCHITECTURE-SECURITE-QUALITE.md](./Epic%206/ARCHITECTURE-SECURITE-QUALITE.md).
+
+| Phase | Axe | Tickets | Focus |
+|---|---|---|---|
+| **1 — Architecture** | Doc & gouvernance | 139–140 | PRD, roadmap, documentation décisions |
+| **2 — Sécurité critique** | Failles P1 | 141–144 | SECRET_KEY, sessionStorage, refresh loop, permissions |
+| **3 — Backend qualité** | Robustesse | 145–147 | Atomicité DB, logs scrubbing, pagination |
+| **4 — Frontend qualité** | Memory leaks & UX | 148–150 | takeUntilDestroyed, forkJoin, refactor modales |
+| **5 — Infrastructure** | Production-readiness | 151–153 | Docker workers/healthcheck, Nginx security, backup |
+| **6 — Qualité & release** | Tests & v6.0.0 | 154–155 | Tests sécurité pytest+E2E, tag release |
+
+### Ordre d'exécution recommandé (Epic 6)
+
+```mermaid
+flowchart TD
+    T139[139 Architecture doc]
+    T140[140 Roadmap Epic 6]
+    T141[141 SECRET_KEY validation]
+    T142[142 sessionStorage → signals]
+    T143[143 Fix refresh token loop]
+    T144[144 PermissionChecker routes]
+    T145[145 Atomicité DB]
+    T146[146 Logs scrubbing]
+    T147[147 Pagination queries]
+    T148[148 takeUntilDestroyed]
+    T149[149 forkJoin + validators]
+    T150[150 Refactor factures.ts]
+    T151[151 Docker healthchecks]
+    T152[152 Nginx security]
+    T153[153 Backup PostgreSQL]
+    T154[154 Tests sécurité]
+    T155[155 Tag v6.0.0]
+
+    T139 --> T140
+    T140 --> T141
+    T140 --> T142
+    T140 --> T143
+    T140 --> T144
+    T141 --> T145
+    T144 --> T145
+    T145 --> T146
+    T146 --> T147
+    T142 --> T148
+    T148 --> T149
+    T149 --> T150
+    T147 --> T151
+    T151 --> T152
+    T152 --> T153
+    T143 --> T154
+    T144 --> T154
+    T150 --> T154
+    T153 --> T154
+    T154 --> T155
+```
+
+### Dépendances Epic 5 → Epic 6
+
+| Ticket Epic 6 | Base existante |
+|---|---|
+| 141–144 | Backend auth + middleware existants (Epics 1–3) |
+| 145 | `router_parametres_societe.py`, `router_factures.py`, `router_users.py` |
+| 146 | Logging FastAPI existant |
+| 147 | `router_avoirs.py`, `router_relances.py`, `export_service.py` (Epic 5) |
+| 148–150 | Composants Angular existants (Epics 3–5) |
+| 151–153 | `docker-compose.yml`, `Dockerfile`, `nginx.conf` |
+| 154 | Tests existants + patterns conftest |
+
 ## Statistiques
 
 | État | Nombre |
@@ -312,8 +382,9 @@ flowchart TD
 | Epic 4 archivé (102–115) | 14 |
 | Epic Fix 1 actif (116+) | 1 en cours |
 | **Epic 5 livré (117–138, tag v5.0.0)** | **22** |
-| **Total roadmap features** | **137** |
-| **Total avec Fix 1** | **138+** |
+| **Epic 6 actif (139–155, cible v6.0.0)** | **1/17 livrés** |
+| **Total roadmap features** | **154** |
+| **Total avec Fix 1** | **155+** |
 
 ## Epic Fix 1 — Correctifs post-v4.0.0 (backlog actif)
 

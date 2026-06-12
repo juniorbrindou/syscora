@@ -5,17 +5,47 @@
 > **Epic 3** (074–101) : livré — tag **`v3.0.0`** · [Epic 3/](./Epic%203/)  
 > **Epic 4** (102–115) : livré — tag **`v4.0.0`** · [Epic 4/](./Epic%204/)  
 > **Epic Fix 1** (116+) : à jour — 116 livré · [Epic Fix 1/](./Epic%20Fix%201/)  
-> **Epic 5** (117–138) : livré — tag **`v5.0.0`** · [Epic 5/](./Epic%205/)
+> **Epic 5** (117–138) : livré — tag **`v5.0.0`** · [Epic 5/](./Epic%205/)  
+> **Epic 6** (139–155) : livré — tag **`v6.0.0`** · [Epic 6/](./Epic%206/)
 
-Dernière mise à jour : 2026-06-10
+Dernière mise à jour : 2026-06-12
 
 ---
 
 ## Prochain ticket
 
-| # | Ticket | Statut |
-|---|---|---|
-| — | Aucun ticket ouvert — Epic 5 livré (v5.0.0). Prochains tickets Fix : 139+ | — |
+> **Epic 6 livrée** — 17/17 tickets terminés · tag `v6.0.0` · 2026-06-12
+
+---
+
+## Epic 6 — Sécurité, Qualité & Infrastructure (✅ livré)
+
+| Élément | Détail |
+|---|---|
+| **Version cible** | `v6.0.0` |
+| **Tickets** | 139–155 · archivage `Epic 6/` |
+| **Compteur** | **17/17 livrés** |
+| **Index** | [Epic 6/README.md](./Epic%206/README.md) |
+
+| # | Titre | Priorité | Phase | Statut |
+|---|---|---|---|---|
+| 139 | Architecture doc + PRD Epic 6 | P2 | Architecture | ✅ livré |
+| 140 | Roadmap & priorités Epic 6 | P2 | Architecture | ✅ livré |
+| 141 | Validation SECRET\_KEY + blocage prod + rotation credentials | **P1** | Sécurité critique | ✅ livré |
+| 142 | Suppression sessionStorage tenant — signals mémoire | **P1** | Sécurité critique | ✅ livré |
+| 143 | Fix boucle infinie refresh token intercepteur | **P1** | Sécurité critique | ✅ livré |
+| 144 | PermissionChecker granulaire routes factures/avoirs/relances | **P1** | Sécurité critique | ✅ livré |
+| 145 | Atomicité transactions DB (logo, facture, permissions) | P2 | Backend qualité | ✅ livré |
+| 146 | Scrubbing données sensibles dans les logs | P2 | Backend qualité | ✅ livré |
+| 147 | Borner les queries sans limit sur tables croissantes | P2 | Backend qualité | ✅ livré |
+| 148 | Cleanup subscriptions — takeUntilDestroyed | P2 | Frontend qualité | ✅ livré |
+| 149 | forkJoin + validation reactive forms | P2 | Frontend qualité | ✅ livré |
+| 150 | Refactor factures.ts — composants modulaires | P3 | Frontend qualité | ✅ livré |
+| 151 | Docker healthchecks + resource limits + workers | **P1** | Infrastructure | ✅ livré |
+| 152 | Nginx rate limiting + timeouts + security headers | P2 | Infrastructure | ✅ livré |
+| 153 | Backup PostgreSQL automatisé + monitoring | P2 | Infrastructure | ✅ livré |
+| 154 | Tests sécurité pytest + E2E permissions | P2 | Qualité | ✅ livré |
+| 155 | Tag v6.0.0 & documentation finale | P3 | Release | ✅ livré |
 
 ---
 

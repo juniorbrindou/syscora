@@ -1,4 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin } from 'rxjs';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators, FormsModule } from '@angular/forms';
@@ -17,8 +19,9 @@ import { getApiErrorMessage } from '../../utils/api-error';
 })
 export class EcrituresPage implements OnInit {
   private rapportsApi = inject(RapportsApiService);
-  private comptaApi = inject(ComptaApiService);
-  private fb = inject(FormBuilder);
+  private comptaApi   = inject(ComptaApiService);
+  private fb          = inject(FormBuilder);
+  private destroyRef  = inject(DestroyRef);
 
   ecritures = signal<EcritureAnalytique[]>([]);
   comptes = signal<CompteAnalytique[]>([]);
@@ -53,10 +56,19 @@ export class EcrituresPage implements OnInit {
   }
 
   loadAll(): void {
-    this.comptaApi.getEcritures().subscribe((e) => this.ecritures.set(e));
-    this.comptaApi.getComptes().subscribe((c) => this.comptes.set(c.filter((x) => x.is_active)));
-    this.comptaApi.getAxes().subscribe((a) => this.axes.set(a.filter((x) => x.is_active)));
-    this.comptaApi.getSections(0, 200).subscribe((r) => this.sections.set(r.data));
+    forkJoin({
+      ecritures: this.comptaApi.getEcritures(),
+      comptes: this.comptaApi.getComptes(),
+      axes: this.comptaApi.getAxes(),
+      sections: this.comptaApi.getSections(0, 200),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ ecritures, comptes, axes, sections }) => {
+        this.ecritures.set(ecritures);
+        this.comptes.set(comptes.filter((x) => x.is_active));
+        this.axes.set(axes.filter((x) => x.is_active));
+        this.sections.set(sections.data);
+      });
   }
 
   toggleForm(): void {
@@ -80,22 +92,30 @@ export class EcrituresPage implements OnInit {
       ? new Date(v.date_ecriture).toISOString()
       : '';
 
+    const compteId = Number(v.compte_id);
+    const axeId = Number(v.axe_id);
+    if (!compteId || !axeId || isNaN(compteId) || isNaN(axeId)) {
+      this.error.set('Compte et axe analytique sont requis.');
+      this.submitting.set(false);
+      return;
+    }
+
     const payload = {
       date_ecriture: dateStr,
       libelle: v.libelle!,
       montant: Number(v.montant),
       sens: v.sens as 'DEBIT' | 'CREDIT',
       devise: (v.devise || 'EUR').toUpperCase(),
-      compte_id: Number(v.compte_id),
-      axe_id: Number(v.axe_id),
+      compte_id: compteId,
+      axe_id: axeId,
     };
 
-    this.comptaApi.createEcriture(payload).subscribe({
+    this.comptaApi.createEcriture(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (e) => {
         this.success.set(`Écriture ${e.reference} enregistrée avec succès.`);
         this.form.reset({ sens: 'DEBIT', devise: 'EUR' });
         this.submitting.set(false);
-        this.comptaApi.getEcritures().subscribe((list) => this.ecritures.set(list));
+        this.comptaApi.getEcritures().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((list) => this.ecritures.set(list));
       },
       error: (err: any) => {
         this.error.set(err.error?.detail ?? 'Erreur lors de l\'enregistrement');

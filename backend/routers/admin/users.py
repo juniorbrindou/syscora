@@ -221,23 +221,28 @@ def set_user_permissions(
                 detail=f"Vous ne pouvez pas octroyer une permission que vous ne possédez pas : {override.permission}",
             )
 
-    db.query(models.UserPermission).filter(models.UserPermission.user_id == user_id).delete()
-    for override in data.overrides:
-        db.add(models.UserPermission(
-            user_id=user_id,
-            permission=override.permission,
-            granted=override.granted,
-        ))
-    log_audit(
-        db,
-        user_id=current_user.id,
-        action=models.ActionAudit.UPDATE,
-        resource_type="User",
-        resource_id=str(user_id),
-        details=f"Modification permissions utilisateur {db_user.email}",
-        ip_address=get_client_ip(http_request),
-    )
-    db.commit()
+    try:
+        db.query(models.UserPermission).filter(models.UserPermission.user_id == user_id).delete()
+        db.flush()
+        for override in data.overrides:
+            db.add(models.UserPermission(
+                user_id=user_id,
+                permission=override.permission,
+                granted=override.granted,
+            ))
+        log_audit(
+            db,
+            user_id=current_user.id,
+            action=models.ActionAudit.UPDATE,
+            resource_type="User",
+            resource_id=str(user_id),
+            details=f"Modification permissions utilisateur {db_user.email}",
+            ip_address=get_client_ip(http_request),
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
     role_perms = ROLE_PERMISSIONS.get(db_user.role, set())
     overrides_saved = db.query(models.UserPermission).filter(models.UserPermission.user_id == user_id).all()

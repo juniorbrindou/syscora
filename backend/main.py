@@ -12,7 +12,9 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from exceptions import SyscoraException
 
 import schemas
-from config import ALLOWED_HOSTS, CORS_ORIGINS, EXPOSE_ERROR_DETAILS, IS_PRODUCTION
+from config import ALLOWED_HOSTS, CORS_ORIGINS, EXPOSE_ERROR_DETAILS, IS_PRODUCTION, validate_production_config
+
+validate_production_config()
 from messages import ErrorMsg
 from csrf import CSRFMiddleware
 from logging_config import configure_logging
@@ -289,6 +291,20 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/health/disk")
+def health_disk():
+    import shutil
+    stat = shutil.disk_usage("/")
+    free_gb = round(stat.free / (1024 ** 3), 2)
+    used_pct = round((stat.used / stat.total) * 100, 1)
+    status = "ok"
+    if free_gb < 2 or used_pct > 80:
+        status = "warning"
+    if free_gb < 0.5 or used_pct > 95:
+        status = "critical"
+    return {"status": status, "free_gb": free_gb, "used_pct": used_pct, "total_gb": round(stat.total / (1024 ** 3), 2)}
 
 
 @app.get("/metrics")

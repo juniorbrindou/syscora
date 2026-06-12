@@ -21,7 +21,8 @@ FROM nginx:alpine
 # Remove default nginx website
 RUN rm -rf /usr/share/nginx/html/*
 
-# Copy custom nginx config (with API proxy)
+# Copy custom nginx configs
+COPY nginx-rate-limit.conf /etc/nginx/conf.d/00-rate-limit.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy the built app from the builder stage

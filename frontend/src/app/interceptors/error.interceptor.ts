@@ -56,7 +56,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             catchError((refreshErr) => {
               isRefreshing = false;
               refreshTokenSubject.next(false);
-              // If refresh token has expired or is invalid, force logout
+              console.warn('[auth] Refresh token invalide ou expiré — déconnexion forcée');
               auth.logout();
               return throwError(() => refreshErr);
             })

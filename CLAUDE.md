@@ -123,6 +123,7 @@ On s'en inspire fonctionnellement, mais on adapte à FastAPI + PostgreSQL + Angu
 | **Epic 3 — Entreprise & montée en charge** | v3.0.0 | ✅ Livré (074–101) |
 | **Epic 4 — Répartition analytique automatique** | v4.0.0 | ✅ Livré (102–115) |
 | **Epic 5 — Reporting analytique & Clôture d'exercice** | v5.0.0 | ✅ Livré (117–138) |
+| **Epic 6 — Sécurité, Qualité & Infrastructure** | v6.0.0 | ✅ Livré (139–155) |
 
 Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md` · guide Epic 4 : `Docs/GUIDE-REPARTITION-AUTO.md`
 
@@ -144,10 +145,20 @@ Suivi : `tickets/STATUS.md` · ordre : `tickets/PHASES.md` · guide Epic 4 : `Do
 
 ---
 
+### Epic 6 — livrables clés
+
+- **Sécurité** : validation `SECRET_KEY` en prod, suppression sessionStorage tenant, fix boucle refresh token, PermissionChecker sur routes factures/avoirs/relances
+- **Backend** : transactions atomiques (logo+facture+permissions), logs scrubbing, pagination bornée
+- **Frontend** : `takeUntilDestroyed` sur tous les composants, `forkJoin` ngOnInit, extraction modales factures
+- **Infrastructure** : Docker healthchecks + resource limits + gunicorn 4 workers, Nginx rate limiting + security headers, backup PostgreSQL quotidien
+
+---
+
 ## Conventions de code
 
 - **Réponses API :** toujours `ApiResponse[T]` ou `PaginatedResponse[T]`
 - **Erreurs :** lever `HTTPException` (jamais `return {"success": false}`)
-- **Angular :** composants `standalone: true`, routes lazy-loadées
+- **Angular :** composants `standalone: true`, routes lazy-loadées, `takeUntilDestroyed` sur toutes les subscriptions
 - **Commits :** un commit par feature complète
 - **Pas de commentaires** sauf si la logique métier est non-évidente
+- **Secrets :** jamais de valeur par défaut hardcodée — générer avec `secrets.token_urlsafe(64)`

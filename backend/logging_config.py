@@ -1,7 +1,30 @@
 import json
 import logging
 import os
+import re
 from datetime import datetime, timezone
+
+_SENSITIVE_PARAM_RE = re.compile(
+    r"(?i)(password|token|secret|key|api_key|access_token|refresh_token)=([^&\s]*)"
+)
+_PATH_MAX_LEN = 200
+
+
+def _scrub_path(path: str) -> str:
+    """Masque les valeurs des query params sensibles et tronque le path."""
+    scrubbed = _SENSITIVE_PARAM_RE.sub(r"\1=***", path)
+    return scrubbed[:_PATH_MAX_LEN]
+
+
+class SensitiveDataFilter(logging.Filter):
+    """Masque les champs sensibles dans les enregistrements de log."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if hasattr(record, "path"):
+            record.path = _scrub_path(record.path)
+        if hasattr(record, "message"):
+            record.message = _SENSITIVE_PARAM_RE.sub(r"\1=***", str(record.message))
+        return True
 
 
 class JsonFormatter(logging.Formatter):
@@ -50,6 +73,7 @@ def configure_logging() -> None:
             )
         )
     handler.addFilter(DefaultFieldsFilter())
+    handler.addFilter(SensitiveDataFilter())
 
     root_logger.handlers.clear()
     root_logger.addHandler(handler)

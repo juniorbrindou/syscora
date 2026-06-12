@@ -1,11 +1,33 @@
 """Service d'export Excel / CSV générique — TICKET-125."""
 import csv
 import io
+import logging
 from datetime import date
 from enum import Enum
 from typing import Any, Optional
 
+from fastapi import HTTPException, status
 from fastapi.responses import Response, StreamingResponse
+
+_logger = logging.getLogger("syscora.export")
+
+EXPORT_MAX_ROWS = 10_000
+EXPORT_WARN_ROWS = 5_000
+
+
+def check_export_limit(rows: list) -> None:
+    """Lève 413 si le nombre de lignes dépasse la limite d'export."""
+    count = len(rows)
+    if count >= EXPORT_WARN_ROWS:
+        _logger.warning("Export volumineux : %d lignes — limite absolue %d", count, EXPORT_MAX_ROWS)
+    if count > EXPORT_MAX_ROWS:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=(
+                f"L'export dépasse la limite de {EXPORT_MAX_ROWS} lignes ({count} lignes demandées). "
+                "Affinez vos filtres ou contactez votre administrateur."
+            ),
+        )
 
 
 class ExportFormat(str, Enum):

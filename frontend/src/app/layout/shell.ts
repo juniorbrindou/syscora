@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { AuthService } from '../services/auth.service';
@@ -40,12 +41,13 @@ const SIDEBAR_COLLAPSED_KEY = 'syscora_sidebar_collapsed';
   styleUrl: './shell.css',
 })
 export class Shell implements OnInit {
-  private auth       = inject(AuthService);
+  private auth        = inject(AuthService);
   private rapportsApi = inject(RapportsApiService);
-  private san        = inject(DomSanitizer);
-  private themeS     = inject(ThemeService);
+  private san         = inject(DomSanitizer);
+  private themeS      = inject(ThemeService);
   private tenantStore = inject(TenantStoreService);
   private langService = inject(LanguageService);
+  private destroyRef  = inject(DestroyRef);
 
   user         = signal<User | null>(null);
   currentTenant = this.tenantStore.currentTenant;
@@ -61,7 +63,9 @@ export class Shell implements OnInit {
 
   ngOnInit(): void {
     this.user.set(this.auth.user());
-    this.rapportsApi.getMenu().subscribe({ next: m => this.menus.set(m), error: () => {} });
+    this.rapportsApi.getMenu()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: m => this.menus.set(m), error: () => {} });
     if (typeof window !== 'undefined') {
       window.addEventListener('resize', this._onResize);
       this._onResize();
