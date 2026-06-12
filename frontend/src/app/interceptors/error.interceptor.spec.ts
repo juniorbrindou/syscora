@@ -1,9 +1,7 @@
+import '@angular/compiler';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { HttpErrorResponse, HttpRequest, HttpHandlerFn } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
-
-vi.mock('../services/auth.service', () => ({ AuthService: vi.fn() }));
-vi.mock('@angular/router', () => ({ Router: vi.fn() }));
 
 function makeRequest(url: string) {
   return { url } as HttpRequest<unknown>;
