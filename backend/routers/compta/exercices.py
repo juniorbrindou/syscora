@@ -69,7 +69,7 @@ def create_exercice(
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail=ErrorMsg.EXERCICE_ANNEE_DUPLIQUEE,
+            detail=f"Un exercice pour l'année {body.annee} existe déjà.",
         )
     db.refresh(exercice)
     return schemas.ApiResponse(data=exercice, message=SuccessMsg.EXERCICE_CREE)

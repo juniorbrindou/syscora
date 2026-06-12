@@ -66,7 +66,7 @@ class ErrorMsg:
     AXE_ANALYTIQUE_INTROUVABLE_OU_INACTIF = "Axe analytique introuvable ou inactif"
     ECRITURE_INTROUVABLE = "Écriture introuvable"
     DATE_DEBUT_DOIT_ETRE_ANTERIEURE_A_DATE_FIN = "date_debut doit être antérieure à date_fin"
-    EXERCICE_ANNEE_DUPLIQUEE = "EXERCICE_ANNEE_DUPLIQUEE"
+    EXERCICE_ANNEE_DUPLIQUEE = "Un exercice pour cette année existe déjà."
     EXERCICE_INTROUVABLE = "Exercice introuvable"
     SEUL_UN_EXERCICE_OUVERT_PEUT_ETRE_MODIFIE = "Seul un exercice OUVERT peut être modifié"
     TIERS_INTROUVABLE = "Tiers introuvable"
