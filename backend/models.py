@@ -428,6 +428,7 @@ class Facture(Base):
     total_tva = Column(Numeric(15, 2), default=0, nullable=False)
     total_ttc = Column(Numeric(15, 2), default=0, nullable=False)
     ecriture_gl_id = Column(Integer, ForeignKey("ecritures_grand_livre.id"), nullable=True)
+    facture_recurrente_id = Column(Integer, ForeignKey("factures_recurrentes.id"), nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
@@ -435,6 +436,7 @@ class Facture(Base):
     lignes = relationship("LigneFacture", back_populates="facture", cascade="all, delete-orphan")
     paiements = relationship("Paiement", back_populates="facture")
     ecriture_gl = relationship("EcritureGrandLivre", foreign_keys=[ecriture_gl_id])
+    facture_recurrente = relationship("FactureRecurrente", back_populates="factures_generees")
 
 
 class LigneFacture(Base):
@@ -971,5 +973,54 @@ class LigneDevis(Base):
     taux_tva_id = Column(Integer, ForeignKey("taux_tva.id"), nullable=False)
 
     devis = relationship("Devis", back_populates="lignes")
+    article = relationship("Article")
+    taux_tva = relationship("TauxTVA")
+
+
+# ── Factures récurrentes (Epic 7) ─────────────────────────────────────────────
+
+class PeriodiciteRecurrence(str, enum.Enum):
+    MENSUELLE = "MENSUELLE"
+    TRIMESTRIELLE = "TRIMESTRIELLE"
+    SEMESTRIELLE = "SEMESTRIELLE"
+    ANNUELLE = "ANNUELLE"
+
+
+class FactureRecurrente(Base):
+    __tablename__ = "factures_recurrentes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    libelle = Column(String(200), nullable=False)
+    tiers_id = Column(Integer, ForeignKey("tiers.id"), nullable=False)
+    periodicite = Column(SQLEnum(PeriodiciteRecurrence), nullable=False)
+    jour_emission = Column(Integer, nullable=False, default=1)
+    date_debut = Column(DateTime(timezone=True), nullable=False)
+    date_fin = Column(DateTime(timezone=True), nullable=True)
+    prochaine_emission = Column(DateTime(timezone=True), nullable=False, index=True)
+    echeance_jours = Column(Integer, nullable=False, default=30)
+    notes = Column(Text, nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    nb_factures_generees = Column(Integer, default=0, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+    tiers = relationship("Tiers", foreign_keys=[tiers_id])
+    lignes = relationship("LigneFactureRecurrente", back_populates="facture_recurrente", cascade="all, delete-orphan")
+    factures_generees = relationship("Facture", back_populates="facture_recurrente")
+
+
+class LigneFactureRecurrente(Base):
+    __tablename__ = "lignes_facture_recurrente"
+
+    id = Column(Integer, primary_key=True, index=True)
+    facture_recurrente_id = Column(Integer, ForeignKey("factures_recurrentes.id"), nullable=False)
+    article_id = Column(Integer, ForeignKey("articles.id"), nullable=True)
+    designation = Column(String(500), nullable=False)
+    quantite = Column(Numeric(10, 4), nullable=False)
+    prix_unitaire_ht = Column(Numeric(15, 4), nullable=False)
+    taux_tva_id = Column(Integer, ForeignKey("taux_tva.id"), nullable=False)
+
+    facture_recurrente = relationship("FactureRecurrente", back_populates="lignes")
     article = relationship("Article")
     taux_tva = relationship("TauxTVA")
