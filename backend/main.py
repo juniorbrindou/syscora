@@ -85,7 +85,7 @@ def _init_master_db() -> None:
 
         # En dev / transition v2→v3 : crée le tenant 'default' s'il n'existe pas
         db_url = os.getenv("DATABASE_URL", "postgresql://postgres@localhost:5432/syscora")
-        files_root = os.getenv("TENANTS_FILES_ROOT", "./data/tenants")
+        files_root = os.getenv("TENANTS_FILES_ROOT", "./tenants")
         seed_default_tenant(master_db, existing_db_url=db_url, files_root=files_root)
     except Exception:
         master_db.rollback()

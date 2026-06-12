@@ -8,7 +8,7 @@ from pathlib import Path
 
 logger = logging.getLogger("syscora.files")
 
-_TENANTS_ROOT = os.getenv("TENANTS_FILES_ROOT", "./data/tenants")
+_TENANTS_ROOT = os.getenv("TENANTS_FILES_ROOT", "./tenants")
 
 _SUBDIRS = ("pdfs", "exports", "uploads", "backups")
 

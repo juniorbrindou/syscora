@@ -56,3 +56,6 @@ backend/syscora_master
 backend/*.db
 frontend/test-results/
 .cursor/settings.json
+backend/data/
+backend/tenants/*
+!backend/tenants/.gitkeep

@@ -24,7 +24,7 @@ def run(slug: str = "default", dry_run: bool = False):
     from tenant_file_service import tenant_file_service
 
     db_url = os.getenv("DATABASE_URL", "postgresql://postgres@localhost:5432/syscora")
-    files_root = os.getenv("TENANTS_FILES_ROOT", "./data/tenants")
+    files_root = os.getenv("TENANTS_FILES_ROOT", "./tenants")
 
     print("=" * 60)
     print("Migration Syscora v2 → v3 (multi-tenant)")

@@ -156,7 +156,7 @@ class TenantRegistry:
             )
 
         db_url = _build_tenant_db_url(slug)
-        _files_root = files_root or os.getenv("TENANTS_FILES_ROOT", "./data/tenants")
+        _files_root = files_root or os.getenv("TENANTS_FILES_ROOT", "./tenants")
         files_path = str(tenant_file_service.get_tenant_root(slug))
 
         tenant = mm.Tenant(
