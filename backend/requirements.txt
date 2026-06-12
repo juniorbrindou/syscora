@@ -21,6 +21,9 @@ gunicorn>=22.0.0
 # Scheduler (factures récurrentes)
 apscheduler>=3.10,<4.0
 
+# E-invoicing Factur-X (PDF/A-3 + XML EN 16931)
+factur-x>=4.0
+
 # Tests
 pytest>=8.2.0
 pytest-asyncio>=0.23.0

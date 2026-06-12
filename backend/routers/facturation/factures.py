@@ -460,6 +460,84 @@ def annuler_facture(
     return schemas.ApiResponse[None](message=SuccessMsg.FACTURE_ANNULEE)
 
 
+# ── Factur-X (TICKET-164) ─────────────────────────────────────────────────────
+
+def _get_facture_facturx(db: Session, facture_id: int) -> models.Facture:
+    facture = (
+        db.query(models.Facture)
+        .options(
+            joinedload(models.Facture.tiers),
+            joinedload(models.Facture.lignes).joinedload(models.LigneFacture.taux_tva),
+        )
+        .filter(models.Facture.id == facture_id)
+        .first()
+    )
+    if not facture:
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
+    if facture.type != "VENTE":
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=ErrorMsg.FACTURX_FACTURE_VENTE_UNIQUEMENT,
+        )
+    if facture.statut not in ("EMISE", "PAYEE"):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=ErrorMsg.FACTURX_FACTURE_NON_EMISE,
+        )
+    return facture
+
+
+@router.get("/{facture_id}/facturx/verifier")
+def verifier_facturx(
+    facture_id: int,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(_require_read),
+):
+    import facturx_service
+    from pdf_service import get_societe_config
+
+    facture = _get_facture_facturx(db, facture_id)
+    manquants = facturx_service.verifier_champs_legaux(facture, get_societe_config(db))
+    return schemas.ApiResponse(data={"conforme": not manquants, "champs_manquants": manquants})
+
+
+@router.get("/{facture_id}/facturx")
+def export_facturx(
+    facture_id: int,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(_require_read),
+):
+    import facturx_service
+    from pdf_service import get_societe_config
+
+    facture = _get_facture_facturx(db, facture_id)
+    manquants = facturx_service.verifier_champs_legaux(facture, get_societe_config(db))
+    if manquants:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=f"{ErrorMsg.FACTURX_CHAMPS_MANQUANTS} : {', '.join(manquants)}",
+        )
+
+    pdf_bytes = facturx_service.generate_facturx_pdf(facture, db)
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.EXPORT,
+        resource_type="Facture",
+        resource_id=str(facture.id),
+        details=f"Export Factur-X facture {facture.numero}",
+        ip_address=get_client_ip(http_request),
+    )
+    db.commit()
+    filename = f"facturx-{facture.numero}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _next_numero(db: Session, type_facture: str, date: datetime) -> str:

@@ -398,6 +398,8 @@ class Tiers(Base):
     telephone = Column(String(20), nullable=True)
     adresse = Column(Text, nullable=True)
     siret = Column(String(14), nullable=True)
+    tva_intracom = Column(String(20), nullable=True)
+    code_pays = Column(String(2), default="FR", nullable=False)
     compte_client_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
     compte_fournisseur_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
     compte_auxiliaire_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)

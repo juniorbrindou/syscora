@@ -611,6 +611,8 @@ class TiersCreate(BaseModel):
     telephone: Optional[str] = None
     adresse: Optional[str] = None
     siret: Optional[str] = None
+    tva_intracom: Optional[str] = None
+    code_pays: str = "FR"
     compte_client_id: Optional[int] = None
     compte_fournisseur_id: Optional[int] = None
 
@@ -631,6 +633,8 @@ class TiersUpdate(BaseModel):
     telephone: Optional[str] = None
     adresse: Optional[str] = None
     siret: Optional[str] = None
+    tva_intracom: Optional[str] = None
+    code_pays: Optional[str] = None
     compte_client_id: Optional[int] = None
     compte_fournisseur_id: Optional[int] = None
     is_active: Optional[bool] = None
@@ -645,6 +649,8 @@ class TiersResponse(BaseModel):
     telephone: Optional[str]
     adresse: Optional[str]
     siret: Optional[str]
+    tva_intracom: Optional[str] = None
+    code_pays: str = "FR"
     compte_client_id: Optional[int]
     compte_fournisseur_id: Optional[int]
     compte_auxiliaire_id: Optional[int] = None
