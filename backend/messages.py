@@ -122,6 +122,45 @@ class ErrorMsg:
     VOUS_NE_POUVEZ_PAS_MODIFIER_VOS_PROPRES_PERMISSIONS = "Vous ne pouvez pas modifier vos propres permissions"
     LES_PERMISSIONS_D_UN_ADMINISTRATEUR_NE_PEUVENT_PAS = "Les permissions d'un administrateur ne peuvent pas être modifiées"
 
+    # Articles (Epic 7)
+    ARTICLE_INTROUVABLE = "Article introuvable"
+    CE_CODE_ARTICLE_EXISTE_DEJA = "Ce code d'article existe déjà"
+    TAUX_TVA_INTROUVABLE_OU_INACTIF = "Taux de TVA introuvable"
+    COMPTE_PRODUIT_DOIT_ETRE_CLASSE_7 = "Le compte de produit doit appartenir à la classe 7"
+
+    # Devis (Epic 7)
+    DEVIS_INTROUVABLE = "Devis introuvable"
+    SEUL_UN_DEVIS_BROUILLON_PEUT_ETRE_MODIFIE = "Seul un devis en brouillon peut être modifié"
+    SEUL_UN_DEVIS_BROUILLON_PEUT_ETRE_SUPPRIME = "Seul un devis en brouillon peut être supprimé"
+    SEUL_UN_DEVIS_BROUILLON_PEUT_ETRE_ENVOYE = "Seul un devis en brouillon peut être envoyé"
+    SEUL_UN_DEVIS_ENVOYE_PEUT_ETRE_ACCEPTE = "Seul un devis envoyé et non expiré peut être accepté"
+    SEUL_UN_DEVIS_ENVOYE_PEUT_ETRE_REFUSE = "Seul un devis envoyé peut être refusé"
+    SEUL_UN_DEVIS_ACCEPTE_PEUT_ETRE_CONVERTI = "Seul un devis accepté peut être converti en facture"
+    DEVIS_DEJA_CONVERTI = "Ce devis a déjà été converti en facture"
+    DEVIS_EXPIRE = "Ce devis a expiré"
+    PDF_INDISPONIBLE_POUR_DEVIS_BROUILLON = "Le devis doit être envoyé pour générer un PDF"
+    DATE_VALIDITE_DOIT_ETRE_POSTERIEURE = "La date de validité doit être postérieure à la date du devis"
+    AU_MOINS_UNE_LIGNE_DE_DEVIS_REQUISE = "Au moins une ligne de devis est requise"
+
+    # Factures récurrentes (Epic 7)
+    FACTURE_RECURRENTE_INTROUVABLE = "Facture récurrente introuvable"
+    JOUR_EMISSION_INVALIDE = "Le jour d'émission doit être compris entre 1 et 28"
+    DATE_FIN_DOIT_ETRE_POSTERIEURE_A_DATE_DEBUT = "La date de fin doit être postérieure à la date de début"
+    AU_MOINS_UNE_LIGNE_RECURRENTE_REQUISE = "Au moins une ligne est requise pour le modèle récurrent"
+    FACTURE_RECURRENTE_INACTIVE = "Ce modèle récurrent est en pause"
+
+    # Pièces jointes (Epic 7)
+    PIECE_JOINTE_INTROUVABLE = "Pièce jointe introuvable"
+    ENTITE_PARENTE_INTROUVABLE = "L'élément auquel attacher la pièce jointe est introuvable"
+    EXTENSION_FICHIER_NON_AUTORISEE = "Type de fichier non autorisé. Formats acceptés : PDF, PNG, JPG, XLSX, XLS, CSV, TXT"
+    FICHIER_TROP_VOLUMINEUX = "Le fichier dépasse la taille maximale autorisée (10 Mo)"
+    CONTENU_FICHIER_INCOHERENT = "Le contenu du fichier ne correspond pas à son extension"
+
+    # Factur-X (Epic 7)
+    FACTURX_FACTURE_NON_EMISE = "Seule une facture émise ou payée peut être exportée en Factur-X"
+    FACTURX_FACTURE_VENTE_UNIQUEMENT = "Seules les factures de vente peuvent être exportées en Factur-X"
+    FACTURX_CHAMPS_MANQUANTS = "Des informations légales sont manquantes pour générer le Factur-X"
+
 
 class SuccessMsg:
     # Auth
@@ -206,3 +245,24 @@ class SuccessMsg:
     UTILISATEUR_MIS_A_JOUR_AVEC_SUCCES = "Utilisateur mis à jour avec succès"
     MOT_DE_PASSE_REINITIALISE_AVEC_SUCCES = "Mot de passe réinitialisé avec succès"
     PERMISSIONS_MISES_A_JOUR_AVEC_SUCCES = "Permissions mises à jour avec succès"
+
+    # Epic 7 — Cycle de vente
+    ARTICLE_CREE = "Article créé"
+    ARTICLE_MIS_A_JOUR = "Article mis à jour"
+    ARTICLE_SUPPRIME = "Article supprimé"
+    ARTICLE_DESACTIVE = "Article référencé par des documents : il a été désactivé"
+    DEVIS_CREE = "Devis créé"
+    DEVIS_MIS_A_JOUR = "Devis mis à jour"
+    DEVIS_SUPPRIME = "Devis supprimé"
+    DEVIS_ENVOYE = "Devis marqué comme envoyé"
+    DEVIS_ACCEPTE = "Devis accepté"
+    DEVIS_REFUSE = "Devis refusé"
+    DEVIS_CONVERTI = "Devis converti en facture"
+    FACTURE_RECURRENTE_CREEE = "Modèle de facture récurrente créé"
+    FACTURE_RECURRENTE_MISE_A_JOUR = "Modèle de facture récurrente mis à jour"
+    FACTURE_RECURRENTE_SUPPRIMEE = "Modèle de facture récurrente supprimé"
+    FACTURE_RECURRENTE_ACTIVEE = "Modèle récurrent réactivé"
+    FACTURE_RECURRENTE_EN_PAUSE = "Modèle récurrent mis en pause"
+    FACTURE_GENEREE_DEPUIS_MODELE = "Facture générée depuis le modèle récurrent"
+    PIECE_JOINTE_AJOUTEE = "Pièce jointe ajoutée"
+    PIECE_JOINTE_SUPPRIMEE = "Pièce jointe supprimée"

@@ -47,6 +47,7 @@ from router_exercices import router as exercices_router
 from router_rapports_analytiques import router as rapports_analytiques_router
 from router_avoirs import router as avoirs_router
 from router_relances import router as relances_router
+from router_articles import router as articles_router
 
 _HTTP_ERROR_CODES: dict[int, str] = {
     400: "BAD_REQUEST",
@@ -279,6 +280,7 @@ app.include_router(exercices_router, prefix=API_PREFIX)
 app.include_router(rapports_analytiques_router, prefix=API_PREFIX)
 app.include_router(avoirs_router, prefix=API_PREFIX)
 app.include_router(relances_router, prefix=API_PREFIX)
+app.include_router(articles_router, prefix=API_PREFIX)
 
 
 @app.get("/", include_in_schema=False)

@@ -894,3 +894,29 @@ class RelanceClient(Base):
     tiers = relationship("Tiers", foreign_keys=[tiers_id])
     facture = relationship("Facture", foreign_keys=[facture_id])
     created_by = relationship("User", foreign_keys=[created_by_id])
+
+
+# ── Catalogue articles (Epic 7) ───────────────────────────────────────────────
+
+class TypeArticle(str, enum.Enum):
+    PRODUIT = "PRODUIT"
+    SERVICE = "SERVICE"
+
+
+class Article(Base):
+    __tablename__ = "articles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(30), unique=True, index=True, nullable=False)
+    designation = Column(String(500), nullable=False)
+    description = Column(Text, nullable=True)
+    type = Column(SQLEnum(TypeArticle), nullable=False, default=TypeArticle.SERVICE)
+    prix_unitaire_ht = Column(Numeric(15, 4), nullable=False)
+    taux_tva_id = Column(Integer, ForeignKey("taux_tva.id"), nullable=False)
+    compte_produit_id = Column(Integer, ForeignKey("comptes_generaux.id"), nullable=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
+
+    taux_tva = relationship("TauxTVA")
+    compte_produit = relationship("CompteGeneral", foreign_keys=[compte_produit_id])

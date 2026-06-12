@@ -48,6 +48,12 @@ class Permission(str, enum.Enum):
     EXERCICE_WRITE    = "exercice.write"
     EXERCICE_CLOTURE  = "exercice.cloture"
     EXPORT_READ       = "export.read"
+    ARTICLES_READ     = "articles.read"
+    ARTICLES_WRITE    = "articles.write"
+    ARTICLES_DELETE   = "articles.delete"
+    DEVIS_READ        = "devis.read"
+    DEVIS_WRITE       = "devis.write"
+    DEVIS_DELETE      = "devis.delete"
 
 
 ROLE_PERMISSIONS: dict[models.RoleEnum, set[Permission]] = {
@@ -68,6 +74,8 @@ ROLE_PERMISSIONS: dict[models.RoleEnum, set[Permission]] = {
         Permission.ANALYTIQUE_READ,  Permission.ANALYTIQUE_WRITE,
         Permission.EXERCICE_READ,    Permission.EXERCICE_WRITE,   Permission.EXERCICE_CLOTURE,
         Permission.EXPORT_READ,
+        Permission.ARTICLES_READ,    Permission.ARTICLES_WRITE,
+        Permission.DEVIS_READ,       Permission.DEVIS_WRITE,
     },
     models.RoleEnum.MANAGER: {
         Permission.DASHBOARD_READ,
@@ -85,6 +93,8 @@ ROLE_PERMISSIONS: dict[models.RoleEnum, set[Permission]] = {
         Permission.ANALYTIQUE_READ,
         Permission.EXERCICE_READ,
         Permission.EXPORT_READ,
+        Permission.ARTICLES_READ,
+        Permission.DEVIS_READ,
     },
 }
 

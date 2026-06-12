@@ -10,6 +10,7 @@ from models import (
     ActionAudit, AvoirStatut, ExerciceStatut, PlanComptable, RelanceCanal,
     RelanceStatut, RoleEnum, SensEcriture, TypeAxe, TypeCompte,
     TypeCompteGeneral, TypeJournal, TypeTiers, PlanCompteRole, SystemAccountRole,
+    TypeArticle,
 )
 
 T = TypeVar("T")
@@ -960,3 +961,65 @@ class EvolutionNn1Data(BaseModel):
 
 class EvolutionNn1Response(BaseModel):
     data: EvolutionNn1Data
+
+
+# ── Articles (Epic 7) ─────────────────────────────────────────────────────────
+
+class ArticleCreate(BaseModel):
+    code: str
+    designation: str
+    description: Optional[str] = None
+    type: TypeArticle = TypeArticle.SERVICE
+    prix_unitaire_ht: Decimal
+    taux_tva_id: int
+    compte_produit_id: Optional[int] = None
+
+    @field_validator("code")
+    @classmethod
+    def code_non_vide(cls, v: str) -> str:
+        v = v.strip().upper()
+        if not v:
+            raise ValueError("Le code article est requis")
+        if len(v) > 30:
+            raise ValueError("Le code article ne peut dépasser 30 caractères")
+        return v
+
+    @field_validator("prix_unitaire_ht")
+    @classmethod
+    def prix_positif(cls, v: Decimal) -> Decimal:
+        if v < 0:
+            raise ValueError("Le prix unitaire HT doit être positif ou nul")
+        return v
+
+
+class ArticleUpdate(BaseModel):
+    designation: Optional[str] = None
+    description: Optional[str] = None
+    type: Optional[TypeArticle] = None
+    prix_unitaire_ht: Optional[Decimal] = None
+    taux_tva_id: Optional[int] = None
+    compte_produit_id: Optional[int] = None
+    is_active: Optional[bool] = None
+
+    @field_validator("prix_unitaire_ht")
+    @classmethod
+    def prix_positif(cls, v: Optional[Decimal]) -> Optional[Decimal]:
+        if v is not None and v < 0:
+            raise ValueError("Le prix unitaire HT doit être positif ou nul")
+        return v
+
+
+class ArticleResponse(BaseModel):
+    id: int
+    code: str
+    designation: str
+    description: Optional[str]
+    type: TypeArticle
+    prix_unitaire_ht: Decimal
+    taux_tva_id: int
+    compte_produit_id: Optional[int]
+    is_active: bool
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}

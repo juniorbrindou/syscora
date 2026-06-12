@@ -46,6 +46,31 @@ def _seed_tva(db: Session) -> None:
     db.flush()
 
 
+def _seed_articles(db: Session) -> None:
+    if db.query(models.Article).first():
+        return
+    tva_20 = db.query(models.TauxTVA).filter(models.TauxTVA.taux == 20.0).first()
+    tva_10 = db.query(models.TauxTVA).filter(models.TauxTVA.taux == 10.0).first()
+    if not tva_20:
+        return
+    defaults = [
+        ("SRV-CONSEIL", "Prestation de conseil (journée)", models.TypeArticle.SERVICE, "650.0000", tva_20),
+        ("SRV-DEV", "Développement logiciel (journée)", models.TypeArticle.SERVICE, "550.0000", tva_20),
+        ("SRV-MAINT", "Forfait maintenance mensuel", models.TypeArticle.SERVICE, "390.0000", tva_20),
+        ("PRD-LICENCE", "Licence logicielle annuelle", models.TypeArticle.PRODUIT, "1200.0000", tva_20),
+        ("PRD-FORMATION", "Support de formation", models.TypeArticle.PRODUIT, "85.0000", tva_10 or tva_20),
+    ]
+    for code, designation, typ, prix, tva in defaults:
+        db.add(models.Article(
+            code=code,
+            designation=designation,
+            type=typ,
+            prix_unitaire_ht=prix,
+            taux_tva_id=tva.id,
+        ))
+    db.flush()
+
+
 def seed_all_for_tenant(
     db: Session,
     *,
@@ -87,6 +112,7 @@ def seed_all_for_tenant(
 
         _seed_journaux(db)
         _seed_tva(db)
+        _seed_articles(db)
 
         if demo_data:
             seed_comprehensive_history(db, admin_id)
@@ -136,6 +162,7 @@ def seed_all(
 
         _seed_journaux(db)
         _seed_tva(db)
+        _seed_articles(db)
 
         if os.getenv("SEED_DEMO_DATA", "").lower() in ("1", "true", "yes"):
             admin = db.query(models.User).first()
