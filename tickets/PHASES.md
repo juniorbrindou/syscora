@@ -1,4 +1,4 @@
-# Roadmap tickets — Epic 1–5 (livrés) · **Epic 6 (actif)**
+# Roadmap tickets — Epic 1–6 (livrés) · **Epic 7 (actif)**
 
 **Epic 1 — MVP v1.0.0** : terminé, archivé dans [Epic 1/](./Epic%201/) (001–041, tag `v1.0.0`).  
 **Epic 2 — Complétion produit post-MVP** : terminé, archivé dans [Epic 2/](./Epic%202/) (042–073, tag `v2.0.0`).  
@@ -6,7 +6,8 @@
 **Epic 4 — Répartition analytique automatique** : livré v4.0.0 → [Epic 4/](./Epic%204/)  
 **Epic 5 — Reporting analytique & Clôture d'exercice** : livré v5.0.0 → [Epic 5/](./Epic%205/) (117–138, tag `v5.0.0`)  
 **Epic Fix 1 — Correctifs post-v4.0.0** : backlog actif → [STATUS.md](./STATUS.md) · tickets **116+** · [Epic Fix 1/](./Epic%20Fix%201/)  
-**Epic 6 — Sécurité, Qualité & Infrastructure** : backlog actif → [Epic 6/](./Epic%206/) (139–155, cible `v6.0.0`)
+**Epic 6 — Sécurité, Qualité & Infrastructure** : livré v6.0.0 → [Epic 6/](./Epic%206/) (139–155, tag `v6.0.0`)  
+**Epic 7 — Cycle de vente & facturation électronique** : backlog actif → [Epic 7/](./Epic%207/) (156–173, cible `v7.0.0`)
 
 ## Epic 1 — MVP v1.0.0 (livré)
 
@@ -303,9 +304,9 @@ flowchart TD
 | 128–135 | Tous les services backend ci-dessus |
 | 136–137 | Pattern tests 087 (isolation), 088/064 (E2E), 113–114 (pytest+Playwright) |
 
-## Epic 6 — Sécurité, Qualité & Infrastructure v6.0.0 (actif)
+## Epic 6 — Sécurité, Qualité & Infrastructure v6.0.0 (livré)
 
-Version cible : **v6.0.0**. Architecture → [Epic 6/ARCHITECTURE-SECURITE-QUALITE.md](./Epic%206/ARCHITECTURE-SECURITE-QUALITE.md).
+Version : **v6.0.0** (tag posé le 2026-06-12). Architecture → [Epic 6/ARCHITECTURE-SECURITE-QUALITE.md](./Epic%206/ARCHITECTURE-SECURITE-QUALITE.md).
 
 | Phase | Axe | Tickets | Focus |
 |---|---|---|---|
@@ -372,6 +373,62 @@ flowchart TD
 | 151–153 | `docker-compose.yml`, `Dockerfile`, `nginx.conf` |
 | 154 | Tests existants + patterns conftest |
 
+## Epic 7 — Cycle de vente & facturation électronique v7.0.0 (actif)
+
+Version cible : **v7.0.0**. Index → [Epic 7/README.md](./Epic%207/README.md).
+Contexte réglementaire : réforme facturation électronique FR — réception obligatoire **septembre 2026**, Factur-X requis.
+
+| Phase | Axe | Tickets | Focus |
+|---|---|---|---|
+| **1 — Architecture** | Doc & gouvernance | 156–157 | PRD, roadmap, décisions structurantes |
+| **2 — Backend articles** | Catalogue | 158 | Modèle `Article`, API CRUD, permissions |
+| **3 — Backend devis** | Cycle de vente | 159–160 | Workflow statuts, PDF, conversion devis → facture |
+| **4 — Backend récurrentes** | Abonnements | 161–162 | Modèles récurrents, scheduler + advisory lock |
+| **5 — Backend pièces jointes** | GED légère | 163 | Upload sécurisé polymorphe (factures, GL, devis, avoirs) |
+| **6 — Backend Factur-X** | E-invoicing | 164 | PDF/A-3 + XML EN 16931, champs légaux |
+| **7 — Frontend** | UI 5 blocs | 165–170 | Pages articles/devis/récurrentes, composant PJ, Factur-X, menu |
+| **8 — Qualité & release** | Tests & v7.0.0 | 171–173 | Pytest (≥ 30 tests), Playwright (3 specs), tag release |
+
+### Ordre d'exécution recommandé (Epic 7)
+
+```mermaid
+flowchart TD
+    T156[156 Architecture doc] --> T157[157 Roadmap]
+    T157 --> T158[158 Articles API]
+    T158 --> T159[159 Devis API + workflow]
+    T159 --> T160[160 PDF + conversion]
+    T158 --> T161[161 Récurrentes API]
+    T161 --> T162[162 Scheduler]
+    T159 --> T163[163 Pièces jointes]
+    T157 --> T164[164 Factur-X]
+    T160 --> T165[165 api.service + interfaces]
+    T162 --> T165
+    T163 --> T165
+    T164 --> T165
+    T165 --> T166[166 UI articles + picker]
+    T166 --> T167[167 UI devis]
+    T166 --> T168[168 UI récurrentes]
+    T167 --> T169[169 UI pièces jointes]
+    T167 --> T170[170 UI Factur-X + menu]
+    T168 --> T170
+    T169 --> T171[171 Tests pytest]
+    T170 --> T171
+    T171 --> T172[172 Tests E2E]
+    T172 --> T173[173 Tag v7.0.0]
+```
+
+### Dépendances Epic 6 → Epic 7
+
+| Ticket Epic 7 | Base existante |
+|---|---|
+| 158–161 | Patterns CRUD facturation (Epics 2–5), `PermissionChecker` (144) |
+| 160 | `pdf_service.py`, atomicité transactions (145) |
+| 162 | gunicorn 4 workers (151) — impose l'advisory lock PostgreSQL |
+| 163 | Pattern upload logo + atomicité fichier/DB (145), backup (153) |
+| 164 | `generate_facture_pdf`, `ParametresSociete` (SIRET/TVA déjà en base) |
+| 166–170 | Composants standalone extraits (150), `takeUntilDestroyed` (148), forkJoin (149) |
+| 171–172 | `conftest.py`, helpers Playwright (154) |
+
 ## Statistiques
 
 | État | Nombre |
@@ -382,9 +439,10 @@ flowchart TD
 | Epic 4 archivé (102–115) | 14 |
 | Epic Fix 1 actif (116+) | 1 en cours |
 | **Epic 5 livré (117–138, tag v5.0.0)** | **22** |
-| **Epic 6 actif (139–155, cible v6.0.0)** | **1/17 livrés** |
-| **Total roadmap features** | **154** |
-| **Total avec Fix 1** | **155+** |
+| **Epic 6 livré (139–155, tag v6.0.0)** | **17** |
+| **Epic 7 actif (156–173, cible v7.0.0)** | **0/18 livrés** |
+| **Total roadmap features** | **172** |
+| **Total avec Fix 1** | **173+** |
 
 ## Epic Fix 1 — Correctifs post-v4.0.0 (backlog actif)
 
@@ -399,7 +457,7 @@ Version cible : **v4.0.x** (patch). Index → [Epic Fix 1/README.md](./Epic%20Fi
 
 ## Déploiement migrations (PostgreSQL)
 
-Chaîne Alembic : `0001` → … → `0011_regles_repartition_auto` → **`0012_exercice_avoir_relance`** (Epic 5).
+Chaîne Alembic : `0001` → … → `0011_regles_repartition_auto` → `0012_exercice_avoir_relance` (Epic 5) → **`0013_articles` → `0014_devis` → `0015_factures_recurrentes` → `0016_pieces_jointes` → `0017_facturx_champs_legaux`** (Epic 7, planifiées).
 
 ```powershell
 cd backend
