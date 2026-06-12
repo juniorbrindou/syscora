@@ -3,11 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FacturationApiService } from '../../../../services/api/facturation-api.service';
-import { TauxTVA, Tiers, TiersCreateRequest } from '../../../../models';
+import { Article, TauxTVA, Tiers, TiersCreateRequest } from '../../../../models';
 import { SearchableSelectComponent } from '../../../../components/ui/searchable-select';
 import { getApiErrorMessage } from '../../../../utils/api-error';
 
 interface LigneForm {
+  article_id: number | '';
   designation: string;
   quantite: number;
   prix_unitaire_ht: number;
@@ -135,6 +136,7 @@ interface LigneForm {
           <table class="lignes-table">
             <thead>
               <tr>
+                @if (articles.length > 0) { <th class="col-article">Article</th> }
                 <th>Désignation</th><th class="col-num">Qté</th><th class="col-num">PU HT (€)</th>
                 <th class="col-tva">TVA</th><th class="col-num text-right">HT</th>
                 <th class="col-num text-right">TTC</th><th class="col-del"></th>
@@ -143,6 +145,11 @@ interface LigneForm {
             <tbody>
               @for (ligne of form.lignes; track $index; let i = $index) {
                 <tr class="ligne-row">
+                  @if (articles.length > 0) {
+                    <td><app-searchable-select [options]="articleOptions()" placeholder="—"
+                          searchPlaceholder="Rechercher un article…" [allowClear]="true"
+                          [(ngModel)]="ligne.article_id" (valueChange)="onArticleSelected(i)"></app-searchable-select></td>
+                  }
                   <td><input type="text" class="form-control form-control-sm"
                              [(ngModel)]="ligne.designation" (ngModelChange)="calcLigne(i)"
                              placeholder="Description du produit/service" /></td>
@@ -236,7 +243,7 @@ interface LigneForm {
                        text-transform: uppercase; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
     .lignes-table td { padding: 0.4rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
     .ligne-row:last-child td { border-bottom: none; }
-    .col-num { width: 100px; } .col-tva { width: 140px; } .col-del { width: 36px; }
+    .col-num { width: 100px; } .col-tva { width: 140px; } .col-del { width: 36px; } .col-article { width: 170px; }
     .text-right { text-align: right !important; }
     .computed { color: #374151; font-size: 0.82rem; white-space: nowrap; padding: 0 0.5rem; }
     .btn-del { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem;
@@ -274,6 +281,7 @@ interface LigneForm {
 export class FactureFormComponent {
   @Input({ required: true }) tauxTVA: TauxTVA[] = [];
   @Input({ required: true }) tiers: Tiers[] = [];
+  @Input() articles: Article[] = [];
   @Output() close = new EventEmitter<void>();
   @Output() saved = new EventEmitter<void>();
   @Output() tiersAdded = new EventEmitter<Tiers>();
@@ -307,6 +315,22 @@ export class FactureFormComponent {
     return this.tauxTVA.map(t => ({ value: t.id, label: t.libelle, sub: `${t.taux} %` }));
   }
 
+  articleOptions() {
+    return this.articles
+      .filter(a => a.is_active)
+      .map(a => ({ value: a.id, label: a.designation, sub: `${a.code} · ${a.prix_unitaire_ht} € HT` }));
+  }
+
+  onArticleSelected(i: number): void {
+    const ligne = this.form.lignes[i];
+    const article = this.articles.find(a => a.id === +ligne.article_id);
+    if (!article) return;
+    ligne.designation = article.designation;
+    ligne.prix_unitaire_ht = Number(article.prix_unitaire_ht);
+    ligne.taux_tva_id = article.taux_tva_id;
+    this.calcLigne(i);
+  }
+
   setFormType(type: 'VENTE' | 'ACHAT'): void { this.form.type = type; }
 
   onTypeKeydown(event: KeyboardEvent, current: 'VENTE' | 'ACHAT'): void {
@@ -321,7 +345,7 @@ export class FactureFormComponent {
 
   addLigne(): void {
     this.form.lignes.push({
-      designation: '', quantite: 1, prix_unitaire_ht: 0,
+      article_id: '', designation: '', quantite: 1, prix_unitaire_ht: 0,
       taux_tva_id: this.tauxTVA[0]?.id ?? 0,
       montant_ht: 0, montant_tva: 0, montant_ttc: 0,
     });
@@ -429,7 +453,7 @@ export class FactureFormComponent {
       tiers_id: '' as number | '',
       date_facture: new Date().toISOString().slice(0, 10),
       date_echeance: '', reference_externe: '', notes: '',
-      lignes: [{ designation: '', quantite: 1, prix_unitaire_ht: 0, taux_tva_id: 0, montant_ht: 0, montant_tva: 0, montant_ttc: 0 }],
+      lignes: [{ article_id: '' as number | '', designation: '', quantite: 1, prix_unitaire_ht: 0, taux_tva_id: 0, montant_ht: 0, montant_tva: 0, montant_ttc: 0 }],
     };
   }
 }

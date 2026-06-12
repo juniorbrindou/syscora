@@ -7,7 +7,7 @@ import { RapportsApiService } from '../../services/api/rapports-api.service';
 import { FacturationApiService } from '../../services/api/facturation-api.service';
 import { TresorerieApiService } from '../../services/api/tresorerie-api.service';
 import { ComptaApiService } from '../../services/api/compta-api.service';
-import { ExportFormat, Facture, Tiers, TauxTVA, CompteBancaire } from '../../models';
+import { Article, ExportFormat, Facture, Tiers, TauxTVA, CompteBancaire } from '../../models';
 import { ExportButtonComponent } from '../../shared/export-button/export-button';
 import { AvoirModalComponent } from './components/avoir-modal/avoir-modal';
 import { PaiementModalComponent } from './components/paiement-modal/paiement-modal';
@@ -122,7 +122,7 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
     }
 
     @if (showForm()) {
-      <app-facture-form [tauxTVA]="tauxTVA()" [tiers]="tiers()"
+      <app-facture-form [tauxTVA]="tauxTVA()" [tiers]="tiers()" [articles]="articles()"
                         (close)="showForm.set(false)"
                         (saved)="load()"
                         (tiersAdded)="tiers.update(list => [...list, $event])" />
@@ -202,6 +202,7 @@ export class FacturesPage implements OnInit {
   tiers           = signal<Tiers[]>([]);
   tauxTVA         = signal<TauxTVA[]>([]);
   comptesBancaires = signal<CompteBancaire[]>([]);
+  articles        = signal<Article[]>([]);
 
   showForm                  = signal(false);
   avoirFacture              = signal<Facture | null>(null);
@@ -223,12 +224,14 @@ export class FacturesPage implements OnInit {
       tiers: this.facturationApi.getTiers(0, 500),
       tva: this.comptaApi.getTauxTVA(),
       comptesBancaires: this.tresorerieApi.getComptesBancaires(),
+      articles: this.facturationApi.getArticles({ limit: 200, actif: true }),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ tiers, tva, comptesBancaires }) => {
+      .subscribe(({ tiers, tva, comptesBancaires, articles }) => {
         this.tiers.set(tiers.data);
         this.tauxTVA.set(tva);
         this.comptesBancaires.set(comptesBancaires);
+        this.articles.set(articles.data);
       });
   }
 
