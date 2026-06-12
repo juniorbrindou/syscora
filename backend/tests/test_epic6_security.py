@@ -210,7 +210,7 @@ class TestPaginationLimites:
 
     def test_relances_endpoint_retourne_meta(self, db, monkeypatch):
         user = _make_user(db, "relances_user@test.com", models.RoleEnum.ADMIN)
-        relances_perms = {Permission.RELANCES_READ}
+        relances_perms = {Permission.FACTURES_READ}
         with patch("permissions.get_effective_permissions", return_value=relances_perms):
             app.dependency_overrides[get_db] = _override_db(db)
             monkeypatch.setattr("main._init_master_db", lambda: None)

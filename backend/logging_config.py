@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timezone
 
 _SENSITIVE_PARAM_RE = re.compile(
-    r"(?i)(password|token|secret|key|api_key|access_token|refresh_token)=([^&\s]*)"
+    r"(?i)(password|token|secret|key|api_key|access_token|refresh_token|email)=([^&\s]*)"
 )
 _PATH_MAX_LEN = 200
 

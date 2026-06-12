@@ -58,6 +58,27 @@ def _get_piece_or_404(db: Session, piece_id: int) -> models.PieceJointe:
     return piece
 
 
+@router.get("/{piece_id}/download")
+def download_piece_jointe(
+    piece_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
+    piece = _get_piece_or_404(db, piece_id)
+    _check_permission(db, current_user, piece.entite_type, write=False)
+    chemin = piece_jointe_service.chemin_fichier(_tenant_slug(request), piece)
+    if not chemin.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ErrorMsg.PIECE_JOINTE_INTROUVABLE)
+    nom_assaini = piece.nom_fichier.replace('"', "").replace("\n", "").replace("\r", "")
+    return FileResponse(
+        path=chemin,
+        media_type=piece.mime_type,
+        filename=nom_assaini,
+        content_disposition_type="attachment",
+    )
+
+
 @router.get("/{entite_type}/{entite_id}", response_model=schemas.ApiResponse[List[PieceJointeResponse]])
 def list_pieces_jointes(
     entite_type: models.EntitePieceJointe,
@@ -118,27 +139,6 @@ async def upload_piece_jointe(
     return schemas.ApiResponse(
         data=PieceJointeResponse.model_validate(piece),
         message=SuccessMsg.PIECE_JOINTE_AJOUTEE,
-    )
-
-
-@router.get("/{piece_id}/download")
-def download_piece_jointe(
-    piece_id: int,
-    request: Request,
-    db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
-):
-    piece = _get_piece_or_404(db, piece_id)
-    _check_permission(db, current_user, piece.entite_type, write=False)
-    chemin = piece_jointe_service.chemin_fichier(_tenant_slug(request), piece)
-    if not chemin.exists():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ErrorMsg.PIECE_JOINTE_INTROUVABLE)
-    nom_assaini = piece.nom_fichier.replace('"', "").replace("\n", "").replace("\r", "")
-    return FileResponse(
-        path=chemin,
-        media_type=piece.mime_type,
-        filename=nom_assaini,
-        content_disposition_type="attachment",
     )
 
 

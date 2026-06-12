@@ -322,7 +322,7 @@ def _lettrage_auto(
     Tente de lettrer automatiquement la ligne tiers du paiement
     avec la ligne tiers de la facture d'origine.
     """
-    from router_lettrage import _next_lettre
+    from routers.compta.lettrage import _next_lettre
 
     # Trouver les lignes de l'écriture GL de la facture sur le même compte tiers
     # (générée lors de l'émission)

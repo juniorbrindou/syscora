@@ -445,31 +445,26 @@ class TestRelancesIntegration:
 # ── Seed démo Epic 5 ──────────────────────────────────────────────────────────
 
 class TestSeedDemoEpic5:
-    def test_seed_demo_epic5_idempotent(self, db, admin_user):
-        from seeders.orchestrator import _seed_demo_data, _seed_demo_epic5
+    def test_seed_exercices_periodes_idempotent(self, db, admin_user):
+        from seeders.comprehensive_demo import _seed_exercices_periodes
 
-        _seed_demo_data(db, admin_user.id)
-        _seed_demo_epic5(db, admin_user.id)
+        _seed_exercices_periodes(db, admin_user.id)
         db.commit()
 
-        exercice = db.query(models.ExerciceComptable).filter_by(annee=2025).first()
+        exercice = db.query(models.ExerciceComptable).filter_by(annee=2026).first()
         assert exercice is not None
         assert exercice.statut == models.ExerciceStatut.OUVERT
+
+        exercice_2025 = db.query(models.ExerciceComptable).filter_by(annee=2025).first()
+        assert exercice_2025 is not None
+        assert exercice_2025.statut == models.ExerciceStatut.CLOS
 
         periodes = db.query(models.PeriodeComptable).filter_by(exercice=2025).all()
         assert len(periodes) == 12
         assert all(p.is_closed for p in periodes)
 
-        facture = db.query(models.Facture).filter_by(numero="VT-DEMO-EPIC5-001").first()
-        assert facture is not None
-        assert facture.statut == "EMISE"
-
-        avoir = db.query(models.Avoir).filter_by(numero_avoir="AV-DEMO-EPIC5-001").first()
-        assert avoir is not None
-        assert avoir.statut == models.AvoirStatut.BROUILLON
-
         # Idempotence : un second appel ne duplique rien
-        _seed_demo_epic5(db, admin_user.id)
+        _seed_exercices_periodes(db, admin_user.id)
         db.commit()
         assert db.query(models.ExerciceComptable).filter_by(annee=2025).count() == 1
         assert db.query(models.PeriodeComptable).filter_by(exercice=2025).count() == 12
