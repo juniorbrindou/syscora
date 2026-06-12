@@ -1024,3 +1024,28 @@ class LigneFactureRecurrente(Base):
     facture_recurrente = relationship("FactureRecurrente", back_populates="lignes")
     article = relationship("Article")
     taux_tva = relationship("TauxTVA")
+
+
+# ── Pièces jointes (Epic 7) ───────────────────────────────────────────────────
+
+class EntitePieceJointe(str, enum.Enum):
+    FACTURE = "FACTURE"
+    ECRITURE_GL = "ECRITURE_GL"
+    DEVIS = "DEVIS"
+    AVOIR = "AVOIR"
+
+
+class PieceJointe(Base):
+    __tablename__ = "pieces_jointes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    entite_type = Column(SQLEnum(EntitePieceJointe), nullable=False)
+    entite_id = Column(Integer, nullable=False)
+    nom_fichier = Column(String(255), nullable=False)
+    nom_stockage = Column(String(64), unique=True, nullable=False)
+    mime_type = Column(String(100), nullable=False)
+    taille_octets = Column(Integer, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    user = relationship("User", foreign_keys=[user_id])

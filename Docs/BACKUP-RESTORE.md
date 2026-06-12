@@ -7,6 +7,15 @@
 - **Format :** `syscora_YYYYMMDD_HHMMSS.sql.gz` + `syscora_master_YYYYMMDD_HHMMSS.sql.gz`
 - **Stockage :** volume Docker `backup_data` → monté sur `/backups`
 
+> **Pièces jointes (Epic 7)** : les fichiers uploadés (justificatifs factures, écritures, devis, avoirs)
+> vivent dans le volume `tenants_files_data` (`/app/data/tenants/<slug>/uploads/pieces_jointes/`).
+> Ce volume doit être sauvegardé en plus des dumps SQL — un dump seul ne restaure pas les fichiers :
+>
+> ```bash
+> docker run --rm -v syscora_tenants_files_data:/data -v "$(pwd)/backups:/out" \
+>   alpine tar czf /out/tenants_files_$(date +%Y%m%d).tar.gz -C /data .
+> ```
+
 ## Lancer un backup manuel
 
 ```bash
