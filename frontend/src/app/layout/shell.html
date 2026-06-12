@@ -84,16 +84,14 @@
 
       <!-- Paramètres -->
       @for (group of settingsItems(); track group.ref) {
-        @for (sub of group.sub_menu!; track sub.ref) {
-          <a [routerLink]="sub.uri"
-             routerLinkActive="active"
-             class="nav-item nav-settings-item"
-             (click)="closeMobileNav()"
-             [attr.data-label]="sub.label">
-            <span class="nav-icon" [innerHTML]="icon(sub.icon)"></span>
-            <span class="nav-label">{{ sub.label }}</span>
-          </a>
-        }
+        <a routerLink="/settings"
+           routerLinkActive="active"
+           class="nav-item nav-settings-item"
+           (click)="closeMobileNav()"
+           [attr.data-label]="group.label">
+          <span class="nav-icon" [innerHTML]="icon(group.icon)"></span>
+          <span class="nav-label">{{ group.label }}</span>
+        </a>
       }
 
     </nav>

@@ -1,0 +1,68 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { RapportsApiService } from '../../services/api/rapports-api.service';
+import { MenuItem } from '../../models';
+
+@Component({
+  selector: 'app-settings',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  template: `
+    <div class="page-header">
+      <div>
+        <h1>Paramétrage</h1>
+        <p class="subtitle">Configuration de l'application et de votre société</p>
+      </div>
+    </div>
+
+    <div class="settings-container">
+      <div class="settings-tabs">
+        @for (tab of tabs(); track tab.ref) {
+          <a [routerLink]="tab.uri"
+             routerLinkActive="active"
+             class="tab-item">
+            {{ tab.label }}
+          </a>
+        }
+      </div>
+
+      <div class="settings-content">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .page-header { margin-bottom: 1.5rem; }
+    .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
+    .settings-container { display: flex; flex-direction: column; gap: 1rem; }
+    .settings-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0px; }
+    .tab-item { 
+      padding: 0.75rem 1.25rem; 
+      color: #6b7280; 
+      text-decoration: none; 
+      font-weight: 500; 
+      font-size: 0.9rem;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      margin-bottom: -1px;
+    }
+    .tab-item:hover { color: #374151; border-bottom-color: #d1d5db; }
+    .tab-item.active { color: #6366f1; border-bottom-color: #6366f1; }
+    .settings-content { padding-top: 1rem; }
+  `]
+})
+export class SettingsPage implements OnInit {
+  private api = inject(RapportsApiService);
+  tabs = signal<MenuItem[]>([]);
+
+  ngOnInit() {
+    this.api.getMenu().subscribe({
+      next: (menus) => {
+        const settingsMenu = menus.find(m => m.ref === 'settings');
+        if (settingsMenu && settingsMenu.sub_menu) {
+          this.tabs.set(settingsMenu.sub_menu);
+        }
+      }
+    });
+  }
+}

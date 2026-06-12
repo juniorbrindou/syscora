@@ -183,60 +183,61 @@ MASTER_MENUS = [
     {
         "label": "Paramétrage",
         "order": 7,
+        "uri": "/settings",
         "icon": "settings",
         "ref": "settings",
         "sub_menu": [
             {
                 "label": "Plan Comptable (PCG)",
-                "uri": "/pcg",
+                "uri": "/settings/pcg",
                 "icon": "list",
                 "ref": "pcg"
             },
             {
                 "label": "Périodes comptables",
-                "uri": "/periodes",
+                "uri": "/settings/periodes",
                 "icon": "calendar",
                 "ref": "periodes"
             },
             {
                 "label": "Exercices & clôture",
-                "uri": "/exercices",
+                "uri": "/settings/exercices",
                 "icon": "calendar",
                 "ref": "exercices"
             },
             {
                 "label": "Comptes analytiques",
-                "uri": "/comptes",
+                "uri": "/settings/comptes",
                 "icon": "list",
                 "ref": "comptes"
             },
             {
                 "label": "Axes analytiques",
-                "uri": "/axes",
+                "uri": "/settings/axes",
                 "icon": "category",
                 "ref": "axes"
             },
             {
                 "label": "Sections analytiques",
-                "uri": "/sections",
+                "uri": "/settings/sections",
                 "icon": "category",
                 "ref": "sections"
             },
             {
                 "label": "Paramètres société",
-                "uri": "/parametres-societe",
+                "uri": "/settings/parametres-societe",
                 "icon": "settings",
                 "ref": "parametres-societe"
             },
             {
                 "label": "Utilisateurs",
-                "uri": "/users",
+                "uri": "/settings/users",
                 "icon": "users",
                 "ref": "users"
             },
             {
                 "label": "Journal d'audit",
-                "uri": "/admin/audit",
+                "uri": "/settings/audit",
                 "icon": "list-ordered",
                 "ref": "audit"
             },

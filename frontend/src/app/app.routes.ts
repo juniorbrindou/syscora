@@ -106,23 +106,50 @@ export const routes: Routes = [
       },
       // ── Administration ────────────────────────────────────────────────────
       {
-        path: 'users',
-        loadComponent: () => import('./pages/users/users').then((m) => m.UsersPage),
-        canActivate: [adminGuard],
-      },
-      {
-        path: 'admin/audit',
-        loadComponent: () => import('./pages/audit/audit').then((m) => m.AuditPage),
-        canActivate: [adminGuard],
-      },
-      {
-        path: 'parametres-societe',
-        loadComponent: () => import('./pages/parametres-societe/parametres-societe').then((m) => m.ParametresSocietePage),
-        canActivate: [adminGuard],
-      },
-      {
-        path: 'pcg',
-        loadComponent: () => import('./pages/pcg/pcg').then((m) => m.PcgPage),
+        path: 'settings',
+        loadComponent: () => import('./pages/settings/settings').then((m) => m.SettingsPage),
+        children: [
+          { path: '', redirectTo: 'parametres-societe', pathMatch: 'full' },
+          {
+            path: 'users',
+            loadComponent: () => import('./pages/users/users').then((m) => m.UsersPage),
+            canActivate: [adminGuard],
+          },
+          {
+            path: 'audit',
+            loadComponent: () => import('./pages/audit/audit').then((m) => m.AuditPage),
+            canActivate: [adminGuard],
+          },
+          {
+            path: 'parametres-societe',
+            loadComponent: () => import('./pages/parametres-societe/parametres-societe').then((m) => m.ParametresSocietePage),
+            canActivate: [adminGuard],
+          },
+          {
+            path: 'pcg',
+            loadComponent: () => import('./pages/pcg/pcg').then((m) => m.PcgPage),
+          },
+          {
+            path: 'periodes',
+            loadComponent: () => import('./pages/periodes/periodes').then((m) => m.PeriodesPage),
+          },
+          {
+            path: 'exercices',
+            loadComponent: () => import('./pages/exercices/exercices').then((m) => m.ExercicesPage),
+          },
+          {
+            path: 'comptes',
+            loadComponent: () => import('./pages/comptes/comptes').then((m) => m.ComptesPage),
+          },
+          {
+            path: 'axes',
+            loadComponent: () => import('./pages/axes/axes').then((m) => m.AxesPage),
+          },
+          {
+            path: 'sections',
+            loadComponent: () => import('./pages/sections/sections').then((m) => m.SectionsPage),
+          },
+        ],
       },
       {
         path: 'profile',
