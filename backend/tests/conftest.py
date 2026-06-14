@@ -8,6 +8,9 @@ Stratégie :
 """
 import os
 
+# Neutralise SMTP pour éviter d'envoyer de vrais emails lors de l'exécution des tests
+os.environ["SMTP_USER"] = ""
+os.environ["SMTP_PASSWORD"] = ""
 os.environ.setdefault("DISABLE_SCHEDULER", "1")
 
 import pytest
