@@ -10,14 +10,14 @@ class TestUserCRUD:
 
     def test_create_user(self, client, auth_headers):
         resp = client.post("/api/users", headers=auth_headers, json={
-            "email": "nouveau@syscora.com",
+            "email": "nouveau@yopmail.com",
             "full_name": "Nouveau User",
             "password": "Test@1234",
             "role": "comptable",
         })
         assert resp.status_code == 201
         data = resp.json()["data"]
-        assert data["email"] == "nouveau@syscora.com"
+        assert data["email"] == "nouveau@yopmail.com"
         assert data["role"] == "comptable"
 
     def test_create_user_duplicate_email(self, client, auth_headers, admin_user):
@@ -89,7 +89,7 @@ class TestPermissionEscalationPrevention:
         self._grant_users_write(db, comptable_user.id)
         # Crée une cible non-admin
         target = models.User(
-            email="target_perm@syscora.com",
+            email="target_perm@yopmail.com",
             full_name="Target",
             hashed_password="x",
             role=models.RoleEnum.MANAGER,
@@ -111,7 +111,7 @@ class TestPermissionEscalationPrevention:
         # Comptable avec USERS_WRITE peut octroyer une permission qu'il possède déjà
         self._grant_users_write(db, comptable_user.id)
         target = models.User(
-            email="target_ok@syscora.com",
+            email="target_ok@yopmail.com",
             full_name="Target OK",
             hashed_password="x",
             role=models.RoleEnum.MANAGER,

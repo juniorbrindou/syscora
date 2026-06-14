@@ -36,7 +36,7 @@ class TestLogin:
 
     def test_login_inactive_user(self, client, db):
         user = models.User(
-            email="inactif@syscora.com",
+            email="inactif@yopmail.com",
             full_name="Inactif",
             hashed_password=hash_password("Test@1234"),
             role=models.RoleEnum.COMPTABLE,
@@ -44,7 +44,7 @@ class TestLogin:
         )
         db.add(user)
         db.commit()
-        resp = client.post("/api/auth/login", json={"email": "inactif@syscora.com", "password": "Test@1234"})
+        resp = client.post("/api/auth/login", json={"email": "inactif@yopmail.com", "password": "Test@1234"})
         assert resp.status_code == 403
 
     def test_login_email_not_verified(self, client, unverified_user):

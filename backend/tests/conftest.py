@@ -115,7 +115,7 @@ def api_client(client):
 @pytest.fixture()
 def admin_user(db):
     user = models.User(
-        email="test_admin@syscora.com",
+        email="test_admin@yopmail.com",
         full_name="Admin Test",
         hashed_password=hash_password("Admin@2024"),
         role=models.RoleEnum.ADMIN,
@@ -131,7 +131,7 @@ def admin_user(db):
 @pytest.fixture()
 def comptable_user(db):
     user = models.User(
-        email="test_comptable@syscora.com",
+        email="test_comptable@yopmail.com",
         full_name="Comptable Test",
         hashed_password=hash_password("Test@1234"),
         role=models.RoleEnum.COMPTABLE,
@@ -147,7 +147,7 @@ def comptable_user(db):
 @pytest.fixture()
 def unverified_user(db):
     user = models.User(
-        email="unverified@syscora.com",
+        email="unverified@yopmail.com",
         full_name="Non vérifié",
         hashed_password=hash_password("Test@1234"),
         role=models.RoleEnum.COMPTABLE,

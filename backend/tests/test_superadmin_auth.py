@@ -66,7 +66,7 @@ def superadmin_client(db, master_db, monkeypatch):
 
 @pytest.fixture()
 def superadmin_user(master_db):
-    email = "superadmin-test@syscora.io"
+    email = "superadmin-test@yopmail.com"
     admin = mm.SuperAdmin(email=email, hashed_password=hash_password("Super@2024"), is_active=True)
     master_db.add(admin)
     master_db.commit()
@@ -122,7 +122,7 @@ class TestSuperadminAuth:
         assert data["tenants"][0]["slug"] == "demo"
 
     def test_superadmin_token_rejected_on_tenant_routes(self, api_client):
-        token = create_superadmin_access_token("superadmin@syscora.local")
+        token = create_superadmin_access_token("superadmin@yopmail.com")
         resp = api_client.get(
             "/api/auth/me",
             headers={"Authorization": f"Bearer {token}"},
