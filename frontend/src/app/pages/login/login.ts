@@ -21,8 +21,8 @@ export class LoginPage {
   private router = inject(Router);
 
   form = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required],
+    email: ['admin@syscora.com', [Validators.required, Validators.email]],
+    password: ['Admin@2024', Validators.required],
   });
 
   loading = signal(false);

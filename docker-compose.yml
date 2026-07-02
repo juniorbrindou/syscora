@@ -1,70 +1,12 @@
 
+# api et web migrés hors Docker vers PM2 (voir ecosystem.config.js) — db/backup restent en Docker.
 services:
-  api:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: syscora_api
-    restart: unless-stopped
-    ports:
-      - "8005:8000"
-    environment:
-      - DATABASE_URL=${DATABASE_URL:-postgresql://syscora_user:syscora_pass@db:5432/syscora}
-      - MASTER_DATABASE_URL=${MASTER_DATABASE_URL:-postgresql://syscora_user:syscora_pass@db:5432/syscora_master}
-      - ENV=${ENV:-development}
-      - SECRET_KEY=${SECRET_KEY:-syscora-dev-secret-change-in-production}
-      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:4200,http://127.0.0.1:4200,http://localhost:8085,https://syscora.brindoujunior.com}
-      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1,api,syscora.brindoujunior.com}
-      - ADMIN_INITIAL_PASSWORD=${ADMIN_INITIAL_PASSWORD:-}
-      - SUPERADMIN_INITIAL_PASSWORD=${SUPERADMIN_INITIAL_PASSWORD:-}
-      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:8085}
-      - TENANTS_FILES_ROOT=${TENANTS_FILES_ROOT:-/app/data/tenants}
-      - TENANT_DB_POOL_SIZE=${TENANT_DB_POOL_SIZE:-5}
-      - WEB_CONCURRENCY=${WEB_CONCURRENCY:-4}
-    volumes:
-      - tenants_files_data:/app/data/tenants
-    depends_on:
-      db:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\" || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
-    deploy:
-      resources:
-        limits:
-          memory: 768M
-          cpus: '1.5'
-
-  web:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: syscora_web
-    restart: unless-stopped
-    ports:
-      - "8085:80"
-    depends_on:
-      api:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "wget --spider -q http://localhost:80/ || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 30s
-    deploy:
-      resources:
-        limits:
-          memory: 128M
-          cpus: '0.5'
-
   db:
     image: postgres:15-alpine
     container_name: syscora_db
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:5434:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-syscora_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-syscora_pass}
@@ -109,5 +51,4 @@ services:
 
 volumes:
   syscora_postgres_data:
-  tenants_files_data:
   backup_data:
