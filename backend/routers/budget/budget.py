@@ -1,4 +1,5 @@
 from messages import ErrorMsg, SuccessMsg
+from datetime import datetime
 from decimal import Decimal
 from typing import List, Optional
 
@@ -67,7 +68,7 @@ class BudgetResponse(BaseModel):
     type: str
     is_locked: bool
     user_id: int
-    created_at: str
+    created_at: datetime
     lignes: List[LigneBudgetResponse] = []
 
     model_config = {"from_attributes": True}
