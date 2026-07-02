@@ -1,7 +1,7 @@
 #!/bin/bash
 # =============================================================================
 #  deploy.sh — Script de déploiement automatique Syscora
-#  Usage : ./deploy.sh [--no-cache] [--skip-migrations] [--email you@example.com] [--help]
+#  Usage : ./deploy.sh [--clean] [--skip-migrations] [--email you@example.com] [--help]
 # =============================================================================
 
 set -e  # Arrête le script si une commande échoue
@@ -18,11 +18,21 @@ NC='\033[0m' # No Color
 # ── Configuration ─────────────────────────────────────────────────────────────
 PROJECT_DIR="/var/www/syscora/syscora_dev"
 GIT_BRANCH="main"
-NO_CACHE=""
+CLEAN_INSTALL=""
 SKIP_MIGRATIONS=false
 DEPLOY_DATE=$(date '+%Y-%m-%d_%H-%M-%S')
 LOG_FILE="$PROJECT_DIR/logs/deploy_${DEPLOY_DATE}.log"
 LATEST_LOG="$PROJECT_DIR/logs/deploy_latest.log"
+
+# api/web tournent en PM2 (pas Docker) — db reste en Docker sur 127.0.0.1:5434.
+# Ces valeurs DOIVENT rester synchronisées avec ecosystem.config.js (env.DATABASE_URL)
+# et docker-compose.yml (port exposé du service db).
+DB_HOST="127.0.0.1"
+DB_PORT="5434"
+DB_USER="syscora_user"
+DB_PASS="syscora_pass"
+DB_NAME="syscora"
+DATABASE_URL="postgresql://${DB_USER}:${DB_PASS}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
 
 # ── Email ────────────────────────────────────────────────────────────────────
 # Modifiez cette adresse pour recevoir les rapports de déploiement
@@ -96,14 +106,14 @@ show_help() {
   echo -e "${BOLD}Usage : ./deploy.sh [OPTIONS]${NC}"
   echo ""
   echo "Options :"
-  echo "  --no-cache             Force le rebuild complet des images Docker (sans cache)"
+  echo "  --clean                Installation propre des dépendances (pip --no-cache-dir, npm ci)"
   echo "  --skip-migrations      Ne lance pas les migrations Alembic"
   echo "  --email adresse@x.com  Surcharge l'adresse email destinataire"
   echo "  --help                 Affiche cette aide"
   echo ""
   echo "Exemples :"
   echo "  ./deploy.sh                      # Déploiement standard"
-  echo "  ./deploy.sh --no-cache           # Rebuild complet (nouvelles dépendances)"
+  echo "  ./deploy.sh --clean              # Installation propre (nouvelles dépendances)"
   echo "  ./deploy.sh --skip-migrations    # Déploiement sans migrations"
   exit 0
 }
@@ -111,8 +121,8 @@ show_help() {
 # ── Parsing des arguments ─────────────────────────────────────────────────────
 for arg in "$@"; do
   case $arg in
-    --no-cache)         NO_CACHE="--no-cache" ;;
-    --skip-migrations)  SKIP_MIGRATIONS=true ;;
+    --clean)             CLEAN_INSTALL="1" ;;
+    --skip-migrations)   SKIP_MIGRATIONS=true ;;
     --email)            shift; MAIL_TO="$1" ;;
     --email=*)          MAIL_TO="${arg#--email=}" ;;
     --help)             show_help ;;
@@ -153,20 +163,31 @@ fi
 success "Pull terminé"
 
 # ───────────────────
-step "ÉTAPE 2/5 — Build des images Docker (backend + frontend)"
+step "ÉTAPE 2/5 — Installation des dépendances (backend + frontend)"
 # ───────────────────
 
-if [ -n "$NO_CACHE" ]; then
-  warn "Mode --no-cache activé : rebuild complet (plus long)"
+log "Vérification de la base de données (Docker : db + backup)..."
+docker compose up -d db backup || error "Impossible de démarrer db/backup"
+
+log "Installation des dépendances backend (venv)..."
+if [ ! -x "$PROJECT_DIR/backend/venv/bin/pip" ]; then
+  log "Création du venv Python..."
+  python3 -m venv "$PROJECT_DIR/backend/venv" || error "Échec de création du venv"
 fi
+if [ -n "$CLEAN_INSTALL" ]; then
+  "$PROJECT_DIR/backend/venv/bin/pip" install --no-cache-dir -q -r "$PROJECT_DIR/backend/requirements.txt" || error "Échec de l'installation des dépendances backend"
+else
+  "$PROJECT_DIR/backend/venv/bin/pip" install -q -r "$PROJECT_DIR/backend/requirements.txt" || error "Échec de l'installation des dépendances backend"
+fi
+success "Dépendances backend installées"
 
-log "Build de l'image backend (FastAPI)..."
-docker compose build $NO_CACHE api || error "Échec du build du backend"
-success "Backend buildé"
-
-log "Build de l'image frontend (Angular + Nginx)..."
-docker compose build $NO_CACHE web || error "Échec du build du frontend"
-success "Frontend buildé"
+log "Installation des dépendances frontend (npm)..."
+if [ -n "$CLEAN_INSTALL" ]; then
+  (cd "$PROJECT_DIR/frontend" && npm ci) || error "Échec de l'installation des dépendances frontend"
+else
+  (cd "$PROJECT_DIR/frontend" && npm install) || error "Échec de l'installation des dépendances frontend"
+fi
+success "Dépendances frontend installées"
 
 # ───────────────────
 step "ÉTAPE 3/5 — Migrations Alembic"
@@ -175,50 +196,48 @@ step "ÉTAPE 3/5 — Migrations Alembic"
 if [ "$SKIP_MIGRATIONS" = true ]; then
   warn "Migrations ignorées (--skip-migrations)"
 else
-  log "Démarrage temporaire de l'API pour les migrations..."
-  docker compose up -d api || error "Impossible de démarrer le container API"
-
-  log "Attente que l'API soit prête..."
-  sleep 5
-
   # Détection : si alembic_version n'existe pas, la base a été créée manuellement
   # → on stampe head pour synchroniser sans ré-appliquer les migrations existantes
-  ALEMBIC_TABLE_EXISTS=$(docker compose exec db psql -U syscora_user -d syscora -tAc \
+  ALEMBIC_TABLE_EXISTS=$(PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -tAc \
     "SELECT COUNT(*) FROM information_schema.tables WHERE table_name='alembic_version';" 2>/dev/null || echo "0")
 
   if [ "$ALEMBIC_TABLE_EXISTS" = "0" ]; then
     warn "Table alembic_version absente — la base a été créée sans Alembic."
     log "Stamping de la révision head pour synchroniser Alembic..."
-    docker compose exec api alembic stamp head || error "Échec du stamp Alembic"
+    (cd "$PROJECT_DIR/backend" && DATABASE_URL="$DATABASE_URL" venv/bin/alembic stamp head) || error "Échec du stamp Alembic"
     success "Alembic synchronisé avec la base existante (stamp head)"
   else
     log "État actuel des migrations :"
-    docker compose exec api alembic current 2>/dev/null || warn "Impossible de lire l'état Alembic"
+    (cd "$PROJECT_DIR/backend" && DATABASE_URL="$DATABASE_URL" venv/bin/alembic current) 2>/dev/null || warn "Impossible de lire l'état Alembic"
 
     log "Application des nouvelles migrations (alembic upgrade head)..."
-    docker compose exec api alembic upgrade head || error "Échec des migrations Alembic"
+    (cd "$PROJECT_DIR/backend" && DATABASE_URL="$DATABASE_URL" venv/bin/alembic upgrade head) || error "Échec des migrations Alembic"
     success "Migrations appliquées avec succès"
   fi
 fi
 
 # ────
-step "ÉTAPE 4/5 — Redémarrage des containers"
+step "ÉTAPE 4/5 — Build frontend + redémarrage PM2"
 # ────
 
-log "Redémarrage de tous les services..."
-docker compose up -d || error "Échec du redémarrage des containers"
+log "Build du frontend (Angular, production)..."
+(cd "$PROJECT_DIR/frontend" && npm run build) || error "Échec du build frontend"
+success "Frontend buildé"
 
-log "Attente du démarrage des services (10s)..."
-sleep 10
+log "Redémarrage des process PM2 (syscora_api, syscora_web)..."
+pm2 startOrReload "$PROJECT_DIR/ecosystem.config.js" || error "Échec du redémarrage PM2"
 
-success "Containers redémarrés"
+log "Attente du démarrage des services (8s)..."
+sleep 8
+
+success "Process PM2 redémarrés"
 
 # ────
 step "ÉTAPE 5/5 — Vérification"
 # ────
 
-log "État des containers Docker :"
-docker compose ps
+log "État des process PM2 :"
+pm2 list
 
 echo ""
 
@@ -228,7 +247,7 @@ API_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8005/health
 if [ "$API_STATUS" = "200" ]; then
   success "API backend OK (HTTP $API_STATUS)"
 else
-  warn "API backend répond HTTP $API_STATUS (vérifiez les logs : docker compose logs api)"
+  warn "API backend répond HTTP $API_STATUS (vérifiez les logs : pm2 logs syscora_api)"
 fi
 
 # Vérification Frontend
@@ -237,7 +256,7 @@ FRONT_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8085 2>/d
 if [ "$FRONT_STATUS" = "200" ]; then
   success "Frontend OK (HTTP $FRONT_STATUS)"
 else
-  warn "Frontend répond HTTP $FRONT_STATUS (vérifiez les logs : docker compose logs web)"
+  warn "Frontend répond HTTP $FRONT_STATUS (vérifiez les logs : pm2 logs syscora_web)"
 fi
 
 # ═════════════════════════════════════════════════════════════════════════════
