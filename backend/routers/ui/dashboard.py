@@ -1,5 +1,6 @@
 from collections import defaultdict
-from typing import List
+from datetime import date
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
@@ -12,6 +13,24 @@ from database import get_db
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
 
+def _month_bounds(year: int, month: int) -> tuple[date, date]:
+    """Retourne [début, début du mois suivant[ pour un mois donné."""
+    start = date(year, month, 1)
+    end = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
+    return start, end
+
+
+def _previous_month(year: int, month: int) -> tuple[int, int]:
+    return (year - 1, 12) if month == 1 else (year, month - 1)
+
+
+def _trend_pct(current: float, previous: float) -> Optional[float]:
+    """% de variation vs la période précédente. None si non comparable (mois précédent vide)."""
+    if previous == 0:
+        return None
+    return round((current - previous) / abs(previous) * 100, 1)
+
+
 @router.get("/kpis", response_model=schemas.ApiResponse[schemas.KPIResponse])
 def get_kpis(db: Session = Depends(get_db), _=Depends(get_current_user)):
     ecritures = db.query(models.EcritureAnalytique).all()
@@ -19,15 +38,44 @@ def get_kpis(db: Session = Depends(get_db), _=Depends(get_current_user)):
     total_charges = 0.0
     total_produits = 0.0
 
+    today = date.today()
+    cur_start, cur_end = _month_bounds(today.year, today.month)
+    prev_year, prev_month = _previous_month(today.year, today.month)
+    prev_start, prev_end = _month_bounds(prev_year, prev_month)
+
+    charges_cur = charges_prev = produits_cur = produits_prev = 0.0
+    nb_ecritures_cur = nb_ecritures_prev = 0
+
     for e in ecritures:
         compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == e.compte_id).first()
         if not compte:
             continue
         montant = e.montant if e.sens == models.SensEcriture.DEBIT else -e.montant
+
+        e_date = e.date_ecriture.date() if hasattr(e.date_ecriture, "date") else e.date_ecriture
+        in_cur_month = cur_start <= e_date < cur_end
+        in_prev_month = prev_start <= e_date < prev_end
+        if in_cur_month:
+            nb_ecritures_cur += 1
+        elif in_prev_month:
+            nb_ecritures_prev += 1
+
         if compte.type == models.TypeCompte.CHARGE:
             total_charges += montant
+            if in_cur_month:
+                charges_cur += montant
+            elif in_prev_month:
+                charges_prev += montant
         elif compte.type == models.TypeCompte.PRODUIT:
-            total_produits += abs(montant) if e.sens == models.SensEcriture.CREDIT else -montant
+            produit_montant = abs(montant) if e.sens == models.SensEcriture.CREDIT else -montant
+            total_produits += produit_montant
+            if in_cur_month:
+                produits_cur += produit_montant
+            elif in_prev_month:
+                produits_prev += produit_montant
+
+    resultat_cur = produits_cur - charges_cur
+    resultat_prev = produits_prev - charges_prev
 
     nb_axes_actifs = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.is_active == True).count()
 
@@ -37,6 +85,10 @@ def get_kpis(db: Session = Depends(get_db), _=Depends(get_current_user)):
         resultat=round(total_produits - total_charges, 2),
         nb_ecritures=len(ecritures),
         nb_axes_actifs=nb_axes_actifs,
+        trend_charges=_trend_pct(charges_cur, charges_prev),
+        trend_produits=_trend_pct(produits_cur, produits_prev),
+        trend_resultat=_trend_pct(resultat_cur, resultat_prev),
+        trend_ecritures=_trend_pct(nb_ecritures_cur, nb_ecritures_prev),
     )
     return schemas.ApiResponse[schemas.KPIResponse](data=kpis)
 

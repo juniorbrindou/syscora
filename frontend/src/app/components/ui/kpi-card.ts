@@ -12,8 +12,15 @@ import { NgClass } from '@angular/common';
       </div>
       <div class="kpi-body">
         <span class="kpi-label">{{ label }}</span>
-        <span class="kpi-value" [ngClass]="valueClass()">{{ value }}</span>
-        @if (helpText) {
+        <div class="kpi-value-row">
+          <span class="kpi-value" [ngClass]="valueClass()">{{ value }}</span>
+          @if (trendInfo(); as t) {
+            <span class="kpi-trend" [ngClass]="t.colorClass">{{ t.arrow }} {{ t.text }}</span>
+          }
+        </div>
+        @if (trendInfo()) {
+          <span class="kpi-help">vs mois précédent</span>
+        } @else if (helpText) {
           <span class="kpi-help">{{ helpText }}</span>
         }
       </div>
@@ -92,6 +99,14 @@ import { NgClass } from '@angular/common';
       overflow-wrap: anywhere;
     }
 
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
     .kpi-value {
       font-family: var(--font-ui, 'DM Sans', system-ui, sans-serif);
       font-variant-numeric: tabular-nums;
@@ -108,6 +123,19 @@ import { NgClass } from '@angular/common';
 
     .kpi-value--success { color: var(--success, #166534); }
     .kpi-value--danger  { color: var(--danger, #7C2020); }
+
+    .kpi-trend {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      line-height: 1.5;
+    }
+
+    .kpi-trend--favorable   { background: var(--success-bg, #DCFCE7); color: var(--success, #166534); }
+    .kpi-trend--unfavorable { background: var(--danger-bg, #FEE2E2);  color: var(--danger, #7C2020); }
+    .kpi-trend--neutral     { background: var(--neutral-bg, #EBE4D8); color: var(--text-secondary, #786E64); }
 
     .kpi-help {
       font-size: 11px;
@@ -131,6 +159,10 @@ export class KpiCardComponent {
   @Input({ required: true }) value: string | number = '';
   @Input() themeColor: 'charges' | 'produits' | 'neutral' | 'primary' | 'success' | 'danger' = 'neutral';
   @Input() helpText?: string;
+  /** % de variation vs la période précédente. undefined/null = pas de badge affiché. */
+  @Input() trend?: number | null;
+  /** 'normal' : hausse = positif (produits, résultat). 'inverse' : hausse = négatif (charges). 'neutral' : jamais coloré (volumes). */
+  @Input() trendPolarity: 'normal' | 'inverse' | 'neutral' = 'normal';
 
   themeClass = computed(() => `kpi-card--${this.themeColor}`);
   iconClass  = computed(() => `kpi-icon--${this.themeColor}`);
@@ -138,5 +170,21 @@ export class KpiCardComponent {
     if (this.themeColor === 'success' || this.themeColor === 'produits') return 'kpi-value--success';
     if (this.themeColor === 'danger'  || this.themeColor === 'charges')  return 'kpi-value--danger';
     return '';
+  });
+
+  trendInfo = computed(() => {
+    const t = this.trend;
+    if (t === undefined || t === null) return null;
+
+    const arrow = t > 0 ? '↗' : t < 0 ? '↘' : '→';
+    const text = `${t > 0 ? '+' : ''}${t}%`;
+
+    let colorClass = 'kpi-trend--neutral';
+    if (this.trendPolarity !== 'neutral' && t !== 0) {
+      const isFavorable = this.trendPolarity === 'inverse' ? t < 0 : t > 0;
+      colorClass = isFavorable ? 'kpi-trend--favorable' : 'kpi-trend--unfavorable';
+    }
+
+    return { arrow, text, colorClass };
   });
 }

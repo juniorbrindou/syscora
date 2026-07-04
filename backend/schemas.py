@@ -353,6 +353,10 @@ class KPIResponse(BaseModel):
     resultat: float
     nb_ecritures: int
     nb_axes_actifs: int
+    trend_charges: Optional[float] = None
+    trend_produits: Optional[float] = None
+    trend_resultat: Optional[float] = None
+    trend_ecritures: Optional[float] = None
 
 
 class RepartitionItem(BaseModel):
