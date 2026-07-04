@@ -44,8 +44,8 @@ export class RapportsApiService {
   getRepartition(): Observable<RepartitionItem[]> {
     return this.http.get<ApiResponse<RepartitionItem[]>>(`${API}/dashboard/repartition`).pipe(map(res => res.data));
   }
-  getEvolution(): Observable<EvolutionItem[]> {
-    return this.http.get<ApiResponse<EvolutionItem[]>>(`${API}/dashboard/evolution`).pipe(map(res => res.data));
+  getEvolution(params: { granularite?: 'MOIS' | 'TRIMESTRE' | 'ANNEE'; annee?: number } = {}): Observable<EvolutionItem[]> {
+    return this.http.get<ApiResponse<EvolutionItem[]>>(`${API}/dashboard/evolution`, { params: this.toParams(params) }).pipe(map(res => res.data));
   }
   getMenu(): Observable<MenuItem[]> {
     return this.http.get<ApiResponse<MenuItem[]>>(`${API}/menu`).pipe(map(res => res.data));

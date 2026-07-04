@@ -13,6 +13,7 @@ import * as echarts from 'echarts';
             <span class="card-subtitle">{{ subtitle }}</span>
           }
         </div>
+        <ng-content select="[chart-controls]"></ng-content>
       </div>
       <div class="chart-container">
         <div #chartEl class="chart-area"></div>

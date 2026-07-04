@@ -1,8 +1,9 @@
 from collections import defaultdict
 from datetime import date
+from enum import Enum
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 import models
@@ -11,6 +12,23 @@ from auth import get_current_user
 from database import get_db
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
+
+
+class Granularite(str, Enum):
+    MOIS = "MOIS"
+    TRIMESTRE = "TRIMESTRE"
+    ANNEE = "ANNEE"
+
+
+_MOIS_LABELS = ["", "Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
+
+
+def _mois_label(annee: int, mois: int) -> str:
+    return f"{_MOIS_LABELS[mois]} {annee}"
+
+
+def _trim_label(annee: int, trim: int) -> str:
+    return f"T{trim} {annee}"
 
 
 def _month_bounds(year: int, month: int) -> tuple[date, date]:
@@ -120,34 +138,54 @@ def get_repartition(db: Session = Depends(get_db), _=Depends(get_current_user)):
 
 
 @router.get("/evolution", response_model=schemas.ApiResponse[List[schemas.EvolutionItem]])
-def get_evolution(db: Session = Depends(get_db), _=Depends(get_current_user)):
-    """Évolution mensuelle des charges et produits sur les 12 derniers mois."""
-    from calendar import month_abbr
-
+def get_evolution(
+    granularite: Granularite = Query(Granularite.MOIS),
+    annee: Optional[int] = Query(None, ge=2000, le=2100),
+    db: Session = Depends(get_db),
+    _=Depends(get_current_user),
+):
+    """Évolution des charges/produits — 12 mois ou 4 trimestres d'une année donnée,
+    ou toutes les années confondues si granularite=ANNEE."""
     ecritures = db.query(models.EcritureAnalytique).all()
+    comptes = {c.id: c for c in db.query(models.CompteAnalytique).all()}
 
-    monthly: dict[str, dict[str, float]] = defaultdict(lambda: {"charges": 0.0, "produits": 0.0})
-
+    monthly: dict[tuple[int, int], dict[str, float]] = defaultdict(lambda: {"charges": 0.0, "produits": 0.0})
     for e in ecritures:
-        compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == e.compte_id).first()
+        compte = comptes.get(e.compte_id)
         if not compte:
             continue
-        key = e.date_ecriture.strftime("%Y-%m")
+        montant = e.montant if e.sens == models.SensEcriture.DEBIT else -e.montant
+        key = (e.date_ecriture.year, e.date_ecriture.month)
         if compte.type == models.TypeCompte.CHARGE:
-            monthly[key]["charges"] += e.montant
+            monthly[key]["charges"] += montant
         elif compte.type == models.TypeCompte.PRODUIT:
-            monthly[key]["produits"] += e.montant
+            monthly[key]["produits"] += abs(montant) if e.sens == models.SensEcriture.CREDIT else -montant
 
-    sorted_months = sorted(monthly.keys())[-12:]
-    result = []
-    for key in sorted_months:
-        year, month = key.split("-")
-        label = f"{month_abbr[int(month)]} {year}"
-        result.append(
-            schemas.EvolutionItem(
-                mois=label,
-                charges=round(monthly[key]["charges"], 2),
-                produits=round(monthly[key]["produits"], 2),
-            )
-        )
+    result: List[schemas.EvolutionItem] = []
+
+    if granularite == Granularite.ANNEE:
+        yearly: dict[int, dict[str, float]] = defaultdict(lambda: {"charges": 0.0, "produits": 0.0})
+        for (y, _m), v in monthly.items():
+            yearly[y]["charges"] += v["charges"]
+            yearly[y]["produits"] += v["produits"]
+        for y, v in sorted(yearly.items()):
+            result.append(schemas.EvolutionItem(mois=str(y), charges=round(v["charges"], 2), produits=round(v["produits"], 2)))
+        return schemas.ApiResponse[List[schemas.EvolutionItem]](data=result)
+
+    target_year = annee or date.today().year
+
+    if granularite == Granularite.TRIMESTRE:
+        for t in range(1, 5):
+            charges = produits = 0.0
+            for m in range((t - 1) * 3 + 1, t * 3 + 1):
+                v = monthly.get((target_year, m))
+                if v:
+                    charges += v["charges"]
+                    produits += v["produits"]
+            result.append(schemas.EvolutionItem(mois=_trim_label(target_year, t), charges=round(charges, 2), produits=round(produits, 2)))
+    else:
+        for m in range(1, 13):
+            v = monthly.get((target_year, m), {"charges": 0.0, "produits": 0.0})
+            result.append(schemas.EvolutionItem(mois=_mois_label(target_year, m), charges=round(v["charges"], 2), produits=round(v["produits"], 2)))
+
     return schemas.ApiResponse[List[schemas.EvolutionItem]](data=result)

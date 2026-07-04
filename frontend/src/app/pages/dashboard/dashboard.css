@@ -138,6 +138,55 @@
 
 .chart-area { height: 260px; width: 100%; }
 
+/* ── Sélecteur de période du graphique d'évolution ───────────────── */
+.evolution-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--bg-app, #F0EAE0);
+  border: 1px solid var(--border-color, #D4C9BC);
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.segmented button {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, #786E64);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.segmented button:hover {
+  color: var(--text-primary, #1A1714);
+}
+
+.segmented button.active {
+  background: var(--gold, #A67C3C);
+  color: #ffffff;
+}
+
+.year-select {
+  border: 1px solid var(--border-color, #D4C9BC);
+  background: var(--bg-card, #FDFAF5);
+  color: var(--text-primary, #1A1714);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
 /* ── Table ────────────────────────────────────────────────────── */
 .table-card {
   background: var(--bg-card);

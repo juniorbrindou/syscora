@@ -49,10 +49,24 @@
       @if (chartsError()) {
         <div class="table-card"><div class="empty-row">{{ chartsError() }}</div></div>
       } @else if (evolutionOptions()) {
-        <app-chart-wrapper 
-          title="Évolution mensuelle des budgets" 
-          subtitle="Comparatif graphique Charges vs Produits" 
+        <app-chart-wrapper
+          title="Évolution des budgets"
+          subtitle="Comparatif graphique Charges vs Produits"
           [options]="evolutionOptions()">
+          <div chart-controls class="evolution-controls">
+            <div class="segmented">
+              <button type="button" [class.active]="granularite() === 'MOIS'" (click)="setGranularite('MOIS')">Mois</button>
+              <button type="button" [class.active]="granularite() === 'TRIMESTRE'" (click)="setGranularite('TRIMESTRE')">Trimestre</button>
+              <button type="button" [class.active]="granularite() === 'ANNEE'" (click)="setGranularite('ANNEE')">Année</button>
+            </div>
+            @if (granularite() !== 'ANNEE') {
+              <select class="year-select" [value]="selectedYear()" (change)="setYear(+$any($event.target).value)">
+                @for (y of availableYears; track y) {
+                  <option [value]="y" [selected]="y === selectedYear()">{{ y }}</option>
+                }
+              </select>
+            }
+          </div>
         </app-chart-wrapper>
       } @else {
         <div class="table-card"><div class="empty-row">Aucune donnée d'évolution.</div></div>

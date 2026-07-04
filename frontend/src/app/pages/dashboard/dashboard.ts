@@ -6,6 +6,8 @@ import { EcritureAnalytique, EvolutionItem, KPIs, RepartitionItem } from '../../
 import { KpiCardComponent } from '../../components/ui/kpi-card';
 import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
 
+export type EvolutionGranularite = 'MOIS' | 'TRIMESTRE' | 'ANNEE';
+
 @Component({
   selector: 'app-dashboard',
   standalone: true,
@@ -26,6 +28,14 @@ export class DashboardPage implements OnInit {
   chartsError = signal('');
   emptyKpis = computed(() => !this.kpis());
   emptyCharts = computed(() => this.evolutionData().length === 0 && this.repartitionData().length === 0);
+
+  // Sélecteur de période du graphique d'évolution
+  granularite = signal<EvolutionGranularite>('MOIS');
+  selectedYear = signal<number>(new Date().getFullYear());
+  availableYears: number[] = (() => {
+    const y = new Date().getFullYear();
+    return [y - 1, y, y + 1];
+  })();
 
   // Formatted KPI text fields computed reactively from signals
   totalChargesText = computed(() => {
@@ -63,13 +73,32 @@ export class DashboardPage implements OnInit {
       next: (e) => { this.recentEcritures.set(e); done(); },
       error: () => { done(); },
     });
-    this.rapportsApi.getEvolution().subscribe({
+    this.rapportsApi.getEvolution({ granularite: this.granularite(), annee: this.selectedYear() }).subscribe({
       next: (ev) => { this.evolutionData.set(ev); done(); },
       error: () => { this.chartsError.set('Impossible de charger les graphiques.'); done(); },
     });
     this.rapportsApi.getRepartition().subscribe({
       next: (r: any) => { this.repartitionData.set(r); done(); },
       error: () => { this.chartsError.set('Impossible de charger les graphiques.'); done(); },
+    });
+  }
+
+  setGranularite(g: EvolutionGranularite): void {
+    if (this.granularite() === g) return;
+    this.granularite.set(g);
+    this.reloadEvolution();
+  }
+
+  setYear(y: number): void {
+    if (this.selectedYear() === y) return;
+    this.selectedYear.set(y);
+    this.reloadEvolution();
+  }
+
+  private reloadEvolution(): void {
+    this.rapportsApi.getEvolution({ granularite: this.granularite(), annee: this.selectedYear() }).subscribe({
+      next: (ev) => this.evolutionData.set(ev),
+      error: () => this.chartsError.set('Impossible de charger les graphiques.'),
     });
   }
 
