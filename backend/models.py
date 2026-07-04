@@ -266,6 +266,8 @@ class ParametresSociete(Base):
     siret = Column(String(14), nullable=False)
     tva_intracom = Column(String(20), nullable=False)
     logo_url = Column(String(500), nullable=True)
+    logo_icon_url = Column(String(500), nullable=True)
+    favicon_url = Column(String(500), nullable=True)
     updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
 
 

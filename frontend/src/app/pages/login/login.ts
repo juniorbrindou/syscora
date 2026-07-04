@@ -31,6 +31,10 @@ export class LoginPage {
   resendLoading = signal(false);
   resendSuccess = signal(false);
 
+  hasLogo = signal(true);
+  logoSrc = '/api/parametres-societe/logo';
+  onLogoError(): void { this.hasLogo.set(false); }
+
   // Multi-tenant : sélecteur de société
   tenants = signal<TenantInfo[]>([]);
   showTenantSelector = signal(false);

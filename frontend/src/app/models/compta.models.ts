@@ -308,6 +308,8 @@ export interface ParametresSociete {
   siret: string;
   tva_intracom: string;
   logo_url?: string | null;
+  logo_icon_url?: string | null;
+  favicon_url?: string | null;
   updated_at: string;
 }
 

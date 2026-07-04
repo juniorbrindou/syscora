@@ -92,6 +92,22 @@
   opacity: 0.92;
 }
 
+.brand-logo-chip {
+  height: 36px;
+  padding: 4px 10px;
+  background: #fff;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.brand-logo-img {
+  height: 100%;
+  width: auto;
+  max-width: 150px;
+  object-fit: contain;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;

@@ -400,6 +400,8 @@ class ParametresSocieteBase(BaseModel):
     siret: str
     tva_intracom: str
     logo_url: Optional[str] = None
+    logo_icon_url: Optional[str] = None
+    favicon_url: Optional[str] = None
 
     @field_validator("siret")
     @classmethod

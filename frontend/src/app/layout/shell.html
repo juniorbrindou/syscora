@@ -5,8 +5,16 @@
 
     <!-- Brand -->
     <div class="sidebar-brand">
-      <div class="brand-mark" [class.has-logo]="hasLogo()">
-        @if (hasLogo()) {
+      <div class="brand-mark" [class.has-logo]="collapsed() ? (hasLogoIcon() || hasLogo()) : hasLogo()">
+        @if (collapsed()) {
+          @if (hasLogoIcon()) {
+            <img [src]="logoIconSrc" alt="Logo société" class="brand-logo-img" (error)="onLogoIconError()" />
+          } @else if (hasLogo()) {
+            <img [src]="logoSrc" alt="Logo société" class="brand-logo-img" (error)="onLogoError()" />
+          } @else {
+            <span class="brand-letter">S</span>
+          }
+        } @else if (hasLogo()) {
           <img [src]="logoSrc" alt="Logo société" class="brand-logo-img" (error)="onLogoError()" />
         } @else {
           <span class="brand-letter">S</span>

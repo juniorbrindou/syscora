@@ -33,6 +33,7 @@ const ICONS: Record<string, string> = {
 
 const SIDEBAR_COLLAPSED_KEY = 'syscora_sidebar_collapsed';
 const LOGO_URL = '/api/parametres-societe/logo';
+const LOGO_ICON_URL = '/api/parametres-societe/logo-icon';
 
 @Component({
   selector: 'app-shell',
@@ -57,6 +58,8 @@ export class Shell implements OnInit {
   mobileNavOpen = signal(false);
   hasLogo = signal(true);
   logoSrc = LOGO_URL;
+  hasLogoIcon = signal(true);
+  logoIconSrc = LOGO_ICON_URL;
   theme     = this.themeS.theme;
   displayLang = this.langService.displayLang;
 
@@ -109,6 +112,7 @@ export class Shell implements OnInit {
   logout(): void { this.auth.logout(); }
 
   onLogoError(): void { this.hasLogo.set(false); }
+  onLogoIconError(): void { this.hasLogoIcon.set(false); }
 
   icon(name: string): SafeHtml {
     return this.san.bypassSecurityTrustHtml(ICONS[name] ?? ICONS['list']);
