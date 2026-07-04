@@ -12,13 +12,9 @@ import { NgClass } from '@angular/common';
       </div>
       <div class="kpi-body">
         <span class="kpi-label">{{ label }}</span>
-        <div class="kpi-value-row">
-          <span class="kpi-value" [ngClass]="valueClass()">{{ value }}</span>
-          @if (trendInfo(); as t) {
-            <span class="kpi-trend" [ngClass]="t.colorClass">{{ t.arrow }} {{ t.text }}</span>
-          }
-        </div>
-        @if (trendInfo()) {
+        <span class="kpi-value" [ngClass]="valueClass()">{{ value }}</span>
+        @if (trendInfo(); as t) {
+          <span class="kpi-trend" [ngClass]="t.colorClass">{{ t.arrow }} {{ t.text }}</span>
           <span class="kpi-help">vs mois précédent</span>
         } @else if (helpText) {
           <span class="kpi-help">{{ helpText }}</span>
@@ -38,6 +34,8 @@ import { NgClass } from '@angular/common';
       align-items: flex-start;
       gap: 14px;
       width: 100%;
+      min-height: 128px;
+      box-sizing: border-box;
       position: relative;
       overflow: hidden;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -99,14 +97,6 @@ import { NgClass } from '@angular/common';
       overflow-wrap: anywhere;
     }
 
-    .kpi-value-row {
-      display: flex;
-      align-items: baseline;
-      gap: 7px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
     .kpi-value {
       font-family: var(--font-ui, 'DM Sans', system-ui, sans-serif);
       font-variant-numeric: tabular-nums;
@@ -125,12 +115,14 @@ import { NgClass } from '@angular/common';
     .kpi-value--danger  { color: var(--danger, #7C2020); }
 
     .kpi-trend {
+      align-self: flex-start;
       font-size: 11px;
       font-weight: 600;
       padding: 1px 6px;
       border-radius: 4px;
       white-space: nowrap;
       line-height: 1.5;
+      margin-top: 3px;
     }
 
     .kpi-trend--favorable   { background: var(--success-bg, #DCFCE7); color: var(--success, #166534); }
