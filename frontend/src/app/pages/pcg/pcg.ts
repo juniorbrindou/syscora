@@ -144,12 +144,12 @@ interface CompteTreeNode extends CompteGeneral {
     .compte-left { display: flex; gap: 0.5rem; min-width: 0; }
     .numero { font-family: monospace; font-weight: 600; }
     .libelle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .badge { padding: 0.15rem 0.4rem; border-radius: 4px; background: #eef2ff; color: #4338ca; font-size: 0.7rem; }
+    .badge { padding: 0.15rem 0.4rem; border-radius: 4px; background: #F2E8D0; color: #4338ca; font-size: 0.7rem; }
     .compte-right { display: flex; align-items: center; gap: 0.5rem; }
-    .btn-link { background: none; border: none; color: #6366f1; cursor: pointer; font-size: 0.78rem; }
+    .btn-link { background: none; border: none; color: #A67C3C; cursor: pointer; font-size: 0.78rem; }
     .btn { padding: 0.45rem 0.85rem; border-radius: 6px; border: none; cursor: pointer; }
     .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
-    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
     .section-head h2 { margin: 0; font-size: 1rem; }

@@ -134,11 +134,11 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .toolbar-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .btn { padding: 0.45rem 0.9rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }
-    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .lettre-badge { background: #dbeafe; color: #1e40af; border: none; border-radius: 4px; padding: 0.15rem 0.45rem; cursor: pointer; font-weight: 600; font-size: 0.75rem; }
-    .row-selected { background: #f5f3ff; }
+    .lettre-badge { background: #F2E8D0; color: #7A5A2A; border: none; border-radius: 4px; padding: 0.15rem 0.45rem; cursor: pointer; font-weight: 600; font-size: 0.75rem; }
+    .row-selected { background: #F2E8D0; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
     .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #d1fae5; border-left: 4px solid #22c55e; color: #065f46; border-radius: 4px; }
     .empty { color: #6b7280; text-align: center; padding: 1.5rem; }

@@ -46,9 +46,9 @@
 }
 
 .stat-icon--total    { background: var(--gold-light);  color: var(--gold-dark); }
-.stat-icon--admin    { background: #f3e8ff; color: #7c3aed; }
+.stat-icon--admin    { background: #F2E8D0; color: #7A5A2A; }
 .stat-icon--manager  { background: var(--success-bg); color: var(--success); }
-.stat-icon--comptable { background: #e0f2fe; color: #0369a1; }
+.stat-icon--comptable { background: #F2E8D0; color: #7A5A2A; }
 
 .stat-content { display: flex; flex-direction: column; gap: 2px; }
 
@@ -155,9 +155,9 @@
 
 .user-email-text { color: var(--text-secondary); }
 
-.badge--admin    { background: #f3e8ff; color: #7c3aed; }
+.badge--admin    { background: #F2E8D0; color: #7A5A2A; }
 .badge--manager  { background: var(--success-bg); color: var(--success); }
-.badge--comptable { background: #e0f2fe; color: #0369a1; }
+.badge--comptable { background: #F2E8D0; color: #7A5A2A; }
 
 .row-disabled { opacity: 0.65; }
 .row-disabled td { color: var(--text-tertiary) !important; }

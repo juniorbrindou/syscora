@@ -100,7 +100,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .actions { display: flex; gap: 0.35rem; }
     .btn { padding: 0.45rem 0.9rem; border-radius: 6px; border: none; cursor: pointer; }
     .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
-    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; }
     .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: white; padding: 1.5rem; border-radius: 10px; z-index: 101; width: min(420px,94vw); display: flex; flex-direction: column; gap: 0.75rem; }

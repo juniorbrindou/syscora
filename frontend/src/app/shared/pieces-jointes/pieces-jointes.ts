@@ -53,7 +53,7 @@ const TAILLE_MAX_OCTETS = 10 * 1024 * 1024;
     .pj-container { display: flex; flex-direction: column; gap: 0.75rem; }
     .pj-upload { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
                  padding: 0.75rem; border: 2px dashed #d1d5db; border-radius: 8px; transition: border-color .15s, background .15s; }
-    .pj-upload--drag { border-color: #6366f1; background: #eef2ff; }
+    .pj-upload--drag { border-color: #A67C3C; background: #F2E8D0; }
     .pj-hint { font-size: 0.75rem; color: #9ca3af; }
     .pj-error { padding: 0.5rem 0.75rem; background: #fee2e2; color: #991b1b; border-radius: 6px; font-size: 0.8rem; }
     .pj-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }

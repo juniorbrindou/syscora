@@ -91,11 +91,11 @@ const RESOURCE_TYPES = [
     .empty-state { text-align: center; padding: 2rem; color: #6b7280; }
     .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
     .badge--create { background: #d1fae5; color: #065f46; }
-    .badge--update { background: #dbeafe; color: #1e40af; }
+    .badge--update { background: #F2E8D0; color: #7A5A2A; }
     .badge--delete { background: #fee2e2; color: #991b1b; }
-    .badge--login { background: #ede9fe; color: #5b21b6; }
+    .badge--login { background: #F2E8D0; color: #7A5A2A; }
     .badge--logout { background: #f3f4f6; color: #374151; }
-    .badge--export { background: #fef3c7; color: #92400e; }
+    .badge--export { background: #F2E8D0; color: #7A5A2A; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }

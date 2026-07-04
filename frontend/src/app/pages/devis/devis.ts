@@ -118,13 +118,13 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
     .filter-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .badge { padding: 0.3rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 500; }
     .badge--filter { cursor: pointer; border: 2px solid transparent; background: #f3f4f6; color: #374151; opacity: 0.72; }
-    .badge--filter-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(99,102,241,.2); }
+    .badge--filter-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(166, 124, 60,.2); }
     .badge--brouillon { background: #f3f4f6; color: #6b7280; }
-    .badge--envoye { background: #dbeafe; color: #1e40af; }
+    .badge--envoye { background: #F2E8D0; color: #7A5A2A; }
     .badge--accepte { background: #d1fae5; color: #065f46; }
     .badge--refuse { background: #fee2e2; color: #991b1b; }
-    .badge--expire { background: #ffedd5; color: #9a3412; }
-    .badge--converti { background: #ede9fe; color: #5b21b6; }
+    .badge--expire { background: #F2E8D0; color: #7A5A2A; }
+    .badge--converti { background: #F2E8D0; color: #7A5A2A; }
     .search { max-width: 200px; }
     .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
@@ -136,7 +136,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
     .actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; text-decoration: none; }
-    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-success { background: #d1fae5; color: #065f46; }
     .btn-danger { background: #fee2e2; color: #991b1b; }

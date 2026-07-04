@@ -135,7 +135,7 @@ interface LigneDevisForm {
     .form-control-sm { padding: 0.35rem 0.5rem; font-size: 0.82rem; }
     .section-title { display: flex; justify-content: space-between; align-items: center;
                      font-size: 0.85rem; font-weight: 700; color: #374151;
-                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #6366f1; }
+                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #A67C3C; }
     .lignes-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     .lignes-table th { background: #f9fafb; padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
                        text-transform: uppercase; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
@@ -155,7 +155,7 @@ interface LigneDevisForm {
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
            font-size: 0.875rem; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }
     @media (max-width: 760px) {

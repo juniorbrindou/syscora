@@ -241,7 +241,7 @@ type TresorerieTab = 'releves' | 'rapprochement';
     .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; box-sizing: border-box; }
     .compte-item { padding: 0.75rem; border-radius: 6px; cursor: pointer; margin-bottom: 0.5rem; border: 2px solid transparent; }
     .compte-item:hover { background: #f9fafb; }
-    .compte-item--selected { border-color: #3b82f6; background: #eff6ff; }
+    .compte-item--selected { border-color: #A67C3C; background: #F2E8D0; }
     .compte-item__code { display: block; font-weight: 600; font-size: 0.875rem; }
     .compte-item__libelle { display: block; font-size: 0.8rem; color: #374151; margin-top: 0.15rem; }
     .compte-item__gl { display: block; font-size: 0.72rem; color: #6b7280; margin-top: 0.25rem; }
@@ -252,8 +252,8 @@ type TresorerieTab = 'releves' | 'rapprochement';
     .import-status { margin: 0.75rem 0 0; color: #6b7280; font-size: 0.875rem; }
     .import-summary { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 0.875rem; display: flex; flex-direction: column; gap: 0.25rem; }
     .import-summary--ok { background: #f0fdf4; border-color: #bbf7d0; }
-    .import-summary:not(.import-summary--ok) { background: #fffbeb; border-color: #fde68a; }
-    .import-errors { margin: 0.5rem 0 0; padding-left: 1.25rem; color: #92400e; }
+    .import-summary:not(.import-summary--ok) { background: #F2E8D0; border-color: #D4B876; }
+    .import-errors { margin: 0.5rem 0 0; padding-left: 1.25rem; color: #7A5A2A; }
     .filters-bar { margin-bottom: 1rem; max-width: 280px; }
     .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
     .tab-btn { border: 1px solid #d1d5db; background: var(--bg-card, white); color: #374151; border-radius: 6px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.82rem; }
@@ -267,12 +267,12 @@ type TresorerieTab = 'releves' | 'rapprochement';
     .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
     .badge--debit { background: #fee2e2; color: #991b1b; }
     .badge--credit { background: #d1fae5; color: #065f46; }
-    .badge--ok { background: #dbeafe; color: #1e40af; }
+    .badge--ok { background: #F2E8D0; color: #7A5A2A; }
     .badge--pending { background: #f3f4f6; color: #6b7280; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .empty, .empty-card { text-align: center; color: #6b7280; font-size: 0.875rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #3b82f6; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }

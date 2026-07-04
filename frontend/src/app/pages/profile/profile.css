@@ -101,7 +101,7 @@
 .user-role-badge.manager {
   background: var(--warning-bg);
   color: var(--warning);
-  border: 1px solid rgba(146, 64, 14, 0.3);
+  border: 1px solid rgba(122, 90, 42, 0.3);
 }
 
 .user-email-text {
@@ -596,7 +596,7 @@
 .action-tag.DELETE { background: var(--danger-bg); color: var(--danger); }
 .action-tag.LOGIN { background: var(--primary-bg); color: var(--gold-dark); }
 .action-tag.LOGOUT { background: var(--neutral-bg); color: var(--text-secondary); }
-.action-tag.EXPORT { background: #e0f2fe; color: #0369a1; }
+.action-tag.EXPORT { background: #F2E8D0; color: #7A5A2A; }
 
 .resource-tag {
   font-family: var(--font-mono);
@@ -638,7 +638,7 @@
   border-color: var(--gold);
 }
 [data-theme="dark"] .action-tag.EXPORT {
-  background: rgba(3, 105, 161, 0.15);
+  background: rgba(122, 90, 42, 0.15);
   color: #38bdf8;
 }
 

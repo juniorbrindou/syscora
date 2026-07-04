@@ -176,7 +176,7 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
                      transition: box-shadow .12s, opacity .12s; }
     .badge--filter:not(.badge--vente):not(.badge--achat) { background: #f3f4f6; color: #374151; }
     .badge--filter:not(.badge--filter-active) { opacity: 0.72; }
-    .badge--filter.badge--filter-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(99,102,241,.2); }
+    .badge--filter.badge--filter-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(166, 124, 60,.2); }
     .badge--filter:hover { opacity: 1; }
     .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
@@ -188,10 +188,10 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
     .empty-state { text-align: center; padding: 3rem 1rem; color: #6b7280; }
     .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
     .badge { padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
-    .badge--vente { background: #dbeafe; color: #1e40af; }
-    .badge--achat { background: #fef3c7; color: #92400e; }
+    .badge--vente { background: #F2E8D0; color: #7A5A2A; }
+    .badge--achat { background: #F2E8D0; color: #7A5A2A; }
     .badge--brouillon { background: #f3f4f6; color: #6b7280; }
-    .badge--emise { background: #dbeafe; color: #1e40af; }
+    .badge--emise { background: #F2E8D0; color: #7A5A2A; }
     .badge--payee { background: #d1fae5; color: #065f46; }
     .badge--annulee { background: #fee2e2; color: #991b1b; }
     .badge--retard { background: #fee2e2; color: #991b1b; margin-left: 0.3rem; }
@@ -201,8 +201,8 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
            font-weight: 500; transition: opacity .15s; display: inline-flex; align-items: center; gap: .4rem;
            text-decoration: none; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #6366f1; color: white; }
-    .btn-primary:hover:not(:disabled) { background: #4f46e5; }
+    .btn-primary { background: #A67C3C; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #A67C3C; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
     .btn-success { background: #22c55e; color: white; }

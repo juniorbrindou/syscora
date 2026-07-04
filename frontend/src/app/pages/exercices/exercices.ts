@@ -219,8 +219,8 @@ type WizardStep = 1 | 2 | 3;
     .annee { font-weight: 600; }
     .negatif { color: #dc2626; }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
-    .badge--ouvert { background: #dbeafe; color: #1e40af; }
-    .badge--cloture-cours { background: #fef3c7; color: #92400e; animation: pulse 1.5s infinite; }
+    .badge--ouvert { background: #F2E8D0; color: #7A5A2A; }
+    .badge--cloture-cours { background: #F2E8D0; color: #7A5A2A; animation: pulse 1.5s infinite; }
     .badge--clos { background: #f3f4f6; color: #4b5563; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
     .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
@@ -233,14 +233,14 @@ type WizardStep = 1 | 2 | 3;
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
     .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #dcfce7; border-left: 4px solid #22c55e; color: #166534; border-radius: 4px; }
-    .alert-warning { margin: 0.5rem 0; padding: 0.6rem 0.9rem; background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e; border-radius: 4px; font-size: 0.85rem; }
+    .alert-warning { margin: 0.5rem 0; padding: 0.6rem 0.9rem; background: #F2E8D0; border-left: 4px solid #A67C3C; color: #7A5A2A; border-radius: 4px; font-size: 0.85rem; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
     .modal { background: white; border-radius: 10px; padding: 1.5rem; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; }
     .modal h2 { margin: 0 0 1rem; font-size: 1.1rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
     .wizard-steps { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
     .step { font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.7rem; border-radius: 999px; background: #f3f4f6; color: #9ca3af; }
-    .step--active { background: #dbeafe; color: #1e40af; }
+    .step--active { background: #F2E8D0; color: #7A5A2A; }
     .step--done { background: #dcfce7; color: #166534; }
     .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem; }
     .kpi { background: #f9fafb; border-radius: 8px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.25rem; }

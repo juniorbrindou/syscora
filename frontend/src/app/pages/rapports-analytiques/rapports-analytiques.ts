@@ -389,7 +389,7 @@ interface GroupePnl {
     .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
     .tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 2px solid #e5e7eb; }
     .tab { border: none; background: none; padding: 0.6rem 1.1rem; cursor: pointer; font-weight: 600; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -2px; }
-    .tab--active { color: #2563eb; border-bottom-color: #2563eb; }
+    .tab--active { color: #A67C3C; border-bottom-color: #A67C3C; }
     .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .mb-4 { margin-bottom: 1rem; }
     .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
@@ -416,20 +416,20 @@ interface GroupePnl {
     .badge--produit { background: #dcfce7; color: #166534; }
     .badge--neutre { background: #f3f4f6; color: #4b5563; }
     .subtotal td { font-weight: 700; background: #f9fafb; }
-    .total td { font-weight: 700; background: #eff6ff; border-top: 2px solid #bfdbfe; }
+    .total td { font-weight: 700; background: #F2E8D0; border-top: 2px solid #A67C3C; }
     .equilibre { display: inline-block; margin-bottom: 1rem; padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
     .equilibre--ok { background: #dcfce7; color: #166534; }
     .equilibre--ko { background: #fee2e2; color: #991b1b; }
     .positif { color: #16a34a; }
     .progress-col { min-width: 140px; }
     .progress { display: inline-block; width: 80px; height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; vertical-align: middle; margin-right: 0.4rem; }
-    .progress-bar { height: 100%; background: #2563eb; border-radius: 999px; }
+    .progress-bar { height: 100%; background: #A67C3C; border-radius: 999px; }
     .progress-bar--over { background: #dc2626; }
     .progress-label { font-size: 0.78rem; color: #4b5563; }
     .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
     .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
     @media (max-width: 900px) {

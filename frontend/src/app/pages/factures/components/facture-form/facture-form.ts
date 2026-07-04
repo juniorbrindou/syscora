@@ -213,7 +213,7 @@ interface LigneForm {
     .form-group label { font-size: 0.8rem; font-weight: 600; color: #374151; }
     .flex-2 { flex: 2; }
     .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
-    .form-control:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+    .form-control:focus { outline: none; border-color: #A67C3C; box-shadow: 0 0 0 3px rgba(166, 124, 60,.15); }
     textarea.form-control { resize: vertical; }
     .form-control-sm { padding: 0.35rem 0.5rem; font-size: 0.82rem; }
     .type-picker { flex: 0 0 auto; min-width: 11rem; }
@@ -221,22 +221,22 @@ interface LigneForm {
     .badge--pick { cursor: pointer; border: 2px solid transparent; font-family: inherit; font-size: 0.85rem;
                    padding: 0.45rem 1rem; border-radius: 999px; transition: opacity .12s, box-shadow .12s; }
     .badge--pick:not(.badge--pick-active) { opacity: 0.65; background: transparent; }
-    .badge--vente { background: #dbeafe; color: #1e40af; }
-    .badge--achat { background: #fef3c7; color: #92400e; }
-    .badge--pick.badge--vente:not(.badge--pick-active) { border-color: #93c5fd; }
+    .badge--vente { background: #F2E8D0; color: #7A5A2A; }
+    .badge--achat { background: #F2E8D0; color: #7A5A2A; }
+    .badge--pick.badge--vente:not(.badge--pick-active) { border-color: #A67C3C; }
     .badge--pick.badge--achat:not(.badge--pick-active) { border-color: #fcd34d; }
-    .badge--pick.badge--pick-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(99,102,241,.18); }
+    .badge--pick.badge--pick-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(166, 124, 60,.18); }
     .badge--pick:hover { opacity: 1; }
-    .badge--pick:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+    .badge--pick:focus-visible { outline: 2px solid #A67C3C; outline-offset: 2px; }
     .type-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.15rem; }
     .label-with-action { display: flex; justify-content: space-between; align-items: center; }
-    .btn-add-tiers { background: none; border: 1px dashed #6366f1; color: #6366f1; border-radius: 4px;
+    .btn-add-tiers { background: none; border: 1px dashed #A67C3C; color: #A67C3C; border-radius: 4px;
                      font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; cursor: pointer;
                      white-space: nowrap; transition: background .15s; line-height: 1.4; }
-    .btn-add-tiers:hover { background: #eef2ff; }
+    .btn-add-tiers:hover { background: #F2E8D0; }
     .section-title { display: flex; justify-content: space-between; align-items: center;
                      font-size: 0.85rem; font-weight: 700; color: #374151;
-                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #6366f1; }
+                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #A67C3C; }
     .lignes-table-wrapper { overflow: visible; }
     .lignes-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     .lignes-table th { background: #f9fafb; padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
@@ -260,8 +260,8 @@ interface LigneForm {
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
            font-size: 0.875rem; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #6366f1; color: white; }
-    .btn-primary:hover:not(:disabled) { background: #4f46e5; }
+    .btn-primary { background: #A67C3C; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #A67C3C; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }

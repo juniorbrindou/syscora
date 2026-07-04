@@ -149,8 +149,8 @@ interface DropdownPosition {
     }
     .ss-trigger:hover:not(:disabled) { border-color: #9ca3af; }
     .ss-open .ss-trigger {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99,102,241,.15);
+      border-color: #A67C3C;
+      box-shadow: 0 0 0 3px rgba(166, 124, 60,.15);
     }
     .ss-trigger:disabled { opacity: .55; cursor: not-allowed; background: #f9fafb; }
     .ss-disabled .ss-trigger { opacity: .55; cursor: not-allowed; }
@@ -231,9 +231,9 @@ interface DropdownPosition {
     .ss-dropdown { overflow-y: auto; }
     .ss-search-wrapper { position: sticky; top: 0; }
 
-    .ss-option:hover, .ss-option.ss-active { background: #f5f3ff; }
-    .ss-option.ss-selected { background: #eef2ff; }
-    .ss-option.ss-selected .ss-opt-label { color: #4f46e5; font-weight: 600; }
+    .ss-option:hover, .ss-option.ss-active { background: #F2E8D0; }
+    .ss-option.ss-selected { background: #F2E8D0; }
+    .ss-option.ss-selected .ss-opt-label { color: #A67C3C; font-weight: 600; }
     .ss-option-clear .ss-opt-label { color: #9ca3af; font-style: italic; }
 
     .ss-opt-label { color: #111827; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

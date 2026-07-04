@@ -48,7 +48,7 @@ import { MenuItem } from '../../models';
       margin-bottom: -1px;
     }
     .tab-item:hover { color: #374151; border-bottom-color: #d1d5db; }
-    .tab-item.active { color: #6366f1; border-bottom-color: #6366f1; }
+    .tab-item.active { color: #A67C3C; border-bottom-color: #A67C3C; }
     .settings-content { padding-top: 1rem; }
   `]
 })

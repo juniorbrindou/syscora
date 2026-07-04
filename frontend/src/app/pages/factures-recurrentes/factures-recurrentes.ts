@@ -212,14 +212,14 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
     .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .empty { text-align: center; color: #9ca3af; padding: 2rem; }
-    .soon { color: #b45309; font-weight: 600; }
+    .soon { color: #7A5A2A; font-weight: 600; }
     .actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
     .badge--success { background: #d1fae5; color: #065f46; }
-    .badge--paused { background: #fef3c7; color: #92400e; }
+    .badge--paused { background: #F2E8D0; color: #7A5A2A; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-danger { background: #fee2e2; color: #991b1b; }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
@@ -249,7 +249,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
     textarea.form-control { resize: vertical; }
     .section-title { display: flex; justify-content: space-between; align-items: center;
                      font-size: 0.85rem; font-weight: 700; color: #374151;
-                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #6366f1; }
+                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #A67C3C; }
     .lignes-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
     .lignes-table th { background: #f9fafb; padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
                        text-transform: uppercase; color: #6b7280; border-bottom: 1px solid #e5e7eb; }

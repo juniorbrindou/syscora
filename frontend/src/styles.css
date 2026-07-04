@@ -33,8 +33,9 @@
   --danger: #7C2020;
   /* bordeaux */
   --danger-bg: #FEE2E2;
-  --warning: #92400E;
-  --warning-bg: #FEF3C7;
+  --warning: #7A5A2A;
+  /* alias doré — palette limitée à vert/rouge/doré/gris */
+  --warning-bg: #F2E8D0;
   --primary: #A67C3C;
   /* or = primary action */
   --primary-dark: #7A5A2A;
@@ -518,8 +519,9 @@ code.mono {
   --success-bg: rgba(74, 222, 128, 0.12);
   --danger: #F87171;
   --danger-bg: rgba(248, 113, 113, 0.12);
-  --warning: #FCD34D;
-  --warning-bg: rgba(252, 211, 77, 0.12);
+  --warning: #D4AA6A;
+  /* alias doré — palette limitée à vert/rouge/doré/gris */
+  --warning-bg: rgba(166, 124, 60, 0.18);
   --primary: #D4AA6A;
   --primary-dark: #A67C3C;
 }

@@ -291,7 +291,7 @@ interface LigneForm {
     .actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
     .btn { padding: 0.45rem 0.9rem; border-radius: 6px; border: none; cursor: pointer; }
     .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
-    .btn-primary { background: #6366f1; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; }
@@ -300,10 +300,10 @@ interface LigneForm {
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; color: #991b1b; border-radius: 4px; }
     .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #d1fae5; color: #065f46; border-radius: 4px; }
-    .alert-warn { padding: 0.75rem; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 0.85rem; }
+    .alert-warn { padding: 0.75rem; background: #F2E8D0; color: #7A5A2A; border-radius: 6px; font-size: 0.85rem; }
     .empty { text-align: center; color: #6b7280; padding: 1.5rem; }
     .hint { font-size: 0.82rem; color: #059669; margin: 0; }
-    .hint--warn { color: #b45309; }
+    .hint--warn { color: #7A5A2A; }
     .ligne-row { display: grid; grid-template-columns: 1fr 1fr 100px 36px; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
     .stats { display: flex; gap: 1rem; font-size: 0.85rem; color: #374151; flex-wrap: wrap; }
     .ventil-line { font-size: 0.78rem; color: #4b5563; }

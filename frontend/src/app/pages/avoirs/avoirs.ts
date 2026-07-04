@@ -185,7 +185,7 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
     .badge--brouillon { background: #f3f4f6; color: #4b5563; }
     .badge--emis { background: #dcfce7; color: #166534; }
     .badge--annule { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
-    .total td { font-weight: 700; background: #eff6ff; }
+    .total td { font-weight: 700; background: #F2E8D0; }
     .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
     .actions { white-space: nowrap; display: flex; gap: 0.3rem; }
     .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }

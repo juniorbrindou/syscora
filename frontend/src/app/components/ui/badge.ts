@@ -20,12 +20,12 @@ import { NgClass } from '@angular/common';
       font-weight: 600;
       line-height: 1;
     }
-    .badge--admin { background: #f3e8ff; color: #7c3aed; border: 1px solid #e9d5ff; }
+    .badge--admin { background: #F2E8D0; color: #7A5A2A; border: 1px solid #D4B876; }
     .badge--manager { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
-    .badge--comptable { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .badge--comptable { background: #F2E8D0; color: #7A5A2A; border: 1px solid #D4B876; }
     .badge--success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
     .badge--danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .badge--warning { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge--warning { background: #F2E8D0; color: #7A5A2A; border: 1px solid #D4B876; }
     .badge--neutral { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
   `]
 })

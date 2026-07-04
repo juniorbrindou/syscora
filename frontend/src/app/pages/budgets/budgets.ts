@@ -223,18 +223,18 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; }
     .budget-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-radius: 6px; cursor: pointer; margin-bottom: 0.5rem; border: 2px solid transparent; }
     .budget-item:hover { background: #f9fafb; }
-    .budget-item--selected { border-color: #3b82f6; background: #eff6ff; }
+    .budget-item--selected { border-color: #A67C3C; background: #F2E8D0; }
     .budget-item__main { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
     .budget-item__name { font-weight: 600; font-size: 0.875rem; }
     .budget-item__meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .budget-item__exercice { font-size: 0.75rem; color: #6b7280; font-weight: 500; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 500; }
     .badge--active { background: #d1fae5; color: #065f46; }
-    .badge--locked { background: #fef3c7; color: #92400e; }
-    .badge--annuel { background: #dbeafe; color: #1e40af; }
-    .badge--trimestriel { background: #ede9fe; color: #5b21b6; }
-    .badge--mensuel { background: #fce7f3; color: #9d174d; }
-    .badge--approx { background: #fef3c7; color: #92400e; }
+    .badge--locked { background: #F2E8D0; color: #7A5A2A; }
+    .badge--annuel { background: #F2E8D0; color: #7A5A2A; }
+    .badge--trimestriel { background: #F2E8D0; color: #7A5A2A; }
+    .badge--mensuel { background: #F2E8D0; color: #7A5A2A; }
+    .badge--approx { background: #F2E8D0; color: #7A5A2A; }
     .comparaison-title h2 { margin: 0; font-size: 1rem; font-weight: 700; }
     .comparaison-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.35rem; }
     .comparaison-subtitle { font-size: 0.8rem; color: #6b7280; }
@@ -260,12 +260,12 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .ecart-ok { color: #16a34a; }
     .ecart-nok { color: #dc2626; }
     .taux-ok { color: #16a34a; font-weight: 600; }
-    .taux-warn { color: #f59e0b; }
+    .taux-warn { color: #A67C3C; }
     .loading { text-align: center; padding: 2rem; color: #6b7280; }
     .empty { color: #9ca3af; font-size: 0.875rem; }
     .empty-card { text-align: center; color: #6b7280; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #3b82f6; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.6rem; }

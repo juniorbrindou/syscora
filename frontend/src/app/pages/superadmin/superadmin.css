@@ -109,8 +109,8 @@
 
 .field-group input:focus,
 .field-group select:focus {
-  border-color: #1a56db;
-  box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.10);
+  border-color: #A67C3C;
+  box-shadow: 0 0 0 3px rgba(166, 124, 60, 0.10);
 }
 
 .field-group--check {
@@ -130,7 +130,7 @@
 .check-label input[type="checkbox"] {
   width: 16px;
   height: 16px;
-  accent-color: #1a56db;
+  accent-color: #A67C3C;
   cursor: pointer;
 }
 
@@ -235,8 +235,8 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  background: rgba(26, 86, 219, 0.08);
-  color: #1a56db;
+  background: rgba(166, 124, 60, 0.08);
+  color: #A67C3C;
 }
 
 .badge.badge-syscohada {
@@ -264,7 +264,7 @@
 }
 
 .status-active::before  { background: #16a34a; }
-.status-trial::before   { background: #f59e0b; }
+.status-trial::before   { background: #A67C3C; }
 .status-suspended::before { background: #c53030; }
 .status-archived::before  { background: #94a3b8; }
 
@@ -274,7 +274,7 @@
   align-items: center;
   gap: 6px;
   padding: 9px 18px;
-  background: #1a56db;
+  background: #A67C3C;
   color: #fff;
   border: none;
   border-radius: 7px;
@@ -322,7 +322,7 @@
   border-color: #fed7aa;
   color: #c2410c;
 }
-.btn-warn:hover:not(:disabled) { background: #ffedd5; }
+.btn-warn:hover:not(:disabled) { background: #F2E8D0; }
 
 .btn-success {
   background: #f0fdf4;

@@ -166,7 +166,7 @@ import { SearchableSelectComponent } from '../../components/ui/searchable-select
     .filter-bar { margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #3b82f6; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-danger { background: #ef4444; color: white; padding: 0.25rem 0.5rem; }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }

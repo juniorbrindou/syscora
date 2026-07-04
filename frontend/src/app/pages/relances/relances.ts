@@ -267,8 +267,8 @@ type Onglet = 'retard' | 'historique';
     .clickable:hover td { background: #f9fafb; }
     .retard { color: #dc2626; font-weight: 700; }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
-    .badge--niveau1 { background: #dbeafe; color: #1e40af; }
-    .badge--niveau2 { background: #fef3c7; color: #92400e; }
+    .badge--niveau1 { background: #F2E8D0; color: #7A5A2A; }
+    .badge--niveau2 { background: #F2E8D0; color: #7A5A2A; }
     .badge--niveau3 { background: #fee2e2; color: #991b1b; }
     .badge--envoyee { background: #dcfce7; color: #166534; }
     .badge--echec { background: #fee2e2; color: #991b1b; }
@@ -282,7 +282,7 @@ type Onglet = 'retard' | 'historique';
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
     .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #dcfce7; border-left: 4px solid #22c55e; color: #166534; border-radius: 4px; }
-    .alert-warning { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e; border-radius: 4px; }
+    .alert-warning { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #F2E8D0; border-left: 4px solid #A67C3C; color: #7A5A2A; border-radius: 4px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
     .modal { background: white; border-radius: 10px; padding: 1.5rem; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; }
     .modal h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }

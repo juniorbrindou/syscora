@@ -316,8 +316,8 @@
   gap: 8px;
   padding: 6px 10px;
   margin-bottom: 4px;
-  background: rgba(26, 86, 219, 0.08);
-  border: 1px solid rgba(26, 86, 219, 0.15);
+  background: rgba(166, 124, 60, 0.08);
+  border: 1px solid rgba(166, 124, 60, 0.15);
   border-radius: 6px;
   overflow: hidden;
   transition: opacity 0.12s;
@@ -351,7 +351,7 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: rgba(26, 86, 219, 0.8);
+  color: rgba(166, 124, 60, 0.8);
   white-space: nowrap;
 }
 

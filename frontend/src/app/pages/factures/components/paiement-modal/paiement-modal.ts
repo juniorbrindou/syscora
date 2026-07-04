@@ -113,8 +113,8 @@ import { getApiErrorMessage } from '../../../../utils/api-error';
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
            font-size: 0.875rem; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #6366f1; color: white; }
-    .btn-primary:hover:not(:disabled) { background: #4f46e5; }
+    .btn-primary { background: #A67C3C; color: white; }
+    .btn-primary:hover:not(:disabled) { background: #A67C3C; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }

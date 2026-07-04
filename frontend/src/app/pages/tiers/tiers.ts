@@ -125,13 +125,13 @@ import { Tiers, TypeTiers } from '../../models';
     .mono { font-family: monospace; font-size: 0.8rem; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
     .badge--success { background: #d1fae5; color: #065f46; }
-    .badge--client { background: #dbeafe; color: #1e40af; }
-    .badge--fournisseur { background: #fef3c7; color: #92400e; }
-    .badge--lesdeux { background: #ede9fe; color: #5b21b6; }
+    .badge--client { background: #F2E8D0; color: #7A5A2A; }
+    .badge--fournisseur { background: #F2E8D0; color: #7A5A2A; }
+    .badge--lesdeux { background: #F2E8D0; color: #7A5A2A; }
     .badge--neutral { background: #f3f4f6; color: #6b7280; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #3b82f6; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
