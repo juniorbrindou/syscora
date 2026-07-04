@@ -95,12 +95,15 @@ import { NgClass } from '@angular/common';
     .kpi-value {
       font-family: var(--font-ui, 'DM Sans', system-ui, sans-serif);
       font-variant-numeric: tabular-nums;
-      font-size: 26px;
+      font-size: 20px;
       font-weight: 500;
       color: var(--text-primary, #1A1714);
       letter-spacing: -0.02em;
       line-height: 1.1;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .kpi-value--success { color: var(--success, #166534); }
@@ -118,7 +121,7 @@ import { NgClass } from '@angular/common';
       }
 
       .kpi-value {
-        font-size: 23px;
+        font-size: 18px;
       }
     }
   `]
