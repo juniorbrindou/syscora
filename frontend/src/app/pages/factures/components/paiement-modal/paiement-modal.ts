@@ -61,9 +61,9 @@ import { getApiErrorMessage } from '../../../../utils/api-error';
 
         <h3 class="section-title">Paiements enregistrés</h3>
         @if (paiements().length === 0) {
-          <p class="empty">Aucun paiement.</p>
+          <p class="empty-row">Aucun paiement.</p>
         } @else {
-          <table class="table">
+          <table class="data-table">
             <thead>
               <tr><th>Date</th><th>Mode</th><th class="text-right">Montant</th><th>Réf.</th><th></th></tr>
             </thead>
@@ -102,12 +102,8 @@ import { getApiErrorMessage } from '../../../../utils/api-error';
     .form-group label { font-size: 0.8rem; font-weight: 600; color: #374151; }
     .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;
                     font-size: 0.875rem; width: 100%; box-sizing: border-box; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; margin-top: 1rem; }
-    .table th, .table td { padding: 0.6rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
-    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
     .text-right { text-align: right !important; }
     .section-title { font-size: 0.875rem; font-weight: 700; margin: 1.25rem 0 0.5rem; color: #374151; }
-    .empty { color: #9ca3af; font-size: 0.875rem; }
     .alert-error { padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444;
                    border-radius: 4px; font-size: 0.875rem; color: #991b1b; margin-bottom: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;

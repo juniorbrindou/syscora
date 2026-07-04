@@ -62,7 +62,7 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
           <button class="btn btn-primary" (click)="showForm.set(true)">Créer la première facture</button>
         </div>
       } @else {
-        <table class="table">
+        <table class="data-table">
           <thead>
             <tr>
               <th>Numéro</th><th>Type</th><th>Tiers</th><th>Date</th>
@@ -179,9 +179,6 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
     .badge--filter.badge--filter-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(166, 124, 60,.2); }
     .badge--filter:hover { opacity: 1; }
     .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
-    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
     .table tbody tr:hover { background: #f9fafb; }
     .text-right { text-align: right !important; }
     .mono { font-family: monospace; font-size: 0.8rem; }
@@ -229,7 +226,7 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
       .page-header { flex-direction: column; }
       .page-header .btn { width: 100%; }
       .card { padding: 1rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .table { min-width: 860px; }
+      .data-table { min-width: 860px; }
       .pagination { flex-direction: column; }
     }
   `],

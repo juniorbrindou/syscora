@@ -44,7 +44,7 @@ const FORMAT_LABELS: Record<ExportFormat, string> = {
     .dropdown { position: absolute; top: calc(100% + 4px); right: 0; background: white; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.12); z-index: 30; min-width: 140px; overflow: hidden; }
     .dropdown-item { display: block; width: 100%; text-align: left; border: none; background: none; padding: 0.55rem 0.9rem; cursor: pointer; font-size: 0.85rem; }
     .dropdown-item:hover { background: #f3f4f6; }
-    .spinner { width: 14px; height: 14px; border: 2px solid #d1d5db; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+    .spinner { width: 14px; height: 14px; border: 2px solid #d1d5db; border-top-color: #A67C3C; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .export-toast { position: absolute; top: calc(100% + 4px); right: 0; background: #fee2e2; color: #991b1b; border-radius: 6px; padding: 0.5rem 0.8rem; font-size: 0.8rem; white-space: nowrap; z-index: 30; }
   `],

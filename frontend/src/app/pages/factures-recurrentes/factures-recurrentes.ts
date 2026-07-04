@@ -44,7 +44,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
     @if (pageError()) { <div class="alert alert-danger">{{ pageError() }}</div> }
 
     <div class="card">
-      <table class="table">
+      <table class="data-table">
         <thead>
           <tr><th>Libellé</th><th>Client</th><th>Périodicité</th><th>Prochaine émission</th><th>Générées</th><th>Statut</th><th></th></tr>
         </thead>
@@ -67,7 +67,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="7" class="empty">Aucun modèle récurrent</td></tr>
+            <tr><td colspan="7" class="empty-row">Aucun modèle récurrent</td></tr>
           }
         </tbody>
       </table>
@@ -183,7 +183,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
     @if (detail(); as m) {
       <div class="card mt-4">
         <h2 class="card-title">Factures générées — {{ m.libelle }}</h2>
-        <table class="table">
+        <table class="data-table">
           <thead><tr><th>Numéro</th><th>Date</th><th class="text-right">TTC</th><th>Statut</th></tr></thead>
           <tbody>
             @for (f of m.factures_generees ?? []; track f.id) {
@@ -194,7 +194,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
                 <td>{{ f.statut }}</td>
               </tr>
             } @empty {
-              <tr><td colspan="4" class="empty">Aucune facture générée</td></tr>
+              <tr><td colspan="4" class="empty-row">Aucune facture générée</td></tr>
             }
           </tbody>
         </table>
@@ -207,11 +207,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
     .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
     .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
-    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
     .mono { font-family: monospace; font-size: 0.8rem; }
-    .empty { text-align: center; color: #9ca3af; padding: 2rem; }
     .soon { color: #7A5A2A; font-weight: 600; }
     .actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
@@ -264,7 +260,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
       .page-header { align-items: stretch; flex-direction: column; }
       .page-header .btn { width: 100%; }
       .card { padding: 1rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .table { min-width: 860px; }
+      .data-table { min-width: 860px; }
       .modal { top: 8px; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: none; transform: none; }
       .form-row { flex-direction: column; gap: 0.75rem; }
       .pagination { flex-wrap: wrap; }

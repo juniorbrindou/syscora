@@ -32,11 +32,12 @@ import { getApiErrorMessage } from '../../utils/api-error';
 
     <div class="card">
       @if (loading()) {
-        <p class="empty">Chargement…</p>
+        <p class="empty-row">Chargement…</p>
       } @else if (sections().length === 0) {
-        <p class="empty">Aucune section.</p>
+        <p class="empty-row">Aucune section.</p>
       } @else {
-        <table class="table">
+        <div class="table-wrapper">
+        <table class="data-table">
           <thead>
             <tr><th>Code</th><th>Libellé</th><th>Axe</th><th>Statut</th><th></th></tr>
           </thead>
@@ -55,6 +56,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
             }
           </tbody>
         </table>
+        </div>
       }
     </div>
 
@@ -91,10 +93,6 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 1rem; }
     .filters .form-control { max-width: 320px; margin-top: 0.35rem; }
     .form-control { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; width: 100%; box-sizing: border-box; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.65rem; border-bottom: 1px solid #f3f4f6; text-align: left; }
-    .mono { font-family: monospace; }
-    .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
     .badge--ok { background: #d1fae5; color: #065f46; }
     .badge--off { background: #f3f4f6; color: #6b7280; }
     .actions { display: flex; gap: 0.35rem; }
@@ -107,7 +105,6 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; color: #991b1b; border-radius: 4px; }
-    .empty { text-align: center; color: #6b7280; padding: 1.5rem; }
   `],
 })
 export class SectionsPage implements OnInit {

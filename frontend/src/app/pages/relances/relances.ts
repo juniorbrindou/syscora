@@ -62,11 +62,11 @@ type Onglet = 'retard' | 'historique';
 
       <div class="card">
         @if (loading()) {
-          <p class="empty">Chargement…</p>
+          <p class="empty-row">Chargement…</p>
         } @else if (facturesRetard().length === 0) {
-          <p class="empty">Aucune facture en retard. 🎉</p>
+          <p class="empty-row">Aucune facture en retard. 🎉</p>
         } @else {
-          <table class="table">
+          <table class="data-table">
             <thead>
             <tr>
               <th></th>
@@ -142,11 +142,11 @@ type Onglet = 'retard' | 'historique';
 
       <div class="card">
         @if (loading()) {
-          <p class="empty">Chargement…</p>
+          <p class="empty-row">Chargement…</p>
         } @else if (relances().length === 0) {
-          <p class="empty">Aucune relance enregistrée.</p>
+          <p class="empty-row">Aucune relance enregistrée.</p>
         } @else {
-          <table class="table">
+          <table class="data-table">
             <thead>
             <tr>
               <th>Date</th>
@@ -246,7 +246,7 @@ type Onglet = 'retard' | 'historique';
     .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
     .tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 2px solid #e5e7eb; }
     .tab { border: none; background: none; padding: 0.6rem 1.1rem; cursor: pointer; font-weight: 600; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -2px; }
-    .tab--active { color: #2563eb; border-bottom-color: #2563eb; }
+    .tab--active { color: #A67C3C; border-bottom-color: #A67C3C; }
     .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .mb-4 { margin-bottom: 1rem; }
     .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
@@ -257,9 +257,6 @@ type Onglet = 'retard' | 'historique';
     .form-group--actions { display: flex; gap: 0.5rem; align-items: center; }
     .radio-row { display: flex; gap: 1rem; padding: 0.4rem 0; flex-wrap: wrap; }
     .radio-row label { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0; font-weight: 400; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.6rem; border-bottom: 1px solid #f3f4f6; text-align: left; }
-    .table th { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; }
     .num { text-align: right !important; white-space: nowrap; }
     .mono { font-family: ui-monospace, monospace; font-size: 0.82rem; }
     .objet { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -273,10 +270,9 @@ type Onglet = 'retard' | 'historique';
     .badge--envoyee { background: #dcfce7; color: #166534; }
     .badge--echec { background: #fee2e2; color: #991b1b; }
     .badge--ignoree { background: #f3f4f6; color: #4b5563; }
-    .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
     .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-danger { background: #dc2626; color: white; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
@@ -291,7 +287,7 @@ type Onglet = 'retard' | 'historique';
     .corps-detail { background: #f9fafb; border-radius: 8px; padding: 1rem; white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; }
     @media (max-width: 900px) {
       .card { overflow-x: auto; }
-      .table { min-width: 760px; }
+      .data-table { min-width: 760px; }
     }
   `],
 })

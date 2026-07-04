@@ -81,7 +81,7 @@ import { Tiers, TypeTiers } from '../../models';
     </div>
 
     <div class="card">
-      <table class="table">
+      <table class="data-table">
         <thead>
           <tr><th>Code</th><th>Raison sociale</th><th>Type</th><th>Email</th><th>SIRET</th><th>Statut</th><th></th></tr>
         </thead>
@@ -119,9 +119,6 @@ import { Tiers, TypeTiers } from '../../models';
     .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
     .filters-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
     .filters-bar .form-control { min-width: 180px; flex: 1; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
-    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
     .badge--success { background: #d1fae5; color: #065f46; }
@@ -164,8 +161,7 @@ import { Tiers, TypeTiers } from '../../models';
         width: 100%;
       }
 
-      .table {
-        min-width: 760px;
+      .data-table { min-width: 760px;
       }
 
       .pagination {

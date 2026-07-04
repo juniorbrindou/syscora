@@ -100,11 +100,11 @@ interface GroupePnl {
 
         <div class="card">
           @if (loading()) {
-            <p class="empty">Chargement…</p>
+            <p class="empty-row">Chargement…</p>
           } @else if (p.lignes.length === 0) {
-            <p class="empty">Aucune écriture analytique sur cette période.</p>
+            <p class="empty-row">Aucune écriture analytique sur cette période.</p>
           } @else {
-            <table class="table">
+            <table class="data-table">
               <thead>
               <tr>
                 <th>Axe</th>
@@ -207,11 +207,11 @@ interface GroupePnl {
 
         <div class="card">
           @if (loading()) {
-            <p class="empty">Chargement…</p>
+            <p class="empty-row">Chargement…</p>
           } @else if (b.lignes.length === 0) {
-            <p class="empty">Aucune écriture analytique sur cette période.</p>
+            <p class="empty-row">Aucune écriture analytique sur cette période.</p>
           } @else {
-            <table class="table">
+            <table class="data-table">
               <thead>
               <tr>
                 <th>Compte</th>
@@ -254,7 +254,7 @@ interface GroupePnl {
     @if (onglet() === 'budget-reel') {
       @if (exercices().length === 0 && !loading()) {
         <div class="card">
-          <p class="empty">
+          <p class="empty-row">
             Aucun exercice comptable créé.
             <a routerLink="/exercices">Créer un exercice</a> pour activer le suivi budgétaire multi-périodes.
           </p>
@@ -320,9 +320,9 @@ interface GroupePnl {
 
           <div class="card">
             @if (loading()) {
-              <p class="empty">Chargement…</p>
+              <p class="empty-row">Chargement…</p>
             } @else {
-              <table class="table">
+              <table class="data-table">
                 <thead>
                 <tr>
                   <th>Période</th>
@@ -406,9 +406,6 @@ interface GroupePnl {
     .kpi--produits { background: #f0fdf4; }
     .kpi-label { font-size: 0.72rem; text-transform: uppercase; color: #6b7280; }
     .kpi-value { font-size: 1.2rem; font-weight: 700; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.6rem; border-bottom: 1px solid #f3f4f6; text-align: left; }
-    .table th { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; }
     .num { text-align: right !important; white-space: nowrap; }
     .negatif { color: #dc2626; }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
@@ -426,7 +423,6 @@ interface GroupePnl {
     .progress-bar { height: 100%; background: #A67C3C; border-radius: 999px; }
     .progress-bar--over { background: #dc2626; }
     .progress-label { font-size: 0.78rem; color: #4b5563; }
-    .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
     .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: #A67C3C; color: white; }
@@ -435,7 +431,7 @@ interface GroupePnl {
     @media (max-width: 900px) {
       .kpi-row { grid-template-columns: 1fr; }
       .card { overflow-x: auto; }
-      .table { min-width: 768px; }
+      .data-table { min-width: 768px; }
     }
   `],
 })
@@ -482,7 +478,7 @@ export class RapportsAnalytiquesPage implements OnInit {
       xAxis: { type: 'category', data: labels, axisLabel: { rotate: 35 } },
       yAxis: { type: 'value' },
       series: [
-        { name: 'Prévu', type: 'bar', data: prevu, itemStyle: { color: '#2563eb' } },
+        { name: 'Prévu', type: 'bar', data: prevu, itemStyle: { color: '#A67C3C' } },
         {
           name: 'Réalisé', type: 'bar',
           data: br.periodes.map(p => ({

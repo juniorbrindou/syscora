@@ -84,9 +84,9 @@ type TresorerieTab = 'releves' | 'rapprochement';
         <div class="card">
           <h2 class="card-title">Comptes bancaires</h2>
           @if (loadingComptes()) {
-            <p class="empty">Chargement…</p>
+            <p class="empty-row">Chargement…</p>
           } @else if (comptes().length === 0) {
-            <p class="empty">Aucun compte bancaire.</p>
+            <p class="empty-row">Aucun compte bancaire.</p>
           } @else {
             @for (c of comptes(); track c.id) {
               <div
@@ -173,11 +173,11 @@ type TresorerieTab = 'releves' | 'rapprochement';
 
             <div class="card">
               @if (loadingTx()) {
-                <p class="empty">Chargement des transactions…</p>
+                <p class="empty-row">Chargement des transactions…</p>
               } @else if (transactions().length === 0) {
-                <p class="empty">Aucune transaction pour ce compte.</p>
+                <p class="empty-row">Aucune transaction pour ce compte.</p>
               } @else {
-                <table class="table">
+                <table class="data-table">
                   <thead>
                     <tr>
                       <th>Date</th>
@@ -258,9 +258,6 @@ type TresorerieTab = 'releves' | 'rapprochement';
     .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
     .tab-btn { border: 1px solid #d1d5db; background: var(--bg-card, white); color: #374151; border-radius: 6px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.82rem; }
     .tab-btn--active { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; font-weight: 600; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
-    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
     .text-right { text-align: right; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .nowrap { white-space: nowrap; }
@@ -283,7 +280,7 @@ type TresorerieTab = 'releves' | 'rapprochement';
       .form-row { grid-template-columns: 1fr; }
       .page-header { flex-direction: column; align-items: stretch; }
       .card { padding: 1rem; overflow-x: auto; }
-      .table { min-width: 640px; }
+      .data-table { min-width: 640px; }
     }
   `],
 })

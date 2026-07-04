@@ -59,11 +59,11 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
 
     <div class="card">
       @if (loading()) {
-        <p class="empty">Chargement…</p>
+        <p class="empty-row">Chargement…</p>
       } @else if (avoirs().length === 0) {
-        <p class="empty">Aucun avoir. Créez un avoir depuis une facture émise (page Factures).</p>
+        <p class="empty-row">Aucun avoir. Créez un avoir depuis une facture émise (page Factures).</p>
       } @else {
-        <table class="table">
+        <table class="data-table">
           <thead>
           <tr>
             <th>Numéro</th>
@@ -115,7 +115,7 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
           </p>
           <p><strong>Motif :</strong> {{ a.motif }}</p>
 
-          <table class="table">
+          <table class="data-table">
             <thead>
             <tr>
               <th>Désignation</th>
@@ -176,9 +176,6 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
     .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
     .form-group label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 600; }
     .form-control { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; box-sizing: border-box; min-width: 150px; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.6rem; border-bottom: 1px solid #f3f4f6; text-align: left; }
-    .table th { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; }
     .num { text-align: right !important; white-space: nowrap; }
     .mono { font-family: ui-monospace, monospace; font-size: 0.82rem; }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
@@ -186,11 +183,10 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
     .badge--emis { background: #dcfce7; color: #166534; }
     .badge--annule { background: #fee2e2; color: #991b1b; text-decoration: line-through; }
     .total td { font-weight: 700; background: #F2E8D0; }
-    .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
     .actions { white-space: nowrap; display: flex; gap: 0.3rem; }
     .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-danger { background: #dc2626; color: white; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
@@ -202,7 +198,7 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
     .modal-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; flex-wrap: wrap; }
     @media (max-width: 900px) {
       .card { overflow-x: auto; }
-      .table { min-width: 760px; }
+      .data-table { min-width: 760px; }
     }
   `],
 })

@@ -53,9 +53,9 @@ import { getApiErrorMessage } from '../../utils/api-error';
     @if (selectedCompteId) {
       <div class="card">
         @if (loading()) {
-          <p class="empty">Chargement des lignes…</p>
+          <p class="empty-row">Chargement des lignes…</p>
         } @else if (lignes().length === 0) {
-          <p class="empty">Aucune ligne pour ce filtre.</p>
+          <p class="empty-row">Aucune ligne pour ce filtre.</p>
         } @else {
           @if (canWrite()) {
             <div class="toolbar">
@@ -72,7 +72,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
               </div>
             </div>
           }
-          <table class="table">
+          <table class="data-table">
             <thead>
               <tr>
                 @if (canWrite()) { <th></th> }
@@ -125,9 +125,6 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .flex-2 { flex: 2; min-width: 280px; }
     .form-group label { font-size: 0.8rem; font-weight: 600; }
     .form-control { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; width: 100%; box-sizing: border-box; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.65rem; border-bottom: 1px solid #f3f4f6; text-align: left; }
-    .table th { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; }
     .text-right { text-align: right !important; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
@@ -141,7 +138,6 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .row-selected { background: #F2E8D0; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
     .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #d1fae5; border-left: 4px solid #22c55e; color: #065f46; border-radius: 4px; }
-    .empty { color: #6b7280; text-align: center; padding: 1.5rem; }
   `],
 })
 export class LettragePage implements OnInit {

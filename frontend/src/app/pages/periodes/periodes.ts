@@ -60,11 +60,11 @@ import { getApiErrorMessage } from '../../utils/api-error';
       </div>
 
       @if (loading()) {
-        <p class="empty">Chargement…</p>
+        <p class="empty-row">Chargement…</p>
       } @else if (periodes().length === 0) {
-        <p class="empty">Aucune période trouvée.</p>
+        <p class="empty-row">Aucune période trouvée.</p>
       } @else {
-        <table class="table">
+        <table class="data-table">
           <thead>
           <tr>
             <th>Libellé</th>
@@ -114,16 +114,12 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .form-control { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; box-sizing: border-box; }
     .filter-row { margin-bottom: 0.75rem; }
     .year { max-width: 140px; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.65rem; border-bottom: 1px solid #f3f4f6; text-align: left; }
-    .table th { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
     .badge--open { background: #dcfce7; color: #166534; }
     .badge--closed { background: #fee2e2; color: #991b1b; }
-    .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
     .actions { white-space: nowrap; }
     .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
-    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
@@ -131,7 +127,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
       .form-grid { grid-template-columns: 1fr 1fr; }
       .page-header { flex-direction: column; }
       .card { overflow-x: auto; }
-      .table { min-width: 760px; }
+      .data-table { min-width: 760px; }
     }
   `],
 })

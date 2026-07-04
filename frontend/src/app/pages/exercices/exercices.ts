@@ -58,11 +58,11 @@ type WizardStep = 1 | 2 | 3;
 
     <div class="card">
       @if (loading()) {
-        <p class="empty">Chargement…</p>
+        <p class="empty-row">Chargement…</p>
       } @else if (exercices().length === 0) {
-        <p class="empty">Aucun exercice. Créez le premier exercice comptable.</p>
+        <p class="empty-row">Aucun exercice. Créez le premier exercice comptable.</p>
       } @else {
-        <table class="table">
+        <table class="data-table">
           <thead>
           <tr>
             <th>Année</th>
@@ -116,7 +116,7 @@ type WizardStep = 1 | 2 | 3;
           @if (step() === 1) {
             <h2>Vérification préalable — Exercice {{ exo.annee }}</h2>
             @if (previewLoading()) {
-              <p class="empty">Simulation de la clôture…</p>
+              <p class="empty-row">Simulation de la clôture…</p>
             } @else if (preview(); as p) {
               <div class="preview-grid">
                 <div class="kpi">
@@ -213,9 +213,6 @@ type WizardStep = 1 | 2 | 3;
     .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
     .form-group label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 600; }
     .form-control { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; box-sizing: border-box; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.65rem; border-bottom: 1px solid #f3f4f6; text-align: left; }
-    .table th { font-size: 0.75rem; text-transform: uppercase; color: #6b7280; }
     .annee { font-weight: 600; }
     .negatif { color: #dc2626; }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
@@ -223,11 +220,10 @@ type WizardStep = 1 | 2 | 3;
     .badge--cloture-cours { background: #F2E8D0; color: #7A5A2A; animation: pulse 1.5s infinite; }
     .badge--clos { background: #f3f4f6; color: #4b5563; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
-    .empty { color: #6b7280; text-align: center; margin: 0.75rem 0; }
     .actions { white-space: nowrap; }
     .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #2563eb; color: white; }
+    .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
     .btn-danger { background: #dc2626; color: white; }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
@@ -249,7 +245,7 @@ type WizardStep = 1 | 2 | 3;
     .irreversible { color: #dc2626; font-weight: 600; }
     code { background: #f3f4f6; padding: 0.1rem 0.4rem; border-radius: 4px; }
     .spinner-zone { text-align: center; padding: 1.5rem 0; }
-    .spinner { width: 42px; height: 42px; margin: 0 auto 1rem; border: 4px solid #e5e7eb; border-top-color: #2563eb; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .spinner { width: 42px; height: 42px; margin: 0 auto 1rem; border: 4px solid #e5e7eb; border-top-color: #A67C3C; border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .result-zone { text-align: center; padding: 1rem 0; }
     .icon-ok { width: 52px; height: 52px; margin: 0 auto 0.75rem; border-radius: 50%; background: #dcfce7; color: #16a34a; font-size: 1.8rem; display: flex; align-items: center; justify-content: center; }
@@ -257,7 +253,7 @@ type WizardStep = 1 | 2 | 3;
       .form-grid, .preview-grid { grid-template-columns: 1fr; }
       .page-header { flex-direction: column; }
       .card { overflow-x: auto; }
-      .table { min-width: 720px; }
+      .data-table { min-width: 720px; }
     }
   `],
 })

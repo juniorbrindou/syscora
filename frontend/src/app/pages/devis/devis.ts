@@ -48,7 +48,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
     </div>
 
     <div class="card">
-      <table class="table">
+      <table class="data-table">
         <thead>
           <tr><th>Numéro</th><th>Client</th><th>Date</th><th>Validité</th><th class="text-right">Total TTC</th><th>Statut</th><th></th></tr>
         </thead>
@@ -86,7 +86,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="7" class="empty">Aucun devis</td></tr>
+            <tr><td colspan="7" class="empty-row">Aucun devis</td></tr>
           }
         </tbody>
       </table>
@@ -127,12 +127,8 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
     .badge--converti { background: #F2E8D0; color: #7A5A2A; }
     .search { max-width: 200px; }
     .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
-    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .text-right { text-align: right !important; }
-    .empty { text-align: center; color: #9ca3af; padding: 2rem; }
     .actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; text-decoration: none; }
@@ -151,7 +147,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
       .page-header { align-items: stretch; flex-direction: column; }
       .page-header .btn { width: 100%; }
       .card { padding: 1rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      .table { min-width: 860px; }
+      .data-table { min-width: 860px; }
       .filters-bar .search { max-width: none; width: 100%; }
       .pagination { flex-wrap: wrap; }
     }

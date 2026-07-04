@@ -35,12 +35,12 @@ import { getApiErrorMessage } from '../../utils/api-error';
           </div>
         }
 
-        @if (loading()) { <p class="empty">Chargement…</p> }
+        @if (loading()) { <p class="empty-row">Chargement…</p> }
         @else if (suggestions().length === 0 && !dryRunResult()) {
-          <p class="empty">Aucune suggestion. Cliquez sur « Suggestions ».</p>
+          <p class="empty-row">Aucune suggestion. Cliquez sur « Suggestions ».</p>
         } @else if (suggestions().length) {
           <p class="meta">{{ unmatchedTx() }} transaction(s) sans match · {{ unmatchedLg() }} ligne(s) GL sans match</p>
-          <table class="table">
+          <table class="data-table">
             <thead>
               <tr><th>Tx ID</th><th>Ligne GL</th><th>Score</th><th>Critères</th><th></th></tr>
             </thead>
@@ -89,8 +89,6 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
     .panel-header h2 { margin: 0; font-size: 1.1rem; }
     .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border-subtle, #f3f4f6); text-align: left; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
     .badge--score { background: #F2E8D0; color: #7A5A2A; }

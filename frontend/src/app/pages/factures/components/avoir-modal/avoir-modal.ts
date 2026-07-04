@@ -47,7 +47,7 @@ interface AvoirLigne {
                  placeholder="Ex : remise commerciale, retour marchandise, erreur de facturation" />
         </div>
 
-        <table class="table">
+        <table class="data-table">
           <thead>
             <tr>
               <th></th><th>Désignation</th>
@@ -116,9 +116,6 @@ interface AvoirLigne {
     .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;
                     font-size: 0.875rem; width: 100%; box-sizing: border-box; }
     .qte { width: 90px; text-align: right; padding: 0.3rem 0.45rem; }
-    .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.6rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
-    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
     .text-right { text-align: right !important; }
     .ligne--exclue td { opacity: 0.45; }
     .avoir-recap { display: flex; gap: 1.5rem; justify-content: flex-end;
