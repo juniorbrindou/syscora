@@ -9,6 +9,7 @@ import { ComptaApiService } from '../../services/api/compta-api.service';
 import { ExportButtonComponent } from '../../shared/export-button/export-button';
 import { AxeAnalytique, CompteAnalytique, EcritureAnalytique, ExportFormat, SectionAnalytique } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
+import { axeTypeBadgeClass } from '../../utils/axe-badge';
 
 @Component({
   selector: 'app-ecritures',
@@ -166,5 +167,9 @@ export class EcrituresPage implements OnInit {
 
   sectionsForAxe(axeId: number): SectionAnalytique[] {
     return this.sections().filter(s => s.axe_id === axeId && s.is_active);
+  }
+
+  axeBadgeClass(type: string | undefined): string {
+    return axeTypeBadgeClass(type);
   }
 }

@@ -3,6 +3,7 @@ import { NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AxeAnalytique, TypeAxe } from '../../models';
+import { axeTypeBadgeClass } from '../../utils/axe-badge';
 
 @Component({
   selector: 'app-axes',
@@ -89,7 +90,7 @@ export class AxesPage implements OnInit {
   }
 
   typeBadgeClass(type: TypeAxe): string {
-    return { CENTRE_COUT: 'badge--primary', PROJET: 'badge--success', DEPARTEMENT: 'badge--warning' }[type];
+    return axeTypeBadgeClass(type);
   }
 
   typeLabel(type: TypeAxe): string {

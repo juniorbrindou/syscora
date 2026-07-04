@@ -123,7 +123,7 @@
               </td>
               <td>
                 @if (e.axe) {
-                  <span class="badge badge--primary-dark">{{ e.axe.libelle }}</span>
+                  <span class="badge" [class]="axeBadgeClass(e.axe.type)">{{ e.axe.libelle }}</span>
                 }
               </td>
               <td class="text-right">

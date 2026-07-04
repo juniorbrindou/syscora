@@ -42,6 +42,15 @@
   --primary-bg: #F2E8D0;
   --neutral-bg: #EBE4D8;
 
+  /* ── Catégories d'axes analytiques (Projet / Centre de coût / Département) ──
+     Palette dédiée, séparée des couleurs de statut/action ci-dessus. */
+  --axe-projet: #2A6B63;
+  --axe-projet-bg: #DCEAE8;
+  --axe-centre-cout: #7A4A6B;
+  --axe-centre-cout-bg: #EDE0E8;
+  --axe-departement: #3D4A6B;
+  --axe-departement-bg: #E0E4ED;
+
   /* ── Sidebar ─────────────────────────────────────────────── */
   --sidebar-bg: #0E0E12;
   --sidebar-text: #D8D8E8;
@@ -370,6 +379,12 @@ select.form-control {
   color: var(--gold-dark);
 }
 
+/* Catégories d'axes analytiques — palette dédiée, distincte des couleurs
+   de statut/action (vert/rouge/doré/gris) pour éviter toute ambiguïté. */
+.badge--axe-projet      { background: var(--axe-projet-bg);      color: var(--axe-projet); }
+.badge--axe-centre-cout { background: var(--axe-centre-cout-bg); color: var(--axe-centre-cout); }
+.badge--axe-departement { background: var(--axe-departement-bg); color: var(--axe-departement); }
+
 /* ── Code / Monospace ───────────────────────────────────────── */
 .mono {
   font-family: var(--font-mono);
@@ -524,6 +539,13 @@ code.mono {
   --warning-bg: rgba(166, 124, 60, 0.18);
   --primary: #D4AA6A;
   --primary-dark: #A67C3C;
+
+  --axe-projet: #6ED4C4;
+  --axe-projet-bg: rgba(110, 212, 196, 0.14);
+  --axe-centre-cout: #D9A0C7;
+  --axe-centre-cout-bg: rgba(217, 160, 199, 0.14);
+  --axe-departement: #8FA3D9;
+  --axe-departement-bg: rgba(143, 163, 217, 0.14);
 }
 
 [data-theme="dark"] body {

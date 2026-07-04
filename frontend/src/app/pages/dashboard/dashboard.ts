@@ -5,6 +5,7 @@ import { ComptaApiService } from '../../services/api/compta-api.service';
 import { EcritureAnalytique, EvolutionItem, KPIs, RepartitionItem } from '../../models';
 import { KpiCardComponent } from '../../components/ui/kpi-card';
 import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
+import { axeTypeBadgeClass } from '../../utils/axe-badge';
 
 export type EvolutionGranularite = 'MOIS' | 'TRIMESTRE' | 'ANNEE';
 
@@ -230,5 +231,9 @@ export class DashboardPage implements OnInit {
   formatMontant(value: number, sens: string): string {
     const sign = sens === 'DEBIT' ? '-' : '+';
     return `${sign}${value.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €`;
+  }
+
+  axeBadgeClass(type: string | undefined): string {
+    return axeTypeBadgeClass(type);
   }
 }
