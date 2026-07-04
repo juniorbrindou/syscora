@@ -49,8 +49,8 @@
 }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   background: var(--gold);
   border-radius: 5px;
   display: flex;
@@ -71,7 +71,7 @@
 
 .brand-letter {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   color: #0E0E12;
   line-height: 1;
