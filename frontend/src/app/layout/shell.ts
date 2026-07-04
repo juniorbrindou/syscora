@@ -7,6 +7,7 @@ import { RapportsApiService } from '../services/api/rapports-api.service';
 import { ThemeService } from '../services/theme.service';
 import { TenantStoreService } from '../services/tenant-store.service';
 import { LanguageService } from '../services/language.service';
+import { BrandService } from '../services/brand.service';
 import { User, MenuItem } from '../models';
 
 // ── Icônes SVG (Lucide style, 16×16 viewport, stroke) ─────────────────────
@@ -50,7 +51,9 @@ export class Shell implements OnInit {
   private tenantStore = inject(TenantStoreService);
   private langService = inject(LanguageService);
   private destroyRef  = inject(DestroyRef);
+  private brand        = inject(BrandService);
 
+  companyName  = this.brand.companyName;
   user         = signal<User | null>(null);
   currentTenant = this.tenantStore.currentTenant;
   menus        = signal<MenuItem[]>([]);

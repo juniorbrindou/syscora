@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthApiService } from '../../services/api/auth-api.service';
+import { BrandService } from '../../services/brand.service';
 import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
@@ -16,6 +17,7 @@ export class ResetPasswordPage implements OnInit {
   private authApi = inject(AuthApiService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  companyName = inject(BrandService).companyName;
 
   token = '';
   form = this.fb.group({

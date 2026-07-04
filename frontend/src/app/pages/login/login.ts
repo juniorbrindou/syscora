@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthApiService } from '../../services/api/auth-api.service';
 import { AuthService } from '../../services/auth.service';
+import { BrandService } from '../../services/brand.service';
 import { TenantInfo, TenantListResponse, LoginResponse } from '../../models';
 import { getApiErrorMessage, isEmailNotVerifiedError } from '../../utils/api-error';
 import { CommonModule } from '@angular/common';
@@ -19,6 +20,8 @@ export class LoginPage {
   private authApi = inject(AuthApiService);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private brandService = inject(BrandService);
+  companyName = this.brandService.companyName;
 
   form = this.fb.group({
     email: ['admin@syscora.com', [Validators.required, Validators.email]],

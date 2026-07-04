@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthApiService } from '../../services/api/auth-api.service';
+import { BrandService } from '../../services/brand.service';
 import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
@@ -16,6 +17,7 @@ export class VerifyEmailPage implements OnInit {
   private route  = inject(ActivatedRoute);
   private router = inject(Router);
   private fb     = inject(FormBuilder);
+  companyName = inject(BrandService).companyName;
 
   state = signal<'form' | 'loading' | 'success' | 'error'>('form');
   errorMsg = signal('');

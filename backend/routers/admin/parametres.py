@@ -146,6 +146,13 @@ def get_parametres_societe(
     return schemas.ApiResponse(data=schemas.ParametresSocieteResponse.model_validate(parametres))
 
 
+@router.get("/brand", response_model=schemas.ApiResponse[schemas.BrandInfo])
+def get_brand(db: Session = Depends(get_db)):
+    """Nom de la société — public, utilisé sur les pages non authentifiées (login, etc.)."""
+    parametres = _get_or_create_singleton(db)
+    return schemas.ApiResponse(data=schemas.BrandInfo(nom=parametres.nom))
+
+
 @router.put("", response_model=schemas.ApiResponse[schemas.ParametresSocieteResponse])
 def upsert_parametres_societe(
     payload: schemas.ParametresSocieteUpdate,

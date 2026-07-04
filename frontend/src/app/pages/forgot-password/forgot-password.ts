@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthApiService } from '../../services/api/auth-api.service';
+import { BrandService } from '../../services/brand.service';
 import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
@@ -14,6 +15,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 export class ForgotPasswordPage {
   private fb = inject(FormBuilder);
   private authApi = inject(AuthApiService);
+  companyName = inject(BrandService).companyName;
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],

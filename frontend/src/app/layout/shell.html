@@ -12,7 +12,7 @@
           } @else if (hasLogo()) {
             <img [src]="logoSrc" alt="Logo société" class="brand-logo-img" (error)="onLogoError()" />
           } @else {
-            <span class="brand-letter">S</span>
+            <span class="brand-letter">{{ companyName().charAt(0).toUpperCase() }}</span>
           }
         } @else if (hasLogo()) {
           <img [src]="logoSrc" alt="Logo société" class="brand-logo-img" (error)="onLogoError()" />
@@ -20,7 +20,7 @@
           <span class="brand-letter">S</span>
         }
       </div>
-      <span class="brand-text">Syscora</span>
+      <span class="brand-text">{{ companyName() }}</span>
 
       <!-- Actions Mobiles (visibles uniquement sur mobile) -->
       <div class="mobile-actions">

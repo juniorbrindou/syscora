@@ -423,6 +423,11 @@ class ParametresSocieteResponse(ParametresSocieteBase):
     model_config = {"from_attributes": True}
 
 
+class BrandInfo(BaseModel):
+    """Identité publique minimale (nom) — utilisée sur les pages non authentifiées."""
+    nom: str
+
+
 class PlanComptableResponse(BaseModel):
     plan: PlanComptable
     libelle: str

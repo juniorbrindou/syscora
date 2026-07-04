@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
+import { BrandService } from './services/brand.service';
 
 const FAVICON_URL = '/api/parametres-societe/favicon';
 
@@ -12,6 +13,7 @@ const FAVICON_URL = '/api/parametres-societe/favicon';
 })
 export class App implements OnInit {
   private document = inject(DOCUMENT);
+  private brand = inject(BrandService);
 
   ngOnInit(): void {
     fetch(FAVICON_URL)
@@ -23,5 +25,9 @@ export class App implements OnInit {
         });
       })
       .catch(() => {});
+
+    this.brand.load().then(() => {
+      this.document.title = `${this.brand.companyName()} | Comptabilité analytique`;
+    });
   }
 }
