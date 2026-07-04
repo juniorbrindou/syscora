@@ -1,7 +1,7 @@
 # ============================================================
 # start-dev.ps1 - Lance Syscora en developpement local
 # Backend  : http://localhost:8501
-# Frontend : http://localhost:4200
+# Frontend : http://localhost:8502
 # ============================================================
 
 $Root        = $PSScriptRoot
@@ -36,7 +36,7 @@ if (-not (Test-Path (Join-Path $FrontendDir "node_modules"))) {
 # -- 3. Lancement en fenetres separees ----------------------------------------
 Write-Host ""
 Write-Host "[Backend]  -> http://localhost:8501" -ForegroundColor Green
-Write-Host "[Frontend] -> http://localhost:4200" -ForegroundColor Green
+Write-Host "[Frontend] -> http://localhost:8502" -ForegroundColor Green
 Write-Host ""
 Write-Host "Fermez les fenetres PowerShell separees pour arreter les serveurs." -ForegroundColor DarkGray
 Write-Host ""
