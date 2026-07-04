@@ -5,8 +5,12 @@
 
     <!-- Brand -->
     <div class="sidebar-brand">
-      <div class="brand-mark">
-        <span class="brand-letter">S</span>
+      <div class="brand-mark" [class.has-logo]="hasLogo()">
+        @if (hasLogo()) {
+          <img [src]="logoSrc" alt="Logo société" class="brand-logo-img" (error)="onLogoError()" />
+        } @else {
+          <span class="brand-letter">S</span>
+        }
       </div>
       <span class="brand-text">Syscora</span>
 

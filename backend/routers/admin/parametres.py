@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import require_admin
+from auth import get_current_user, require_admin
 from database import get_db
 from tenant_file_service import tenant_file_service
 
@@ -137,7 +137,7 @@ async def upload_logo(
 def get_logo(
     request: Request,
     db: Session = Depends(get_db),
-    _: models.User = Depends(require_admin),
+    _: models.User = Depends(get_current_user),
 ):
     slug = _tenant_slug(request)
     logo_file = tenant_file_service.get_current_logo_path(slug)
