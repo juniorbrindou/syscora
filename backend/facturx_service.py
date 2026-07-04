@@ -209,11 +209,11 @@ def build_cii_xml(facture: models.Facture, societe: dict) -> bytes:
     return xml.encode("utf-8")
 
 
-def generate_facturx_pdf(facture: models.Facture, db: Session | None = None) -> bytes:
+def generate_facturx_pdf(facture: models.Facture, db: Session | None = None, slug: str = "default") -> bytes:
     """Génère le PDF/A-3 Factur-X (profil EN 16931) d'une facture émise/payée."""
     from facturx import generate_from_binary
 
-    societe = get_societe_config(db)
+    societe = get_societe_config(db, slug)
     pdf_base = generate_facture_pdf(facture, societe)
     xml = build_cii_xml(facture, societe)
     return generate_from_binary(

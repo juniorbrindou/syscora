@@ -1,5 +1,6 @@
 """Génération PDF des factures via ReportLab (pur Python)."""
 import io
+import logging
 import os
 from decimal import Decimal
 from typing import TYPE_CHECKING
@@ -12,15 +13,22 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from sqlalchemy.orm import Session
+
+from tenant_file_service import tenant_file_service
 
 if TYPE_CHECKING:
     import models
 
 load_dotenv()
 
+logger = logging.getLogger("syscora.pdf")
+
 _FONT_REGISTERED = False
+_LOGO_SUPPORTED_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+_LOGO_MAX_WIDTH = 3.5 * cm
+_LOGO_MAX_HEIGHT = 2 * cm
 
 
 def get_societe_from_env() -> dict:
@@ -35,7 +43,7 @@ def get_societe_from_env() -> dict:
     }
 
 
-def get_societe_config(db: Session | None = None) -> dict:
+def get_societe_config(db: Session | None = None, slug: str = "default") -> dict:
     fallback = get_societe_from_env()
     if db is None:
         return fallback
@@ -52,6 +60,7 @@ def get_societe_config(db: Session | None = None) -> dict:
         "siret": params.siret or fallback["siret"],
         "tva": params.tva_intracom or fallback["tva"],
         "logo_url": params.logo_url,
+        "logo_path": tenant_file_service.get_current_logo_path(slug),
     }
 
 
@@ -86,6 +95,40 @@ def _fmt_date(dt) -> str:
     if dt is None:
         return "—"
     return dt.strftime("%d/%m/%Y")
+
+
+def _build_header_flowables(societe: dict, title_style, normal_style) -> list:
+    """En-tête du document : logo (si défini et lisible) + identité société."""
+    info: list = [Paragraph(societe.get("nom", ""), title_style)]
+    for line in (societe.get("adresse") or "").split("\n"):
+        if line.strip():
+            info.append(Paragraph(line, normal_style))
+    if societe.get("siret"):
+        info.append(Paragraph(f"SIRET : {societe['siret']}", normal_style))
+    if societe.get("tva"):
+        info.append(Paragraph(f"TVA intracommunautaire : {societe['tva']}", normal_style))
+
+    logo_path = societe.get("logo_path")
+    if logo_path and logo_path.suffix.lower() in _LOGO_SUPPORTED_EXTS:
+        try:
+            logo = Image(str(logo_path))
+            ratio = min(_LOGO_MAX_WIDTH / logo.imageWidth, _LOGO_MAX_HEIGHT / logo.imageHeight, 1)
+            logo.drawWidth = logo.imageWidth * ratio
+            logo.drawHeight = logo.imageHeight * ratio
+            header = Table(
+                [[logo, info]],
+                colWidths=[_LOGO_MAX_WIDTH + 0.3 * cm, None],
+            )
+            header.setStyle(TableStyle([
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+            ]))
+            return [header]
+        except Exception:
+            logger.exception("Logo société illisible, en-tête sans logo (%s)", logo_path)
+
+    return info
 
 
 def generate_facture_pdf(facture: "models.Facture", societe: dict) -> bytes:
@@ -125,14 +168,7 @@ def generate_facture_pdf(facture: "models.Facture", societe: dict) -> bytes:
 
     story: list = []
 
-    story.append(Paragraph(societe.get("nom", ""), title))
-    for line in (societe.get("adresse") or "").split("\n"):
-        if line.strip():
-            story.append(Paragraph(line, normal))
-    if societe.get("siret"):
-        story.append(Paragraph(f"SIRET : {societe['siret']}", normal))
-    if societe.get("tva"):
-        story.append(Paragraph(f"TVA intracommunautaire : {societe['tva']}", normal))
+    story.extend(_build_header_flowables(societe, title, normal))
 
     story.append(Spacer(1, 0.5 * cm))
 
@@ -260,14 +296,7 @@ def generate_devis_pdf(devis: "models.Devis", societe: dict) -> bytes:
 
     story: list = []
 
-    story.append(Paragraph(societe.get("nom", ""), title))
-    for line in (societe.get("adresse") or "").split("\n"):
-        if line.strip():
-            story.append(Paragraph(line, normal))
-    if societe.get("siret"):
-        story.append(Paragraph(f"SIRET : {societe['siret']}", normal))
-    if societe.get("tva"):
-        story.append(Paragraph(f"TVA intracommunautaire : {societe['tva']}", normal))
+    story.extend(_build_header_flowables(societe, title, normal))
 
     story.append(Spacer(1, 0.5 * cm))
 
@@ -388,14 +417,7 @@ def generate_avoir_pdf(avoir: "models.Avoir", societe: dict) -> bytes:
 
     story: list = []
 
-    story.append(Paragraph(societe.get("nom", ""), title))
-    for line in (societe.get("adresse") or "").split("\n"):
-        if line.strip():
-            story.append(Paragraph(line, normal))
-    if societe.get("siret"):
-        story.append(Paragraph(f"SIRET : {societe['siret']}", normal))
-    if societe.get("tva"):
-        story.append(Paragraph(f"TVA intracommunautaire : {societe['tva']}", normal))
+    story.extend(_build_header_flowables(societe, title, normal))
 
     story.append(Spacer(1, 0.5 * cm))
 

@@ -140,11 +140,9 @@ def get_logo(
     _: models.User = Depends(require_admin),
 ):
     slug = _tenant_slug(request)
-    uploads_dir = tenant_file_service.get_uploads_dir(slug)
-    matches = list(uploads_dir.glob("logo_societe.*")) if uploads_dir.exists() else []
-    if not matches:
+    logo_file = tenant_file_service.get_current_logo_path(slug)
+    if not logo_file:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ErrorMsg.AUCUN_LOGO_DEFINI)
-    logo_file = max(matches, key=lambda p: p.stat().st_mtime)
     media_type = mimetypes.guess_type(str(logo_file))[0] or "image/png"
     return FileResponse(
         str(logo_file),

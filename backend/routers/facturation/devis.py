@@ -415,6 +415,7 @@ def refuser_devis(
 @router.get("/{devis_id}/pdf")
 def export_devis_pdf(
     devis_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     _: models.User = Depends(_require_read),
 ):
@@ -434,7 +435,8 @@ def export_devis_pdf(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=ErrorMsg.PDF_INDISPONIBLE_POUR_DEVIS_BROUILLON,
         )
-    pdf_bytes = generate_devis_pdf(devis, get_societe_config(db))
+    slug = getattr(request.state, "tenant_slug", None) or "default"
+    pdf_bytes = generate_devis_pdf(devis, get_societe_config(db, slug))
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",

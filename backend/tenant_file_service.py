@@ -29,6 +29,16 @@ class TenantFileService:
     def get_uploads_dir(self, slug: str) -> Path:
         return self.get_tenant_root(slug) / "uploads"
 
+    def get_current_logo_path(self, slug: str) -> Path | None:
+        """Retourne le fichier logo_societe.* le plus récent du tenant, s'il existe."""
+        uploads_dir = self.get_uploads_dir(slug)
+        if not uploads_dir.exists():
+            return None
+        matches = list(uploads_dir.glob("logo_societe.*"))
+        if not matches:
+            return None
+        return max(matches, key=lambda p: p.stat().st_mtime)
+
     def get_backups_dir(self, slug: str) -> Path:
         return self.get_tenant_root(slug) / "backups"
 

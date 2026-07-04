@@ -374,7 +374,8 @@ def export_facture_pdf(
         commit=True,
     )
 
-    pdf_bytes = generate_facture_pdf(facture, get_societe_config(db))
+    slug = getattr(http_request.state, "tenant_slug", None) or "default"
+    pdf_bytes = generate_facture_pdf(facture, get_societe_config(db, slug))
     filename = f"{facture.numero}.pdf"
     return Response(
         content=pdf_bytes,
@@ -511,15 +512,16 @@ def export_facturx(
     import facturx_service
     from pdf_service import get_societe_config
 
+    slug = getattr(http_request.state, "tenant_slug", None) or "default"
     facture = _get_facture_facturx(db, facture_id)
-    manquants = facturx_service.verifier_champs_legaux(facture, get_societe_config(db))
+    manquants = facturx_service.verifier_champs_legaux(facture, get_societe_config(db, slug))
     if manquants:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=f"{ErrorMsg.FACTURX_CHAMPS_MANQUANTS} : {', '.join(manquants)}",
         )
 
-    pdf_bytes = facturx_service.generate_facturx_pdf(facture, db)
+    pdf_bytes = facturx_service.generate_facturx_pdf(facture, db, slug)
     log_audit(
         db,
         user_id=current_user.id,

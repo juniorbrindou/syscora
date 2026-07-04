@@ -312,6 +312,7 @@ def annuler_avoir(
 )
 def pdf_avoir(
     avoir_id: int,
+    request: Request,
     db: Session = Depends(get_db),
     _: models.User = Depends(_require_read),
 ):
@@ -319,7 +320,8 @@ def pdf_avoir(
     if avoir.statut == models.AvoirStatut.BROUILLON:
         raise HTTPException(status_code=400, detail=ErrorMsg.UN_AVOIR_BROUILLON_NE_PEUT_PAS_ETRE_EXPORTE)
 
-    pdf_bytes = generate_avoir_pdf(avoir, get_societe_config(db))
+    slug = getattr(request.state, "tenant_slug", None) or "default"
+    pdf_bytes = generate_avoir_pdf(avoir, get_societe_config(db, slug))
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
