@@ -144,9 +144,13 @@ def get_logo(
     matches = list(uploads_dir.glob("logo_societe.*")) if uploads_dir.exists() else []
     if not matches:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ErrorMsg.AUCUN_LOGO_DEFINI)
-    logo_file = matches[0]
+    logo_file = max(matches, key=lambda p: p.stat().st_mtime)
     media_type = mimetypes.guess_type(str(logo_file))[0] or "image/png"
-    return FileResponse(str(logo_file), media_type=media_type)
+    return FileResponse(
+        str(logo_file),
+        media_type=media_type,
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.delete("/logo", response_model=schemas.ApiResponse[schemas.ParametresSocieteResponse])
