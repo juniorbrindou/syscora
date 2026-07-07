@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, filter, switchMap, take, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 import { cleanApiError } from '../utils/error.utils';
+import { withCsrfHeader } from '../utils/csrf.utils';
 
 // Queue to hold requests while refreshing the token
 let isRefreshing = false;
@@ -50,8 +51,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             switchMap(() => {
               isRefreshing = false;
               refreshTokenSubject.next(true);
-              // Retry the original request with the new rotated cookies
-              return next(req);
+              // Retry the original request with the new rotated cookies + fresh CSRF token
+              return next(withCsrfHeader(req));
             }),
             catchError((refreshErr) => {
               isRefreshing = false;
@@ -68,8 +69,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             take(1),
             switchMap((success) => {
               if (success) {
-                // Retry the request after successful refresh
-                return next(req);
+                // Retry the request after successful refresh, with fresh CSRF token
+                return next(withCsrfHeader(req));
               } else {
                 // Logout if refresh failed
                 auth.logout();
