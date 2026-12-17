@@ -1,7 +1,9 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { DeviseService } from '../../shared/devise/devise.service';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
-import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { FacturationApiService } from '../../services/api/facturation-api.service';
@@ -10,6 +12,7 @@ import {
   Article, FactureRecurrente, PeriodiciteRecurrence, TauxTVA, Tiers,
 } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
+import { appliquerTvaParDefaut, defaultTvaId } from '../../utils/tva.utils';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
 
 interface LigneRecForm {
@@ -30,7 +33,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
 @Component({
   selector: 'app-factures-recurrentes',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, FormsModule, RouterLink, SearchableSelectComponent],
+  imports: [MontantPipe, DatePipe, NgClass, FormsModule, RouterLink, SearchableSelectComponent],
   template: `
     <div class="page-header">
       <div>
@@ -139,7 +142,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
             <thead>
               <tr>
                 @if (articles().length > 0) { <th class="col-article">Article</th> }
-                <th>Désignation</th><th class="col-num">Qté</th><th class="col-num">PU HT (€)</th><th class="col-tva">TVA</th><th class="col-del"></th>
+                <th>Désignation</th><th class="col-num">Qté</th><th class="col-num">PU HT ({{ devise.symbole() }})</th><th class="col-tva">TVA</th><th class="col-del"></th>
               </tr>
             </thead>
             <tbody>
@@ -166,7 +169,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
           </table>
 
           <div class="totaux">
-            <span>Total HT prévisionnel : <strong>{{ totalHT | number:'1.2-2' }} €</strong></span>
+            <span>Total HT prévisionnel : <strong>{{ totalHT | montant }}</strong></span>
           </div>
 
           @if (formError()) { <div class="alert-error">{{ formError() }}</div> }
@@ -190,7 +193,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
               <tr>
                 <td class="mono"><a routerLink="/factures">{{ f.numero }}</a></td>
                 <td>{{ f.date_facture | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right mono">{{ f.total_ttc | number:'1.2-2' }} €</td>
+                <td class="text-right mono">{{ f.total_ttc | montant }}</td>
                 <td>{{ f.statut }}</td>
               </tr>
             } @empty {
@@ -268,6 +271,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
   `],
 })
 export class FacturesRecurrentesPage implements OnInit {
+  devise = inject(DeviseService);
   private facturationApi = inject(FacturationApiService);
   private comptaApi = inject(ComptaApiService);
   private destroyRef = inject(DestroyRef);
@@ -296,7 +300,7 @@ export class FacturesRecurrentesPage implements OnInit {
   ngOnInit(): void {
     this.load();
     forkJoin({
-      tiers: this.facturationApi.getTiers(0, 500),
+      tiers: this.facturationApi.getTiers(0, 200),
       tva: this.comptaApi.getTauxTVA(),
       articles: this.facturationApi.getArticles({ limit: 200, actif: true }),
     })
@@ -304,6 +308,7 @@ export class FacturesRecurrentesPage implements OnInit {
       .subscribe(({ tiers, tva, articles }) => {
         this.tiers.set(tiers.data);
         this.tauxTVA.set(tva);
+        appliquerTvaParDefaut(this.form.lignes, tva);
         this.articles.set(articles.data);
       });
   }
@@ -334,7 +339,7 @@ export class FacturesRecurrentesPage implements OnInit {
   tvaOptions() { return this.tauxTVA().map(t => ({ value: t.id, label: t.libelle, sub: `${t.taux} %` })); }
   articleOptions() {
     return this.articles().filter(a => a.is_active)
-      .map(a => ({ value: a.id, label: a.designation, sub: `${a.code} · ${a.prix_unitaire_ht} € HT` }));
+      .map(a => ({ value: a.id, label: a.designation, sub: `${a.code} · ${this.devise.montant(a.prix_unitaire_ht)} HT` }));
   }
 
   onArticleSelected(i: number): void {
@@ -349,7 +354,7 @@ export class FacturesRecurrentesPage implements OnInit {
   addLigne(): void {
     this.form.lignes.push({
       article_id: '', designation: '', quantite: 1, prix_unitaire_ht: 0,
-      taux_tva_id: this.tauxTVA()[0]?.id ?? 0,
+      taux_tva_id: defaultTvaId(this.tauxTVA()),
     });
   }
 

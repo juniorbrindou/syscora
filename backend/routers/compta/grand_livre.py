@@ -175,6 +175,152 @@ def get_ecriture_gl(
     return schemas.ApiResponse(data=data)
 
 
+def _document_lie(db: Session, ecriture_id: int) -> str | None:
+    """Nom du document (facture, avoir, paiement, rapprochement) qui a généré l'écriture, sinon None."""
+    for modele, nom in (
+        (models.Facture, "une facture"),
+        (models.Avoir, "un avoir"),
+        (models.Paiement, "un paiement"),
+        (models.TransactionBancaire, "un rapprochement bancaire"),
+    ):
+        if db.query(modele.id).filter(modele.ecriture_gl_id == ecriture_id).first():
+            return nom
+    return None
+
+
+def _assert_modifiable(db: Session, ecriture: models.EcritureGrandLivre) -> None:
+    if ecriture.is_locked:
+        raise HTTPException(status_code=400, detail=ErrorMsg.CETTE_ECRITURE_EST_VERROUILLEE_PERIODE_CLOTUREE)
+    lie = _document_lie(db, ecriture.id)
+    if lie:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cette écriture a été générée par {lie} : modifiez ou annulez le document d'origine.",
+        )
+    if any(l.lettre for l in ecriture.lignes):
+        raise HTTPException(status_code=400, detail="Cette écriture est lettrée : délettrez-la d'abord.")
+
+
+def _charger_ecriture(db: Session, ecriture_id: int) -> models.EcritureGrandLivre:
+    ecriture = (
+        db.query(models.EcritureGrandLivre)
+        .options(
+            joinedload(models.EcritureGrandLivre.journal),
+            joinedload(models.EcritureGrandLivre.lignes).joinedload(models.LigneEcriture.compte),
+        )
+        .filter(models.EcritureGrandLivre.id == ecriture_id)
+        .first()
+    )
+    if not ecriture:
+        raise HTTPException(status_code=404, detail=ErrorMsg.ECRITURE_INTROUVABLE)
+    return ecriture
+
+
+def _valider_contenu(db: Session, data: schemas.EcritureGLCreate) -> models.Journal:
+    journal = db.query(models.Journal).filter(models.Journal.id == data.journal_id, models.Journal.is_active == True).first()
+    if not journal:
+        raise HTTPException(status_code=404, detail=ErrorMsg.JOURNAL_INTROUVABLE_OU_INACTIF)
+    assert_date_ecriture_autorisee(db, data.date_ecriture)
+    assert_lignes_plan_actif(db, [ligne.compte_id for ligne in data.lignes], get_active_plan(db))
+    for ligne in data.lignes:
+        if not db.query(models.CompteGeneral).filter(models.CompteGeneral.id == ligne.compte_id, models.CompteGeneral.is_active == True).first():
+            raise HTTPException(status_code=404, detail=f"Compte général {ligne.compte_id} introuvable ou inactif")
+    return journal
+
+
+@router.put("/grand-livre/{ecriture_id}", response_model=schemas.ApiResponse[schemas.EcritureGLResponse])
+def update_ecriture_gl(
+    ecriture_id: int,
+    data: schemas.EcritureGLCreate,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
+):
+    """Modifie une écriture manuelle non verrouillée, non lettrée et non issue d'un document."""
+    ecriture = _charger_ecriture(db, ecriture_id)
+    _assert_modifiable(db, ecriture)
+    assert_date_ecriture_autorisee(db, ecriture.date_ecriture)
+    _valider_contenu(db, data)
+
+    ecriture.date_ecriture = data.date_ecriture
+    ecriture.libelle = data.libelle
+    ecriture.journal_id = data.journal_id
+    for ancienne in list(ecriture.lignes):
+        db.delete(ancienne)
+    db.flush()
+    for l in data.lignes:
+        db.add(models.LigneEcriture(
+            ecriture_id=ecriture.id, compte_id=l.compte_id, libelle=l.libelle, debit=l.debit, credit=l.credit,
+        ))
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.UPDATE,
+        resource_type="EcritureGrandLivre",
+        resource_id=str(ecriture_id),
+        details=f"Modification écriture {ecriture.reference}",
+        ip_address=get_client_ip(http_request),
+    )
+    db.commit()
+    db.expire_all()
+    return schemas.ApiResponse(
+        data=schemas.EcritureGLResponse.model_validate(_charger_ecriture(db, ecriture_id)),
+        message="Écriture modifiée avec succès",
+    )
+
+
+@router.post("/grand-livre/{ecriture_id}/annuler", response_model=schemas.ApiResponse[schemas.EcritureGLResponse], status_code=status.HTTP_201_CREATED)
+def annuler_ecriture_gl(
+    ecriture_id: int,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
+):
+    """Annule une écriture par contre-passation : écriture inverse datée d'aujourd'hui, l'original est conservé."""
+    ecriture = _charger_ecriture(db, ecriture_id)
+    lie = _document_lie(db, ecriture.id)
+    if lie:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cette écriture a été générée par {lie} : annulez le document d'origine.",
+        )
+    marque = f"Annulation de {ecriture.reference}"
+    if db.query(models.EcritureGrandLivre.id).filter(models.EcritureGrandLivre.libelle.like(f"{marque}%")).first():
+        raise HTTPException(status_code=400, detail="Cette écriture est déjà annulée.")
+    if ecriture.libelle.startswith("Annulation de "):
+        raise HTTPException(status_code=400, detail="Une écriture d'annulation ne peut pas être annulée.")
+
+    maintenant = datetime.now(timezone.utc)
+    assert_date_ecriture_autorisee(db, maintenant)
+    inverse = models.EcritureGrandLivre(
+        reference=_next_reference(db, ecriture.journal.code, maintenant),
+        date_ecriture=maintenant,
+        libelle=f"{marque} — {ecriture.libelle}",
+        journal_id=ecriture.journal_id,
+        user_id=current_user.id,
+    )
+    db.add(inverse)
+    db.flush()
+    for l in ecriture.lignes:
+        db.add(models.LigneEcriture(
+            ecriture_id=inverse.id, compte_id=l.compte_id, libelle=l.libelle, debit=l.credit, credit=l.debit,
+        ))
+    log_audit(
+        db,
+        user_id=current_user.id,
+        action=models.ActionAudit.CREATE,
+        resource_type="EcritureGrandLivre",
+        resource_id=str(inverse.id),
+        details=f"Annulation de {ecriture.reference} par {inverse.reference}",
+        ip_address=get_client_ip(http_request),
+    )
+    db.commit()
+    return schemas.ApiResponse(
+        data=schemas.EcritureGLResponse.model_validate(_charger_ecriture(db, inverse.id)),
+        message=f"Écriture annulée par contre-passation ({inverse.reference})",
+    )
+
+
 @router.delete("/grand-livre/{ecriture_id}", response_model=schemas.ApiResponse[None])
 def delete_ecriture_gl(
     ecriture_id: int,
@@ -187,6 +333,12 @@ def delete_ecriture_gl(
         raise HTTPException(status_code=404, detail=ErrorMsg.ECRITURE_INTROUVABLE)
     if ecriture.is_locked:
         raise HTTPException(status_code=400, detail=ErrorMsg.CETTE_ECRITURE_EST_VERROUILLEE_PERIODE_CLOTUREE)
+    lie = _document_lie(db, ecriture_id)
+    if lie:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cette écriture a été générée par {lie} : annulez le document d'origine.",
+        )
     ref = ecriture.reference
     log_audit(
         db,

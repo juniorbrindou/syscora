@@ -37,7 +37,7 @@ class Tenant(MasterBase):
         Enum(TenantStatus), default=TenantStatus.ACTIVE, nullable=False
     )
     plan: Mapped[TenantPlan] = mapped_column(
-        Enum(TenantPlan), default=TenantPlan.PCG, nullable=False
+        Enum(TenantPlan), default=TenantPlan.SYSCOHADA, nullable=False
     )
     db_url: Mapped[str] = mapped_column(String(500))
     files_path: Mapped[str] = mapped_column(String(500))

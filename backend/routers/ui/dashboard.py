@@ -49,51 +49,73 @@ def _trend_pct(current: float, previous: float) -> Optional[float]:
     return round((current - previous) / abs(previous) * 100, 1)
 
 
+def _mouvements_gl(db: Session) -> list[tuple[date, bool, float]]:
+    """Lignes du grand livre (plan actif) sur comptes de charges/produits :
+    (date, est_charge, montant signé en faveur du type : débit-crédit pour une charge, crédit-débit pour un produit).
+    Même source que la balance et le compte de résultat."""
+    from plan_compte_service import get_active_plan
+    plan = get_active_plan(db)
+    rows = (
+        db.query(
+            models.EcritureGrandLivre.date_ecriture,
+            models.CompteGeneral.type,
+            models.LigneEcriture.debit,
+            models.LigneEcriture.credit,
+        )
+        .join(models.EcritureGrandLivre, models.LigneEcriture.ecriture_id == models.EcritureGrandLivre.id)
+        .join(models.CompteGeneral, models.LigneEcriture.compte_id == models.CompteGeneral.id)
+        .filter(
+            models.CompteGeneral.chart_of_accounts == plan.value,
+            models.CompteGeneral.type.in_([models.TypeCompteGeneral.CHARGE, models.TypeCompteGeneral.PRODUIT]),
+        )
+        .all()
+    )
+    out = []
+    for d, t, debit, credit in rows:
+        est_charge = t == models.TypeCompteGeneral.CHARGE
+        net = float(debit or 0) - float(credit or 0)
+        out.append((d.date() if hasattr(d, "date") else d, est_charge, net if est_charge else -net))
+    return out
+
+
 @router.get("/kpis", response_model=schemas.ApiResponse[schemas.KPIResponse])
-def get_kpis(db: Session = Depends(get_db), _=Depends(get_current_user)):
-    ecritures = db.query(models.EcritureAnalytique).all()
-
-    total_charges = 0.0
-    total_produits = 0.0
-
+def get_kpis(
+    annee: Optional[int] = Query(None, ge=2000, le=2100),
+    db: Session = Depends(get_db),
+    _=Depends(get_current_user),
+):
+    """Totaux de l'exercice (année civile) issus du grand livre, identiques à la balance."""
     today = date.today()
+    annee = annee or today.year
     cur_start, cur_end = _month_bounds(today.year, today.month)
     prev_year, prev_month = _previous_month(today.year, today.month)
     prev_start, prev_end = _month_bounds(prev_year, prev_month)
 
+    total_charges = total_produits = 0.0
     charges_cur = charges_prev = produits_cur = produits_prev = 0.0
-    nb_ecritures_cur = nb_ecritures_prev = 0
 
-    for e in ecritures:
-        compte = db.query(models.CompteAnalytique).filter(models.CompteAnalytique.id == e.compte_id).first()
-        if not compte:
-            continue
-        montant = e.montant if e.sens == models.SensEcriture.DEBIT else -e.montant
-
-        e_date = e.date_ecriture.date() if hasattr(e.date_ecriture, "date") else e.date_ecriture
-        in_cur_month = cur_start <= e_date < cur_end
-        in_prev_month = prev_start <= e_date < prev_end
-        if in_cur_month:
-            nb_ecritures_cur += 1
-        elif in_prev_month:
-            nb_ecritures_prev += 1
-
-        if compte.type == models.TypeCompte.CHARGE:
-            total_charges += montant
-            if in_cur_month:
+    for d, est_charge, montant in _mouvements_gl(db):
+        if d.year == annee:
+            if est_charge:
+                total_charges += montant
+            else:
+                total_produits += montant
+        if cur_start <= d < cur_end:
+            if est_charge:
                 charges_cur += montant
-            elif in_prev_month:
+            else:
+                produits_cur += montant
+        elif prev_start <= d < prev_end:
+            if est_charge:
                 charges_prev += montant
-        elif compte.type == models.TypeCompte.PRODUIT:
-            produit_montant = abs(montant) if e.sens == models.SensEcriture.CREDIT else -montant
-            total_produits += produit_montant
-            if in_cur_month:
-                produits_cur += produit_montant
-            elif in_prev_month:
-                produits_prev += produit_montant
+            else:
+                produits_prev += montant
 
-    resultat_cur = produits_cur - charges_cur
-    resultat_prev = produits_prev - charges_prev
+    ecritures_gl = db.query(models.EcritureGrandLivre.date_ecriture).all()
+    dates = [(r[0].date() if hasattr(r[0], "date") else r[0]) for r in ecritures_gl]
+    nb_ecritures = sum(1 for d in dates if d.year == annee)
+    nb_cur = sum(1 for d in dates if cur_start <= d < cur_end)
+    nb_prev = sum(1 for d in dates if prev_start <= d < prev_end)
 
     nb_axes_actifs = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.is_active == True).count()
 
@@ -101,12 +123,12 @@ def get_kpis(db: Session = Depends(get_db), _=Depends(get_current_user)):
         total_charges=round(total_charges, 2),
         total_produits=round(total_produits, 2),
         resultat=round(total_produits - total_charges, 2),
-        nb_ecritures=len(ecritures),
+        nb_ecritures=nb_ecritures,
         nb_axes_actifs=nb_axes_actifs,
         trend_charges=_trend_pct(charges_cur, charges_prev),
         trend_produits=_trend_pct(produits_cur, produits_prev),
-        trend_resultat=_trend_pct(resultat_cur, resultat_prev),
-        trend_ecritures=_trend_pct(nb_ecritures_cur, nb_ecritures_prev),
+        trend_resultat=_trend_pct(produits_cur - charges_cur, produits_prev - charges_prev),
+        trend_ecritures=_trend_pct(nb_cur, nb_prev),
     )
     return schemas.ApiResponse[schemas.KPIResponse](data=kpis)
 
@@ -146,20 +168,9 @@ def get_evolution(
 ):
     """Évolution des charges/produits — 12 mois ou 4 trimestres d'une année donnée,
     ou toutes les années confondues si granularite=ANNEE."""
-    ecritures = db.query(models.EcritureAnalytique).all()
-    comptes = {c.id: c for c in db.query(models.CompteAnalytique).all()}
-
     monthly: dict[tuple[int, int], dict[str, float]] = defaultdict(lambda: {"charges": 0.0, "produits": 0.0})
-    for e in ecritures:
-        compte = comptes.get(e.compte_id)
-        if not compte:
-            continue
-        montant = e.montant if e.sens == models.SensEcriture.DEBIT else -e.montant
-        key = (e.date_ecriture.year, e.date_ecriture.month)
-        if compte.type == models.TypeCompte.CHARGE:
-            monthly[key]["charges"] += montant
-        elif compte.type == models.TypeCompte.PRODUIT:
-            monthly[key]["produits"] += abs(montant) if e.sens == models.SensEcriture.CREDIT else -montant
+    for d, est_charge, montant in _mouvements_gl(db):
+        monthly[(d.year, d.month)]["charges" if est_charge else "produits"] += montant
 
     result: List[schemas.EvolutionItem] = []
 

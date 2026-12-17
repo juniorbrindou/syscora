@@ -1,4 +1,6 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, APP_INITIALIZER, ErrorHandler, Injectable } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners, APP_INITIALIZER, ErrorHandler, Injectable } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
@@ -8,6 +10,8 @@ import { errorInterceptor } from './interceptors/error.interceptor';
 import { tenantInterceptor } from './interceptors/tenant.interceptor';
 import { languageInterceptor } from './interceptors/language.interceptor';
 import { AuthService } from './services/auth.service';
+
+registerLocaleData(localeFr);
 
 export function initializeApp(auth: AuthService) {
   return () => auth.checkSession();
@@ -28,6 +32,7 @@ export class GlobalErrorHandler implements ErrorHandler {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: LOCALE_ID, useValue: 'fr-FR' },
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor, tenantInterceptor, languageInterceptor, errorInterceptor])),

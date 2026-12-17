@@ -305,8 +305,12 @@ export interface ParametresSociete {
   id: number;
   nom: string;
   adresse: string;
-  siret: string;
-  tva_intracom: string;
+  siret?: string | null;
+  tva_intracom?: string | null;
+  rccm?: string | null;
+  numero_contribuable?: string | null;
+  pays?: string | null;
+  devise?: string | null;
   logo_url?: string | null;
   logo_icon_url?: string | null;
   favicon_url?: string | null;
@@ -316,7 +320,11 @@ export interface ParametresSociete {
 export interface ParametresSocieteUpdate {
   nom: string;
   adresse: string;
-  siret: string;
-  tva_intracom: string;
+  siret?: string | null;
+  tva_intracom?: string | null;
+  rccm?: string | null;
+  numero_contribuable?: string | null;
+  pays?: string | null;
+  devise?: string | null;
   logo_url?: string | null;
 }

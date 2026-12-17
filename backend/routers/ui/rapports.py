@@ -16,6 +16,18 @@ from database import get_db
 router = APIRouter(prefix="/rapports", tags=["Rapports Comptables"])
 
 
+def _bornes_exercice(exercice: int, mois_debut: int = 1, mois_fin: int = 12):
+    """Bornes [début, fin[ (fin exclue = 1er du mois suivant) en UTC."""
+    from datetime import datetime, timezone
+    debut = datetime(exercice, mois_debut, 1, tzinfo=timezone.utc)
+    fin_excl = (
+        datetime(exercice + 1, 1, 1, tzinfo=timezone.utc)
+        if mois_fin == 12
+        else datetime(exercice, mois_fin + 1, 1, tzinfo=timezone.utc)
+    )
+    return debut, fin_excl
+
+
 # ── Balance des Comptes ───────────────────────────────────────────────────────
 
 class BalanceLigne(schemas.BaseModel if hasattr(schemas, 'BaseModel') else object):
@@ -53,15 +65,11 @@ def balance_des_comptes(
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
 ):
-    from datetime import datetime, timezone
-    debut = datetime(exercice, mois_debut, 1, tzinfo=timezone.utc)
-    fin_mois = 12 if mois_fin == 12 else mois_fin
-    fin = datetime(exercice, fin_mois, 28, 23, 59, 59, tzinfo=timezone.utc)
-    if mois_fin < 12:
-        from datetime import date
-        import calendar
-        last_day = calendar.monthrange(exercice, mois_fin)[1]
-        fin = datetime(exercice, mois_fin, last_day, 23, 59, 59, tzinfo=timezone.utc)
+    from datetime import timedelta
+    from plan_compte_service import get_active_plan
+    debut, fin_excl = _bornes_exercice(exercice, mois_debut, mois_fin)
+    fin = fin_excl - timedelta(days=1)
+    plan = get_active_plan(db)
 
     lignes_gl = (
         db.query(models.LigneEcriture)
@@ -69,7 +77,8 @@ def balance_des_comptes(
         .join(models.CompteGeneral)
         .filter(
             models.EcritureGrandLivre.date_ecriture >= debut,
-            models.EcritureGrandLivre.date_ecriture <= fin,
+            models.EcritureGrandLivre.date_ecriture < fin_excl,
+            models.CompteGeneral.chart_of_accounts == plan.value,
         )
         .options(
             joinedload(models.LigneEcriture.compte).joinedload(models.CompteGeneral.classe)
@@ -145,9 +154,9 @@ def compte_de_resultat(
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
 ):
-    from datetime import datetime, timezone
-    debut = datetime(exercice, 1, 1, tzinfo=timezone.utc)
-    fin = datetime(exercice, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+    from plan_compte_service import get_active_plan
+    debut, fin_excl = _bornes_exercice(exercice)
+    plan = get_active_plan(db)
 
     lignes_gl = (
         db.query(models.LigneEcriture)
@@ -155,7 +164,8 @@ def compte_de_resultat(
         .join(models.CompteGeneral)
         .filter(
             models.EcritureGrandLivre.date_ecriture >= debut,
-            models.EcritureGrandLivre.date_ecriture <= fin,
+            models.EcritureGrandLivre.date_ecriture < fin_excl,
+            models.CompteGeneral.chart_of_accounts == plan.value,
             models.CompteGeneral.type.in_([
                 models.TypeCompteGeneral.CHARGE,
                 models.TypeCompteGeneral.PRODUIT,
@@ -174,14 +184,14 @@ def compte_de_resultat(
         target = charges_agg if compte.type == models.TypeCompteGeneral.CHARGE else produits_agg
         if compte.numero not in target:
             target[compte.numero] = {"libelle": compte.libelle, "montant": Decimal("0")}
-        target[compte.numero]["montant"] += solde
+        target[compte.numero]["montant"] += solde if compte.type == models.TypeCompteGeneral.CHARGE else -solde
 
     charges = [
         ResultatLigne(compte_numero=k, compte_libelle=v["libelle"], montant=v["montant"])
         for k, v in sorted(charges_agg.items())
     ]
     produits = [
-        ResultatLigne(compte_numero=k, compte_libelle=v["libelle"], montant=abs(v["montant"]))
+        ResultatLigne(compte_numero=k, compte_libelle=v["libelle"], montant=v["montant"])
         for k, v in sorted(produits_agg.items())
     ]
 
@@ -220,46 +230,56 @@ def bilan(
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
 ):
-    from datetime import datetime, timezone
-    fin = datetime(exercice, 12, 31, 23, 59, 59, tzinfo=timezone.utc)
+    """Bilan simplifié au 31/12 : chaque compte de bilan va à l'actif s'il est débiteur,
+    au passif s'il est créditeur ; le résultat de l'exercice équilibre le tout."""
+    from plan_compte_service import get_active_plan
+    _, fin_excl = _bornes_exercice(exercice)
+    plan = get_active_plan(db)
 
     lignes_gl = (
         db.query(models.LigneEcriture)
         .join(models.EcritureGrandLivre)
         .join(models.CompteGeneral)
         .filter(
-            models.EcritureGrandLivre.date_ecriture <= fin,
-            models.CompteGeneral.type.in_([
-                models.TypeCompteGeneral.ACTIF,
-                models.TypeCompteGeneral.PASSIF,
-                models.TypeCompteGeneral.BILAN,
-            ])
+            models.EcritureGrandLivre.date_ecriture < fin_excl,
+            models.CompteGeneral.chart_of_accounts == plan.value,
         )
-        .options(joinedload(models.LigneEcriture.compte).joinedload(models.CompteGeneral.classe))
+        .options(joinedload(models.LigneEcriture.compte))
         .all()
     )
 
-    actif_agg: dict = {}
-    passif_agg: dict = {}
+    bilan_types = (
+        models.TypeCompteGeneral.ACTIF,
+        models.TypeCompteGeneral.PASSIF,
+        models.TypeCompteGeneral.BILAN,
+    )
+    comptes: dict[str, dict] = {}
+    resultat = Decimal("0")  # produits - charges
 
     for lg in lignes_gl:
         compte = lg.compte
-        solde = Decimal(str(lg.debit)) - Decimal(str(lg.credit))
-        if compte.type == models.TypeCompteGeneral.ACTIF:
-            target = actif_agg
+        net = Decimal(str(lg.debit)) - Decimal(str(lg.credit))
+        if compte.type in bilan_types:
+            c = comptes.setdefault(compte.numero, {"libelle": compte.libelle, "net": Decimal("0")})
+            c["net"] += net
         else:
-            target = passif_agg
-        if compte.numero not in target:
-            target[compte.numero] = {"libelle": compte.libelle, "montant": Decimal("0")}
-        target[compte.numero]["montant"] += solde
+            resultat -= net
 
-    def build_section(label, agg):
-        lignes = [ResultatLigne(compte_numero=k, compte_libelle=v["libelle"], montant=abs(v["montant"]))
-                  for k, v in sorted(agg.items()) if v["montant"] != 0]
-        return BilanSection(libelle=label, lignes=lignes, total=sum(l.montant for l in lignes))
+    actif_lignes: list[ResultatLigne] = []
+    passif_lignes: list[ResultatLigne] = []
+    for numero, c in sorted(comptes.items()):
+        if c["net"] > 0:
+            actif_lignes.append(ResultatLigne(compte_numero=numero, compte_libelle=c["libelle"], montant=c["net"]))
+        elif c["net"] < 0:
+            passif_lignes.append(ResultatLigne(compte_numero=numero, compte_libelle=c["libelle"], montant=-c["net"]))
 
-    actif_section = build_section("Actif", actif_agg)
-    passif_section = build_section("Passif", passif_agg)
+    if resultat > 0:
+        passif_lignes.append(ResultatLigne(compte_numero="", compte_libelle="Résultat de l'exercice (bénéfice)", montant=resultat))
+    elif resultat < 0:
+        actif_lignes.append(ResultatLigne(compte_numero="", compte_libelle="Résultat de l'exercice (perte)", montant=-resultat))
+
+    actif_section = BilanSection(libelle="Actif", lignes=actif_lignes, total=sum((l.montant for l in actif_lignes), Decimal("0")))
+    passif_section = BilanSection(libelle="Passif", lignes=passif_lignes, total=sum((l.montant for l in passif_lignes), Decimal("0")))
 
     return schemas.ApiResponse(data=BilanResponse(
         exercice=exercice,
@@ -301,6 +321,8 @@ def export_fec(
         .all()
     )
 
+    from devise_service import resolve_devise
+    devise_fec = resolve_devise(db)
     output = io.StringIO()
     writer = csv.writer(output, delimiter="|")
 
@@ -331,7 +353,7 @@ def export_fec(
                 "", "",
                 date_str,
                 "",
-                "EUR",
+                devise_fec,
             ])
 
     output.seek(0)

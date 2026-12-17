@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -10,7 +11,7 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
 @Component({
   selector: 'app-avoirs',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, FormsModule, PiecesJointesModalComponent],
+  imports: [MontantPipe, DatePipe, DecimalPipe, NgClass, FormsModule, PiecesJointesModalComponent],
   template: `
     <div class="page-header">
       <div>
@@ -82,7 +83,7 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
                 <td>{{ a.date_avoir | date:'dd/MM/yyyy' }}</td>
                 <td>#{{ a.facture_origine_id }}</td>
                 <td>{{ tiersNom(a.tiers_id) }}</td>
-                <td class="num">{{ a.montant_ttc | number:'1.2-2' }} €</td>
+                <td class="num">{{ a.montant_ttc | montant }}</td>
                 <td><span class="badge" [ngClass]="statutBadge(a.statut)">{{ a.statut }}</span></td>
                 <td class="actions">
                   <button class="btn btn-secondary btn-sm" (click)="voir(a)">Voir</button>
@@ -131,19 +132,19 @@ import { PiecesJointesModalComponent } from '../../shared/pieces-jointes/pieces-
                 <tr>
                   <td>{{ l.designation }}</td>
                   <td class="num">{{ l.quantite | number:'1.0-4' }}</td>
-                  <td class="num">{{ l.prix_unitaire_ht | number:'1.2-2' }} €</td>
-                  <td class="num">{{ l.montant_ht | number:'1.2-2' }} €</td>
-                  <td class="num">{{ l.montant_tva | number:'1.2-2' }} €</td>
-                  <td class="num">{{ l.montant_ttc | number:'1.2-2' }} €</td>
+                  <td class="num">{{ l.prix_unitaire_ht | montant }}</td>
+                  <td class="num">{{ l.montant_ht | montant }}</td>
+                  <td class="num">{{ l.montant_tva | montant }}</td>
+                  <td class="num">{{ l.montant_ttc | montant }}</td>
                 </tr>
               }
             </tbody>
             <tfoot>
             <tr class="total">
               <td colspan="3">Totaux</td>
-              <td class="num">{{ a.montant_ht | number:'1.2-2' }} €</td>
-              <td class="num">{{ a.montant_tva | number:'1.2-2' }} €</td>
-              <td class="num">{{ a.montant_ttc | number:'1.2-2' }} €</td>
+              <td class="num">{{ a.montant_ht | montant }}</td>
+              <td class="num">{{ a.montant_tva | montant }}</td>
+              <td class="num">{{ a.montant_ttc | montant }}</td>
             </tr>
             </tfoot>
           </table>

@@ -289,7 +289,7 @@ def main():
     p_create = sub.add_parser("tenant-create", help="Créer un nouveau tenant")
     p_create.add_argument("--name", required=True, help="Nom de la société")
     p_create.add_argument("--slug", help="Slug unique (auto-généré si absent)")
-    p_create.add_argument("--plan", default="PCG", choices=["PCG", "SYSCOHADA"])
+    p_create.add_argument("--plan", default="SYSCOHADA", choices=["PCG", "SYSCOHADA"])
     p_create.add_argument("--admin-email", required=True)
     p_create.add_argument("--admin-password", help="Mot de passe admin (généré si absent)")
     p_create.add_argument("--demo-data", action="store_true", help="Inclure des données de démo")

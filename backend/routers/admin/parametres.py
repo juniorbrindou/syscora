@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 
 import models
 import schemas
-from auth import require_admin
+from auth import get_current_user, require_admin
+from devise_service import decimales, resolve_devise, resolve_pays, symbole
+from plan_compte_service import get_active_plan
 from database import get_db
 from tenant_file_service import tenant_file_service
 
@@ -46,14 +48,24 @@ def _get_or_create_singleton(db: Session) -> models.ParametresSociete:
     if parametres:
         return parametres
 
-    parametres = models.ParametresSociete(
-        id=1,
-        nom="Syscora Demo SAS",
-        adresse="12 rue de la Comptabilité\n75001 Paris",
-        siret="12345678900012",
-        tva_intracom="FR12345678901",
-        logo_url=None,
-    )
+    if get_active_plan(db) == models.PlanComptable.SYSCOHADA:
+        parametres = models.ParametresSociete(
+            id=1,
+            nom="Ma Société",
+            adresse="Abidjan, Côte d'Ivoire",
+            rccm="",
+            numero_contribuable="",
+            pays="CI",
+            devise="XOF",
+        )
+    else:
+        parametres = models.ParametresSociete(
+            id=1,
+            nom="Syscora Demo SAS",
+            adresse="12 rue de la Comptabilité\n75001 Paris",
+            siret="12345678900012",
+            tva_intracom="FR12345678901",
+        )
     db.add(parametres)
     db.commit()
     db.refresh(parametres)
@@ -146,6 +158,23 @@ def get_parametres_societe(
     return schemas.ApiResponse(data=schemas.ParametresSocieteResponse.model_validate(parametres))
 
 
+@router.get("/contexte", response_model=schemas.ApiResponse[schemas.SocieteContexte])
+def get_contexte(
+    db: Session = Depends(get_db),
+    _: models.User = Depends(get_current_user),
+):
+    """Devise, pays et plan comptable — lisible par tout utilisateur connecté."""
+    parametres = _get_or_create_singleton(db)
+    devise = resolve_devise(db, parametres)
+    return schemas.ApiResponse(data=schemas.SocieteContexte(
+        devise=devise,
+        symbole=symbole(devise),
+        decimales=decimales(devise),
+        pays=resolve_pays(db, parametres),
+        plan_comptable=get_active_plan(db).value,
+    ))
+
+
 @router.get("/brand", response_model=schemas.ApiResponse[schemas.BrandInfo])
 def get_brand(db: Session = Depends(get_db)):
     """Nom de la société — public, utilisé sur les pages non authentifiées (login, etc.)."""
@@ -164,6 +193,10 @@ def upsert_parametres_societe(
     parametres.adresse = payload.adresse
     parametres.siret = payload.siret
     parametres.tva_intracom = payload.tva_intracom
+    parametres.rccm = payload.rccm
+    parametres.numero_contribuable = payload.numero_contribuable
+    parametres.pays = payload.pays
+    parametres.devise = payload.devise
     parametres.logo_url = payload.logo_url
     db.commit()
     db.refresh(parametres)

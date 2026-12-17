@@ -53,7 +53,7 @@
           </div>
           <div class="field-group field-group--small">
             <label for="devise">Devise</label>
-            <input id="devise" type="text" formControlName="devise" placeholder="EUR" maxlength="3" class="uppercase" />
+            <input id="devise" type="text" formControlName="devise" [placeholder]="devise.devise()" maxlength="3" class="uppercase" />
           </div>
         </div>
 
@@ -100,7 +100,7 @@
             <th>Sens</th>
             <th>Compte</th>
             <th>Axe</th>
-            <th class="text-right">Montant (€)</th>
+            <th class="text-right">Montant ({{ devise.symbole() }})</th>
             <th></th>
           </tr>
         </thead>

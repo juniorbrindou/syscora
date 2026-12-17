@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ComptaApiService } from '../../services/api/compta-api.service';
@@ -9,7 +10,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 @Component({
   selector: 'app-budgets',
   standalone: true,
-  imports: [DecimalPipe, DatePipe, NgClass, FormsModule],
+  imports: [MontantPipe, DecimalPipe, DatePipe, NgClass, FormsModule],
   template: `
     <div class="page-header">
       <div>
@@ -108,15 +109,15 @@ import { getApiErrorMessage } from '../../utils/api-error';
               <div class="totaux">
                 <div class="total-card">
                   <span class="total-card__label">Prévu</span>
-                  <span class="total-card__value">{{ comparaison()!.total_prevu | number:'1.2-2' }} €</span>
+                  <span class="total-card__value">{{ comparaison()!.total_prevu | montant }}</span>
                 </div>
                 <div class="total-card">
                   <span class="total-card__label">Réalisé</span>
-                  <span class="total-card__value">{{ comparaison()!.total_realise | number:'1.2-2' }} €</span>
+                  <span class="total-card__value">{{ comparaison()!.total_realise | montant }}</span>
                 </div>
                 <div class="total-card" [class.total-card--ok]="comparaison()!.ecart_total >= 0" [class.total-card--nok]="comparaison()!.ecart_total < 0">
                   <span class="total-card__label">Écart</span>
-                  <span class="total-card__value">{{ comparaison()!.ecart_total | number:'1.2-2' }} €</span>
+                  <span class="total-card__value">{{ comparaison()!.ecart_total | montant }}</span>
                 </div>
               </div>
 
@@ -129,10 +130,10 @@ import { getApiErrorMessage } from '../../utils/api-error';
                     <tr>
                       <td class="mono">{{ l.compte_numero }}</td>
                       <td>{{ l.compte_libelle }}</td>
-                      <td class="text-right">{{ l.montant_prevu | number:'1.2-2' }}</td>
-                      <td class="text-right">{{ l.montant_realise | number:'1.2-2' }}</td>
+                      <td class="text-right">{{ l.montant_prevu | montant:false }}</td>
+                      <td class="text-right">{{ l.montant_realise | montant:false }}</td>
                       <td class="text-right" [class.ecart-ok]="l.ecart >= 0" [class.ecart-nok]="l.ecart < 0">
-                        {{ l.ecart >= 0 ? '+' : '' }}{{ l.ecart | number:'1.2-2' }}
+                        {{ l.ecart >= 0 ? '+' : '' }}{{ l.ecart | montant:false }}
                       </td>
                       <td class="text-right">
                         @if (l.taux_realisation !== null && l.taux_realisation !== undefined) {

@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
+import { DatePipe, NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ComptaApiService } from '../../services/api/compta-api.service';
 import { TresorerieApiService } from '../../services/api/tresorerie-api.service';
@@ -20,7 +21,7 @@ type TresorerieTab = 'releves' | 'rapprochement';
 @Component({
   selector: 'app-tresorerie',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, NgClass, RapprochementPanelComponent],
+  imports: [MontantPipe, ReactiveFormsModule, DatePipe, NgClass, RapprochementPanelComponent],
   template: `
     <div class="page-header">
       <div>
@@ -194,7 +195,7 @@ type TresorerieTab = 'releves' | 'rapprochement';
                         <td class="nowrap">{{ tx.date_operation | date:'dd/MM/yyyy' }}</td>
                         <td>{{ tx.libelle }}</td>
                         <td class="mono">{{ tx.reference_banque || '—' }}</td>
-                        <td class="text-right mono">{{ tx.montant | number:'1.2-2' }} €</td>
+                        <td class="text-right mono">{{ tx.montant | montant }}</td>
                         <td>
                           <span class="badge" [ngClass]="tx.sens === 'DEBIT' ? 'badge--debit' : 'badge--credit'">
                             {{ tx.sens }}

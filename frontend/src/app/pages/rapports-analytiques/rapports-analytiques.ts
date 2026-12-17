@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DeviseService } from '../../shared/devise/devise.service';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -541,10 +542,10 @@ export class RapportsAnalytiquesPage implements OnInit {
     };
   }
 
-  private readonly euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+  private readonly devise = inject(DeviseService);
 
   fmt(montant: number | null | undefined): string {
-    return this.euros.format(Number(montant ?? 0));
+    return this.devise.montant(Number(montant ?? 0));
   }
 
   typeBadge(type: string): string {

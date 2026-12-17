@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ComptaApiService } from '../../services/api/compta-api.service';
 import { AuthService } from '../../services/auth.service';
@@ -12,7 +13,7 @@ type WizardStep = 1 | 2 | 3;
 @Component({
   selector: 'app-exercices',
   standalone: true,
-  imports: [FormsModule, DatePipe, DecimalPipe, NgClass],
+  imports: [MontantPipe, FormsModule, DatePipe, NgClass],
   template: `
     <div class="page-header">
       <div>
@@ -82,7 +83,7 @@ type WizardStep = 1 | 2 | 3;
                   <span class="badge" [ngClass]="statutBadge(e.statut)">{{ statutLabel(e.statut) }}</span>
                 </td>
                 <td [class.negatif]="(e.resultat_net ?? 0) < 0">
-                  {{ e.resultat_net !== null ? ((e.resultat_net | number:'1.2-2') + ' €') : '—' }}
+                  {{ e.resultat_net !== null ? (e.resultat_net | montant) : '—' }}
                 </td>
                 <td>{{ e.date_cloture ? (e.date_cloture | date:'dd/MM/yyyy HH:mm') : '—' }}</td>
                 @if (canCloture()) {
@@ -121,15 +122,15 @@ type WizardStep = 1 | 2 | 3;
               <div class="preview-grid">
                 <div class="kpi">
                   <span class="kpi-label">Résultat net simulé</span>
-                  <span class="kpi-value" [class.negatif]="p.resultat_net < 0">{{ p.resultat_net | number:'1.2-2' }} €</span>
+                  <span class="kpi-value" [class.negatif]="p.resultat_net < 0">{{ p.resultat_net | montant }}</span>
                 </div>
                 <div class="kpi">
                   <span class="kpi-label">Total charges</span>
-                  <span class="kpi-value">{{ p.total_charges | number:'1.2-2' }} €</span>
+                  <span class="kpi-value">{{ p.total_charges | montant }}</span>
                 </div>
                 <div class="kpi">
                   <span class="kpi-label">Total produits</span>
-                  <span class="kpi-value">{{ p.total_produits | number:'1.2-2' }} €</span>
+                  <span class="kpi-value">{{ p.total_produits | montant }}</span>
                 </div>
                 <div class="kpi">
                   <span class="kpi-label">Écritures (charges / produits)</span>
@@ -159,7 +160,7 @@ type WizardStep = 1 | 2 | 3;
             <p>
               Résultat net qui sera comptabilisé :
               <strong [class.negatif]="(preview()?.resultat_net ?? 0) < 0">
-                {{ preview()?.resultat_net | number:'1.2-2' }} €
+                {{ preview()?.resultat_net | montant }}
               </strong>
             </p>
             <p class="irreversible">
@@ -188,7 +189,7 @@ type WizardStep = 1 | 2 | 3;
               <div class="result-zone">
                 <div class="icon-ok">✓</div>
                 <p><strong>Exercice {{ exo.annee }} clos avec succès.</strong></p>
-                <p>Résultat net : <strong>{{ resultatFinal() | number:'1.2-2' }} €</strong></p>
+                <p>Résultat net : <strong>{{ resultatFinal() | montant }}</strong></p>
               </div>
               <div class="modal-footer">
                 <button class="btn btn-primary" (click)="fermerWizard(true)">Fermer</button>

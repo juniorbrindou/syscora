@@ -401,19 +401,30 @@ class GlobalSettingResponse(BaseModel):
 class ParametresSocieteBase(BaseModel):
     nom: str
     adresse: str
-    siret: str
-    tva_intracom: str
+    siret: Optional[str] = None
+    tva_intracom: Optional[str] = None
+    rccm: Optional[str] = None
+    numero_contribuable: Optional[str] = None
+    pays: Optional[str] = None
+    devise: Optional[str] = None
     logo_url: Optional[str] = None
     logo_icon_url: Optional[str] = None
     favicon_url: Optional[str] = None
 
     @field_validator("siret")
     @classmethod
-    def siret_format(cls, v: str) -> str:
+    def siret_format(cls, v: Optional[str]) -> Optional[str]:
+        if v is None or not v.strip():
+            return None
         cleaned = v.replace(" ", "")
         if len(cleaned) != 14 or not cleaned.isdigit():
             raise ValueError("Le SIRET doit contenir exactement 14 chiffres")
         return cleaned
+
+    @field_validator("pays", "devise")
+    @classmethod
+    def code_majuscule(cls, v: Optional[str]) -> Optional[str]:
+        return v.strip().upper() if v and v.strip() else None
 
 
 class ParametresSocieteUpdate(ParametresSocieteBase):
@@ -425,6 +436,15 @@ class ParametresSocieteResponse(ParametresSocieteBase):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class SocieteContexte(BaseModel):
+    """Contexte régional de la société (devise, pays, plan) pour l'affichage."""
+    devise: str
+    symbole: str
+    decimales: int
+    pays: str
+    plan_comptable: str
 
 
 class BrandInfo(BaseModel):

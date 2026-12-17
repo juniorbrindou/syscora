@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
+import { DatePipe, NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FacturationApiService } from '../../services/api/facturation-api.service';
 import {
@@ -12,7 +13,7 @@ type Onglet = 'retard' | 'historique';
 @Component({
   selector: 'app-relances',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, FormsModule],
+  imports: [MontantPipe, DatePipe, NgClass, FormsModule],
   template: `
     <div class="page-header">
       <div>
@@ -86,7 +87,7 @@ type Onglet = 'retard' | 'historique';
                   <td><input type="checkbox" [checked]="estSelectionne(f)" (change)="toggleSelection(f)" /></td>
                   <td>{{ f.tiers_nom }}</td>
                   <td class="mono">{{ f.numero }}</td>
-                  <td class="num">{{ f.montant_ttc | number:'1.2-2' }} €</td>
+                  <td class="num">{{ f.montant_ttc | montant }}</td>
                   <td>{{ f.date_echeance | date:'dd/MM/yyyy' }}</td>
                   <td class="num"><span class="retard">{{ f.jours_retard }} j</span></td>
                   <td class="num">{{ f.nb_relances_anterieures }}</td>
@@ -182,7 +183,7 @@ type Onglet = 'retard' | 'historique';
         <div class="modal" (click)="$event.stopPropagation()">
           <h2>Relancer — {{ f.numero }}</h2>
           <p class="modal-infos">
-            {{ f.tiers_nom }} · {{ f.montant_ttc | number:'1.2-2' }} € ·
+            {{ f.tiers_nom }} · {{ f.montant_ttc | montant }} ·
             échue le {{ f.date_echeance | date:'dd/MM/yyyy' }} ·
             <span class="retard">{{ f.jours_retard }} jours de retard</span>
           </p>

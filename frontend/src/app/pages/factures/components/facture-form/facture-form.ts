@@ -1,4 +1,7 @@
-import { Component, DestroyRef, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { DeviseService } from '../../../../shared/devise/devise.service';
+import { MontantPipe } from '../../../../shared/devise/montant.pipe';
+import { appliquerTvaParDefaut, defaultTvaId } from '../../../../utils/tva.utils';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +24,7 @@ interface LigneForm {
 @Component({
   selector: 'app-facture-form',
   standalone: true,
-  imports: [DecimalPipe, FormsModule, SearchableSelectComponent],
+  imports: [MontantPipe, FormsModule, SearchableSelectComponent],
   template: `
     <!-- Mini-modal : création rapide de tiers -->
     @if (showTiersForm()) {
@@ -137,7 +140,7 @@ interface LigneForm {
             <thead>
               <tr>
                 @if (articles.length > 0) { <th class="col-article">Article</th> }
-                <th>Désignation</th><th class="col-num">Qté</th><th class="col-num">PU HT (€)</th>
+                <th>Désignation</th><th class="col-num">Qté</th><th class="col-num">PU HT ({{ devise.symbole() }})</th>
                 <th class="col-tva">TVA</th><th class="col-num text-right">HT</th>
                 <th class="col-num text-right">TTC</th><th class="col-del"></th>
               </tr>
@@ -159,8 +162,8 @@ interface LigneForm {
                              [(ngModel)]="ligne.prix_unitaire_ht" min="0" step="0.01" (ngModelChange)="calcLigne(i)" /></td>
                   <td><app-searchable-select [options]="tvaOptions()" placeholder="TVA" [allowClear]="false"
                         [(ngModel)]="ligne.taux_tva_id" (valueChange)="calcLigne(i)"></app-searchable-select></td>
-                  <td class="text-right computed">{{ ligne.montant_ht | number:'1.2-2' }} €</td>
-                  <td class="text-right computed"><strong>{{ ligne.montant_ttc | number:'1.2-2' }} €</strong></td>
+                  <td class="text-right computed">{{ ligne.montant_ht | montant }}</td>
+                  <td class="text-right computed"><strong>{{ ligne.montant_ttc | montant }}</strong></td>
                   <td>
                     @if (form.lignes.length > 1) {
                       <button class="btn-del" (click)="removeLigne(i)" title="Supprimer">✕</button>
@@ -173,9 +176,9 @@ interface LigneForm {
         </div>
 
         <div class="totaux">
-          <div class="total-row"><span>Total HT</span><span>{{ totalHT | number:'1.2-2' }} €</span></div>
-          <div class="total-row"><span>Total TVA</span><span>{{ totalTVA | number:'1.2-2' }} €</span></div>
-          <div class="total-row total-ttc"><span>Total TTC</span><span>{{ totalTTC | number:'1.2-2' }} €</span></div>
+          <div class="total-row"><span>Total HT</span><span>{{ totalHT | montant }}</span></div>
+          <div class="total-row"><span>Total TVA</span><span>{{ totalTVA | montant }}</span></div>
+          <div class="total-row total-ttc"><span>Total TTC</span><span>{{ totalTTC | montant }}</span></div>
         </div>
 
         @if (formError()) {
@@ -278,7 +281,8 @@ interface LigneForm {
     }
   `],
 })
-export class FactureFormComponent {
+export class FactureFormComponent implements OnInit {
+  devise = inject(DeviseService);
   @Input({ required: true }) tauxTVA: TauxTVA[] = [];
   @Input({ required: true }) tiers: Tiers[] = [];
   @Input() articles: Article[] = [];
@@ -318,7 +322,7 @@ export class FactureFormComponent {
   articleOptions() {
     return this.articles
       .filter(a => a.is_active)
-      .map(a => ({ value: a.id, label: a.designation, sub: `${a.code} · ${a.prix_unitaire_ht} € HT` }));
+      .map(a => ({ value: a.id, label: a.designation, sub: `${a.code} · ${this.devise.montant(a.prix_unitaire_ht)} HT` }));
   }
 
   onArticleSelected(i: number): void {
@@ -343,10 +347,14 @@ export class FactureFormComponent {
     }
   }
 
+  ngOnInit(): void {
+    appliquerTvaParDefaut(this.form.lignes, this.tauxTVA);
+  }
+
   addLigne(): void {
     this.form.lignes.push({
       article_id: '', designation: '', quantite: 1, prix_unitaire_ht: 0,
-      taux_tva_id: this.tauxTVA[0]?.id ?? 0,
+      taux_tva_id: defaultTvaId(this.tauxTVA),
       montant_ht: 0, montant_tva: 0, montant_ttc: 0,
     });
   }
