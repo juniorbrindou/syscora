@@ -1,16 +1,10 @@
 import { test, expect, Page } from '@playwright/test';
+import { loginAsAdmin } from './helpers';
 
-const BASE = process.env['BASE_URL'] ?? 'http://localhost:4200';
+const BASE = process.env['BASE_URL'] ?? 'http://127.0.0.1:8502';
 
 const PDF_MINIMAL = Buffer.from('%PDF-1.4 contenu de test e2e');
 
-async function loginAsAdmin(page: Page) {
-  await page.goto(`${BASE}/login`);
-  await page.locator('#email').fill('admin@syscora.com');
-  await page.locator('#password').fill('Admin@2024');
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page).toHaveURL(/dashboard/, { timeout: 30_000 });
-}
 
 test.describe('Epic 7 — Pièces jointes', () => {
   test.describe.configure({ mode: 'serial' });

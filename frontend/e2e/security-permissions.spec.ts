@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 
-const BASE = process.env['BASE_URL'] ?? 'http://localhost:4200';
+const BASE = process.env['BASE_URL'] ?? 'http://127.0.0.1:8502';
 
 async function loginAs(page: Page, email: string, password: string) {
   await page.goto(`${BASE}/login`);
@@ -10,10 +10,7 @@ async function loginAs(page: Page, email: string, password: string) {
   await page.waitForLoadState('networkidle');
 }
 
-async function loginAsAdmin(page: Page) {
-  await loginAs(page, 'admin@syscora.com', 'Admin@2024');
-  await expect(page).toHaveURL(/dashboard/, { timeout: 30_000 });
-}
+import { loginAsAdmin } from './helpers';
 
 test.describe('Sécurité — Permissions & Session', () => {
 

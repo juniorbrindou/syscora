@@ -1,15 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { loginAsAdmin } from './helpers';
 
 const ADMIN_EMAIL = 'admin@syscora.com';
 const ADMIN_PASSWORD = 'Admin@2024';
 
-async function loginAsAdmin(page: import('@playwright/test').Page) {
-  await page.goto('/login');
-  await page.locator('#email').fill(ADMIN_EMAIL);
-  await page.locator('#password').fill(ADMIN_PASSWORD);
-  await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 });
-}
 
 test.describe('Avoirs Epic 5', () => {
   test('créer un avoir depuis une facture émise, émettre et télécharger le PDF', async ({ page }) => {
