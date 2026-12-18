@@ -66,10 +66,8 @@ def balance_des_comptes(
     _: models.User = Depends(get_current_user),
 ):
     from datetime import timedelta
-    from plan_compte_service import get_active_plan
     debut, fin_excl = _bornes_exercice(exercice, mois_debut, mois_fin)
     fin = fin_excl - timedelta(days=1)
-    plan = get_active_plan(db)
 
     lignes_gl = (
         db.query(models.LigneEcriture)
@@ -78,7 +76,6 @@ def balance_des_comptes(
         .filter(
             models.EcritureGrandLivre.date_ecriture >= debut,
             models.EcritureGrandLivre.date_ecriture < fin_excl,
-            models.CompteGeneral.chart_of_accounts == plan.value,
         )
         .options(
             joinedload(models.LigneEcriture.compte).joinedload(models.CompteGeneral.classe)
@@ -154,9 +151,7 @@ def compte_de_resultat(
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
 ):
-    from plan_compte_service import get_active_plan
     debut, fin_excl = _bornes_exercice(exercice)
-    plan = get_active_plan(db)
 
     lignes_gl = (
         db.query(models.LigneEcriture)
@@ -165,7 +160,6 @@ def compte_de_resultat(
         .filter(
             models.EcritureGrandLivre.date_ecriture >= debut,
             models.EcritureGrandLivre.date_ecriture < fin_excl,
-            models.CompteGeneral.chart_of_accounts == plan.value,
             models.CompteGeneral.type.in_([
                 models.TypeCompteGeneral.CHARGE,
                 models.TypeCompteGeneral.PRODUIT,
@@ -232,9 +226,7 @@ def bilan(
 ):
     """Bilan simplifié au 31/12 : chaque compte de bilan va à l'actif s'il est débiteur,
     au passif s'il est créditeur ; le résultat de l'exercice équilibre le tout."""
-    from plan_compte_service import get_active_plan
     _, fin_excl = _bornes_exercice(exercice)
-    plan = get_active_plan(db)
 
     lignes_gl = (
         db.query(models.LigneEcriture)
@@ -242,7 +234,6 @@ def bilan(
         .join(models.CompteGeneral)
         .filter(
             models.EcritureGrandLivre.date_ecriture < fin_excl,
-            models.CompteGeneral.chart_of_accounts == plan.value,
         )
         .options(joinedload(models.LigneEcriture.compte))
         .all()

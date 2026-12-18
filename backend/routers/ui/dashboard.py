@@ -50,11 +50,9 @@ def _trend_pct(current: float, previous: float) -> Optional[float]:
 
 
 def _mouvements_gl(db: Session) -> list[tuple[date, bool, float]]:
-    """Lignes du grand livre (plan actif) sur comptes de charges/produits :
+    """Lignes du grand livre (tous plans comptables confondus) sur comptes de charges/produits :
     (date, est_charge, montant signé en faveur du type : débit-crédit pour une charge, crédit-débit pour un produit).
     Même source que la balance et le compte de résultat."""
-    from plan_compte_service import get_active_plan
-    plan = get_active_plan(db)
     rows = (
         db.query(
             models.EcritureGrandLivre.date_ecriture,
@@ -65,7 +63,6 @@ def _mouvements_gl(db: Session) -> list[tuple[date, bool, float]]:
         .join(models.EcritureGrandLivre, models.LigneEcriture.ecriture_id == models.EcritureGrandLivre.id)
         .join(models.CompteGeneral, models.LigneEcriture.compte_id == models.CompteGeneral.id)
         .filter(
-            models.CompteGeneral.chart_of_accounts == plan.value,
             models.CompteGeneral.type.in_([models.TypeCompteGeneral.CHARGE, models.TypeCompteGeneral.PRODUIT]),
         )
         .all()
