@@ -79,12 +79,12 @@
         <div class="table-card"><div class="empty-row">{{ chartsError() }}</div></div>
       } @else if (repartitionOptions()) {
         <app-chart-wrapper 
-          title="Répartition analytique" 
-          subtitle="Ventilation des montants par axe d'analyse" 
+          title="Répartition des charges" 
+          subtitle="Charges de l'exercice par compte du grand livre" 
           [options]="repartitionOptions()">
         </app-chart-wrapper>
       } @else {
-        <div class="table-card"><div class="empty-row">Aucune donnée de répartition.</div></div>
+        <div class="table-card"><div class="empty-row">Aucune charge comptabilisée sur l'exercice.</div></div>
       }
     </div>
   </div>
@@ -94,7 +94,7 @@
     <div class="card-header">
       <div>
         <h2>Dernières écritures comptabilisées</h2>
-        <span class="card-subtitle">Imputations analytiques récentes saisies par les comptables</span>
+        <span class="card-subtitle">Pièces du grand livre, même source que les totaux ci-dessus</span>
       </div>
     </div>
     
@@ -104,9 +104,8 @@
           <tr>
             <th>Référence</th>
             <th>Date d'écriture</th>
-            <th>Libellé de l'imputation</th>
-            <th>Compte Analytique</th>
-            <th>Axe Analytique</th>
+            <th>Libellé</th>
+            <th>Journal</th>
             <th class="text-right">Montant ({{ devise.symbole() }})</th>
           </tr>
         </thead>
@@ -116,25 +115,12 @@
               <td><code class="mono">{{ e.reference }}</code></td>
               <td class="text-secondary">{{ e.date_ecriture | date:'dd/MM/yyyy' }}</td>
               <td class="libelle-text">{{ e.libelle }}</td>
-              <td>
-                @if (e.compte) {
-                  <span class="badge badge--neutral-dark">{{ e.compte.code }} - {{ e.compte.libelle }}</span>
-                }
-              </td>
-              <td>
-                @if (e.axe) {
-                  <span class="badge" [class]="axeBadgeClass(e.axe.type)">{{ e.axe.libelle }}</span>
-                }
-              </td>
-              <td class="text-right">
-                <span [class]="e.sens === 'DEBIT' ? 'amount-debit' : 'amount-credit'">
-                  {{ formatMontant(e.montant, e.sens) }}
-                </span>
-              </td>
+              <td><span class="badge badge--neutral-dark">{{ e.journal }}</span></td>
+              <td class="text-right">{{ devise.montant(e.montant) }}</td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="6" class="empty-row">Aucune écriture analytique récente.</td>
+              <td colspan="5" class="empty-row">Aucune écriture comptabilisée.</td>
             </tr>
           }
         </tbody>

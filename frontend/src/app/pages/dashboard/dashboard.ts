@@ -2,11 +2,9 @@ import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { DeviseService } from '../../shared/devise/devise.service';
 import { DatePipe } from '@angular/common';
 import { RapportsApiService } from '../../services/api/rapports-api.service';
-import { ComptaApiService } from '../../services/api/compta-api.service';
-import { EcritureAnalytique, EvolutionItem, KPIs, RepartitionItem } from '../../models';
+import { DerniereEcritureItem, EvolutionItem, KPIs, RepartitionChargeItem } from '../../models';
 import { KpiCardComponent } from '../../components/ui/kpi-card';
 import { ChartWrapperComponent } from '../../components/ui/chart-wrapper';
-import { axeTypeBadgeClass } from '../../utils/axe-badge';
 
 export type EvolutionGranularite = 'MOIS' | 'TRIMESTRE' | 'ANNEE';
 
@@ -20,12 +18,11 @@ export type EvolutionGranularite = 'MOIS' | 'TRIMESTRE' | 'ANNEE';
 export class DashboardPage implements OnInit {
   devise = inject(DeviseService);
   private rapportsApi = inject(RapportsApiService);
-  private comptaApi = inject(ComptaApiService);
 
   kpis = signal<KPIs | null>(null);
-  recentEcritures = signal<EcritureAnalytique[]>([]);
+  recentEcritures = signal<DerniereEcritureItem[]>([]);
   evolutionData = signal<EvolutionItem[]>([]);
-  repartitionData = signal<RepartitionItem[]>([]);
+  repartitionData = signal<RepartitionChargeItem[]>([]);
   loading = signal(true);
   error = signal('');
   chartsError = signal('');
@@ -72,7 +69,7 @@ export class DashboardPage implements OnInit {
       next: (k) => { this.kpis.set(k); done(); },
       error: () => { this.error.set('Impossible de charger les KPIs.'); done(); },
     });
-    this.comptaApi.getEcritures(0, 8).subscribe({
+    this.rapportsApi.getDernieresEcritures(8).subscribe({
       next: (e) => { this.recentEcritures.set(e); done(); },
       error: () => { done(); },
     });
@@ -80,8 +77,8 @@ export class DashboardPage implements OnInit {
       next: (ev) => { this.evolutionData.set(ev); done(); },
       error: () => { this.chartsError.set('Impossible de charger les graphiques.'); done(); },
     });
-    this.rapportsApi.getRepartition().subscribe({
-      next: (r: any) => { this.repartitionData.set(r); done(); },
+    this.rapportsApi.getRepartitionCharges(this.selectedYear()).subscribe({
+      next: (r) => { this.repartitionData.set(r); done(); },
       error: () => { this.chartsError.set('Impossible de charger les graphiques.'); done(); },
     });
   }
@@ -224,18 +221,9 @@ export class DashboardPage implements OnInit {
           },
           label: { show: false },
           emphasis: { label: { show: false } },
-          data: data.map((d) => ({ name: d.axe, value: d.montant })),
+          data: data.map((d) => ({ name: d.compte ? `${d.compte} ${d.libelle}` : d.libelle, value: d.montant })),
         },
       ],
     };
   });
-
-  formatMontant(value: number, sens: string): string {
-    const sign = sens === 'DEBIT' ? '-' : '+';
-    return `${sign}${this.devise.montant(value)}`;
-  }
-
-  axeBadgeClass(type: string | undefined): string {
-    return axeTypeBadgeClass(type);
-  }
 }

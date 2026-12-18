@@ -11,6 +11,8 @@ export interface KPIs {
   trend_charges?: number | null; trend_produits?: number | null; trend_resultat?: number | null; trend_ecritures?: number | null;
 }
 export interface RepartitionItem { axe: string; type: string; montant: number; }
+export interface RepartitionChargeItem { compte: string; libelle: string; montant: number; }
+export interface DerniereEcritureItem { id: number; reference: string; date_ecriture: string; libelle: string; journal: string; montant: number; }
 export interface EvolutionItem { mois: string; charges: number; produits: number; }
 
 export interface PnlLigne {

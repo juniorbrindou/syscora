@@ -365,6 +365,21 @@ class RepartitionItem(BaseModel):
     montant: float
 
 
+class RepartitionChargeItem(BaseModel):
+    compte: str
+    libelle: str
+    montant: float
+
+
+class DerniereEcritureItem(BaseModel):
+    id: int
+    reference: str
+    date_ecriture: datetime
+    libelle: str
+    journal: str
+    montant: float
+
+
 class EvolutionItem(BaseModel):
     mois: str
     charges: float

@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
-  ApiResponse, Balance, Resultat, Bilan, KPIs, RepartitionItem, EvolutionItem, MenuItem,
+  ApiResponse, Balance, Resultat, Bilan, KPIs, RepartitionItem, RepartitionChargeItem, DerniereEcritureItem, EvolutionItem, MenuItem,
   PnlAnalytiqueResponse, BalanceAnalytiqueResponse, BudgetReelResponse, EvolutionNn1Response, ExportFormat
 } from '../../models';
 
@@ -40,6 +40,12 @@ export class RapportsApiService {
 
   getKPIs(): Observable<KPIs> {
     return this.http.get<ApiResponse<KPIs>>(`${API}/dashboard/kpis`).pipe(map(res => res.data));
+  }
+  getRepartitionCharges(annee?: number): Observable<RepartitionChargeItem[]> {
+    return this.http.get<ApiResponse<RepartitionChargeItem[]>>(`${API}/dashboard/repartition-charges`, { params: this.toParams({ annee }) }).pipe(map(res => res.data));
+  }
+  getDernieresEcritures(limit = 8): Observable<DerniereEcritureItem[]> {
+    return this.http.get<ApiResponse<DerniereEcritureItem[]>>(`${API}/dashboard/dernieres-ecritures`, { params: this.toParams({ limit }) }).pipe(map(res => res.data));
   }
   getRepartition(): Observable<RepartitionItem[]> {
     return this.http.get<ApiResponse<RepartitionItem[]>>(`${API}/dashboard/repartition`).pipe(map(res => res.data));

@@ -156,6 +156,68 @@ def get_repartition(db: Session = Depends(get_db), _=Depends(get_current_user)):
     return schemas.ApiResponse[List[schemas.RepartitionItem]](data=items)
 
 
+@router.get("/repartition-charges", response_model=schemas.ApiResponse[List[schemas.RepartitionChargeItem]])
+def get_repartition_charges(
+    annee: Optional[int] = Query(None, ge=2000, le=2100),
+    top: int = Query(5, ge=1, le=20),
+    db: Session = Depends(get_db),
+    _=Depends(get_current_user),
+):
+    """Charges de l'exercice par compte du grand livre (mêmes lignes que les totaux des KPI) ;
+    les comptes au-delà du `top` sont regroupés sous « Autres »."""
+    annee = annee or date.today().year
+    rows = (
+        db.query(
+            models.CompteGeneral.numero,
+            models.CompteGeneral.libelle,
+            models.EcritureGrandLivre.date_ecriture,
+            models.LigneEcriture.debit,
+            models.LigneEcriture.credit,
+        )
+        .join(models.EcritureGrandLivre, models.LigneEcriture.ecriture_id == models.EcritureGrandLivre.id)
+        .join(models.CompteGeneral, models.LigneEcriture.compte_id == models.CompteGeneral.id)
+        .filter(models.CompteGeneral.type == models.TypeCompteGeneral.CHARGE)
+        .all()
+    )
+    par_compte: dict[str, list] = {}
+    for numero, libelle, d, debit, credit in rows:
+        if (d.date() if hasattr(d, "date") else d).year != annee:
+            continue
+        entree = par_compte.setdefault(numero, [libelle, 0.0])
+        entree[1] += float(debit or 0) - float(credit or 0)
+
+    tries = sorted(((n, v[0], v[1]) for n, v in par_compte.items() if v[1] > 0), key=lambda x: -x[2])
+    items = [schemas.RepartitionChargeItem(compte=n, libelle=l, montant=round(m, 2)) for n, l, m in tries[:top]]
+    reste = sum(m for _, _, m in tries[top:])
+    if reste > 0:
+        items.append(schemas.RepartitionChargeItem(compte="", libelle="Autres", montant=round(reste, 2)))
+    return schemas.ApiResponse[List[schemas.RepartitionChargeItem]](data=items)
+
+
+@router.get("/dernieres-ecritures", response_model=schemas.ApiResponse[List[schemas.DerniereEcritureItem]])
+def get_dernieres_ecritures(
+    limit: int = Query(8, ge=1, le=50),
+    db: Session = Depends(get_db),
+    _=Depends(get_current_user),
+):
+    """Dernières écritures du grand livre (montant = total débit de la pièce)."""
+    ecritures = (
+        db.query(models.EcritureGrandLivre)
+        .order_by(models.EcritureGrandLivre.date_ecriture.desc(), models.EcritureGrandLivre.id.desc())
+        .limit(limit)
+        .all()
+    )
+    items = [
+        schemas.DerniereEcritureItem(
+            id=e.id, reference=e.reference, date_ecriture=e.date_ecriture, libelle=e.libelle,
+            journal=e.journal.code if e.journal else "",
+            montant=round(sum(float(l.debit or 0) for l in e.lignes), 2),
+        )
+        for e in ecritures
+    ]
+    return schemas.ApiResponse[List[schemas.DerniereEcritureItem]](data=items)
+
+
 @router.get("/evolution", response_model=schemas.ApiResponse[List[schemas.EvolutionItem]])
 def get_evolution(
     granularite: Granularite = Query(Granularite.MOIS),
