@@ -178,7 +178,9 @@ def executer_cloture(
 
         # Compte de résultat à utiliser
         code_resultat = COMPTE_RESULTAT_BENEFICE if resultat_net >= 0 else COMPTE_RESULTAT_PERTE
-        compte_resultat = (
+        from plan_compte_service import get_compte
+        import models as _models
+        compte_resultat = get_compte(db, _models.PlanCompteRole.RESULTAT, required=False) or (
             db.query(CompteGeneral)
             .filter(CompteGeneral.numero == code_resultat)
             .first()

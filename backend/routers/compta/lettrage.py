@@ -136,7 +136,7 @@ def lignes_non_lettrees(
 def creer_lettrage(
     data: LettrageCreate,
     db: Session = Depends(get_db),
-    _: models.User = Depends(get_current_user),
+    _: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
 ):
     """
     Assigne une lettre à un ensemble de LigneEcriture sur un même compte.

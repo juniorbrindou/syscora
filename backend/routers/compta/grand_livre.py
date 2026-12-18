@@ -91,7 +91,7 @@ def create_ecriture_gl(
     data: schemas.EcritureGLCreate,
     http_request: Request,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(get_current_user),
+    current_user: models.User = Depends(PermissionChecker(Permission.GRAND_LIVRE_WRITE)),
 ):
     journal = db.query(models.Journal).filter(models.Journal.id == data.journal_id, models.Journal.is_active == True).first()
     if not journal:

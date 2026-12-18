@@ -19,16 +19,20 @@ function label(table: HTMLTableElement): void {
   });
 }
 
-export function initMobileTables(): void {
+export function initMobileTables(): () => void {
   let queued = false;
   const run = () => {
     queued = false;
     document.querySelectorAll<HTMLTableElement>(SELECTOR).forEach(label);
   };
-  new MutationObserver(() => {
+  const defer = (cb: () => void) =>
+    typeof requestAnimationFrame === 'function' ? requestAnimationFrame(cb) : setTimeout(cb, 16);
+  const observer = new MutationObserver(() => {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(run);
-  }).observe(document.body, { childList: true, subtree: true });
+    defer(run);
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
   run();
+  return () => observer.disconnect();
 }

@@ -22,7 +22,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 
     @if (showForm()) {
       <div class="card mb-4">
-        <h2 class="card-title">{{ editingId() ? 'Modifier l\'écriture ' + editingRef() : 'Nouvelle écriture comptable' }}</h2>
+        <h2 class="card-title">{{ editingId() ? "Modifier l'écriture " + editingRef() : 'Nouvelle écriture comptable' }}</h2>
         <form [formGroup]="form" (ngSubmit)="submit()">
           <div class="form-row">
             <div class="form-group">
@@ -308,6 +308,7 @@ export class GrandLivrePage implements OnInit {
   toggleForm(): void {
     this.showForm.update(v => !v);
     if (!this.showForm()) this.resetForm();
+    else if (!this.form.value.date_ecriture) this.form.patchValue({ date_ecriture: new Date().toISOString().slice(0, 10) });
   }
 
   private resetForm(): void {
