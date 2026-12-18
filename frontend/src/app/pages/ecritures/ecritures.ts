@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { DeviseService } from '../../shared/devise/devise.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
@@ -19,6 +20,7 @@ import { axeTypeBadgeClass } from '../../utils/axe-badge';
   styleUrl: './ecritures.css',
 })
 export class EcrituresPage implements OnInit {
+  devise = inject(DeviseService);
   private rapportsApi = inject(RapportsApiService);
   private comptaApi   = inject(ComptaApiService);
   private fb          = inject(FormBuilder);
@@ -47,7 +49,7 @@ export class EcrituresPage implements OnInit {
     libelle: ['', [Validators.required, Validators.maxLength(500)]],
     montant: [null as number | null, [Validators.required, Validators.min(0.01)]],
     sens: ['DEBIT', Validators.required],
-    devise: ['EUR', [Validators.required, Validators.minLength(3), Validators.maxLength(3)]],
+    devise: [this.devise.devise(), [Validators.required, Validators.minLength(3), Validators.maxLength(3)]],
     compte_id: [null as number | null, Validators.required],
     axe_id: [null as number | null, Validators.required],
   });
@@ -75,7 +77,7 @@ export class EcrituresPage implements OnInit {
   toggleForm(): void {
     this.showForm.update((v) => !v);
     if (!this.showForm()) {
-      this.form.reset({ sens: 'DEBIT', devise: 'EUR' });
+      this.form.reset({ sens: 'DEBIT', devise: this.devise.devise() });
       this.error.set('');
       this.success.set('');
     }
@@ -106,7 +108,7 @@ export class EcrituresPage implements OnInit {
       libelle: v.libelle!,
       montant: Number(v.montant),
       sens: v.sens as 'DEBIT' | 'CREDIT',
-      devise: (v.devise || 'EUR').toUpperCase(),
+      devise: (v.devise || this.devise.devise()).toUpperCase(),
       compte_id: compteId,
       axe_id: axeId,
     };
@@ -114,7 +116,7 @@ export class EcrituresPage implements OnInit {
     this.comptaApi.createEcriture(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (e) => {
         this.success.set(`Écriture ${e.reference} enregistrée avec succès.`);
-        this.form.reset({ sens: 'DEBIT', devise: 'EUR' });
+        this.form.reset({ sens: 'DEBIT', devise: this.devise.devise() });
         this.submitting.set(false);
         this.comptaApi.getEcritures().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((list) => this.ecritures.set(list));
       },
@@ -126,7 +128,7 @@ export class EcrituresPage implements OnInit {
   }
 
   formatMontant(value: number, sens: string): string {
-    const formatted = value.toLocaleString('fr-FR', { minimumFractionDigits: 2 });
+    const formatted = this.devise.nombre(value);
     return sens === 'DEBIT' ? `- ${formatted}` : `+ ${formatted}`;
   }
 

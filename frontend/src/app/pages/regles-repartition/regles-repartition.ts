@@ -1,4 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DeviseService } from '../../shared/devise/devise.service';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { NgClass, DecimalPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ComptaApiService } from '../../services/api/compta-api.service';
@@ -24,7 +26,7 @@ interface LigneForm {
 @Component({
   selector: 'app-regles-repartition',
   standalone: true,
-  imports: [FormsModule, NgClass, DecimalPipe, DatePipe],
+  imports: [MontantPipe, FormsModule, NgClass, DecimalPipe, DatePipe],
   template: `
     <div class="page-header">
       <div>
@@ -178,7 +180,7 @@ interface LigneForm {
           <div class="stats">
             <span>{{ simResult()!.nb_traitees }} traitée(s)</span>
             <span>{{ simResult()!.nb_ignorees }} ignorée(s)</span>
-            <span>Total {{ simResult()!.montant_total | number:'1.2-2' }} €</span>
+            <span>Total {{ simResult()!.montant_total | montant }}</span>
           </div>
           @if (simResult()!.warnings.length) {
             <div class="alert-warn">
@@ -197,12 +199,12 @@ interface LigneForm {
                   <tr>
                     <td class="mono">{{ p.reference }}</td>
                     <td>{{ p.libelle }}</td>
-                    <td>{{ p.montant | number:'1.2-2' }} €</td>
+                    <td>{{ p.montant | montant }}</td>
                     <td>
                       @for (l of p.lignes; track l.axe_id) {
                         <div class="ventil-line">
                           {{ l.axe_code || l.axe_id }}@if (l.section_code) { / {{ l.section_code }} }
-                          : {{ l.pourcentage | number:'1.0-2' }} % → {{ l.montant_reparti | number:'1.2-2' }} €
+                          : {{ l.pourcentage | number:'1.0-2' }} % → {{ l.montant_reparti | montant }}
                         </div>
                       }
                     </td>
@@ -240,7 +242,7 @@ interface LigneForm {
                   <td>{{ e.mode }}</td>
                   <td>{{ e.nb_traitees }}</td>
                   <td>{{ e.nb_ignorees }}</td>
-                  <td>{{ e.montant_total | number:'1.2-2' }} €</td>
+                  <td>{{ e.montant_total | montant }}</td>
                   <td><button class="btn btn-secondary btn-sm" (click)="loadExecutionDetail(e.id)">Détail</button></td>
                 </tr>
               }
@@ -255,7 +257,7 @@ interface LigneForm {
               @for (l of executionDetail()!.lignes; track l.ecriture_source_id) {
                 <tr>
                   <td class="mono">#{{ l.ecriture_source_id }}</td>
-                  <td>{{ l.montant_source | number:'1.2-2' }} €</td>
+                  <td>{{ l.montant_source | montant }}</td>
                   <td>
                     @if (l.repartition_id) {
                       <span class="badge badge--ok">Répartition #{{ l.repartition_id }}</span>
@@ -311,6 +313,7 @@ interface LigneForm {
   `],
 })
 export class ReglesRepartitionPage implements OnInit {
+  devise = inject(DeviseService);
   private comptaApi = inject(ComptaApiService);
   private auth = inject(AuthService);
 
@@ -516,7 +519,7 @@ export class ReglesRepartitionPage implements OnInit {
     const total = Number(res.montant_total).toFixed(2);
     const msg = res.nb_traitees > 50
       ? `Plus de 50 écritures (${res.nb_traitees}). Confirmer l'exécution ?`
-      : `Exécuter la répartition sur ${res.nb_traitees} écriture(s) pour ${total} € ?`;
+      : `Exécuter la répartition sur ${res.nb_traitees} écriture(s) pour ${this.devise.montant(total)} ?`;
     if (!confirm(msg)) return;
     if (res.nb_traitees > 50 && !confirm('Dernière confirmation : cette action est irréversible.')) return;
     this.comptaApi.executerRepartition(r.id, this.periodeParams()).subscribe({

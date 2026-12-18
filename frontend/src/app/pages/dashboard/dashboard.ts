@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { DeviseService } from '../../shared/devise/devise.service';
 import { DatePipe } from '@angular/common';
 import { RapportsApiService } from '../../services/api/rapports-api.service';
 import { ComptaApiService } from '../../services/api/compta-api.service';
@@ -17,6 +18,7 @@ export type EvolutionGranularite = 'MOIS' | 'TRIMESTRE' | 'ANNEE';
   styleUrl: './dashboard.css',
 })
 export class DashboardPage implements OnInit {
+  devise = inject(DeviseService);
   private rapportsApi = inject(RapportsApiService);
   private comptaApi = inject(ComptaApiService);
 
@@ -41,17 +43,17 @@ export class DashboardPage implements OnInit {
   // Formatted KPI text fields computed reactively from signals
   totalChargesText = computed(() => {
     const k = this.kpis();
-    return k ? `${k.total_charges.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €` : '0,00 €';
+    return this.devise.montant(k ? k.total_charges : 0);
   });
 
   totalProduitsText = computed(() => {
     const k = this.kpis();
-    return k ? `${k.total_produits.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €` : '0,00 €';
+    return this.devise.montant(k ? k.total_produits : 0);
   });
 
   resultatText = computed(() => {
     const k = this.kpis();
-    return k ? `${k.resultat.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €` : '0,00 €';
+    return this.devise.montant(k ? k.resultat : 0);
   });
 
   resultatTheme = computed(() => {
@@ -119,7 +121,7 @@ export class DashboardPage implements OnInit {
         shadowBlur: 10,
         formatter: (params: any[]) =>
           `<div style="font-weight: 700; margin-bottom: 4px; color: #9ca3af;">${params[0].name}</div>` +
-          params.map((p: any) => `${p.marker} ${p.seriesName}: <span style="font-weight:700;color:#ffffff">${p.value.toLocaleString('fr-FR')} €</span>`).join('<br>'),
+          params.map((p: any) => `${p.marker} ${p.seriesName}: <span style="font-weight:700;color:#ffffff">${this.devise.montant(p.value)}</span>`).join('<br>'),
       },
       legend: {
         data: ['Charges', 'Produits'],
@@ -197,7 +199,7 @@ export class DashboardPage implements OnInit {
         textStyle: { color: '#f9fafb', fontSize: 12 },
         shadowColor: 'rgba(0, 0, 0, 0.15)',
         shadowBlur: 10,
-        formatter: (p: any) => `${p.marker} <span style="color:#9ca3af">${p.name}</span><br><b style="color:#ffffff">${p.value.toLocaleString('fr-FR')} €</b> (${p.percent}%)`,
+        formatter: (p: any) => `${p.marker} <span style="color:#9ca3af">${p.name}</span><br><b style="color:#ffffff">${this.devise.montant(p.value)}</b> (${p.percent}%)`,
       },
       legend: {
         orient: 'horizontal',
@@ -230,7 +232,7 @@ export class DashboardPage implements OnInit {
 
   formatMontant(value: number, sens: string): string {
     const sign = sens === 'DEBIT' ? '-' : '+';
-    return `${sign}${value.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €`;
+    return `${sign}${this.devise.montant(value)}`;
   }
 
   axeBadgeClass(type: string | undefined): string {

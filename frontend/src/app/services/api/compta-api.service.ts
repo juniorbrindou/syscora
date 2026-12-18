@@ -83,6 +83,12 @@ export class ComptaApiService {
   createEcritureGL(payload: EcritureGLCreate): Observable<EcritureGL> {
     return this.http.post<ApiResponse<EcritureGL>>(`${API}/grand-livre`, payload).pipe(map(r => r.data));
   }
+  updateEcritureGL(id: number, payload: EcritureGLCreate): Observable<EcritureGL> {
+    return this.http.put<ApiResponse<EcritureGL>>(`${API}/grand-livre/${id}`, payload).pipe(map(r => r.data));
+  }
+  annulerEcritureGL(id: number): Observable<EcritureGL> {
+    return this.http.post<ApiResponse<EcritureGL>>(`${API}/grand-livre/${id}/annuler`, {}).pipe(map(r => r.data));
+  }
   deleteEcritureGL(id: number): Observable<void> {
     return this.http.delete<void>(`${API}/grand-livre/${id}`);
   }

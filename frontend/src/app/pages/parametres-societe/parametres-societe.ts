@@ -4,6 +4,7 @@ import { AdminApiService } from '../../services/api/admin-api.service';
 import { LogoUploadFieldComponent } from '../../components/ui/logo-upload-field';
 import { ParametresSocieteUpdate } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
+import { DeviseService } from '../../shared/devise/devise.service';
 
 @Component({
   selector: 'app-parametres-societe',
@@ -60,13 +61,36 @@ import { getApiErrorMessage } from '../../utils/api-error';
             <textarea class="form-control" rows="3" [(ngModel)]="form.adresse"></textarea>
           </div>
           <div class="form-group">
-            <label data-tooltip="Numéro d'identification à 14 chiffres. Apparaît sur vos documents officiels.">SIRET *</label>
-            <input class="form-control" [(ngModel)]="form.siret" maxlength="14" />
+            <label>Pays</label>
+            <select class="form-control" [ngModel]="form.pays" (ngModelChange)="onPaysChange($event)">
+              @for (p of pays; track p.code) { <option [value]="p.code">{{ p.nom }}</option> }
+            </select>
           </div>
           <div class="form-group">
-            <label data-tooltip="Numéro d'identification fiscal. Requis pour les facturations.">TVA intracommunautaire *</label>
-            <input class="form-control" [(ngModel)]="form.tva_intracom" />
+            <label>Devise</label>
+            <select class="form-control" [(ngModel)]="form.devise">
+              @for (d of devises; track d.code) { <option [value]="d.code">{{ d.libelle }}</option> }
+            </select>
           </div>
+          @if (ohada()) {
+            <div class="form-group">
+              <label data-tooltip="Registre du Commerce et du Crédit Mobilier. Apparaît sur vos documents officiels.">RCCM *</label>
+              <input class="form-control" [(ngModel)]="form.rccm" maxlength="50" placeholder="CI-ABJ-2024-B-12345" />
+            </div>
+            <div class="form-group">
+              <label data-tooltip="Numéro de compte contribuable (identifiant fiscal). Requis pour la facturation.">Compte contribuable *</label>
+              <input class="form-control" [(ngModel)]="form.numero_contribuable" maxlength="30" placeholder="1234567 A" />
+            </div>
+          } @else {
+            <div class="form-group">
+              <label data-tooltip="Numéro d'identification à 14 chiffres. Apparaît sur vos documents officiels.">SIRET *</label>
+              <input class="form-control" [(ngModel)]="form.siret" maxlength="14" />
+            </div>
+            <div class="form-group">
+              <label data-tooltip="Numéro d'identification fiscal. Requis pour les facturations.">TVA intracommunautaire *</label>
+              <input class="form-control" [(ngModel)]="form.tva_intracom" />
+            </div>
+          }
         </div>
         <div class="actions">
           <button class="btn btn-primary" (click)="save()" [disabled]="saving() || !isValid()">
@@ -98,6 +122,35 @@ import { getApiErrorMessage } from '../../utils/api-error';
 })
 export class ParametresSocietePage implements OnInit {
   private adminApi = inject(AdminApiService);
+  private deviseSvc = inject(DeviseService);
+
+  readonly pays = [
+    { code: 'CI', nom: "Côte d'Ivoire", devise: 'XOF' },
+    { code: 'SN', nom: 'Sénégal', devise: 'XOF' },
+    { code: 'BF', nom: 'Burkina Faso', devise: 'XOF' },
+    { code: 'ML', nom: 'Mali', devise: 'XOF' },
+    { code: 'BJ', nom: 'Bénin', devise: 'XOF' },
+    { code: 'TG', nom: 'Togo', devise: 'XOF' },
+    { code: 'NE', nom: 'Niger', devise: 'XOF' },
+    { code: 'CM', nom: 'Cameroun', devise: 'XAF' },
+    { code: 'GA', nom: 'Gabon', devise: 'XAF' },
+    { code: 'CG', nom: 'Congo', devise: 'XAF' },
+    { code: 'FR', nom: 'France', devise: 'EUR' },
+  ];
+  readonly devises = [
+    { code: 'XOF', libelle: 'Franc CFA BCEAO (F CFA)' },
+    { code: 'XAF', libelle: 'Franc CFA BEAC (F CFA)' },
+    { code: 'EUR', libelle: 'Euro (€)' },
+  ];
+  readonly OHADA = ['CI', 'SN', 'BF', 'ML', 'BJ', 'TG', 'NE', 'CM', 'GA', 'CG'];
+
+  ohada = () => this.OHADA.includes(this.form.pays ?? '');
+
+  onPaysChange(code: string): void {
+    this.form.pays = code;
+    const p = this.pays.find(x => x.code === code);
+    if (p) this.form.devise = p.devise;
+  }
 
   loading = signal(true);
   saving = signal(false);
@@ -115,8 +168,12 @@ export class ParametresSocietePage implements OnInit {
         this.form = {
           nom: p.nom,
           adresse: p.adresse,
-          siret: p.siret,
-          tva_intracom: p.tva_intracom,
+          siret: p.siret ?? '',
+          tva_intracom: p.tva_intracom ?? '',
+          rccm: p.rccm ?? '',
+          numero_contribuable: p.numero_contribuable ?? '',
+          pays: p.pays ?? this.deviseSvc.pays(),
+          devise: p.devise ?? this.deviseSvc.devise(),
           logo_url: p.logo_url ?? null,
         };
         this.initialHasLogo = !!p.logo_url;
@@ -132,7 +189,10 @@ export class ParametresSocietePage implements OnInit {
   }
 
   isValid(): boolean {
-    return !!(this.form.nom?.trim() && this.form.adresse?.trim() && this.form.siret?.trim() && this.form.tva_intracom?.trim());
+    const base = !!(this.form.nom?.trim() && this.form.adresse?.trim());
+    return this.ohada()
+      ? base && !!(this.form.rccm?.trim() && this.form.numero_contribuable?.trim())
+      : base && !!(this.form.siret?.trim() && this.form.tva_intracom?.trim());
   }
 
   save(): void {
@@ -144,6 +204,7 @@ export class ParametresSocietePage implements OnInit {
     this.adminApi.updateParametresSociete(payload).subscribe({
       next: () => {
         this.success.set('Paramètres enregistrés avec succès.');
+        this.deviseSvc.load();
         this.saving.set(false);
       },
       error: (err: any) => {
@@ -154,6 +215,6 @@ export class ParametresSocietePage implements OnInit {
   }
 
   private emptyForm(): ParametresSocieteUpdate {
-    return { nom: '', adresse: '', siret: '', tva_intracom: '', logo_url: null };
+    return { nom: '', adresse: '', siret: '', tva_intracom: '', rccm: '', numero_contribuable: '', pays: 'CI', devise: 'XOF', logo_url: null };
   }
 }

@@ -32,13 +32,24 @@ def _seed_journaux(db: Session) -> None:
     db.flush()
 
 
-def _seed_tva(db: Session) -> None:
-    defaults = [
+_TVA_PAR_PLAN = {
+    models.PlanComptable.PCG: [
         (0.0, "Exonéré / Hors TVA"),
         (5.5, "TVA 5.5% — Taux réduit"),
         (10.0, "TVA 10% — Taux intermédiaire"),
         (20.0, "TVA 20% — Taux normal"),
-    ]
+    ],
+    # Côte d'Ivoire (UEMOA) : taux normal 18 %, taux réduit 9 %
+    models.PlanComptable.SYSCOHADA: [
+        (0.0, "Exonéré / Hors TVA"),
+        (9.0, "TVA 9% — Taux réduit"),
+        (18.0, "TVA 18% — Taux normal"),
+    ],
+}
+
+
+def _seed_tva(db: Session, plan: models.PlanComptable = models.PlanComptable.PCG) -> None:
+    defaults = _TVA_PAR_PLAN[plan]
     existing = {(float(t.taux), t.libelle) for t in db.query(models.TauxTVA).all()}
     for taux, libelle in defaults:
         if (taux, libelle) not in existing:
@@ -46,19 +57,24 @@ def _seed_tva(db: Session) -> None:
     db.flush()
 
 
-def _seed_articles(db: Session) -> None:
+def _seed_articles(db: Session, plan: models.PlanComptable = models.PlanComptable.PCG) -> None:
     if db.query(models.Article).first():
         return
-    tva_20 = db.query(models.TauxTVA).filter(models.TauxTVA.taux == 20.0).first()
-    tva_10 = db.query(models.TauxTVA).filter(models.TauxTVA.taux == 10.0).first()
-    if not tva_20:
+    ohada = plan == models.PlanComptable.SYSCOHADA
+    normal = 18.0 if ohada else 20.0
+    reduit = 9.0 if ohada else 10.0
+    tva_n = db.query(models.TauxTVA).filter(models.TauxTVA.taux == normal).first()
+    tva_r = db.query(models.TauxTVA).filter(models.TauxTVA.taux == reduit).first()
+    if not tva_n:
         return
+    # Prix indicatifs : EUR (PCG) ou FCFA (SYSCOHADA)
+    prix = ("400000", "350000", "250000", "800000", "55000") if ohada else ("650", "550", "390", "1200", "85")
     defaults = [
-        ("SRV-CONSEIL", "Prestation de conseil (journée)", models.TypeArticle.SERVICE, "650.0000", tva_20),
-        ("SRV-DEV", "Développement logiciel (journée)", models.TypeArticle.SERVICE, "550.0000", tva_20),
-        ("SRV-MAINT", "Forfait maintenance mensuel", models.TypeArticle.SERVICE, "390.0000", tva_20),
-        ("PRD-LICENCE", "Licence logicielle annuelle", models.TypeArticle.PRODUIT, "1200.0000", tva_20),
-        ("PRD-FORMATION", "Support de formation", models.TypeArticle.PRODUIT, "85.0000", tva_10 or tva_20),
+        ("SRV-CONSEIL", "Prestation de conseil (journée)", models.TypeArticle.SERVICE, prix[0] + ".0000", tva_n),
+        ("SRV-DEV", "Développement logiciel (journée)", models.TypeArticle.SERVICE, prix[1] + ".0000", tva_n),
+        ("SRV-MAINT", "Forfait maintenance mensuel", models.TypeArticle.SERVICE, prix[2] + ".0000", tva_n),
+        ("PRD-LICENCE", "Licence logicielle annuelle", models.TypeArticle.PRODUIT, prix[3] + ".0000", tva_n),
+        ("PRD-FORMATION", "Support de formation", models.TypeArticle.PRODUIT, prix[4] + ".0000", tva_r or tva_n),
     ]
     for code, designation, typ, prix, tva in defaults:
         db.add(models.Article(
@@ -111,10 +127,11 @@ def seed_all_for_tenant(
                 seeder.run(db, dry_run=False)
 
         _seed_journaux(db)
-        _seed_tva(db)
-        _seed_articles(db)
+        _seed_tva(db, plan)
+        _seed_articles(db, plan)
 
-        if demo_data:
+        if demo_data and plan == models.PlanComptable.PCG:
+            # Le jeu de démo est écrit pour le PCG français (comptes 512/706…, banques FR).
             seed_comprehensive_history(db, admin_id)
 
         db.commit()
@@ -133,7 +150,7 @@ def seed_all(
     """Compatibilité : seed sur la DB courante (mono-tenant / dev)."""
     from admin_seed import ADMIN_EMAIL, ADMIN_FULL_NAME, resolve_admin_initial_password
 
-    actual_plan = plan or models.PlanComptable.PCG
+    actual_plan = plan or models.PlanComptable.SYSCOHADA
     seeders = [PCGSeeder(), SyscohadaSeeder()]
     if plan:
         seeders = [s for s in seeders if s.plan == plan]
@@ -161,10 +178,10 @@ def seed_all(
             results.append(seeder.run(db, dry_run=dry_run))
 
         _seed_journaux(db)
-        _seed_tva(db)
-        _seed_articles(db)
+        _seed_tva(db, actual_plan)
+        _seed_articles(db, actual_plan)
 
-        if os.getenv("SEED_DEMO_DATA", "").lower() in ("1", "true", "yes"):
+        if actual_plan == models.PlanComptable.PCG and os.getenv("SEED_DEMO_DATA", "").lower() in ("1", "true", "yes"):
             admin = db.query(models.User).first()
             if admin:
                 seed_comprehensive_history(db, admin.id)

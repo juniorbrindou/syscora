@@ -1,26 +1,28 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ComptaApiService } from '../../services/api/compta-api.service';
 import { EcritureGL, Journal, CompteGeneral } from '../../models';
 import { SearchableSelectComponent } from '../../components/ui/searchable-select';
+import { getApiErrorMessage } from '../../utils/api-error';
 
 @Component({
   selector: 'app-grand-livre',
   standalone: true,
-  imports: [ReactiveFormsModule, DatePipe, DecimalPipe, FormsModule, SearchableSelectComponent],
+  imports: [MontantPipe, ReactiveFormsModule, DatePipe, FormsModule, SearchableSelectComponent],
   template: `
     <div class="page-header">
       <h1>Grand Livre</h1>
       <button class="btn btn-primary" (click)="toggleForm()">
-        {{ showForm() ? 'Annuler' : '+ Nouvelle écriture' }}
+        {{ showForm() ? 'Fermer' : '+ Nouvelle écriture' }}
       </button>
     </div>
 
     @if (showForm()) {
       <div class="card mb-4">
-        <h2 class="card-title">Nouvelle écriture comptable</h2>
+        <h2 class="card-title">{{ editingId() ? 'Modifier l\'écriture ' + editingRef() : 'Nouvelle écriture comptable' }}</h2>
         <form [formGroup]="form" (ngSubmit)="submit()">
           <div class="form-row">
             <div class="form-group">
@@ -62,7 +64,7 @@ import { SearchableSelectComponent } from '../../components/ui/searchable-select
               }
             </div>
             <div class="equilibre" [class.equilibre--ok]="isEquilibre()" [class.equilibre--nok]="!isEquilibre()">
-              Débit: {{ totalDebit() | number:'1.2-2' }} € — Crédit: {{ totalCredit() | number:'1.2-2' }} €
+              Débit: {{ totalDebit() | montant }} — Crédit: {{ totalCredit() | montant }}
               {{ isEquilibre() ? '✓ Équilibré' : '⚠ Non équilibré' }}
             </div>
             <button type="button" class="btn btn-secondary btn-sm mt-2" (click)="addLigne()">+ Ajouter une ligne</button>
@@ -70,18 +72,21 @@ import { SearchableSelectComponent } from '../../components/ui/searchable-select
 
           @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
           <button type="submit" class="btn btn-primary" [disabled]="form.invalid || !isEquilibre() || submitting()">
-            {{ submitting() ? 'Enregistrement…' : 'Enregistrer l\'écriture' }}
+            {{ submitting() ? 'Enregistrement…' : (editingId() ? 'Enregistrer les modifications' : "Enregistrer l'écriture") }}
           </button>
         </form>
       </div>
     }
 
+    @if (message()) { <div class="alert alert-success">{{ message() }}</div> }
+    @if (listError()) { <div class="alert alert-danger">{{ listError() }}</div> }
+
     <div class="card">
       <div class="filter-bar">
-        <select class="form-control" (change)="onJournalFilter($event)">
+        <select class="form-control" [value]="journalFilter() ?? ''" (change)="onJournalFilter($event)">
           <option value="">Tous les journaux</option>
           @for (j of journaux(); track j.id) {
-            <option [value]="j.id">{{ j.code }}</option>
+            <option [value]="j.id" [selected]="journalFilter() === j.id">{{ j.code }}</option>
           }
         </select>
       </div>
@@ -90,7 +95,7 @@ import { SearchableSelectComponent } from '../../components/ui/searchable-select
           <tr>
             <th>Référence</th><th>Date</th><th>Journal</th><th>Libellé</th>
             <th class="text-right">Débit</th><th class="text-right">Crédit</th>
-            <th>Statut</th>
+            <th>Statut</th><th class="text-right">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -100,25 +105,32 @@ import { SearchableSelectComponent } from '../../components/ui/searchable-select
               <td>{{ e.date_ecriture | date:'dd/MM/yyyy' }}</td>
               <td>{{ e.journal?.code }}</td>
               <td>{{ e.libelle }}</td>
-              <td class="text-right">{{ totalLignesDebit(e) | number:'1.2-2' }}</td>
-              <td class="text-right">{{ totalLignesCredit(e) | number:'1.2-2' }}</td>
+              <td class="text-right">{{ totalLignesDebit(e) | montant:false }}</td>
+              <td class="text-right">{{ totalLignesCredit(e) | montant:false }}</td>
               <td>
                 <span class="badge" [class.badge--danger]="e.is_locked" [class.badge--success]="!e.is_locked">
                   {{ e.is_locked ? 'Verrouillée' : 'Active' }}
                 </span>
               </td>
+              <td class="text-right actions" (click)="$event.stopPropagation()">
+                @if (!e.is_locked) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(e)">Modifier</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="annuler(e)">Annuler</button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(e)">Supprimer</button>
+                }
+              </td>
             </tr>
             @if (selectedId() === e.id) {
               <tr class="detail-row">
-                <td colspan="7">
+                <td colspan="8">
                   <table class="table table--nested">
                     <thead><tr><th>Compte</th><th class="text-right">Débit</th><th class="text-right">Crédit</th></tr></thead>
                     <tbody>
                       @for (l of e.lignes; track l.id) {
                         <tr>
                           <td>{{ l.compte?.numero }} — {{ l.compte?.libelle }}</td>
-                          <td class="text-right">{{ l.debit | number:'1.2-2' }}</td>
-                          <td class="text-right">{{ l.credit | number:'1.2-2' }}</td>
+                          <td class="text-right">{{ l.debit | montant:false }}</td>
+                          <td class="text-right">{{ l.credit | montant:false }}</td>
                         </tr>
                       }
                     </tbody>
@@ -168,6 +180,8 @@ import { SearchableSelectComponent } from '../../components/ui/searchable-select
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
     .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
+    .actions { white-space: nowrap; }
+    .actions .btn { margin-left: 0.25rem; }
     .btn-danger { background: #ef4444; color: white; padding: 0.25rem 0.5rem; }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -237,6 +251,10 @@ export class GrandLivrePage implements OnInit {
   showForm = signal(false);
   submitting = signal(false);
   error = signal('');
+  message = signal('');
+  listError = signal('');
+  editingId = signal<number | null>(null);
+  editingRef = signal('');
   selectedId = signal<number | null>(null);
   skip = signal(0);
   journalFilter = signal<number | null>(null);
@@ -289,7 +307,53 @@ export class GrandLivrePage implements OnInit {
 
   toggleForm(): void {
     this.showForm.update(v => !v);
-    if (!this.showForm()) { this.form.reset(); this.error.set(''); }
+    if (!this.showForm()) this.resetForm();
+  }
+
+  private resetForm(): void {
+    this.form.reset();
+    while (this.lignesArray.length > 2) this.lignesArray.removeAt(this.lignesArray.length - 1);
+    this.lignesArray.controls.forEach(c => c.reset({ compte_id: null, debit: 0, credit: 0 }));
+    this.editingId.set(null);
+    this.editingRef.set('');
+    this.error.set('');
+  }
+
+  startEdit(e: EcritureGL): void {
+    this.message.set('');
+    this.listError.set('');
+    this.resetForm();
+    while (this.lignesArray.length < e.lignes.length) this.addLigne();
+    this.form.patchValue({
+      date_ecriture: e.date_ecriture.slice(0, 10),
+      libelle: e.libelle,
+      journal_id: e.journal_id,
+    });
+    e.lignes.forEach((l, i) => this.lignesArray.at(i).patchValue({
+      compte_id: l.compte_id, debit: Number(l.debit), credit: Number(l.credit),
+    }));
+    this.editingId.set(e.id);
+    this.editingRef.set(e.reference);
+    this.showForm.set(true);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  annuler(e: EcritureGL): void {
+    if (!confirm(`Annuler l'écriture ${e.reference} ? Une écriture inverse sera créée, l'original est conservé.`)) return;
+    this.listError.set(''); this.message.set('');
+    this.comptaApi.annulerEcritureGL(e.id).subscribe({
+      next: n => { this.message.set(`Écriture annulée par contre-passation (${n.reference}).`); this.skip.set(0); this.load(); },
+      error: err => this.listError.set(getApiErrorMessage(err, "Impossible d'annuler l'écriture.")),
+    });
+  }
+
+  supprimer(e: EcritureGL): void {
+    if (!confirm(`Supprimer définitivement l'écriture ${e.reference} ?`)) return;
+    this.listError.set(''); this.message.set('');
+    this.comptaApi.deleteEcritureGL(e.id).subscribe({
+      next: () => { this.message.set(`Écriture ${e.reference} supprimée.`); this.load(); },
+      error: err => this.listError.set(getApiErrorMessage(err, "Impossible de supprimer l'écriture.")),
+    });
   }
 
   toggleDetail(id: number): void {
@@ -322,9 +386,19 @@ export class GrandLivrePage implements OnInit {
         credit: Number(l.credit) || 0,
       })),
     };
-    this.comptaApi.createEcritureGL(payload).subscribe({
-      next: () => { this.toggleForm(); this.skip.set(0); this.load(); this.submitting.set(false); },
-      error: err => { this.error.set(err.error?.message ?? 'Erreur'); this.submitting.set(false); },
+    const id = this.editingId();
+    const requete = id ? this.comptaApi.updateEcritureGL(id, payload) : this.comptaApi.createEcritureGL(payload);
+    requete.subscribe({
+      next: e => {
+        this.message.set(id ? `Écriture ${e.reference} modifiée.` : `Écriture ${e.reference} enregistrée.`);
+        this.showForm.set(false);
+        this.resetForm();
+        this.journalFilter.set(null);
+        this.skip.set(0);
+        this.load();
+        this.submitting.set(false);
+      },
+      error: err => { this.error.set(getApiErrorMessage(err, "Impossible d'enregistrer l'écriture.")); this.submitting.set(false); },
     });
   }
 }

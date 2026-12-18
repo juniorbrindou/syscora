@@ -1,7 +1,8 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
-import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FacturationApiService } from '../../services/api/facturation-api.service';
 import { ComptaApiService } from '../../services/api/compta-api.service';
@@ -23,7 +24,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
 @Component({
   selector: 'app-devis',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, RouterLink, DevisFormComponent, PiecesJointesModalComponent],
+  imports: [MontantPipe, DatePipe, NgClass, RouterLink, DevisFormComponent, PiecesJointesModalComponent],
   template: `
     <div class="page-header">
       <div>
@@ -59,7 +60,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
               <td>{{ d.tiers?.raison_sociale ?? d.tiers_id }}</td>
               <td>{{ d.date_devis | date:'dd/MM/yyyy' }}</td>
               <td>{{ d.date_validite | date:'dd/MM/yyyy' }}</td>
-              <td class="text-right mono">{{ d.total_ttc | number:'1.2-2' }} €</td>
+              <td class="text-right mono">{{ d.total_ttc | montant }}</td>
               <td><span class="badge" [ngClass]="statutBadge(d.statut)">{{ statutLabel(d.statut) }}</span></td>
               <td class="actions">
                 @if (d.statut === 'BROUILLON') {
@@ -181,7 +182,7 @@ export class DevisPage implements OnInit {
   ngOnInit(): void {
     this.load();
     forkJoin({
-      tiers: this.facturationApi.getTiers(0, 500),
+      tiers: this.facturationApi.getTiers(0, 200),
       tva: this.comptaApi.getTauxTVA(),
       articles: this.facturationApi.getArticles({ limit: 200, actif: true }),
     })

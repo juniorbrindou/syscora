@@ -1,4 +1,5 @@
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../../../shared/devise/montant.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -19,7 +20,7 @@ interface AvoirLigne {
 @Component({
   selector: 'app-avoir-modal',
   standalone: true,
-  imports: [DecimalPipe, FormsModule],
+  imports: [MontantPipe, DecimalPipe, FormsModule],
   template: `
     <div class="modal-backdrop" (click)="close.emit()"></div>
     <div class="modal">
@@ -66,20 +67,20 @@ interface AvoirLigne {
                   <input type="number" class="form-control qte" [(ngModel)]="l.quantite"
                          [max]="l.quantite_max" min="0" step="any" [disabled]="!l.inclure" />
                 </td>
-                <td class="text-right">{{ l.prix_unitaire_ht | number:'1.2-2' }} €</td>
+                <td class="text-right">{{ l.prix_unitaire_ht | montant }}</td>
                 <td class="text-right">{{ l.taux }} %</td>
-                <td class="text-right">{{ ligneAvoirTtc(l) | number:'1.2-2' }} €</td>
+                <td class="text-right">{{ ligneAvoirTtc(l) | montant }}</td>
               </tr>
             }
           </tbody>
         </table>
 
         <div class="avoir-recap">
-          <span>HT : <strong>{{ totaux().ht | number:'1.2-2' }} €</strong></span>
-          <span>TVA : <strong>{{ totaux().tva | number:'1.2-2' }} €</strong></span>
+          <span>HT : <strong>{{ totaux().ht | montant }}</strong></span>
+          <span>TVA : <strong>{{ totaux().tva | montant }}</strong></span>
           <span [class.depassement]="totaux().ttc > facture.total_ttc">
-            TTC : <strong>{{ totaux().ttc | number:'1.2-2' }} €</strong>
-            / max {{ facture.total_ttc | number:'1.2-2' }} €
+            TTC : <strong>{{ totaux().ttc | montant }}</strong>
+            / max {{ facture.total_ttc | montant }}
           </span>
         </div>
       </div>

@@ -98,6 +98,10 @@ def _seed_analytique(db: Session) -> tuple[dict, dict]:
     ]
     comptes_map = {}
     for code, libelle, typ in comptes_data:
+        # Un seul libellé par numéro : celui du plan comptable quand il existe
+        general = db.query(models.CompteGeneral).filter_by(numero=code, chart_of_accounts="PCG").first()
+        if general:
+            libelle = general.libelle
         c = db.query(models.CompteAnalytique).filter_by(code=code).first()
         if not c:
             c = models.CompteAnalytique(code=code, libelle=libelle, type=typ)

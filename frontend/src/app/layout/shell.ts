@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, inject, signal, computed } from '@angular/core';
+import { DeviseService } from '../shared/devise/devise.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -52,6 +53,7 @@ export class Shell implements OnInit {
   private langService = inject(LanguageService);
   private destroyRef  = inject(DestroyRef);
   private brand        = inject(BrandService);
+  private devise       = inject(DeviseService);
 
   companyName  = this.brand.companyName;
   user         = signal<User | null>(null);
@@ -72,6 +74,7 @@ export class Shell implements OnInit {
 
   ngOnInit(): void {
     this.user.set(this.auth.user());
+    this.devise.load();
     this.rapportsApi.getMenu()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ next: m => this.menus.set(m), error: () => {} });

@@ -1,6 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DecimalPipe, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FacturationApiService } from '../../services/api/facturation-api.service';
 import { ComptaApiService } from '../../services/api/compta-api.service';
@@ -10,7 +11,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 @Component({
   selector: 'app-articles',
   standalone: true,
-  imports: [ReactiveFormsModule, NgClass, DecimalPipe],
+  imports: [MontantPipe, ReactiveFormsModule, NgClass],
   template: `
     <div class="page-header">
       <h1>Catalogue articles</h1>
@@ -88,7 +89,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
               <td class="mono">{{ a.code }}</td>
               <td>{{ a.designation }}</td>
               <td><span class="badge" [ngClass]="a.type === 'SERVICE' ? 'badge--service' : 'badge--produit'">{{ a.type === 'SERVICE' ? 'Service' : 'Produit' }}</span></td>
-              <td class="mono">{{ a.prix_unitaire_ht | number:'1.2-2' }} €</td>
+              <td class="mono">{{ a.prix_unitaire_ht | montant }}</td>
               <td>{{ tvaLabel(a.taux_tva_id) }}</td>
               <td><span class="badge" [class.badge--success]="a.is_active" [class.badge--neutral]="!a.is_active">{{ a.is_active ? 'Actif' : 'Inactif' }}</span></td>
               <td class="actions">

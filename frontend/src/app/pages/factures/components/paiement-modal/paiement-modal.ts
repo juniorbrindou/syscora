@@ -1,4 +1,5 @@
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../../../shared/devise/montant.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { getApiErrorMessage } from '../../../../utils/api-error';
 @Component({
   selector: 'app-paiement-modal',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, FormsModule],
+  imports: [MontantPipe, DatePipe, FormsModule],
   template: `
     <div class="modal-backdrop" (click)="close.emit()"></div>
     <div class="modal">
@@ -72,7 +73,7 @@ import { getApiErrorMessage } from '../../../../utils/api-error';
                 <tr>
                   <td>{{ p.date_paiement | date:'dd/MM/yyyy HH:mm' }}</td>
                   <td>{{ p.mode }}</td>
-                  <td class="text-right">{{ p.montant | number:'1.2-2' }} €</td>
+                  <td class="text-right">{{ p.montant | montant }}</td>
                   <td>{{ p.reference || '—' }}</td>
                   <td><button class="btn btn-secondary btn-sm" (click)="cancelPaiement(p)" [disabled]="saving()">Annuler</button></td>
                 </tr>

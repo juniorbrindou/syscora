@@ -49,6 +49,7 @@ def get_societe_config(db: Session | None = None, slug: str = "default") -> dict
         return fallback
 
     from models import ParametresSociete
+    from devise_service import resolve_devise
 
     params = db.query(ParametresSociete).filter(ParametresSociete.id == 1).first()
     if not params:
@@ -57,8 +58,11 @@ def get_societe_config(db: Session | None = None, slug: str = "default") -> dict
     return {
         "nom": params.nom or fallback["nom"],
         "adresse": params.adresse or fallback["adresse"],
-        "siret": params.siret or fallback["siret"],
-        "tva": params.tva_intracom or fallback["tva"],
+        "siret": params.siret,
+        "tva": params.tva_intracom,
+        "rccm": params.rccm,
+        "numero_contribuable": params.numero_contribuable,
+        "devise": resolve_devise(db, params),
         "logo_url": params.logo_url,
         "logo_path": tenant_file_service.get_current_logo_path(slug),
     }
@@ -85,10 +89,13 @@ def _font_name(*, bold: bool = False) -> str:
     return "Helvetica-Bold" if bold else "Helvetica"
 
 
-def _fmt_money(value) -> str:
+def _fmt_money(value, societe: dict | None = None) -> str:
+    from devise_service import decimales, symbole
+
+    devise = (societe or {}).get("devise", "EUR")
     amount = Decimal(str(value))
-    formatted = f"{amount:,.2f}".replace(",", "\u00a0").replace(".", ",")
-    return f"{formatted} €"
+    formatted = f"{amount:,.{decimales(devise)}f}".replace(",", "\u00a0").replace(".", ",")
+    return f"{formatted} {symbole(devise)}"
 
 
 def _fmt_date(dt) -> str:
@@ -103,6 +110,10 @@ def _build_header_flowables(societe: dict, title_style, normal_style) -> list:
     for line in (societe.get("adresse") or "").split("\n"):
         if line.strip():
             info.append(Paragraph(line, normal_style))
+    if societe.get("rccm"):
+        info.append(Paragraph(f"RCCM : {societe['rccm']}", normal_style))
+    if societe.get("numero_contribuable"):
+        info.append(Paragraph(f"Compte contribuable : {societe['numero_contribuable']}", normal_style))
     if societe.get("siret"):
         info.append(Paragraph(f"SIRET : {societe['siret']}", normal_style))
     if societe.get("tva"):
@@ -203,10 +214,10 @@ def generate_facture_pdf(facture: "models.Facture", societe: dict) -> bytes:
         rows.append([
             ligne.designation,
             str(ligne.quantite),
-            _fmt_money(ligne.prix_unitaire_ht),
-            _fmt_money(ligne.montant_ht),
+            _fmt_money(ligne.prix_unitaire_ht, societe),
+            _fmt_money(ligne.montant_ht, societe),
             f"{taux:g} %",
-            _fmt_money(ligne.montant_ttc),
+            _fmt_money(ligne.montant_ttc, societe),
         ])
 
     table = Table(
@@ -233,9 +244,9 @@ def generate_facture_pdf(facture: "models.Facture", societe: dict) -> bytes:
 
     totals = Table(
         [
-            ["Total HT", _fmt_money(facture.total_ht)],
-            ["Total TVA", _fmt_money(facture.total_tva)],
-            ["Total TTC", _fmt_money(facture.total_ttc)],
+            ["Total HT", _fmt_money(facture.total_ht, societe)],
+            ["Total TVA", _fmt_money(facture.total_tva, societe)],
+            ["Total TTC", _fmt_money(facture.total_ttc, societe)],
         ],
         colWidths=[4 * cm, 3 * cm],
         hAlign="RIGHT",
@@ -326,10 +337,10 @@ def generate_devis_pdf(devis: "models.Devis", societe: dict) -> bytes:
         rows.append([
             ligne.designation,
             str(ligne.quantite),
-            _fmt_money(ligne.prix_unitaire_ht),
-            _fmt_money(ligne.montant_ht),
+            _fmt_money(ligne.prix_unitaire_ht, societe),
+            _fmt_money(ligne.montant_ht, societe),
             f"{taux:g} %",
-            _fmt_money(ligne.montant_ttc),
+            _fmt_money(ligne.montant_ttc, societe),
         ])
 
     table = Table(
@@ -356,9 +367,9 @@ def generate_devis_pdf(devis: "models.Devis", societe: dict) -> bytes:
 
     totals = Table(
         [
-            ["Total HT", _fmt_money(devis.total_ht)],
-            ["Total TVA", _fmt_money(devis.total_tva)],
-            ["Total TTC", _fmt_money(devis.total_ttc)],
+            ["Total HT", _fmt_money(devis.total_ht, societe)],
+            ["Total TVA", _fmt_money(devis.total_tva, societe)],
+            ["Total TTC", _fmt_money(devis.total_ttc, societe)],
         ],
         colWidths=[4 * cm, 3 * cm],
         hAlign="RIGHT",
@@ -450,10 +461,10 @@ def generate_avoir_pdf(avoir: "models.Avoir", societe: dict) -> bytes:
         rows.append([
             ligne.designation,
             str(ligne.quantite),
-            _fmt_money(ligne.prix_unitaire_ht),
-            _fmt_money(ligne.montant_ht),
+            _fmt_money(ligne.prix_unitaire_ht, societe),
+            _fmt_money(ligne.montant_ht, societe),
             f"{taux:g} %",
-            _fmt_money(ligne.montant_ttc),
+            _fmt_money(ligne.montant_ttc, societe),
         ])
 
     table = Table(
@@ -480,9 +491,9 @@ def generate_avoir_pdf(avoir: "models.Avoir", societe: dict) -> bytes:
 
     totals = Table(
         [
-            ["Total HT", _fmt_money(avoir.montant_ht)],
-            ["Total TVA", _fmt_money(avoir.montant_tva)],
-            ["Total TTC", _fmt_money(avoir.montant_ttc)],
+            ["Total HT", _fmt_money(avoir.montant_ht, societe)],
+            ["Total TVA", _fmt_money(avoir.montant_tva, societe)],
+            ["Total TTC", _fmt_money(avoir.montant_ttc, societe)],
         ],
         colWidths=[4 * cm, 3 * cm],
         hAlign="RIGHT",

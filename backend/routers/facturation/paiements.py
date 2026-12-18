@@ -28,6 +28,11 @@ from permissions import Permission, PermissionChecker
 router = APIRouter(tags=["Paiements"])
 
 
+def _sym(db) -> str:
+    from devise_service import resolve_devise, symbole
+    return symbole(resolve_devise(db, db.query(models.ParametresSociete).filter(models.ParametresSociete.id == 1).first()))
+
+
 # ── Schemas ───────────────────────────────────────────────────────────────────
 
 class PaiementCreate(BaseModel):
@@ -83,7 +88,7 @@ def list_paiements(
 
     return schemas.ApiResponse(
         data=[PaiementResponse.model_validate(p) for p in paiements],
-        message=f"Total réglé : {total_regle} / {facture.total_ttc} €"
+        message=f"Total réglé : {total_regle} / {facture.total_ttc} {_sym(db)}"
     )
 
 
@@ -122,7 +127,7 @@ def enregistrer_paiement(
     if data.montant > restant_du + Decimal("0.01"):
         raise HTTPException(
             status_code=400,
-            detail=f"Le montant ({data.montant}) dépasse le restant dû ({restant_du:.2f} €)"
+            detail=f"Le montant ({data.montant}) dépasse le restant dû ({restant_du:.2f} {_sym(db)})"
         )
 
     # Vérifier le compte bancaire
@@ -160,7 +165,7 @@ def enregistrer_paiement(
         action=models.ActionAudit.CREATE,
         resource_type="Paiement",
         resource_id=str(paiement.id),
-        details=f"Paiement facture {facture.numero} — {data.montant} €",
+        details=f"Paiement facture {facture.numero} — {data.montant} {_sym(db)}",
         ip_address=get_client_ip(http_request),
     )
     db.commit()
@@ -169,7 +174,7 @@ def enregistrer_paiement(
     return schemas.ApiResponse(
         data=PaiementResponse.model_validate(paiement),
         message=SuccessMsg.PAIEMENT_ENREGISTRE + (" — Facture soldée" if facture.statut == "PAYEE" else
-                                          f" — Reste dû : {restant_du - data.montant:.2f} €")
+                                          f" — Reste dû : {restant_du - data.montant:.2f} {_sym(db)}")
     )
 
 
@@ -332,6 +337,7 @@ def _lettrage_auto(
         .filter(
             models.LigneEcriture.compte_id == compte_tiers_id,
             models.LigneEcriture.lettre.is_(None),
+            models.LigneEcriture.id != lg_paiement.id,
             models.EcritureGrandLivre.libelle.like(f"%{facture.numero}%"),
         )
         .all()

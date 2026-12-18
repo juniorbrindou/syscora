@@ -112,13 +112,13 @@
                   <tr>
                     <td class="cell-numero mono">{{ l.compte_numero }}</td>
                     <td class="cell-libelle">{{ l.compte_libelle }}</td>
-                    <td class="cell-amount">{{ l.debit_total | number:'1.2-2' }}</td>
-                    <td class="cell-amount">{{ l.credit_total | number:'1.2-2' }}</td>
+                    <td class="cell-amount">{{ l.debit_total | montant:false }}</td>
+                    <td class="cell-amount">{{ l.credit_total | montant:false }}</td>
                     <td class="cell-amount cell-debit">
-                      @if (l.solde_debiteur > 0) { {{ l.solde_debiteur | number:'1.2-2' }} }
+                      @if (l.solde_debiteur > 0) { {{ l.solde_debiteur | montant:false }} }
                     </td>
                     <td class="cell-amount cell-credit">
-                      @if (l.solde_crediteur > 0) { {{ l.solde_crediteur | number:'1.2-2' }} }
+                      @if (l.solde_crediteur > 0) { {{ l.solde_crediteur | montant:false }} }
                     </td>
                   </tr>
                 }
@@ -133,17 +133,17 @@
           <div class="totals-grid">
             <div class="total-cell">
               <span class="total-title">Total Débit</span>
-              <span class="total-value">{{ balance()!.total_debit | number:'1.2-2' }} €</span>
+              <span class="total-value">{{ balance()!.total_debit | montant }}</span>
             </div>
             <div class="total-divider"></div>
             <div class="total-cell">
               <span class="total-title">Total Crédit</span>
-              <span class="total-value">{{ balance()!.total_credit | number:'1.2-2' }} €</span>
+              <span class="total-value">{{ balance()!.total_credit | montant }}</span>
             </div>
             <div class="total-divider"></div>
             <div class="total-cell total-cell--equilibre">
               <span class="total-title">Équilibre</span>
-              <span class="total-value">{{ (balance()!.total_debit - balance()!.total_credit) | number:'1.2-2' }} €</span>
+              <span class="total-value">{{ (balance()!.total_debit - balance()!.total_credit) | montant }}</span>
             </div>
           </div>
         </div>
@@ -196,14 +196,14 @@
                   <tr>
                     <td class="cell-numero mono">{{ l.compte_numero }}</td>
                     <td class="cell-libelle">{{ l.compte_libelle }}</td>
-                    <td class="cell-amount cell-debit">{{ l.montant | number:'1.2-2' }}</td>
+                    <td class="cell-amount cell-debit">{{ l.montant | montant:false }}</td>
                   </tr>
                 }
               </tbody>
               <tfoot>
                 <tr class="subtotal-row">
                   <td colspan="2">Total Charges</td>
-                  <td class="cell-amount cell-debit">{{ resultat()!.total_charges | number:'1.2-2' }}</td>
+                  <td class="cell-amount cell-debit">{{ resultat()!.total_charges | montant:false }}</td>
                 </tr>
               </tfoot>
             </table>
@@ -228,14 +228,14 @@
                   <tr>
                     <td class="cell-numero mono">{{ l.compte_numero }}</td>
                     <td class="cell-libelle">{{ l.compte_libelle }}</td>
-                    <td class="cell-amount cell-credit">{{ l.montant | number:'1.2-2' }}</td>
+                    <td class="cell-amount cell-credit">{{ l.montant | montant:false }}</td>
                   </tr>
                 }
               </tbody>
               <tfoot>
                 <tr class="subtotal-row">
                   <td colspan="2">Total Produits</td>
-                  <td class="cell-amount cell-credit">{{ resultat()!.total_produits | number:'1.2-2' }}</td>
+                  <td class="cell-amount cell-credit">{{ resultat()!.total_produits | montant:false }}</td>
                 </tr>
               </tfoot>
             </table>
@@ -249,7 +249,7 @@
             Résultat net {{ resultat()!.exercice }}
           </div>
           <div class="resultat-net-value">
-            {{ resultatNet | number:'1.2-2' }} €
+            {{ resultatNet | montant }}
           </div>
           <div class="resultat-net-verdict">
             {{ isPositif ? 'Bénéfice' : 'Déficit' }}
@@ -288,7 +288,7 @@
                     <tr>
                       <td class="cell-numero mono">{{ l.compte_numero }}</td>
                       <td class="cell-libelle">{{ l.compte_libelle }}</td>
-                      <td class="cell-amount cell-credit">{{ l.montant | number:'1.2-2' }}</td>
+                      <td class="cell-amount cell-credit">{{ l.montant | montant:false }}</td>
                     </tr>
                   }
                 }
@@ -306,7 +306,7 @@
                     <tr>
                       <td class="cell-numero mono">{{ l.compte_numero }}</td>
                       <td class="cell-libelle">{{ l.compte_libelle }}</td>
-                      <td class="cell-amount cell-debit">{{ l.montant | number:'1.2-2' }}</td>
+                      <td class="cell-amount cell-debit">{{ l.montant | montant:false }}</td>
                     </tr>
                   }
                 }
@@ -316,7 +316,7 @@
         </div>
         <div class="resultat-net" [class.resultat-net--benefice]="bilan()!.total_actif >= bilan()!.total_passif" [class.resultat-net--perte]="bilan()!.total_actif < bilan()!.total_passif">
           <div class="resultat-net-label">Totaux bilan</div>
-          <div class="resultat-net-value">Actif {{ bilan()!.total_actif | number:'1.2-2' }} € · Passif {{ bilan()!.total_passif | number:'1.2-2' }} €</div>
+          <div class="resultat-net-value">Actif {{ bilan()!.total_actif | montant }} · Passif {{ bilan()!.total_passif | montant }}</div>
           <div class="resultat-net-verdict">{{ bilan()!.total_actif >= bilan()!.total_passif ? 'Équilibré' : 'À vérifier' }}</div>
         </div>
       </div>

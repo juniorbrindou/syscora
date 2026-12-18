@@ -55,7 +55,7 @@ def init_tenant_db(db_url: str) -> None:
 def seed_tenant_data(
     db_url: str,
     *,
-    plan: str = "PCG",
+    plan: str = "SYSCOHADA",
     admin_email: str,
     admin_password: str,
     demo_data: bool = False,

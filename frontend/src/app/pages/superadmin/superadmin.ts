@@ -38,7 +38,7 @@ export class SuperAdminPage implements OnInit {
   createForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
     slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
-    plan: ['PCG', Validators.required],
+    plan: ['SYSCOHADA', Validators.required],
     admin_email: ['', [Validators.required, Validators.email]],
     admin_password: ['', [Validators.required, Validators.minLength(8)]],
     demo_data: [false],
@@ -74,7 +74,7 @@ export class SuperAdminPage implements OnInit {
       next: () => {
         this.successMsg.set('Tenant créé avec succès.');
         this.showCreateForm.set(false);
-        this.createForm.reset({ plan: 'PCG', demo_data: false });
+        this.createForm.reset({ plan: 'SYSCOHADA', demo_data: false });
         this.loadTenants();
         this.actionLoading.set(null);
       },

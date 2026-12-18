@@ -49,7 +49,7 @@ class TenantListData(BaseModel):
 class TenantCreateRequest(BaseModel):
     name: str
     slug: Optional[str] = None
-    plan: str = "PCG"
+    plan: str = "SYSCOHADA"
     admin_email: str
     admin_password: Optional[str] = None
     demo_data: bool = False

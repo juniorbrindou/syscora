@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { ComptaApiService } from '../../services/api/compta-api.service';
@@ -10,7 +11,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 @Component({
   selector: 'app-lettrage',
   standalone: true,
-  imports: [FormsModule, DecimalPipe, SearchableSelectComponent],
+  imports: [MontantPipe, FormsModule, SearchableSelectComponent],
   template: `
     <div class="page-header">
       <div>
@@ -98,9 +99,9 @@ import { getApiErrorMessage } from '../../utils/api-error';
                   <td class="mono">{{ l.ecriture_reference }}</td>
                   <td>{{ l.ecriture_date }}</td>
                   <td>{{ l.libelle || '—' }}</td>
-                  <td class="text-right">{{ l.debit | number:'1.2-2' }}</td>
-                  <td class="text-right">{{ l.credit | number:'1.2-2' }}</td>
-                  <td class="text-right">{{ l.solde | number:'1.2-2' }}</td>
+                  <td class="text-right">{{ l.debit | montant:false }}</td>
+                  <td class="text-right">{{ l.credit | montant:false }}</td>
+                  <td class="text-right">{{ l.solde | montant:false }}</td>
                   <td>
                     @if (l.lettre) {
                       <button type="button" class="lettre-badge" (click)="selectLettre(l.lettre!)">{{ l.lettre }}</button>

@@ -42,6 +42,13 @@ class TestGlValidationUnit:
                 LigneStub(0, 100),
             ])
 
+    def test_montant_negatif(self):
+        with pytest.raises(ValueError, match="négatif"):
+            assert_ecriture_equilibree([
+                LigneStub(-5, 0),
+                LigneStub(0, -5),
+            ])
+
     def test_montant_nul(self):
         with pytest.raises(ValueError, match="nul"):
             assert_ecriture_equilibree([

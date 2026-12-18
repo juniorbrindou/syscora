@@ -1,4 +1,5 @@
 import { Component, inject, signal, computed } from '@angular/core';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { DecimalPipe } from '@angular/common';
 import { RapportsApiService } from '../../services/api/rapports-api.service';
 import { Balance, Resultat, Bilan } from '../../models';
@@ -7,7 +8,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 @Component({
   selector: 'app-rapports',
   standalone: true,
-  imports: [DecimalPipe],
+  imports: [MontantPipe],
   templateUrl: './rapports.html',
   styleUrl: './rapports.css',
 })

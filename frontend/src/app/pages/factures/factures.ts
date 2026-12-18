@@ -1,7 +1,8 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { MontantPipe } from '../../shared/devise/montant.pipe';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
-import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { RapportsApiService } from '../../services/api/rapports-api.service';
 import { FacturationApiService } from '../../services/api/facturation-api.service';
@@ -18,7 +19,7 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
 @Component({
   selector: 'app-factures',
   standalone: true,
-  imports: [DatePipe, DecimalPipe, NgClass, RouterLink, ExportButtonComponent,
+  imports: [MontantPipe, DatePipe, NgClass, RouterLink, ExportButtonComponent,
             AvoirModalComponent, PaiementModalComponent, FactureFormComponent,
             PiecesJointesModalComponent],
   template: `
@@ -77,9 +78,9 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
                 <td><span class="badge" [class.badge--vente]="f.type==='VENTE'" [class.badge--achat]="f.type==='ACHAT'">{{ f.type }}</span></td>
                 <td>{{ f.tiers?.raison_sociale || '—' }}</td>
                 <td>{{ f.date_facture | date:'dd/MM/yyyy' }}</td>
-                <td class="text-right">{{ f.total_ht | number:'1.2-2' }} €</td>
-                <td class="text-right">{{ f.total_tva | number:'1.2-2' }} €</td>
-                <td class="text-right"><strong>{{ f.total_ttc | number:'1.2-2' }} €</strong></td>
+                <td class="text-right">{{ f.total_ht | montant }}</td>
+                <td class="text-right">{{ f.total_tva | montant }}</td>
+                <td class="text-right"><strong>{{ f.total_ttc | montant }}</strong></td>
                 <td>
                   <span class="badge" [ngClass]="statutBadge(f.statut)">{{ f.statut }}</span>
                   @if (enRetard(f)) { <span class="badge badge--retard">En retard</span> }
@@ -271,7 +272,7 @@ export class FacturesPage implements OnInit {
   ngOnInit(): void {
     this.load();
     forkJoin({
-      tiers: this.facturationApi.getTiers(0, 500),
+      tiers: this.facturationApi.getTiers(0, 200),
       tva: this.comptaApi.getTauxTVA(),
       comptesBancaires: this.tresorerieApi.getComptesBancaires(),
       articles: this.facturationApi.getArticles({ limit: 200, actif: true }),

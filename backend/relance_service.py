@@ -15,12 +15,20 @@ logger = logging.getLogger(__name__)
 
 NIVEAU_MAX = 3
 
+def _montant_texte(db, valeur) -> str:
+    from devise_service import decimales, resolve_devise, symbole
+    from models import ParametresSociete
+
+    devise = resolve_devise(db, db.query(ParametresSociete).filter(ParametresSociete.id == 1).first())
+    return f"{float(valeur):.{decimales(devise)}f} {symbole(devise)}"
+
+
 TEMPLATES_RELANCE: dict[int, dict[str, str]] = {
     1: {
         "objet": "Rappel amiable — Facture {numero} en attente de règlement",
         "corps": (
             "Madame, Monsieur,\n\n"
-            "Sauf erreur de notre part, la facture {numero} d'un montant de {montant_ttc} € "
+            "Sauf erreur de notre part, la facture {numero} d'un montant de {montant_ttc} "
             "arrivée à échéance le {date_echeance} reste en attente de règlement.\n\n"
             "Nous vous remercions de bien vouloir procéder à son règlement dans les meilleurs délais.\n\n"
             "Si votre paiement a été effectué entre-temps, veuillez ne pas tenir compte de ce rappel.\n\n"
@@ -31,7 +39,7 @@ TEMPLATES_RELANCE: dict[int, dict[str, str]] = {
         "objet": "Relance — Facture {numero} — Règlement urgent requis",
         "corps": (
             "Madame, Monsieur,\n\n"
-            "Malgré notre précédent rappel, la facture {numero} d'un montant de {montant_ttc} € "
+            "Malgré notre précédent rappel, la facture {numero} d'un montant de {montant_ttc} "
             "échue le {date_echeance} demeure impayée.\n\n"
             "Nous vous demandons de régulariser cette situation sous 8 jours.\n\n"
             "À défaut, nous nous réservons le droit d'engager une procédure de recouvrement.\n\n"
@@ -43,7 +51,7 @@ TEMPLATES_RELANCE: dict[int, dict[str, str]] = {
         "corps": (
             "Madame, Monsieur,\n\n"
             "Par la présente, nous vous mettons en demeure de régler la facture {numero} "
-            "d'un montant de {montant_ttc} €, échue le {date_echeance}.\n\n"
+            "d'un montant de {montant_ttc}, échue le {date_echeance}.\n\n"
             "Sans règlement de votre part sous 8 jours à compter de la réception de ce courrier, "
             "nous engagerons une procédure de recouvrement contentieux.\n\n"
             "La présente mise en demeure fait courir les intérêts de retard prévus à l'article L441-10 "
@@ -137,7 +145,7 @@ def envoyer_relance(
     template = TEMPLATES_RELANCE[niveau]
     contexte = {
         "numero": facture.numero,
-        "montant_ttc": f"{facture.total_ttc:.2f}",
+        "montant_ttc": _montant_texte(db, facture.total_ttc),
         "date_echeance": facture.date_echeance.strftime("%d/%m/%Y") if facture.date_echeance else "—",
     }
     objet_final = objet or template["objet"].format(**contexte)
