@@ -213,3 +213,49 @@ class TestPaiements:
         total_d = sum(Decimal(str(lg.debit)) for lg in ecriture.lignes)
         total_c = sum(Decimal(str(lg.credit)) for lg in ecriture.lignes)
         assert total_d == total_c == Decimal("1000")
+
+
+class TestLettrageAuto:
+    def _ecriture_facture(self, db, facture, compte_411, sample_classe, journal_vte, admin_user):
+        from models import CompteGeneral, TypeCompteGeneral, EcritureGrandLivre, LigneEcriture
+        c701 = CompteGeneral(numero="701000", libelle="Ventes", type=TypeCompteGeneral.PRODUIT, classe_id=sample_classe.id)
+        db.add(c701)
+        db.flush()
+        e = EcritureGrandLivre(
+            reference="GL-VTE-TEST-0001",
+            date_ecriture=datetime(2026, 1, 15, tzinfo=timezone.utc),
+            libelle=f"Facture {facture.numero} — Client",
+            journal_id=journal_vte.id,
+            user_id=admin_user.id,
+        )
+        db.add(e)
+        db.flush()
+        db.add(LigneEcriture(ecriture_id=e.id, compte_id=compte_411.id, debit=Decimal("1000"), credit=Decimal("0")))
+        db.add(LigneEcriture(ecriture_id=e.id, compte_id=c701.id, debit=Decimal("0"), credit=Decimal("1000")))
+        db.commit()
+
+    def _payer(self, client, auth_headers, facture, banque, montant):
+        return client.post(
+            f"/api/factures/{facture.id}/paiements",
+            headers=auth_headers,
+            json={"montant": montant, "date_paiement": "2026-01-20T00:00:00Z", "mode": "VIREMENT", "compte_bancaire_id": banque.id},
+        )
+
+    def _lettres_411(self, db, compte_411):
+        from models import LigneEcriture
+        db.expire_all()
+        return [lg.lettre for lg in db.query(LigneEcriture).filter(LigneEcriture.compte_id == compte_411.id).all()]
+
+    def test_paiement_total_lettre_facture_et_reglement(self, client, auth_headers, facture_emise, compte_banque, compte_411, sample_classe, journal_bnq, journal_vte, admin_user, db):
+        self._ecriture_facture(db, facture_emise, compte_411, sample_classe, journal_vte, admin_user)
+        assert self._payer(client, auth_headers, facture_emise, compte_banque, "1000.00").status_code == 201
+        lettres = self._lettres_411(db, compte_411)
+        assert len(lettres) == 2 and all(lettres) and len(set(lettres)) == 1
+
+    def test_paiement_partiel_ne_lettre_pas_puis_solde_lettre_tout(self, client, auth_headers, facture_emise, compte_banque, compte_411, sample_classe, journal_bnq, journal_vte, admin_user, db):
+        self._ecriture_facture(db, facture_emise, compte_411, sample_classe, journal_vte, admin_user)
+        assert self._payer(client, auth_headers, facture_emise, compte_banque, "400.00").status_code == 201
+        assert not any(self._lettres_411(db, compte_411))
+        assert self._payer(client, auth_headers, facture_emise, compte_banque, "600.00").status_code == 201
+        lettres = self._lettres_411(db, compte_411)
+        assert len(lettres) == 3 and all(lettres) and len(set(lettres)) == 1

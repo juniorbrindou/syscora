@@ -337,6 +337,7 @@ def _lettrage_auto(
         .filter(
             models.LigneEcriture.compte_id == compte_tiers_id,
             models.LigneEcriture.lettre.is_(None),
+            models.LigneEcriture.id != lg_paiement.id,
             models.EcritureGrandLivre.libelle.like(f"%{facture.numero}%"),
         )
         .all()
