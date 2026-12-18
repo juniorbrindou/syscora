@@ -19,6 +19,7 @@ def assert_ecriture_equilibree(lignes: Sequence[LigneMontants]) -> None:
     """
     Vérifie qu'une écriture GL respecte les règles comptables :
     - au moins 2 lignes ;
+    - pas de montant négatif ;
     - pas de débit et crédit simultanés sur une même ligne ;
     - total débit ≈ total crédit (tolérance 0,01 €).
     """
@@ -28,6 +29,8 @@ def assert_ecriture_equilibree(lignes: Sequence[LigneMontants]) -> None:
     for i, ligne in enumerate(lignes, start=1):
         debit = Decimal(str(ligne.debit))
         credit = Decimal(str(ligne.credit))
+        if debit < 0 or credit < 0:
+            raise ValueError(f"Ligne {i} : montant négatif interdit")
         if debit > 0 and credit > 0:
             raise ValueError(f"Ligne {i} : débit et crédit simultanés interdits")
 

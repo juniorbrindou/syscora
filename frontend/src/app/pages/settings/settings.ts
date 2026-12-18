@@ -49,7 +49,12 @@ import { MenuItem } from '../../models';
     }
     .tab-item:hover { color: #374151; border-bottom-color: #d1d5db; }
     .tab-item.active { color: #A67C3C; border-bottom-color: #A67C3C; }
-    .settings-content { padding-top: 1rem; }
+    .settings-content { padding-top: 1rem; min-width: 0; }
+    @media (max-width: 760px) {
+      .settings-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .settings-tabs::-webkit-scrollbar { display: none; }
+      .tab-item { flex: 0 0 auto; white-space: nowrap; padding: 0.7rem 0.9rem; }
+    }
   `]
 })
 export class SettingsPage implements OnInit {

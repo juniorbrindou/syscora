@@ -588,6 +588,8 @@ class LigneEcritureCreate(BaseModel):
 
     @model_validator(mode="after")
     def check_debit_credit_exclusifs(self):
+        if self.debit < 0 or self.credit < 0:
+            raise ValueError("Les montants débit et crédit ne peuvent pas être négatifs")
         if self.debit > 0 and self.credit > 0:
             raise ValueError("Une ligne ne peut pas avoir un débit et un crédit simultanés")
         return self

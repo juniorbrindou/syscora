@@ -672,8 +672,83 @@ code.mono {
     padding: 16px;
   }
 
-  .table {
+  .table--compact,
+  .table--nested,
+  .table--small {
     min-width: 680px;
+  }
+
+  .table-wrapper {
+    overflow-x: visible;
+  }
+
+  table.data-table:not(.data-table--compact),
+  table.table:not(.table--compact):not(.table--nested):not(.table--small) {
+    display: block;
+    min-width: 0;
+  }
+
+  table.data-table:not(.data-table--compact) thead,
+  table.table:not(.table--compact):not(.table--nested):not(.table--small) thead {
+    display: none;
+  }
+
+  table.data-table:not(.data-table--compact) tbody,
+  table.table:not(.table--compact):not(.table--nested):not(.table--small) tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  table.data-table:not(.data-table--compact) tbody tr,
+  table.table:not(.table--compact):not(.table--nested):not(.table--small) tbody tr {
+    display: block;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 4px 12px;
+    background: var(--bg-card, #fff);
+  }
+
+  table.data-table:not(.data-table--compact) tbody td,
+  table.table:not(.table--compact):not(.table--nested):not(.table--small) tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 7px 0;
+    text-align: right !important;
+    border-bottom: 1px solid var(--border-light);
+    overflow-wrap: anywhere;
+  }
+
+  table.data-table:not(.data-table--compact) tbody td:last-child,
+  table.table:not(.table--compact):not(.table--nested):not(.table--small) tbody td:last-child {
+    border-bottom: none;
+  }
+
+  table.data-table:not(.data-table--compact) tbody td[data-label]::before,
+  table.table:not(.table--compact):not(.table--nested):not(.table--small) tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    margin-right: auto;
+    max-width: 45%;
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
+  }
+
+  table.data-table:not(.data-table--compact) tbody td.td-full {
+    display: block;
+    text-align: center !important;
+  }
+
+  [data-tooltip]::before,
+  [data-tooltip]::after {
+    display: none;
   }
 
   .table th,
