@@ -41,7 +41,22 @@ def find_closed_periode_for_date(db: Session, dt: datetime) -> models.PeriodeCom
 
 
 def assert_date_ecriture_autorisee(db: Session, date_ecriture: datetime) -> None:
-    """Refuse la saisie si la date tombe dans une période comptable clôturée."""
+    """Refuse la saisie si la date tombe dans une période ou un exercice clôturé."""
+    dt = _ensure_utc(date_ecriture)
+    exercice_clos = (
+        db.query(models.ExerciceComptable)
+        .filter(
+            models.ExerciceComptable.statut == models.ExerciceStatut.CLOS,
+            models.ExerciceComptable.date_debut <= dt,
+            models.ExerciceComptable.date_fin >= dt,
+        )
+        .first()
+    )
+    if exercice_clos:
+        raise HTTPException(
+            status_code=400,
+            detail=f"L'exercice {exercice_clos.annee} est clos : aucune écriture n'est possible à cette date",
+        )
     periode = find_closed_periode_for_date(db, date_ecriture)
     if periode:
         raise HTTPException(
