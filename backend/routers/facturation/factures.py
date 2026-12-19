@@ -10,6 +10,7 @@ from pydantic import BaseModel, field_validator
 
 from services.reference_service import prochaine_reference
 import models
+import piece_jointe_service
 import schemas
 from audit_service import get_client_ip, log_audit
 from facturation_comptable import generer_ecritures_comptables, supprimer_ecriture_facture
@@ -104,6 +105,28 @@ class FactureResponse(BaseModel):
 
 # ── Routes ────────────────────────────────────────────────────────────────────
 
+def _calculer(db: Session, data: "FactureCreate"):
+    """Valide les taux de TVA et calcule les totaux : (total_ht, total_tva, [(ligne, ht, tva)])."""
+    tva_map = {}
+    for ligne in data.lignes:
+        if ligne.taux_tva_id not in tva_map:
+            tva = db.query(models.TauxTVA).filter(models.TauxTVA.id == ligne.taux_tva_id).first()
+            if not tva:
+                raise HTTPException(status_code=404, detail=f"Taux TVA {ligne.taux_tva_id} introuvable")
+            tva_map[ligne.taux_tva_id] = tva
+    total_ht = Decimal("0")
+    total_tva = Decimal("0")
+    lignes_data = []
+    for l in data.lignes:
+        tva = tva_map[l.taux_tva_id]
+        ht = round(l.quantite * l.prix_unitaire_ht, 2)
+        tva_montant = round(ht * Decimal(str(tva.taux)) / 100, 2)
+        total_ht += ht
+        total_tva += tva_montant
+        lignes_data.append((l, ht, tva_montant))
+    return total_ht, total_tva, lignes_data
+
+
 @router.get("", response_model=schemas.PaginatedResponse[FactureResponse])
 def list_factures(
     skip: int = Query(0, ge=0),
@@ -120,7 +143,7 @@ def list_factures(
             joinedload(models.Facture.tiers),
             joinedload(models.Facture.lignes).joinedload(models.LigneFacture.taux_tva),
         )
-        .order_by(models.Facture.date_facture.desc())
+        .order_by(models.Facture.date_facture.desc(), models.Facture.id.desc())
     )
     if type:
         q = q.filter(models.Facture.type == type)
@@ -148,27 +171,7 @@ def create_facture(
     if not tiers:
         raise HTTPException(status_code=404, detail=ErrorMsg.TIERS_INTROUVABLE)
 
-    # Validate taux TVA
-    tva_map = {}
-    for ligne in data.lignes:
-        if ligne.taux_tva_id not in tva_map:
-            tva = db.query(models.TauxTVA).filter(models.TauxTVA.id == ligne.taux_tva_id).first()
-            if not tva:
-                raise HTTPException(status_code=404, detail=f"Taux TVA {ligne.taux_tva_id} introuvable")
-            tva_map[ligne.taux_tva_id] = tva
-
-    # Calculate totals
-    total_ht = Decimal("0")
-    total_tva = Decimal("0")
-    lignes_data = []
-    for l in data.lignes:
-        tva = tva_map[l.taux_tva_id]
-        ht = round(l.quantite * l.prix_unitaire_ht, 2)
-        tva_montant = round(ht * Decimal(str(tva.taux)) / 100, 2)
-        total_ht += ht
-        total_tva += tva_montant
-        lignes_data.append((l, ht, tva_montant))
-
+    total_ht, total_tva, lignes_data = _calculer(db, data)
     total_ttc = total_ht + total_tva
     numero = _next_numero(db, data.type, data.date_facture)
 
@@ -228,6 +231,91 @@ def create_facture(
         .first()
     )
     return schemas.ApiResponse(data=FactureResponse.model_validate(result), message=SuccessMsg.FACTURE_CREEE_AVEC_SUCCES)
+
+
+def _charger_brouillon(db: Session, facture_id: int) -> models.Facture:
+    facture = db.query(models.Facture).filter(models.Facture.id == facture_id).first()
+    if not facture:
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
+    if facture.statut != "BROUILLON":
+        raise HTTPException(status_code=400, detail="Seule une facture au statut BROUILLON peut être modifiée ou supprimée.")
+    return facture
+
+
+@router.put("/{facture_id}", response_model=schemas.ApiResponse[FactureResponse])
+def modifier_brouillon(
+    facture_id: int,
+    data: FactureCreate,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(_require_write),
+):
+    """Modifie un brouillon (tiers, dates, lignes). Le numéro est conservé ; une facture émise n'est plus modifiable."""
+    facture = _charger_brouillon(db, facture_id)
+    if not db.query(models.Tiers).filter(models.Tiers.id == data.tiers_id, models.Tiers.is_active == True).first():  # noqa: E712
+        raise HTTPException(status_code=404, detail=ErrorMsg.TIERS_INTROUVABLE)
+    total_ht, total_tva, lignes_data = _calculer(db, data)
+    try:
+        facture.tiers_id = data.tiers_id
+        facture.type = data.type
+        facture.date_facture = data.date_facture
+        facture.date_echeance = data.date_echeance
+        facture.reference_externe = data.reference_externe
+        facture.notes = data.notes
+        facture.total_ht, facture.total_tva, facture.total_ttc = total_ht, total_tva, total_ht + total_tva
+        facture.lignes = [
+            models.LigneFacture(
+                designation=l.designation, quantite=l.quantite, prix_unitaire_ht=l.prix_unitaire_ht,
+                montant_ht=ht, montant_tva=tva_montant, montant_ttc=ht + tva_montant, taux_tva_id=l.taux_tva_id,
+            )
+            for l, ht, tva_montant in lignes_data
+        ]
+        log_audit(
+            db, user_id=current_user.id, action=models.ActionAudit.UPDATE, resource_type="Facture",
+            resource_id=str(facture.id), details=f"Modification du brouillon {facture.numero}",
+            ip_address=get_client_ip(http_request),
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    result = (
+        db.query(models.Facture)
+        .options(joinedload(models.Facture.tiers), joinedload(models.Facture.lignes).joinedload(models.LigneFacture.taux_tva))
+        .filter(models.Facture.id == facture_id).first()
+    )
+    return schemas.ApiResponse(data=FactureResponse.model_validate(result), message="Brouillon modifié")
+
+
+@router.delete("/{facture_id}", response_model=schemas.ApiResponse[None])
+def supprimer_brouillon(
+    facture_id: int,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(_require_write),
+):
+    """Supprime un brouillon (aucune écriture comptable, aucun paiement). Les factures émises s'annulent, elles ne se suppriment pas."""
+    facture = _charger_brouillon(db, facture_id)
+    if facture.ecriture_gl_id or db.query(models.Paiement.id).filter(models.Paiement.facture_id == facture.id).first():
+        raise HTTPException(status_code=400, detail="Ce brouillon est déjà rattaché à une écriture ou à un paiement.")
+    numero = facture.numero
+    slug = getattr(http_request.state, "tenant_slug", None) or "default"
+    for piece in db.query(models.PieceJointe).filter(
+        models.PieceJointe.entite_type == models.EntitePieceJointe.FACTURE, models.PieceJointe.entite_id == facture.id
+    ).all():
+        piece_jointe_service.supprimer(db, tenant_slug=slug, piece=piece)
+    try:
+        db.delete(facture)
+        log_audit(
+            db, user_id=current_user.id, action=models.ActionAudit.DELETE, resource_type="Facture",
+            resource_id=str(facture_id), details=f"Suppression du brouillon {numero}",
+            ip_address=get_client_ip(http_request),
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return schemas.ApiResponse(data=None, message="Brouillon supprimé")
 
 
 @router.get("/export")
@@ -332,8 +420,8 @@ def get_facture(
     },
     summary="Exporter une facture en PDF",
     description=(
-        "Génère un PDF téléchargeable pour une facture au statut EMISE ou PAYEE. "
-        "Les factures en brouillon ou annulées sont refusées."
+        "Génère un PDF téléchargeable ; un brouillon porte la mention « BROUILLON ». "
+        "Les factures annulées sont refusées."
     ),
 )
 def export_facture_pdf(
@@ -353,11 +441,6 @@ def export_facture_pdf(
     )
     if not facture:
         raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
-    if facture.statut == "BROUILLON":
-        raise HTTPException(
-            status_code=400,
-            detail=ErrorMsg.LA_FACTURE_DOIT_ETRE_EMISE_POUR_GENERER_UN,
-        )
     if facture.statut == "ANNULEE":
         raise HTTPException(
             status_code=400,

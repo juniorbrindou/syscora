@@ -6,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FacturationApiService } from '../../../../services/api/facturation-api.service';
-import { Article, TauxTVA, Tiers, TiersCreateRequest } from '../../../../models';
+import { Article, Facture, TauxTVA, Tiers, TiersCreateRequest } from '../../../../models';
 import { SearchableSelectComponent } from '../../../../components/ui/searchable-select';
 import { getApiErrorMessage } from '../../../../utils/api-error';
 
@@ -79,7 +79,7 @@ interface LigneForm {
     <div class="modal-backdrop" (click)="close.emit()"></div>
     <div class="modal">
       <div class="modal-header">
-        <h2>Nouvelle facture</h2>
+        <h2>{{ facture ? 'Modifier le brouillon ' + facture.numero : 'Nouvelle facture' }}</h2>
         <button class="modal-close" (click)="close.emit()">✕</button>
       </div>
       <div class="modal-body">
@@ -188,7 +188,7 @@ interface LigneForm {
       <div class="modal-footer">
         <button class="btn btn-secondary" (click)="close.emit()">Annuler</button>
         <button class="btn btn-primary" (click)="save()" [disabled]="saving()">
-          {{ saving() ? 'Enregistrement…' : 'Enregistrer en brouillon' }}
+          {{ saving() ? 'Enregistrement…' : (facture ? 'Enregistrer les modifications' : 'Enregistrer en brouillon') }}
         </button>
       </div>
     </div>
@@ -286,6 +286,7 @@ export class FactureFormComponent implements OnInit {
   @Input({ required: true }) tauxTVA: TauxTVA[] = [];
   @Input({ required: true }) tiers: Tiers[] = [];
   @Input() articles: Article[] = [];
+  @Input() facture: Facture | null = null;
   @Output() close = new EventEmitter<void>();
   @Output() saved = new EventEmitter<void>();
   @Output() tiersAdded = new EventEmitter<Tiers>();
@@ -348,6 +349,20 @@ export class FactureFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.facture) {
+      const f = this.facture;
+      this.form = {
+        type: f.type, tiers_id: f.tiers_id,
+        date_facture: f.date_facture.slice(0, 10), date_echeance: f.date_echeance?.slice(0, 10) ?? '',
+        reference_externe: f.reference_externe ?? '', notes: f.notes ?? '',
+        lignes: f.lignes.map(l => ({
+          article_id: '' as number | '', designation: l.designation, quantite: Number(l.quantite),
+          prix_unitaire_ht: Number(l.prix_unitaire_ht), taux_tva_id: l.taux_tva_id,
+          montant_ht: Number(l.montant_ht), montant_tva: Number(l.montant_tva), montant_ttc: Number(l.montant_ttc),
+        })),
+      };
+      return;
+    }
     appliquerTvaParDefaut(this.form.lignes, this.tauxTVA);
   }
 
@@ -395,7 +410,8 @@ export class FactureFormComponent implements OnInit {
       })),
     };
 
-    this.facturationApi.createFacture(payload).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const requete = this.facture ? this.facturationApi.updateFacture(this.facture.id, payload) : this.facturationApi.createFacture(payload);
+    requete.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.saving.set(false);
         this.close.emit();

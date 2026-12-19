@@ -30,7 +30,7 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
       </div>
       <div class="header-actions">
         <app-export-button [formats]="exportFormats" filename="factures" [exportFn]="exportFacturesFn" />
-        <button class="btn btn-primary" (click)="showForm.set(true)">
+        <button class="btn btn-primary" (click)="nouvelle()">
           <span class="btn-icon">＋</span> Nouvelle facture
         </button>
       </div>
@@ -60,7 +60,7 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
         <div class="empty-state">
           <div class="empty-icon">🧾</div>
           <p>Aucune facture trouvée.</p>
-          <button class="btn btn-primary" (click)="showForm.set(true)">Créer la première facture</button>
+          <button class="btn btn-primary" (click)="nouvelle()">Créer la première facture</button>
         </div>
       } @else {
         <table class="data-table">
@@ -88,6 +88,8 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
                 <td class="actions">
                   @if (f.statut === 'BROUILLON') {
                     <button class="btn btn-success btn-sm" (click)="emettre(f)">Émettre</button>
+                    <button class="btn btn-secondary btn-sm" (click)="modifier(f)">Modifier</button>
+                    <button class="btn btn-danger btn-sm" (click)="supprimer(f)">Supprimer</button>
                   }
                   @if (f.statut === 'EMISE' || f.statut === 'PAYEE') {
                     <button class="btn btn-secondary btn-sm" (click)="openPaiementModal(f)">Paiements</button>
@@ -132,8 +134,8 @@ import { FactureFormComponent } from './components/facture-form/facture-form';
     }
 
     @if (showForm()) {
-      <app-facture-form [tauxTVA]="tauxTVA()" [tiers]="tiers()" [articles]="articles()"
-                        (close)="showForm.set(false)"
+      <app-facture-form [tauxTVA]="tauxTVA()" [tiers]="tiers()" [articles]="articles()" [facture]="factureEnEdition()"
+                        (close)="fermerForm()"
                         (saved)="load()"
                         (tiersAdded)="tiers.update(list => [...list, $event])" />
     }
@@ -253,6 +255,7 @@ export class FacturesPage implements OnInit {
   articles        = signal<Article[]>([]);
 
   showForm                  = signal(false);
+  factureEnEdition          = signal<Facture | null>(null);
   avoirFacture              = signal<Facture | null>(null);
   selectedFactureForPaiement = signal<Facture | null>(null);
   pjFacture                 = signal<Facture | null>(null);
@@ -305,7 +308,19 @@ export class FacturesPage implements OnInit {
     return f.statut === 'EMISE' && !!f.date_echeance && new Date(f.date_echeance) < new Date();
   }
 
-  canDownloadPdf(f: Facture): boolean { return f.statut === 'EMISE' || f.statut === 'PAYEE'; }
+  canDownloadPdf(f: Facture): boolean { return f.statut !== 'ANNULEE'; }
+
+  nouvelle(): void { this.factureEnEdition.set(null); this.showForm.set(true); }
+  modifier(f: Facture): void { this.factureEnEdition.set(f); this.showForm.set(true); }
+  fermerForm(): void { this.showForm.set(false); this.factureEnEdition.set(null); }
+
+  supprimer(f: Facture): void {
+    if (!confirm(`Supprimer le brouillon ${f.numero} ? Cette action est définitive.`)) return;
+    this.facturationApi.deleteFacture(f.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.pageMessage.set(`Brouillon ${f.numero} supprimé.`); this.load(); },
+      error: (err: any) => this.pageMessage.set(err?.error?.message ?? 'Suppression impossible.'),
+    });
+  }
 
   openPaiementModal(f: Facture): void { this.selectedFactureForPaiement.set(f); }
 

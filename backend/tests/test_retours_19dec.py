@@ -151,3 +151,40 @@ def _ecr(client, headers, journal_id, comptes, date, montant):
         "lignes": [{"compte_id": a.id, "debit": montant, "credit": 0}, {"compte_id": b.id, "debit": 0, "credit": montant}]})
     assert r.status_code == 201, r.text
     return r.json()["data"]
+
+
+# ── 8. Factures : un brouillon se modifie, se supprime et se télécharge ─────────
+
+def _brouillon(client, headers, db):
+    tiers = models.Tiers(code="C-1", raison_sociale="Client Un", type=models.TypeTiers.CLIENT)
+    tva = models.TauxTVA(taux=18, libelle="TVA 18 %")
+    db.add_all([tiers, tva])
+    db.commit()
+    payload = {"tiers_id": tiers.id, "type": "VENTE", "date_facture": "2026-12-19T00:00:00Z",
+               "lignes": [{"designation": "Prestation", "quantite": 2, "prix_unitaire_ht": 1000, "taux_tva_id": tva.id}]}
+    r = client.post("/api/factures", headers=headers, json=payload)
+    assert r.status_code == 201, r.text
+    return r.json()["data"], payload, tva
+
+
+def test_8_brouillon_modifiable_supprimable_telechargeable(client, auth_headers, db):
+    f, payload, tva = _brouillon(client, auth_headers, db)
+    pdf = client.get(f"/api/factures/{f['id']}/pdf", headers=auth_headers)
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+
+    payload["lignes"][0]["quantite"] = 3
+    r = client.put(f"/api/factures/{f['id']}", headers=auth_headers, json=payload)
+    assert r.status_code == 200, r.text
+    d = r.json()["data"]
+    assert d["numero"] == f["numero"] and Decimal(d["total_ht"]) == 3000 and Decimal(d["total_ttc"]) == 3540
+
+    assert client.delete(f"/api/factures/{f['id']}", headers=auth_headers).status_code == 200
+    assert client.get(f"/api/factures/{f['id']}", headers=auth_headers).status_code == 404
+
+
+def test_8_facture_emise_non_modifiable_ni_supprimable(client, auth_headers, db, admin_user):
+    f, payload, _ = _brouillon(client, auth_headers, db)
+    db.query(models.Facture).filter_by(id=f["id"]).update({"statut": "EMISE"})
+    db.commit()
+    assert client.put(f"/api/factures/{f['id']}", headers=auth_headers, json=payload).status_code == 400
+    assert client.delete(f"/api/factures/{f['id']}", headers=auth_headers).status_code == 400

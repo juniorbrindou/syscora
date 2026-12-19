@@ -184,7 +184,8 @@ def generate_facture_pdf(facture: "models.Facture", societe: dict) -> bytes:
     story.append(Spacer(1, 0.5 * cm))
 
     type_label = "Facture de vente" if facture.type == "VENTE" else "Facture d'achat"
-    story.append(Paragraph(f"{type_label} n° {facture.numero}", subtitle))
+    brouillon = " — BROUILLON (sans valeur comptable)" if facture.statut == "BROUILLON" else ""
+    story.append(Paragraph(f"{type_label} n° {facture.numero}{brouillon}", subtitle))
     story.append(Paragraph(f"Date : {_fmt_date(facture.date_facture)}", normal))
     if facture.date_echeance:
         story.append(Paragraph(f"Échéance : {_fmt_date(facture.date_echeance)}", normal))

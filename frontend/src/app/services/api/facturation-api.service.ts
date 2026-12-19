@@ -50,6 +50,12 @@ export class FacturationApiService {
   createFacture(payload: FactureCreateRequest): Observable<Facture> {
     return this.http.post<ApiResponse<Facture>>(`${API}/factures`, payload).pipe(map(r => r.data));
   }
+  updateFacture(id: number, payload: FactureCreateRequest): Observable<Facture> {
+    return this.http.put<ApiResponse<Facture>>(`${API}/factures/${id}`, payload).pipe(map(r => r.data));
+  }
+  deleteFacture(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<null>>(`${API}/factures/${id}`).pipe(map(() => undefined));
+  }
   emettreFacture(id: number): Observable<Facture> {
     return this.http.patch<ApiResponse<Facture>>(`${API}/factures/${id}/emettre`, {}).pipe(map(r => r.data));
   }
