@@ -1,9 +1,10 @@
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 from enum import Enum
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 import models
@@ -114,46 +115,26 @@ def get_kpis(
     nb_cur = sum(1 for d in dates if cur_start <= d < cur_end)
     nb_prev = sum(1 for d in dates if prev_start <= d < prev_end)
 
-    nb_axes_actifs = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.is_active == True).count()
+    debut_annee, fin_annee = datetime(annee, 1, 1), datetime(annee + 1, 1, 1)
+    nb_comptes_mouvementes = (
+        db.query(func.count(func.distinct(models.LigneEcriture.compte_id)))
+        .join(models.EcritureGrandLivre, models.LigneEcriture.ecriture_id == models.EcritureGrandLivre.id)
+        .filter(models.EcritureGrandLivre.date_ecriture >= debut_annee, models.EcritureGrandLivre.date_ecriture < fin_annee)
+        .scalar()
+    ) or 0
 
     kpis = schemas.KPIResponse(
         total_charges=round(total_charges, 2),
         total_produits=round(total_produits, 2),
         resultat=round(total_produits - total_charges, 2),
         nb_ecritures=nb_ecritures,
-        nb_axes_actifs=nb_axes_actifs,
+        nb_comptes_mouvementes=nb_comptes_mouvementes,
         trend_charges=_trend_pct(charges_cur, charges_prev),
         trend_produits=_trend_pct(produits_cur, produits_prev),
         trend_resultat=_trend_pct(produits_cur - charges_cur, produits_prev - charges_prev),
         trend_ecritures=_trend_pct(nb_cur, nb_prev),
     )
     return schemas.ApiResponse[schemas.KPIResponse](data=kpis)
-
-
-@router.get("/repartition", response_model=schemas.ApiResponse[List[schemas.RepartitionItem]])
-def get_repartition(db: Session = Depends(get_db), _=Depends(get_current_user)):
-    """Répartition des montants par axe analytique."""
-    ecritures = (
-        db.query(models.EcritureAnalytique)
-        .join(models.AxeAnalytique, models.EcritureAnalytique.axe_id == models.AxeAnalytique.id)
-        .all()
-    )
-
-    aggregation: dict[int, dict] = defaultdict(lambda: {"libelle": "", "type": "", "montant": 0.0})
-    for e in ecritures:
-        axe = db.query(models.AxeAnalytique).filter(models.AxeAnalytique.id == e.axe_id).first()
-        if not axe:
-            continue
-        aggregation[e.axe_id]["libelle"] = axe.libelle
-        aggregation[e.axe_id]["type"] = axe.type.value
-        aggregation[e.axe_id]["montant"] += e.montant
-
-    items = [
-        schemas.RepartitionItem(axe=v["libelle"], type=v["type"], montant=round(v["montant"], 2))
-        for v in aggregation.values()
-        if v["montant"] > 0
-    ]
-    return schemas.ApiResponse[List[schemas.RepartitionItem]](data=items)
 
 
 @router.get("/repartition-charges", response_model=schemas.ApiResponse[List[schemas.RepartitionChargeItem]])

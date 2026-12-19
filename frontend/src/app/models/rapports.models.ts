@@ -7,10 +7,9 @@ export interface BilanSection { libelle: string; lignes: ResultatLigne[]; total:
 export interface Bilan { exercice: number; actif: BilanSection[]; passif: BilanSection[]; total_actif: number; total_passif: number; }
 
 export interface KPIs {
-  total_charges: number; total_produits: number; resultat: number; nb_ecritures: number; nb_axes_actifs: number;
+  total_charges: number; total_produits: number; resultat: number; nb_ecritures: number; nb_comptes_mouvementes: number;
   trend_charges?: number | null; trend_produits?: number | null; trend_resultat?: number | null; trend_ecritures?: number | null;
 }
-export interface RepartitionItem { axe: string; type: string; montant: number; }
 export interface RepartitionChargeItem { compte: string; libelle: string; montant: number; }
 export interface DerniereEcritureItem { id: number; reference: string; date_ecriture: string; libelle: string; journal: string; montant: number; }
 export interface EvolutionItem { mois: string; charges: number; produits: number; }

@@ -352,17 +352,11 @@ class KPIResponse(BaseModel):
     total_produits: float
     resultat: float
     nb_ecritures: int
-    nb_axes_actifs: int
+    nb_comptes_mouvementes: int
     trend_charges: Optional[float] = None
     trend_produits: Optional[float] = None
     trend_resultat: Optional[float] = None
     trend_ecritures: Optional[float] = None
-
-
-class RepartitionItem(BaseModel):
-    axe: str
-    type: str
-    montant: float
 
 
 class RepartitionChargeItem(BaseModel):

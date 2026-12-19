@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
-  ApiResponse, Balance, Resultat, Bilan, KPIs, RepartitionItem, RepartitionChargeItem, DerniereEcritureItem, EvolutionItem, MenuItem,
+  ApiResponse, Balance, Resultat, Bilan, KPIs, RepartitionChargeItem, DerniereEcritureItem, EvolutionItem, MenuItem,
   PnlAnalytiqueResponse, BalanceAnalytiqueResponse, BudgetReelResponse, EvolutionNn1Response, ExportFormat
 } from '../../models';
 
@@ -46,9 +46,6 @@ export class RapportsApiService {
   }
   getDernieresEcritures(limit = 8): Observable<DerniereEcritureItem[]> {
     return this.http.get<ApiResponse<DerniereEcritureItem[]>>(`${API}/dashboard/dernieres-ecritures`, { params: this.toParams({ limit }) }).pipe(map(res => res.data));
-  }
-  getRepartition(): Observable<RepartitionItem[]> {
-    return this.http.get<ApiResponse<RepartitionItem[]>>(`${API}/dashboard/repartition`).pipe(map(res => res.data));
   }
   getEvolution(params: { granularite?: 'MOIS' | 'TRIMESTRE' | 'ANNEE'; annee?: number } = {}): Observable<EvolutionItem[]> {
     return this.http.get<ApiResponse<EvolutionItem[]>>(`${API}/dashboard/evolution`, { params: this.toParams(params) }).pipe(map(res => res.data));

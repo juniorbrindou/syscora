@@ -28,6 +28,8 @@ def test_bas_du_dashboard_coherent_avec_les_totaux(compta):
     assert [e["libelle"] for e in derniere] == ["Vente", "Achat 2", "Achat marchandises"]
     assert derniere[0]["journal"] == "OD" and derniere[0]["montant"] == 900000
     assert len(derniere) == kpis["nb_ecritures"]
+    assert kpis["nb_comptes_mouvementes"] == 3  # 601, 521, 701
+    assert "nb_axes_actifs" not in kpis
 
 
 def test_ecritures_analytiques_hors_grand_livre_absentes_du_dashboard(compta, admin_user):

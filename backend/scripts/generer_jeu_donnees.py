@@ -55,6 +55,8 @@ class Gen:
             sys.exit("Aucun utilisateur : lancez d'abord le seeder (python -m seeders).")
         plan = models.PlanComptable.SYSCOHADA.value
         self.cg = {c.numero: c for c in db.query(models.CompteGeneral).filter(models.CompteGeneral.chart_of_accounts == plan)}
+        self.charges = [n for n, c in self.cg.items() if n.startswith("60") and len(n) == 3 and c.allow_manual_entry][:8] or ["601"]
+        self.produits = [n for n, c in self.cg.items() if n.startswith("70") and len(n) == 3 and c.allow_manual_entry][:6] or ["701"]
         for n in ("411", "401", "521", "601", "701", "4431", "4451"):
             if n not in self.cg:
                 sys.exit(f"Compte SYSCOHADA {n} absent : base non seedée en SYSCOHADA.")
@@ -185,7 +187,7 @@ def generer(db) -> dict:
         f.lignes = [models.LigneFacture(taux_tva_id=g.tva18.id, **l) for l in lg]
         db.add(f)
         if statut in ("EMISE", "PAYEE"):
-            e = g.gl("VTE", d, f"Facture {f.numero}", [("411", ttc, Decimal(0)), ("701", Decimal(0), ht), ("4431", Decimal(0), tva)])
+            e = g.gl("VTE", d, f"Facture {f.numero}", [("411", ttc, Decimal(0)), (rnd.choice(g.produits), Decimal(0), ht), ("4431", Decimal(0), tva)])
             db.flush()
             f.ecriture_gl_id = e.id
             factures_vente.append((f, statut))
@@ -225,7 +227,7 @@ def generer(db) -> dict:
                            total_ht=ht, total_tva=tva, total_ttc=ttc, user_id=u)
         f.lignes = [models.LigneFacture(taux_tva_id=g.tva18.id, **l) for l in lg]
         db.add(f)
-        e = g.gl("ACH", d, f"Facture fournisseur {f.numero}", [("601", ht, Decimal(0)), ("4451", tva, Decimal(0)), ("401", Decimal(0), ttc)])
+        e = g.gl("ACH", d, f"Facture fournisseur {f.numero}", [(rnd.choice(g.charges), ht, Decimal(0)), ("4451", tva, Decimal(0)), ("401", Decimal(0), ttc)])
         db.flush()
         f.ecriture_gl_id = e.id
         if payee:
@@ -280,7 +282,7 @@ def generer(db) -> dict:
                                        montant_tva=tva, montant_ttc=ht + tva)]
         db.add(av)
         if statut == models.AvoirStatut.EMIS:
-            e = g.gl("VTE", d, f"Avoir {av.numero_avoir}", [("701", ht, Decimal(0)), ("4431", tva, Decimal(0)), ("411", Decimal(0), ht + tva)])
+            e = g.gl("VTE", d, f"Avoir {av.numero_avoir}", [(rnd.choice(g.produits), ht, Decimal(0)), ("4431", tva, Decimal(0)), ("411", Decimal(0), ht + tva)])
             db.flush()
             av.ecriture_gl_id = e.id
 
@@ -311,7 +313,7 @@ def generer(db) -> dict:
         d = date_alea()
         m = q(rnd.randint(20, 400) * 1000)
         g.gl("OD", d, rnd.choice(["Régularisation", "Charge à payer", "Écriture de régularisation"]),
-             [("601", m, Decimal(0)), ("521", Decimal(0), m)])
+             [(rnd.choice(g.charges), m, Decimal(0)), ("521", Decimal(0), m)])
 
     # analytique
     for i in range(1, MIN_LIGNES + 101):
