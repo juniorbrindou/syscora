@@ -91,6 +91,8 @@ db.add(t); db.flush()
 tva = models.TauxTVA(taux=18.0, libelle='TVA 18'); db.add(tva); db.flush()
 db.add(models.Facture(numero='F-VTE-2026-0001', type='VENTE', statut='EMISE', tiers_id=t.id, date_facture=datetime(2026,6,5,tzinfo=timezone.utc),
     total_ht=Decimal('171610.17'), total_tva=Decimal('30889.83'), total_ttc=Decimal('202500'), user_id=u.id))
+for m in range(1, 6):
+    db.add(models.PeriodeComptable(libelle=f'2026-{m:02d}', exercice=2026, mois_debut=m, mois_fin=m, is_closed=True))
 db.commit()
 """
 
@@ -113,11 +115,14 @@ def test_ajouter_respecte_l_existant_et_l_exercice_clos(base_existante):
     # rien n'est écrit dans l'exercice clos 2025
     assert q("select count(*) from ecritures_grand_livre where date_ecriture < '2026-01-01'")[0][0] == 0
     assert q("select count(*) from factures where date_facture < '2026-01-01'")[0][0] == 0
+    # ni dans les périodes clôturées (janvier à mai 2026)
+    assert q("select count(*) from ecritures_grand_livre where date_ecriture < '2026-06-01'")[0][0] == 0
     # l'existant est intact et réutilisé
     assert q("select total_ttc from factures where numero='F-VTE-2026-0001'")[0][0] == 202500
     assert q("select count(*) from comptes_bancaires")[0][0] == 1
     assert q("select count(*) from axes_analytiques where code='CC-REEL'")[0][0] == 1   # l'axe existant est conservé
     assert q("select count(*) from exercices_comptables")[0][0] == 2
+    assert q("select count(*) from periodes_comptables")[0][0] == 12   # 5 clôturées existantes + 7 créées
     # les données ajoutées sont identifiables et volumineuses
     assert q("select count(*) from tiers where code like 'DEMO-%'")[0][0] >= 300
     assert q("select count(*) from tiers where code='CLI-REEL'")[0][0] == 1

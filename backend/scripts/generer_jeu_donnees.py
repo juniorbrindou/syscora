@@ -56,6 +56,11 @@ def configurer_ajout(db) -> None:
     FIN = datetime.now(timezone.utc) - timedelta(days=1)
     AUJOURDHUI = FIN
     clos = db.query(models.PeriodeComptable).filter(models.PeriodeComptable.is_closed == True).all()  # noqa: E712
+    # on commence après la dernière période clôturée (au plus tard à la fin de son mois)
+    for pc in clos:
+        lendemain = datetime(pc.exercice + (pc.mois_fin // 12), pc.mois_fin % 12 + 1, 1, tzinfo=timezone.utc)
+        if lendemain > DEBUT:
+            DEBUT = lendemain
     for pc in clos:
         debut_p = datetime(pc.exercice, pc.mois_debut, 1, tzinfo=timezone.utc)
         fin_p = datetime(pc.exercice + (pc.mois_fin // 12), pc.mois_fin % 12 + 1, 1, tzinfo=timezone.utc)
