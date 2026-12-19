@@ -216,9 +216,18 @@ class TestTenantRegistryMock:
         registry.invalidate("slug-test")
         assert "slug-test" not in registry._engines
 
-    def test_get_engine_unknown_slug_raises(self):
-        from tenant_registry import TenantRegistry
+    def test_get_engine_unknown_slug_raises(self, monkeypatch):
+        import master_database
+        import master_models as mm
         from fastapi import HTTPException
+        from sqlalchemy import create_engine
+        from sqlalchemy.orm import sessionmaker
+        from sqlalchemy.pool import StaticPool
+        from tenant_registry import TenantRegistry
+
+        master_vide = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+        mm.MasterBase.metadata.create_all(master_vide)
+        monkeypatch.setattr(master_database, "MasterSessionLocal", sessionmaker(bind=master_vide))
 
         registry = TenantRegistry()
 

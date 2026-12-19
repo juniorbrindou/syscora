@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { loginAsAdmin } from './helpers';
 
-const ADMIN_EMAIL = 'admin@syscora.com';
-const ADMIN_PASSWORD = 'Admin@2024';
 
 
 test.describe('Clôture exercice Epic 5', () => {

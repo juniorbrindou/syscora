@@ -75,6 +75,13 @@ async function mockLoginSuccess(page: Page, tenantSlug: string, tenantName: stri
 }
 
 async function mockSuperadminTenants(page: Page) {
+  await page.route('**/api/superadmin/me', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: { email: 'superadmin@syscora.local', role: 'superadmin' } }),
+    });
+  });
   await page.route('**/api/superadmin/tenants', async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({
@@ -297,10 +304,12 @@ test.describe('SuperAdmin — gestion des tenants', () => {
 
     await page.goto('/superadmin');
     await expect(page.locator('.btn-warn').first()).toBeVisible({ timeout: 10_000 });
+    page.on('dialog', (dialog) => dialog.accept());
+    const reponse = page.waitForResponse((resp) => resp.url().includes('/suspend'));
     await page.locator('.btn-warn').first().click();
 
     // Attendre que l'API soit appelée
-    await page.waitForResponse((resp) => resp.url().includes('/suspend'));
+    await reponse;
     expect(suspendedSlug).toBe('cabinet-dupont');
   });
 });
@@ -309,18 +318,13 @@ test.describe('SuperAdmin — gestion des tenants', () => {
 
 test.describe('Shell — indicateur de tenant', () => {
   async function loginAndCheckShell(page: Page, tenantSlug: string, tenantName: string) {
-    // Mock du login direct (mono-tenant ou déjà sélectionné)
+    // Login en deux temps : liste des sociétés, puis connexion avec le tenant choisi (le shell lit le tenant du login)
     await page.route('**/api/auth/login', async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          success: true,
-          data: {
-            user: { id: 1, email: ADMIN_EMAIL, full_name: 'Admin', role: 'admin', is_active: true, is_verified: true },
-          },
-        }),
-      });
+      const body = route.request().postDataJSON();
+      const data = body?.tenant_slug
+        ? { user: { id: 1, email: ADMIN_EMAIL, full_name: 'Admin', role: 'admin', is_active: true, is_verified: true } }
+        : { tenants: [{ slug: tenantSlug, name: tenantName, plan: 'PCG', status: 'active' }] };
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data }) });
     });
     await page.route('**/api/auth/me', async (route) => {
       await route.fulfill({
@@ -340,17 +344,11 @@ test.describe('Shell — indicateur de tenant', () => {
       });
     });
 
-    // Pré-charger le tenant store dans sessionStorage
     await page.goto('/login');
-    await page.evaluate(({ slug, name }) => {
-      sessionStorage.setItem('syscora_tenant', JSON.stringify({
-        slug, name, plan: 'PCG', status: 'active'
-      }));
-    }, { slug: tenantSlug, name: tenantName });
-
     await page.locator('#email').fill(ADMIN_EMAIL);
     await page.locator('#password').fill(ADMIN_PASSWORD);
     await page.getByRole('button', { name: 'Se connecter' }).click();
+    await page.locator('.tenant-btn').first().click();
     await expect(page).toHaveURL(/\/dashboard/, { timeout: 15_000 });
   }
 

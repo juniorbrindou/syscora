@@ -1,18 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { loginAsAdmin } from './helpers';
-
-const ADMIN_EMAIL = 'admin@syscora.com';
-const ADMIN_PASSWORD = 'Admin@2024';
+import { analytique } from './fixtures';
 
 
 test.describe('Rapports analytiques Epic 5', () => {
   test('P&L, balance et export', async ({ page }) => {
     await loginAsAdmin(page);
+    await analytique(page, 2025);
     await page.goto('/rapports-analytiques');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('h1')).toContainText('Rapports analytiques');
 
-    // Période 2025 (données de démo Epic 5)
+    // Période 2025 (écritures créées par l'API)
     const dates = page.locator('input[type="date"]');
     await dates.nth(0).fill('2025-01-01');
     await dates.nth(1).fill('2025-12-31');

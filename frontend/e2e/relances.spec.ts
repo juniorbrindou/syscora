@@ -1,25 +1,24 @@
 import { test, expect } from '@playwright/test';
 import { loginAsAdmin } from './helpers';
-
-const ADMIN_EMAIL = 'admin@syscora.com';
-const ADMIN_PASSWORD = 'Admin@2024';
+import { factureEmise } from './fixtures';
 
 
 test.describe('Relances clients Epic 5', () => {
   test('relancer une facture en retard et consulter l’historique', async ({ page }) => {
     await loginAsAdmin(page);
+    const { numero } = await factureEmise(page, 60);
     await page.goto('/relances');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('h1')).toContainText('Relances clients');
 
-    // La facture de démo en retard apparaît
-    const ligne = page.locator('tbody tr', { hasText: 'VT-DEMO-EPIC5-001' });
+    // La facture en retard créée pour ce test apparaît
+    const ligne = page.locator('tbody tr', { hasText: numero });
     await expect(ligne).toBeVisible({ timeout: 15_000 });
     await expect(ligne.locator('.retard')).toBeVisible();
 
     // Modale : template niveau 1 pré-chargé
     await ligne.getByRole('button', { name: 'Relancer' }).click();
-    await expect(page.locator('.modal h2')).toContainText('Relancer — VT-DEMO-EPIC5-001');
+    await expect(page.locator('.modal h2')).toContainText(`Relancer — ${numero}`);
     await expect(page.locator('.modal')).toContainText('Niveau de relance');
     const champObjet = page.locator('.modal .form-group', { hasText: 'Objet' }).locator('input');
     await expect(champObjet).toHaveValue(/Rappel amiable/, { timeout: 10_000 });

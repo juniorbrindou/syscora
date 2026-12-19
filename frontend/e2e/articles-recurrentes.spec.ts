@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { loginAsAdmin } from './helpers';
+import { factureEmise } from './fixtures';
 
 const BASE = process.env['BASE_URL'] ?? 'http://127.0.0.1:8502';
 
@@ -46,6 +47,7 @@ test.describe('Epic 7 — Factures récurrentes', () => {
 
   test('créer un modèle mensuel', async ({ page }) => {
     await loginAsAdmin(page);
+    await factureEmise(page, 0);   // crée un client sélectionnable
     await page.goto(`${BASE}/factures-recurrentes`);
     await expect(page.locator('h1')).toContainText('Factures récurrentes', { timeout: 15_000 });
 

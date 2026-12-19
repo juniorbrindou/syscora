@@ -1,4 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 const BASE = process.env['BASE_URL'] ?? 'http://127.0.0.1:8502';
 
@@ -52,7 +54,15 @@ test.describe('Sécurité — Permissions & Session', () => {
     expect(refreshCalls.length).toBeLessThanOrEqual(2);
   });
 
-  test('headers de sécurité présents sur la page principale', async ({ page }) => {
+  test('headers de sécurité déclarés dans la configuration Nginx', async () => {
+    const conf = readFileSync(join(__dirname, '..', 'nginx.conf'), 'utf8');
+    expect(conf).toMatch(/add_header\s+X-Content-Type-Options\s+"nosniff"/);
+    expect(conf).toMatch(/add_header\s+X-Frame-Options\s+"DENY"/);
+    expect(conf).toMatch(/add_header\s+Referrer-Policy\s+"strict-origin-when-cross-origin"/);
+  });
+
+  test('headers de sécurité présents sur la page principale (environnement servi par Nginx)', async ({ page }) => {
+    test.skip(!process.env['BASE_URL'], 'Les en-têtes sont posés par Nginx : définir BASE_URL pour tester un environnement déployé');
     const response = await page.goto(`${BASE}/`);
     const headers = response?.headers() ?? {};
 
@@ -85,11 +95,10 @@ test.describe('Sécurité — Permissions & Session', () => {
   });
 
   test('endpoint /health/disk retourne un statut valide', async ({ page }) => {
-    const resp = await page.request.get(`${BASE}/api/health/disk`);
-    expect([200, 401]).toContain(resp.status());
-    if (resp.status() === 200) {
-      const body = await resp.json();
-      expect(['ok', 'warning', 'critical']).toContain(body.status);
-    }
+    // La route est hors préfixe /api : on interroge l'API directement
+    const resp = await page.request.get(`${process.env['API_URL'] ?? 'http://127.0.0.1:8501'}/health/disk`);
+    expect(resp.status()).toBe(200);
+    const body = await resp.json();
+    expect(['ok', 'warning', 'critical']).toContain(body.status);
   });
 });

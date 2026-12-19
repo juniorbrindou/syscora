@@ -1,5 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
 import { loginAsAdmin } from './helpers';
+import { factureEmise } from './fixtures';
 
 const BASE = process.env['BASE_URL'] ?? 'http://127.0.0.1:8502';
 
@@ -11,11 +12,12 @@ test.describe('Epic 7 — Pièces jointes', () => {
 
   test('attacher un PDF à une facture puis le retrouver', async ({ page }) => {
     await loginAsAdmin(page);
+    const { numero } = await factureEmise(page, 0);
     await page.goto(`${BASE}/factures`);
     await page.waitForLoadState('networkidle');
 
-    await page.locator('table tbody tr').first().getByTitle('Pièces jointes').click();
-    await expect(page.locator('app-pieces-jointes-modal')).toBeVisible({ timeout: 15_000 });
+    await page.locator('table tbody tr', { hasText: numero }).getByTitle('Pièces jointes').click();
+    await expect(page.getByRole('heading', { name: `Pièces jointes — ${numero}` })).toBeVisible({ timeout: 15_000 });
 
     const fileInput = page.locator('app-pieces-jointes-modal input[type="file"]');
     await fileInput.setInputFiles({
@@ -45,10 +47,14 @@ test.describe('Epic 7 — Pièces jointes', () => {
 
   test('retélécharger la pièce jointe', async ({ page }) => {
     await loginAsAdmin(page);
+    const { numero } = await factureEmise(page, 0);
     await page.goto(`${BASE}/factures`);
     await page.waitForLoadState('networkidle');
 
-    await page.locator('table tbody tr').first().getByTitle('Pièces jointes').click();
+    await page.locator('table tbody tr', { hasText: numero }).getByTitle('Pièces jointes').click();
+    await page.locator('app-pieces-jointes-modal input[type="file"]').setInputFiles({
+      name: 'justificatif-e2e.pdf', mimeType: 'application/pdf', buffer: PDF_MINIMAL,
+    });
     const item = page.locator('.pj-item', { hasText: 'justificatif-e2e.pdf' });
     await expect(item).toBeVisible({ timeout: 15_000 });
 
@@ -62,6 +68,7 @@ test.describe('Epic 7 — Pièces jointes', () => {
 test.describe('Epic 7 — Factur-X', () => {
   test('facture émise : le bouton Factur-X répond (téléchargement ou modale champs manquants)', async ({ page }) => {
     await loginAsAdmin(page);
+    await factureEmise(page, 0);
     await page.goto(`${BASE}/factures`);
     await page.waitForLoadState('networkidle');
 

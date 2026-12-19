@@ -1,12 +1,10 @@
 import { test, expect } from '@playwright/test';
 import { connexionParFormulaire, loginAsAdmin } from './helpers';
 
-const ADMIN_EMAIL = 'admin@syscora.com';
-const ADMIN_PASSWORD = 'Admin@2024';
-
 
 test.describe('Syscora E2E smoke', () => {
   test('login admin accède au dashboard', async ({ page }) => {
+    test.setTimeout(150_000);   // peut attendre la fin de la fenêtre du limiteur (5 connexions / 60 s)
     await connexionParFormulaire(page);
     await expect(page.locator('body')).toContainText(/dashboard|tableau|Syscora/i);
   });

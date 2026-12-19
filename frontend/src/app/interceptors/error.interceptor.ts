@@ -10,6 +10,8 @@ import { withCsrfHeader } from '../utils/csrf.utils';
 let isRefreshing = false;
 const refreshTokenSubject = new BehaviorSubject<boolean | null>(null);
 
+const surRouteSuperAdmin = (): boolean => window.location.pathname.startsWith('/superadmin');
+
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const auth = inject(AuthService);
@@ -40,7 +42,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         err.status === 401 &&
         !req.url.includes('/auth/login') &&
         !req.url.includes('/auth/refresh') &&
-        !req.url.includes('/auth/logout')
+        !req.url.includes('/auth/logout') &&
+        !req.url.includes('/superadmin/')
       ) {
         if (!isRefreshing) {
           isRefreshing = true;
@@ -58,7 +61,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               isRefreshing = false;
               refreshTokenSubject.next(false);
               console.warn('[auth] Refresh token invalide ou expiré — déconnexion forcée');
-              auth.logout();
+              if (!surRouteSuperAdmin()) auth.logout();
               return throwError(() => refreshErr);
             })
           );
@@ -73,7 +76,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 return next(withCsrfHeader(req));
               } else {
                 // Logout if refresh failed
-                auth.logout();
+                if (!surRouteSuperAdmin()) auth.logout();
                 return throwError(() => err);
               }
             })
@@ -83,7 +86,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       // Bulletproof safety net: If any 401 unhandled error reaches here (excluding login/logout attempts),
       // we must instantly clear local session to stay in sync with the backend.
-      if (err.status === 401 && !req.url.includes('/auth/login') && !req.url.includes('/auth/logout')) {
+      if (err.status === 401 && !req.url.includes('/auth/login') && !req.url.includes('/auth/logout') && !surRouteSuperAdmin()) {
         auth.logout();
       }
 
