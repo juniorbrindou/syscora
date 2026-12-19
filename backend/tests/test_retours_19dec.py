@@ -110,3 +110,44 @@ def test_6_budget_ancien_plan_realise_sur_plan_actif(client, auth_headers, db, a
     assert r.status_code == 200, r.text
     d = r.json()["data"]
     assert Decimal(d["lignes"][0]["montant_realise"]) == 400
+
+
+# ── 7. Grand livre : écriture annulée signalée, pagination stable ──────────────
+
+def test_7_annulation_signalee_et_pagination_sans_doublon(client, auth_headers, db, sample_journal):
+    c = _comptes_gl(db)
+    ids = [_ecr(client, auth_headers, sample_journal.id, c, "2026-03-10T00:00:00Z", 100 + i) for i in range(5)]
+    cible = ids[2]
+    r = client.post(f"/api/grand-livre/{cible['id']}/annuler", headers=auth_headers)
+    assert r.status_code == 201, r.text
+    assert client.post(f"/api/grand-livre/{cible['id']}/annuler", headers=auth_headers).status_code == 400
+
+    page1 = client.get("/api/grand-livre?skip=0&limit=3", headers=auth_headers).json()
+    page2 = client.get("/api/grand-livre?skip=3&limit=3", headers=auth_headers).json()
+    refs1 = [e["reference"] for e in page1["data"]]
+    refs2 = [e["reference"] for e in page2["data"]]
+    assert not set(refs1) & set(refs2)
+    assert len(set(refs1 + refs2)) == 6 and page1["meta"]["total"] == 6
+
+    tout = {e["reference"]: e for e in client.get("/api/grand-livre?limit=50", headers=auth_headers).json()["data"]}
+    assert tout[cible["reference"]]["annulee_par"] == r.json()["data"]["reference"]
+    assert tout[r.json()["data"]["reference"]]["est_annulation"] is True
+    assert tout[ids[0]["reference"]]["annulee_par"] is None
+
+
+def _comptes_gl(db):
+    c6, c5 = _classe(db, 6), _classe(db, 5)
+    a = CompteGeneral(numero="601", libelle="Achats", type=TypeCompteGeneral.CHARGE, classe_id=c6.id)
+    b = CompteGeneral(numero="521", libelle="Banque", type=TypeCompteGeneral.ACTIF, classe_id=c5.id)
+    db.add_all([a, b])
+    db.commit()
+    return a, b
+
+
+def _ecr(client, headers, journal_id, comptes, date, montant):
+    a, b = comptes
+    r = client.post("/api/grand-livre", headers=headers, json={
+        "date_ecriture": date, "libelle": f"Achat {montant}", "journal_id": journal_id,
+        "lignes": [{"compte_id": a.id, "debit": montant, "credit": 0}, {"compte_id": b.id, "debit": 0, "credit": montant}]})
+    assert r.status_code == 201, r.text
+    return r.json()["data"]

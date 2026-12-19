@@ -63,6 +63,7 @@ export interface LigneEcriture {
 export interface EcritureGL {
   id: number; reference: string; date_ecriture: string; libelle: string;
   journal_id: number; user_id: number; is_locked: boolean; created_at: string;
+  annulee_par?: string | null; est_annulation?: boolean;
   journal?: Journal; lignes: LigneEcriture[];
 }
 

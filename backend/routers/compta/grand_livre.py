@@ -1,6 +1,7 @@
 from messages import ErrorMsg, SuccessMsg
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
+from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
 
 from services.reference_service import prochaine_reference
@@ -51,6 +52,27 @@ def _next_reference(db: Session, journal_code: str, date: datetime) -> str:
     return prochaine_reference(db, models.EcritureGrandLivre.reference, prefix, 4)
 
 
+def _avec_annulation(db: Session, items: list) -> list[schemas.EcritureGLResponse]:
+    """Réponses enrichies : référence de la contre-passation qui annule l'écriture, et marque des contre-passations elles-mêmes."""
+    annulees: dict[str, str] = {}
+    if items:
+        marques = {f"Annulation de {e.reference}": e.reference for e in items}
+        rows = db.query(models.EcritureGrandLivre.reference, models.EcritureGrandLivre.libelle).filter(
+            or_(*[models.EcritureGrandLivre.libelle.like(f"{m}%") for m in marques])
+        ).all()
+        for ref, libelle in rows:
+            for m, original in marques.items():
+                if libelle.startswith(m):
+                    annulees[original] = ref
+    out = []
+    for e in items:
+        r = schemas.EcritureGLResponse.model_validate(e)
+        r.annulee_par = annulees.get(e.reference)
+        r.est_annulation = e.libelle.startswith("Annulation de ")
+        out.append(r)
+    return out
+
+
 @router.get("/grand-livre", response_model=schemas.PaginatedResponse[schemas.EcritureGLResponse])
 def list_ecritures_gl(
     skip: int = Query(0, ge=0),
@@ -67,7 +89,7 @@ def list_ecritures_gl(
             joinedload(models.EcritureGrandLivre.journal),
             joinedload(models.EcritureGrandLivre.lignes).joinedload(models.LigneEcriture.compte),
         )
-        .order_by(models.EcritureGrandLivre.date_ecriture.desc())
+        .order_by(models.EcritureGrandLivre.date_ecriture.desc(), models.EcritureGrandLivre.id.desc())
     )
     if journal_id:
         q = q.filter(models.EcritureGrandLivre.journal_id == journal_id)
@@ -79,7 +101,7 @@ def list_ecritures_gl(
     total = q.count()
     items = q.offset(skip).limit(limit).all()
     return schemas.PaginatedResponse[schemas.EcritureGLResponse](
-        data=[schemas.EcritureGLResponse.model_validate(e) for e in items],
+        data=_avec_annulation(db, items),
         meta=schemas.PaginationMeta(total=total, skip=skip, limit=limit),
     )
 

@@ -637,6 +637,8 @@ class EcritureGLResponse(BaseModel):
     is_locked: bool
     created_at: datetime
     facture_id: Optional[int] = None
+    annulee_par: Optional[str] = None
+    est_annulation: bool = False
     journal: Optional[JournalResponse] = None
     lignes: List[LigneEcritureResponse] = []
 

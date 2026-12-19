@@ -108,12 +108,18 @@ import { getApiErrorMessage } from '../../utils/api-error';
               <td class="text-right">{{ totalLignesDebit(e) | montant:false }}</td>
               <td class="text-right">{{ totalLignesCredit(e) | montant:false }}</td>
               <td>
-                <span class="badge" [class.badge--danger]="e.is_locked" [class.badge--success]="!e.is_locked">
-                  {{ e.is_locked ? 'Verrouillée' : 'Active' }}
-                </span>
+                @if (e.annulee_par) {
+                  <span class="badge badge--muted" [attr.title]="'Annulée par ' + e.annulee_par">Annulée</span>
+                } @else if (e.est_annulation) {
+                  <span class="badge badge--muted" title="Contre-passation">Annulation</span>
+                } @else {
+                  <span class="badge" [class.badge--danger]="e.is_locked" [class.badge--success]="!e.is_locked">
+                    {{ e.is_locked ? 'Verrouillée' : 'Active' }}
+                  </span>
+                }
               </td>
               <td class="text-right actions" (click)="$event.stopPropagation()">
-                @if (!e.is_locked) {
+                @if (!e.is_locked && !e.annulee_par && !e.est_annulation) {
                   <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(e)">Modifier</button>
                   <button type="button" class="btn btn-secondary btn-sm" (click)="annuler(e)">Annuler</button>
                   <button type="button" class="btn btn-danger btn-sm" (click)="supprimer(e)">Supprimer</button>
@@ -174,6 +180,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
     .badge--success { background: #d1fae5; color: #065f46; }
     .badge--danger { background: #fee2e2; color: #991b1b; }
+    .badge--muted { background: #e5e7eb; color: #4b5563; }
     .detail-row { background: #f9fafb; }
     .filter-bar { margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
