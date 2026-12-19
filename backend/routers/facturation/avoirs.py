@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import Response
 from sqlalchemy.orm import Session, joinedload
 
+from services.reference_service import prochaine_reference
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
@@ -27,10 +28,7 @@ STATUTS_FACTURE_ELIGIBLES = ("EMISE", "PAYEE")
 def _generate_numero_avoir(db: Session, date_avoir=None) -> str:
     ref_date = date_avoir if date_avoir else datetime.now(timezone.utc)
     date_str = ref_date.strftime("%Y%m%d")
-    count = db.query(models.Avoir).filter(
-        models.Avoir.numero_avoir.like(f"AV-{date_str}-%")
-    ).count()
-    return f"AV-{date_str}-{count + 1:05d}"
+    return prochaine_reference(db, models.Avoir.numero_avoir, f"AV-{date_str}", 5)
 
 
 def _totaux_lignes(lignes: list[schemas.LigneAvoirCreate]) -> tuple[Decimal, Decimal, Decimal]:

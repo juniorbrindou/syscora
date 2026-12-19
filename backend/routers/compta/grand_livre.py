@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from sqlalchemy.orm import Session, joinedload
 
+from services.reference_service import prochaine_reference
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
@@ -47,10 +48,7 @@ def create_journal(
 
 def _next_reference(db: Session, journal_code: str, date: datetime) -> str:
     prefix = f"GL-{journal_code}-{date.strftime('%Y%m%d')}"
-    count = db.query(models.EcritureGrandLivre).filter(
-        models.EcritureGrandLivre.reference.like(f"{prefix}-%")
-    ).count()
-    return f"{prefix}-{count + 1:04d}"
+    return prochaine_reference(db, models.EcritureGrandLivre.reference, prefix, 4)
 
 
 @router.get("/grand-livre", response_model=schemas.PaginatedResponse[schemas.EcritureGLResponse])

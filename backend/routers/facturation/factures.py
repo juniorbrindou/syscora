@@ -8,6 +8,7 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel, field_validator
 
+from services.reference_service import prochaine_reference
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
@@ -545,7 +546,4 @@ def export_facturx(
 def _next_numero(db: Session, type_facture: str, date: datetime) -> str:
     prefix = "VTE" if type_facture == "VENTE" else "ACH"
     year = date.strftime("%Y")
-    count = db.query(models.Facture).filter(
-        models.Facture.numero.like(f"F-{prefix}-{year}-%")
-    ).count()
-    return f"F-{prefix}-{year}-{count + 1:04d}"
+    return prochaine_reference(db, models.Facture.numero, f"F-{prefix}-{year}", 4)

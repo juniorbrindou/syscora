@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session, joinedload
 
+from services.reference_service import prochaine_reference
 import models
 import schemas
 from auth import get_current_user
@@ -22,10 +23,7 @@ def _generate_reference(db: Session, date_ecriture=None) -> str:
     from datetime import datetime
     ref_date = date_ecriture if date_ecriture else datetime.now(timezone.utc)
     date_str = ref_date.strftime("%Y%m%d")
-    count = db.query(models.EcritureAnalytique).filter(
-        models.EcritureAnalytique.reference.like(f"ECR-{date_str}-%")
-    ).count()
-    return f"ECR-{date_str}-{count + 1:05d}"
+    return prochaine_reference(db, models.EcritureAnalytique.reference, f"ECR-{date_str}", 5)
 
 
 @router.get("", response_model=schemas.PaginatedResponse[schemas.EcritureResponse])

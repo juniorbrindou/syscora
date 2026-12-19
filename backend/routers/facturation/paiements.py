@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session, joinedload
 
+from services.reference_service import prochaine_reference
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
@@ -106,6 +107,9 @@ def enregistrer_paiement(
     Enregistre un règlement partiel ou total d'une facture.
     Génère automatiquement l'écriture GL et le lettrage du compte tiers.
     """
+    # Verrou de ligne : deux règlements simultanés d'une même facture s'exécutent l'un après l'autre,
+    # le second voit donc les paiements du premier avant de contrôler le restant dû.
+    db.query(models.Facture.id).filter(models.Facture.id == facture_id).with_for_update().first()
     facture = (
         db.query(models.Facture)
         .options(joinedload(models.Facture.paiements))
@@ -258,10 +262,7 @@ def _creer_ecriture_paiement(
 
     # Référence de l'écriture
     date_str = data.date_paiement.strftime("%Y%m%d")
-    count = db.query(models.EcritureGrandLivre).filter(
-        models.EcritureGrandLivre.reference.like(f"GL-BNQ-{date_str}-%")
-    ).count()
-    reference = f"GL-BNQ-{date_str}-{count + 1:04d}"
+    reference = prochaine_reference(db, models.EcritureGrandLivre.reference, f"GL-BNQ-{date_str}", 4)
 
     ecriture = models.EcritureGrandLivre(
         reference=reference,

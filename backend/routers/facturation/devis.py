@@ -7,6 +7,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session, joinedload
 
+from services.reference_service import prochaine_reference
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
@@ -91,8 +92,7 @@ class DevisResponse(BaseModel):
 
 def _next_numero(db: Session, date: datetime) -> str:
     day = date.strftime("%Y%m%d")
-    count = db.query(models.Devis).filter(models.Devis.numero.like(f"DEV-{day}-%")).count()
-    return f"DEV-{day}-{count + 1:05d}"
+    return prochaine_reference(db, models.Devis.numero, f"DEV-{day}", 5)
 
 
 def _est_expire(devis: models.Devis) -> bool:
