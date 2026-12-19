@@ -200,3 +200,21 @@ def test_9_filtre_role_client(client, auth_headers, db):
     assert codes("role=CLIENT") == ["B1", "C1"]
     assert codes("role=FOURNISSEUR") == ["B1", "F1"]
     assert codes("") == ["B1", "C1", "F1"]
+
+
+# ── 11. Règles de répartition : la simulation explique l'absence d'écriture éligible ─
+
+def test_11_simulation_vide_expliquee(client, auth_headers, db, admin_user):
+    axe = models.AxeAnalytique(code="CC-1", libelle="Axe", type=models.TypeAxe.CENTRE_COUT)
+    cpt = models.CompteAnalytique(code="601", libelle="Achats", type=models.TypeCompte.CHARGE)
+    db.add_all([axe, cpt])
+    db.commit()
+    regle = client.post("/api/regles-repartition", headers=auth_headers, json={
+        "libelle": "Règle 613", "type_cle": "FIXE", "compte_prefix": "613", "is_active": True,
+        "lignes": [{"axe_id": axe.id, "pourcentage": 100}]})
+    assert regle.status_code == 201, regle.text
+    r = client.post(f"/api/regles-repartition/{regle.json()['data']['id']}/simuler", headers=auth_headers, json={})
+    assert r.status_code == 200, r.text
+    d = r.json()["data"]
+    assert d["nb_traitees"] == 0
+    assert any("613" in w for w in d["warnings"])

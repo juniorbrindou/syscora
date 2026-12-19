@@ -120,13 +120,13 @@ class TestFacturationPdf:
         resp = api_client.get("/api/factures/99999/pdf", headers=auth_headers)
         assert resp.status_code == 404
 
-    def test_pdf_brouillon_refuse(self, api_client, auth_headers, facture_brouillon):
+    def test_pdf_brouillon_autorise(self, api_client, auth_headers, facture_brouillon):
         resp = api_client.get(
             f"/api/factures/{facture_brouillon.id}/pdf",
             headers=auth_headers,
         )
-        assert resp.status_code == 400
-        assert "émise" in resp.json()["message"].lower()
+        assert resp.status_code == 200
+        assert resp.content.startswith(b"%PDF")
 
     def test_pdf_emise_creates_audit_log(self, api_client, auth_headers, facture_emise_2_lignes, db):
         from models import AuditLog
@@ -170,9 +170,11 @@ class TestFacturationPdf:
         assert pdf_bytes[:4] == b"%PDF"
         assert len(pdf_bytes) > 1024
 
-    def test_pdf_brouillon_no_audit(self, api_client, auth_headers, facture_brouillon, db):
+    def test_pdf_annulee_refusee_sans_audit(self, api_client, auth_headers, facture_brouillon, db):
         from models import AuditLog
 
+        facture_brouillon.statut = "ANNULEE"
+        db.commit()
         count_before = db.query(AuditLog).count()
         resp = api_client.get(
             f"/api/factures/{facture_brouillon.id}/pdf",

@@ -162,6 +162,7 @@ interface LigneForm {
       <div class="modal-backdrop" (click)="closeSimuler()"></div>
       <div class="modal modal--wide">
         <h2>Simuler — {{ simulerRegle()?.libelle }}</h2>
+        <button type="button" class="modal-x" (click)="closeSimuler()" aria-label="Fermer">✕</button>
         <div class="form-row">
           <div class="form-group">
             <label>Date début</label>
@@ -213,12 +214,14 @@ interface LigneForm {
               </tbody>
             </table>
             <div class="modal-actions">
-              <button class="btn btn-secondary" (click)="closeSimuler()">Fermer</button>
               <button class="btn btn-secondary" (click)="exportSimulationCsv()">Export CSV</button>
               <button class="btn btn-primary" (click)="confirmExecute()">Confirmer exécution</button>
             </div>
           }
         }
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="closeSimuler()">Fermer</button>
+        </div>
       </div>
     }
 
@@ -299,6 +302,7 @@ interface LigneForm {
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; }
     .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: white; padding: 1.5rem; border-radius: 10px; z-index: 101; width: min(420px,94vw); max-height: 90vh; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; }
     .modal--wide { width: min(920px,96vw); }
+    .modal-x { position: absolute; top: 0.6rem; right: 0.8rem; border: none; background: transparent; font-size: 1.1rem; cursor: pointer; color: #64748b; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; color: #991b1b; border-radius: 4px; }
     .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #d1fae5; color: #065f46; border-radius: 4px; }

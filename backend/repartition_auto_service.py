@@ -215,7 +215,30 @@ def simulate(
         result.previews.append(preview)
         result.nb_traitees += 1
         result.montant_total += montant
+    if not ecritures:
+        result.warnings.extend(_diagnostic_aucune_ecriture(db, regle, date_debut, date_fin))
     return result
+
+
+def _diagnostic_aucune_ecriture(db: Session, regle: models.RegleRepartition, date_debut, date_fin) -> list[str]:
+    """Explique pourquoi rien n'est éligible : préfixe sans compte analytique, déjà ventilées, ou hors période."""
+    prefix = (regle.compte_prefix or "6").strip()
+    base = db.query(models.EcritureAnalytique).join(
+        models.CompteAnalytique, models.EcritureAnalytique.compte_id == models.CompteAnalytique.id)
+    if prefix:
+        base = base.filter(models.CompteAnalytique.code.startswith(prefix))
+    if not db.query(models.CompteAnalytique.id).filter(models.CompteAnalytique.code.startswith(prefix)).first():
+        return [f"Aucun compte analytique ne commence par « {prefix} » : la règle vise le code des comptes analytiques, pas le plan comptable."]
+    total = base.count()
+    if total == 0:
+        return [f"Aucune écriture analytique sur les comptes commençant par « {prefix} »."]
+    deja = base.filter(models.EcritureAnalytique.id.in_(db.query(models.RepartitionAnalytique.ecriture_id))).count()
+    msgs = []
+    if deja:
+        msgs.append(f"{deja} écriture(s) sur « {prefix} » sont déjà ventilées.")
+    if total - deja:
+        msgs.append(f"{total - deja} écriture(s) non ventilées existent sur « {prefix} » mais hors de la période choisie.")
+    return msgs
 
 
 def _persist_repartition(

@@ -198,7 +198,7 @@ export class ParametresSocietePage implements OnInit {
   }
 
   identifiantsManquants(): string[] {
-    const champs: [string | undefined, string][] = this.ohada()
+    const champs: [string | null | undefined, string][] = this.ohada()
       ? [[this.form.rccm, 'RCCM'], [this.form.numero_contribuable, 'compte contribuable']]
       : [[this.form.siret, 'SIRET'], [this.form.tva_intracom, 'TVA intracommunautaire']];
     return champs.filter(([v]) => !v?.trim()).map(([, nom]) => nom);
