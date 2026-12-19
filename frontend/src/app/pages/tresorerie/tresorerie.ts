@@ -60,7 +60,7 @@ type TresorerieTab = 'releves' | 'rapprochement';
             </div>
           </div>
           <div class="form-group">
-            <label>Compte GL (classe 5 — 512xxx)</label>
+            <label>Compte GL (classe 5 — banque)</label>
             <select formControlName="compte_gl_id" class="form-control">
               <option [ngValue]="null" disabled>Sélectionner un compte…</option>
               @for (cg of comptesGl(); track cg.id) {
@@ -322,7 +322,7 @@ export class TresoreriePage implements OnInit {
 
   ngOnInit(): void {
     this.loadComptes(true);
-    this.comptaApi.getComptesGeneraux({ search: '512', limit: 200 }).subscribe({
+    this.comptaApi.getComptesGeneraux({ prefixe: '5', limit: 200 }).subscribe({
       next: (r: any) => this.comptesGl.set(r.data.filter((c: any) => c.numero.startsWith('5'))),
       error: () => {},
     });

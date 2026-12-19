@@ -95,6 +95,13 @@ def get_unmatched_lignes(
     return rows
 
 
+def compte_gl_cible(db: Session, compte: models.CompteBancaire) -> int:
+    """Compte GL à rapprocher : le compte banque configuré du plan ACTIF ; à défaut, celui du compte bancaire.
+    Un compte bancaire créé sous un ancien plan suit ainsi le plan en vigueur."""
+    banque = get_compte(db, models.PlanCompteRole.BANQUE, plan=get_active_plan(db), required=False)
+    return banque.id if banque else compte.compte_gl_id
+
+
 def compute_suggestions(
     db: Session,
     compte: models.CompteBancaire,
@@ -103,24 +110,7 @@ def compute_suggestions(
     date_fin: str | None = None,
     montant_tolerance: Decimal = DEFAULT_MONTANT_TOLERANCE,
 ) -> tuple[list[MatchSuggestion], int, int]:
-    target_compte_id = compte.compte_gl_id
-    plan = None
-    compte_gl = db.query(models.CompteGeneral).filter(models.CompteGeneral.id == compte.compte_gl_id).first()
-    if compte_gl:
-        try:
-            plan = models.PlanComptable(compte_gl.chart_of_accounts)
-        except ValueError:
-            plan = None
-    if not plan:
-        plan = get_active_plan(db)
-    compte_banque_cfg = get_compte(
-        db,
-        models.PlanCompteRole.BANQUE,
-        plan=plan,
-        required=False,
-    )
-    if compte_banque_cfg:
-        target_compte_id = compte_banque_cfg.id
+    target_compte_id = compte_gl_cible(db, compte)
 
     txs = get_unmatched_transactions(db, compte.id, date_debut=date_debut, date_fin=date_fin)
     lignes = get_unmatched_lignes(db, target_compte_id, date_debut=date_debut, date_fin=date_fin)

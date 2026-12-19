@@ -61,10 +61,11 @@ export class ComptaApiService {
   getPcgPlan(): Observable<PlanComptableInfo> {
     return this.http.get<ApiResponse<PlanComptableInfo>>(`${API}/pcg/plan`).pipe(map(r => r.data));
   }
-  getComptesGeneraux(params?: { classe_id?: number; search?: string; skip?: number; limit?: number }): Observable<PaginatedResponse<CompteGeneral>> {
+  getComptesGeneraux(params?: { classe_id?: number; search?: string; prefixe?: string; skip?: number; limit?: number }): Observable<PaginatedResponse<CompteGeneral>> {
     let p = new HttpParams().set('limit', params?.limit ?? 200);
     if (params?.classe_id) p = p.set('classe_id', params.classe_id);
     if (params?.search) p = p.set('search', params.search);
+    if (params?.prefixe) p = p.set('prefixe', params.prefixe);
     if (params?.skip) p = p.set('skip', params.skip);
     return this.http.get<PaginatedResponse<CompteGeneral>>(`${API}/pcg/comptes`, { params: p });
   }

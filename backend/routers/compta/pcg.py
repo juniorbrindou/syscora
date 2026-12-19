@@ -132,6 +132,7 @@ def list_comptes_generaux(
     classe_id: int = Query(None),
     type: models.TypeCompteGeneral = Query(None),
     search: str = Query(None),
+    prefixe: str = Query(None, max_length=10, description="Numéro commençant par (ex. 5 pour la classe 5)"),
     plan: models.PlanComptable = Query(None, description="Filtre par plan (défaut : plan actif)"),
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
@@ -147,6 +148,8 @@ def list_comptes_generaux(
         q = q.filter(models.CompteGeneral.classe_id == classe_id)
     if type:
         q = q.filter(models.CompteGeneral.type == type)
+    if prefixe:
+        q = q.filter(models.CompteGeneral.numero.like(f"{prefixe}%"))
     if search:
         q = q.filter(
             models.CompteGeneral.numero.ilike(f"%{search}%") |

@@ -14,6 +14,7 @@ from import_bancaire import ImportParseError, import_transactions, parse_csv, pa
 from matching_service import (
     DEFAULT_MONTANT_TOLERANCE,
     apply_rapprochement,
+    compte_gl_cible,
     compute_suggestions,
     montant_coherent,
     run_auto_rapprochement,
@@ -396,7 +397,7 @@ def reconcilier_transaction(
     compte = tx.compte_bancaire or db.query(models.CompteBancaire).filter(
         models.CompteBancaire.id == tx.compte_bancaire_id
     ).first()
-    if ligne.compte_id != compte.compte_gl_id:
+    if ligne.compte_id != compte_gl_cible(db, compte):
         raise HTTPException(
             status_code=400,
             detail=ErrorMsg.LA_LIGNE_GL_NE_CORRESPOND_PAS_AU_COMPTE,
