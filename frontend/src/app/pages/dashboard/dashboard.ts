@@ -107,6 +107,16 @@ export class DashboardPage implements OnInit {
     const data = this.evolutionData();
     if (!data.length) return null;
 
+    // Vue « Année » : une courbe à 1 ou 2 points est invisible (pas de symbole) → colonnes groupées.
+    const colonnes = this.granularite() === 'ANNEE';
+    const serie = (name: string, couleur: string, rgba: string, valeurs: number[]) => colonnes
+      ? { name, type: 'bar', barMaxWidth: 48, itemStyle: { color: couleur, borderRadius: [4, 4, 0, 0] }, data: valeurs }
+      : {
+          name, type: 'line', smooth: true, showSymbol: false, lineStyle: { width: 3.5, color: couleur },
+          areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: `rgba(${rgba}, 0.22)` }, { offset: 1, color: `rgba(${rgba}, 0)` }] } },
+          data: valeurs,
+        };
+
     return {
       tooltip: {
         trigger: 'axis',
@@ -142,42 +152,8 @@ export class DashboardPage implements OnInit {
         axisLine: { show: false },
       },
       series: [
-        {
-          name: 'Charges',
-          type: 'line',
-          smooth: true,
-          showSymbol: false,
-          lineStyle: { width: 3.5, color: '#6366f1' },
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(99, 102, 241, 0.22)' },
-                { offset: 1, color: 'rgba(99, 102, 241, 0)' }
-              ]
-            }
-          },
-          data: data.map((d) => d.charges),
-        },
-        {
-          name: 'Produits',
-          type: 'line',
-          smooth: true,
-          showSymbol: false,
-          lineStyle: { width: 3.5, color: '#10b981' },
-          areaStyle: {
-            color: {
-              type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
-              colorStops: [
-                { offset: 0, color: 'rgba(16, 185, 129, 0.22)' },
-                { offset: 1, color: 'rgba(16, 185, 129, 0)' }
-              ]
-            }
-          },
-          data: data.map((d) => d.produits),
-        },
+        serie('Charges', '#6366f1', '99, 102, 241', data.map((d) => d.charges)),
+        serie('Produits', '#10b981', '16, 185, 129', data.map((d) => d.produits)),
       ],
     };
   });

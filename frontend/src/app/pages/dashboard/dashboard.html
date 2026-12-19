@@ -59,13 +59,13 @@
               <button type="button" [class.active]="granularite() === 'TRIMESTRE'" (click)="setGranularite('TRIMESTRE')">Trimestre</button>
               <button type="button" [class.active]="granularite() === 'ANNEE'" (click)="setGranularite('ANNEE')">Année</button>
             </div>
-            @if (granularite() !== 'ANNEE') {
-              <select class="year-select" [value]="selectedYear()" (change)="setYear(+$any($event.target).value)">
-                @for (y of availableYears; track y) {
-                  <option [value]="y" [selected]="y === selectedYear()">{{ y }}</option>
-                }
-              </select>
-            }
+            <select class="year-select" [value]="selectedYear()" [disabled]="granularite() === 'ANNEE'"
+                    [attr.title]="granularite() === 'ANNEE' ? 'Toutes les années' : null"
+                    (change)="setYear(+$any($event.target).value)">
+              @for (y of availableYears; track y) {
+                <option [value]="y" [selected]="y === selectedYear()">{{ y }}</option>
+              }
+            </select>
           </div>
         </app-chart-wrapper>
       } @else {

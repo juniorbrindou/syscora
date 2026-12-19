@@ -341,3 +341,5 @@
     max-width: 180px;
   }
 }
+
+.year-select:disabled { opacity: 0.5; cursor: not-allowed; }

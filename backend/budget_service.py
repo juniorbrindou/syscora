@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 import models
 from models import SensEcriture
+from plan_compte_service import get_active_plan
 
 
 @dataclass
@@ -135,6 +136,23 @@ def aggregate_realise_by_axe(
     return Decimal(str(row.total))
 
 
+def realise_compte(db: Session, compte: models.CompteGeneral | None, realises_by_compte: dict[int, Decimal]) -> Decimal:
+    """Réalisé GL d'un compte budgété. Un budget saisi sous un autre plan que le plan actif (ex. 601000 PCG alors que le
+    grand livre est en SYSCOHADA) retrouve ses équivalents par radical de numéro (601000 -> 601, 6011…)."""
+    if compte is None:
+        return Decimal("0")
+    total = realises_by_compte.get(compte.id, Decimal("0"))
+    plan = get_active_plan(db).value
+    if compte.chart_of_accounts == plan:
+        return total
+    stem = compte.numero.rstrip("0")
+    if len(stem) < 3:
+        stem = compte.numero[:3]
+    ids = [i for (i,) in db.query(models.CompteGeneral.id).filter(
+        models.CompteGeneral.chart_of_accounts == plan, models.CompteGeneral.numero.like(f"{stem}%"))]
+    return total + sum((realises_by_compte.get(i, Decimal("0")) for i in ids), Decimal("0"))
+
+
 def compute_realise(
     db: Session,
     ligne_budget: models.LigneBudget,
@@ -144,7 +162,7 @@ def compute_realise(
 ) -> RealiseResult:
     """Calcule le montant réalisé pour une ligne de budget."""
     numero = ligne_budget.compte.numero if ligne_budget.compte else ""
-    compte_realise = realises_by_compte.get(ligne_budget.compte_id, Decimal("0"))
+    compte_realise = realise_compte(db, ligne_budget.compte, realises_by_compte)
 
     if ligne_budget.axe_id is None:
         return RealiseResult(montant=compte_realise, approximation=False)

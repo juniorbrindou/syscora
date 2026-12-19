@@ -84,3 +84,29 @@ def test_4_pnl_analytique_net_signe(client, auth_headers, db, admin_user):
     assert Decimal(d["totaux"]["total_charges"]) == 700 and Decimal(d["totaux"]["total_produits"]) == 4800
     assert Decimal(d["totaux"]["resultat_net"]) == 4100
     assert all(Decimal(l["charges"]) != 0 or Decimal(l["produits"]) != 0 for l in d["lignes"])
+
+
+# ── 6. Suivi budgétaire : budget saisi sous l'ancien plan, grand livre sur le plan actif ───
+
+def test_6_budget_ancien_plan_realise_sur_plan_actif(client, auth_headers, db, admin_user, sample_journal):
+    _plan_syscohada_actif(db)
+    c6 = _classe(db, 6)
+    c5 = _classe(db, 5)
+    pcg = CompteGeneral(numero="601000", libelle="Achats PCG", type=TypeCompteGeneral.CHARGE, classe_id=c6.id, chart_of_accounts="PCG")
+    ohada = CompteGeneral(numero="601", libelle="Achats OHADA", type=TypeCompteGeneral.CHARGE, classe_id=c6.id, chart_of_accounts="SYSCOHADA")
+    banque = CompteGeneral(numero="521", libelle="Banque", type=TypeCompteGeneral.ACTIF, classe_id=c5.id, chart_of_accounts="SYSCOHADA")
+    db.add_all([pcg, ohada, banque])
+    db.flush()
+    e = models.EcritureGrandLivre(reference="GL-B-1", date_ecriture=datetime(2026, 5, 2, tzinfo=timezone.utc), libelle="Achat",
+                                  journal_id=sample_journal.id, user_id=admin_user.id)
+    e.lignes = [models.LigneEcriture(compte_id=ohada.id, debit=Decimal("400"), credit=Decimal("0")),
+                models.LigneEcriture(compte_id=banque.id, debit=Decimal("0"), credit=Decimal("400"))]
+    db.add(e)
+    b = models.Budget(libelle="Budget Annuel 2026", exercice=2026, type="ANNUEL", user_id=admin_user.id)
+    b.lignes = [models.LigneBudget(compte_id=pcg.id, montant_prevu=Decimal("1000"))]
+    db.add(b)
+    db.commit()
+    r = client.get(f"/api/budgets/{b.id}/comparaison", headers=auth_headers)
+    assert r.status_code == 200, r.text
+    d = r.json()["data"]
+    assert Decimal(d["lignes"][0]["montant_realise"]) == 400
