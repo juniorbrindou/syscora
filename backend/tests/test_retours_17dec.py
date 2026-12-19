@@ -66,6 +66,17 @@ class TestRapportsCoherents:
         libelles = [l["compte_libelle"] for l in data["passif"][0]["lignes"]]
         assert any("Résultat" in l for l in libelles)
 
+    def test_bilan_perte_au_passif_en_negatif(self, client, auth_headers, sample_journal, db):
+        c = _comptes(db)
+        _ecriture(client, auth_headers, sample_journal.id, "2026-03-10T00:00:00Z", [(c["601"].id, 500, 0), (c["521"].id, 0, 500)])
+        data = client.get("/api/rapports/bilan?exercice=2026", headers=auth_headers).json()["data"]
+        actif = data["actif"][0]["lignes"]
+        passif = data["passif"][0]["lignes"]
+        assert not any("Résultat" in l["compte_libelle"] for l in actif)
+        perte = [l for l in passif if "perte" in l["compte_libelle"]]
+        assert len(perte) == 1 and Decimal(perte[0]["montant"]) == Decimal("-500")
+        assert Decimal(data["total_actif"]) == Decimal(data["total_passif"]) == Decimal("0")
+
     def test_dashboard_identique_a_la_balance(self, client, auth_headers, sample_journal, db):
         self._jeu(client, auth_headers, db, sample_journal)
         kpis = client.get("/api/dashboard/kpis?annee=2026", headers=auth_headers).json()["data"]

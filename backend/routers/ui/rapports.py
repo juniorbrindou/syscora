@@ -225,7 +225,7 @@ def bilan(
     _: models.User = Depends(get_current_user),
 ):
     """Bilan simplifié au 31/12 : chaque compte de bilan va à l'actif s'il est débiteur,
-    au passif s'il est créditeur ; le résultat de l'exercice équilibre le tout."""
+    au passif s'il est créditeur ; le résultat de l'exercice (signé) figure au passif, dans les capitaux propres."""
     _, fin_excl = _bornes_exercice(exercice)
 
     lignes_gl = (
@@ -264,10 +264,9 @@ def bilan(
         elif c["net"] < 0:
             passif_lignes.append(ResultatLigne(compte_numero=numero, compte_libelle=c["libelle"], montant=-c["net"]))
 
-    if resultat > 0:
-        passif_lignes.append(ResultatLigne(compte_numero="", compte_libelle="Résultat de l'exercice (bénéfice)", montant=resultat))
-    elif resultat < 0:
-        actif_lignes.append(ResultatLigne(compte_numero="", compte_libelle="Résultat de l'exercice (perte)", montant=-resultat))
+    if resultat != 0:
+        libelle = "Résultat de l'exercice (bénéfice)" if resultat > 0 else "Résultat de l'exercice (perte)"
+        passif_lignes.append(ResultatLigne(compte_numero="", compte_libelle=libelle, montant=resultat))
 
     actif_section = BilanSection(libelle="Actif", lignes=actif_lignes, total=sum((l.montant for l in actif_lignes), Decimal("0")))
     passif_section = BilanSection(libelle="Passif", lignes=passif_lignes, total=sum((l.montant for l in passif_lignes), Decimal("0")))

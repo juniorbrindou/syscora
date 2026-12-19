@@ -459,6 +459,12 @@
 
 .resultat-col:last-child { border-right: none; }
 
+.resultat-col { min-width: 0; overflow-x: auto; }
+.resultat-col .ledger-table { min-width: 0; }
+.resultat-col .col-numero { width: 84px; }
+.resultat-col .col-amount { width: 130px; }
+.resultat-col .cell-libelle { overflow-wrap: anywhere; }
+
 .resultat-col-header {
   display: flex;
   align-items: center;
@@ -711,6 +717,8 @@
   .resultat-columns {
     grid-template-columns: 1fr;
   }
+
+  .resultat-col .ledger-table { min-width: 340px; }
 
   .resultat-col {
     border-right: none;
