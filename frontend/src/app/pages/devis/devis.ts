@@ -182,7 +182,7 @@ export class DevisPage implements OnInit {
   ngOnInit(): void {
     this.load();
     forkJoin({
-      tiers: this.facturationApi.getTiers(0, 200),
+      tiers: this.facturationApi.getTiers(0, 200, undefined, undefined, 'CLIENT'),
       tva: this.comptaApi.getTauxTVA(),
       articles: this.facturationApi.getArticles({ limit: 200, actif: true }),
     })

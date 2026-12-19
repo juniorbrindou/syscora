@@ -25,8 +25,9 @@ export class FacturationApiService {
     return params;
   }
 
-  getTiers(skip = 0, limit = 50, type?: string, search?: string): Observable<PaginatedResponse<Tiers>> {
+  getTiers(skip = 0, limit = 50, type?: string, search?: string, role?: 'CLIENT' | 'FOURNISSEUR'): Observable<PaginatedResponse<Tiers>> {
     let params = new HttpParams().set('skip', skip).set('limit', limit);
+    if (role) params = params.set('role', role);
     if (type) params = params.set('type', type);
     if (search) params = params.set('search', search);
     return this.http.get<PaginatedResponse<Tiers>>(`${API}/tiers`, { params });

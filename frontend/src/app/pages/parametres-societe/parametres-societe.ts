@@ -74,24 +74,27 @@ import { DeviseService } from '../../shared/devise/devise.service';
           </div>
           @if (ohada()) {
             <div class="form-group">
-              <label data-tooltip="Registre du Commerce et du Crédit Mobilier. Apparaît sur vos documents officiels.">RCCM *</label>
+              <label data-tooltip="Registre du Commerce et du Crédit Mobilier. Apparaît sur vos documents officiels.">RCCM</label>
               <input class="form-control" [(ngModel)]="form.rccm" maxlength="50" placeholder="CI-ABJ-2024-B-12345" />
             </div>
             <div class="form-group">
-              <label data-tooltip="Numéro de compte contribuable (identifiant fiscal). Requis pour la facturation.">Compte contribuable *</label>
+              <label data-tooltip="Numéro de compte contribuable (identifiant fiscal). Requis pour la facturation.">Compte contribuable</label>
               <input class="form-control" [(ngModel)]="form.numero_contribuable" maxlength="30" placeholder="1234567 A" />
             </div>
           } @else {
             <div class="form-group">
-              <label data-tooltip="Numéro d'identification à 14 chiffres. Apparaît sur vos documents officiels.">SIRET *</label>
+              <label data-tooltip="Numéro d'identification à 14 chiffres. Apparaît sur vos documents officiels.">SIRET</label>
               <input class="form-control" [(ngModel)]="form.siret" maxlength="14" />
             </div>
             <div class="form-group">
-              <label data-tooltip="Numéro d'identification fiscal. Requis pour les facturations.">TVA intracommunautaire *</label>
+              <label data-tooltip="Numéro d'identification fiscal. Requis pour les facturations.">TVA intracommunautaire</label>
               <input class="form-control" [(ngModel)]="form.tva_intracom" />
             </div>
           }
         </div>
+        @if (identifiantsManquants().length) {
+          <p class="hint-warning">À compléter avant d'émettre des factures légales : {{ identifiantsManquants().join(', ') }}. L'enregistrement n'est pas bloqué.</p>
+        }
         <div class="actions">
           <button class="btn btn-primary" (click)="save()" [disabled]="saving() || !isValid()">
             {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
@@ -114,6 +117,7 @@ import { DeviseService } from '../../shared/devise/devise.service';
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 500; }
     .btn-primary { background: #A67C3C; color: white; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .hint-warning { margin: 0.75rem 0 0; padding: 0.6rem 0.8rem; background: #fef3c7; color: #92400e; border-radius: 6px; font-size: 0.85rem; }
     .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
     .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #d1fae5; border-left: 4px solid #22c55e; color: #065f46; border-radius: 4px; }
     .empty { color: #6b7280; text-align: center; padding: 1rem; }
@@ -188,11 +192,16 @@ export class ParametresSocietePage implements OnInit {
     });
   }
 
+  /** Seuls le nom et l'adresse sont indispensables pour enregistrer ; les identifiants légaux sont signalés mais ne bloquent pas. */
   isValid(): boolean {
-    const base = !!(this.form.nom?.trim() && this.form.adresse?.trim());
-    return this.ohada()
-      ? base && !!(this.form.rccm?.trim() && this.form.numero_contribuable?.trim())
-      : base && !!(this.form.siret?.trim() && this.form.tva_intracom?.trim());
+    return !!(this.form.nom?.trim() && this.form.adresse?.trim());
+  }
+
+  identifiantsManquants(): string[] {
+    const champs: [string | undefined, string][] = this.ohada()
+      ? [[this.form.rccm, 'RCCM'], [this.form.numero_contribuable, 'compte contribuable']]
+      : [[this.form.siret, 'SIRET'], [this.form.tva_intracom, 'TVA intracommunautaire']];
+    return champs.filter(([v]) => !v?.trim()).map(([, nom]) => nom);
   }
 
   save(): void {

@@ -188,3 +188,15 @@ def test_8_facture_emise_non_modifiable_ni_supprimable(client, auth_headers, db,
     db.commit()
     assert client.put(f"/api/factures/{f['id']}", headers=auth_headers, json=payload).status_code == 400
     assert client.delete(f"/api/factures/{f['id']}", headers=auth_headers).status_code == 400
+
+
+# ── 9. Devis : seuls les clients (et les tiers « les deux ») sont proposés ─────
+
+def test_9_filtre_role_client(client, auth_headers, db):
+    for code, typ in (("C1", "CLIENT"), ("F1", "FOURNISSEUR"), ("B1", "LES_DEUX")):
+        db.add(models.Tiers(code=code, raison_sociale=code, type=models.TypeTiers(typ)))
+    db.commit()
+    codes = lambda q: sorted(t["code"] for t in client.get(f"/api/tiers?{q}", headers=auth_headers).json()["data"])  # noqa: E731
+    assert codes("role=CLIENT") == ["B1", "C1"]
+    assert codes("role=FOURNISSEUR") == ["B1", "F1"]
+    assert codes("") == ["B1", "C1", "F1"]

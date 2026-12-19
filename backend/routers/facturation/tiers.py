@@ -18,12 +18,15 @@ def list_tiers(
     limit: int = Query(50, ge=1, le=200),
     type: models.TypeTiers = Query(None),
     search: str = Query(None),
+    role: models.TypeTiers = Query(None, description="CLIENT ou FOURNISSEUR : inclut aussi les tiers LES_DEUX"),
     db: Session = Depends(get_db),
     _: models.User = Depends(get_current_user),
 ):
     q = db.query(models.Tiers).order_by(models.Tiers.code)
     if type:
         q = q.filter(models.Tiers.type == type)
+    if role and role != models.TypeTiers.LES_DEUX:
+        q = q.filter(models.Tiers.type.in_([role, models.TypeTiers.LES_DEUX]))
     if search:
         q = q.filter(
             models.Tiers.code.ilike(f"%{search}%") |

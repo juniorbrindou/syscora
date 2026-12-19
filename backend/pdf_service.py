@@ -34,10 +34,7 @@ _LOGO_MAX_HEIGHT = 2 * cm
 def get_societe_from_env() -> dict:
     return {
         "nom": os.getenv("SOCIETE_NOM", "Syscora Demo SAS"),
-        "adresse": os.getenv(
-            "SOCIETE_ADRESSE",
-            "12 rue de la Comptabilité\n75001 Paris",
-        ),
+        "adresse": os.getenv("SOCIETE_ADRESSE", "Adresse à renseigner dans Paramètres société"),
         "siret": os.getenv("SOCIETE_SIRET", "123 456 789 00012"),
         "tva": os.getenv("SOCIETE_TVA", "FR12345678901"),
     }
