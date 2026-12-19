@@ -64,3 +64,70 @@ def test_refuse_sans_confirmation_ni_hote_distant(base):
     distant = {**env, "DATABASE_URL": "postgresql+psycopg://u:p@prod.exemple.com:5432/syscora"}
     r = _lancer(["scripts/generer_jeu_donnees.py", "--base-jetable"], distant)
     assert r.returncode != 0
+
+
+# ── Mode --ajouter : base déjà utilisée, exercice 2025 clos ─────────────────────────────────
+
+PREPARATION_BASE_EXISTANTE = """
+import models, main
+from datetime import datetime, timezone
+from decimal import Decimal
+from database import _fallback_engine as e
+from sqlalchemy.orm import sessionmaker
+from seeders.orchestrator import seed_all
+models.Base.metadata.create_all(e)
+db = sessionmaker(bind=e)()
+seed_all(db)
+u = db.query(models.User).first()
+cg = {c.numero: c for c in db.query(models.CompteGeneral).filter(models.CompteGeneral.chart_of_accounts == 'SYSCOHADA')}
+db.add_all([
+    models.ExerciceComptable(annee=2025, date_debut=datetime(2025,1,1,tzinfo=timezone.utc), date_fin=datetime(2025,12,31,tzinfo=timezone.utc), statut=models.ExerciceStatut.CLOS),
+    models.ExerciceComptable(annee=2026, date_debut=datetime(2026,1,1,tzinfo=timezone.utc), date_fin=datetime(2026,12,31,tzinfo=timezone.utc), statut=models.ExerciceStatut.OUVERT),
+    models.CompteBancaire(code='BNP-01', libelle='Banque réelle', compte_gl_id=cg['521'].id),
+    models.AxeAnalytique(code='CC-REEL', libelle='Axe réel', type=models.TypeAxe.CENTRE_COUT),
+])
+t = models.Tiers(code='CLI-REEL', raison_sociale='Client réel', type=models.TypeTiers.CLIENT, code_pays='CI', compte_client_id=cg['411'].id)
+db.add(t); db.flush()
+tva = models.TauxTVA(taux=18.0, libelle='TVA 18'); db.add(tva); db.flush()
+db.add(models.Facture(numero='F-VTE-2026-0001', type='VENTE', statut='EMISE', tiers_id=t.id, date_facture=datetime(2026,6,5,tzinfo=timezone.utc),
+    total_ht=Decimal('171610.17'), total_tva=Decimal('30889.83'), total_ttc=Decimal('202500'), user_id=u.id))
+db.commit()
+"""
+
+
+@pytest.fixture(scope="module")
+def base_existante(tmp_path_factory):
+    d = tmp_path_factory.mktemp("existante")
+    env = {"DATABASE_URL": f"sqlite:///{d / 'prod.db'}", "TENANTS_FILES_ROOT": str(d / "fichiers")}
+    prep = _lancer(["-c", PREPARATION_BASE_EXISTANTE], env)
+    assert prep.returncode == 0, prep.stderr[-800:]
+    run = _lancer(["scripts/generer_jeu_donnees.py", "--ajouter"], env)
+    assert run.returncode == 0, run.stderr[-800:] + run.stdout[-400:]
+    return d, env, run.stdout
+
+
+def test_ajouter_respecte_l_existant_et_l_exercice_clos(base_existante):
+    d, _, _ = base_existante
+    c = sqlite3.connect(d / "prod.db")
+    q = lambda sql: c.execute(sql).fetchall()  # noqa: E731
+    # rien n'est écrit dans l'exercice clos 2025
+    assert q("select count(*) from ecritures_grand_livre where date_ecriture < '2026-01-01'")[0][0] == 0
+    assert q("select count(*) from factures where date_facture < '2026-01-01'")[0][0] == 0
+    # l'existant est intact et réutilisé
+    assert q("select total_ttc from factures where numero='F-VTE-2026-0001'")[0][0] == 202500
+    assert q("select count(*) from comptes_bancaires")[0][0] == 1
+    assert q("select count(*) from axes_analytiques where code='CC-REEL'")[0][0] == 1   # l'axe existant est conservé
+    assert q("select count(*) from exercices_comptables")[0][0] == 2
+    # les données ajoutées sont identifiables et volumineuses
+    assert q("select count(*) from tiers where code like 'DEMO-%'")[0][0] >= 300
+    assert q("select count(*) from tiers where code='CLI-REEL'")[0][0] == 1
+    for table in ("factures", "paiements", "avoirs", "devis", "ecritures_grand_livre", "transactions_bancaires", "pieces_jointes"):
+        assert q(f"select count(*) from {table}")[0][0] >= 300, table
+    assert q("select count(*) from (select ecriture_id from lignes_ecriture group by ecriture_id "
+             "having round(sum(debit)-sum(credit),2)!=0)")[0][0] == 0
+
+
+def test_ajouter_refuse_un_second_passage(base_existante):
+    _, env, _ = base_existante
+    r = _lancer(["scripts/generer_jeu_donnees.py", "--ajouter"], env)
+    assert r.returncode != 0 and "déjà présent" in (r.stdout + r.stderr)
