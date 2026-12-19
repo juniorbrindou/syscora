@@ -358,9 +358,12 @@ def generer(db) -> dict:
     for i in range(1, MIN_LIGNES + 101):
         d = date_alea()
         m = float(q(rnd.randint(10, 900) * 1000))
+        cpt = rnd.choice(cpt_an)
+        sens = {models.TypeCompte.CHARGE: models.SensEcriture.DEBIT, models.TypeCompte.PRODUIT: models.SensEcriture.CREDIT}.get(
+            cpt.type, rnd.choice(list(models.SensEcriture)))
         ea = models.EcritureAnalytique(reference=g.num("ECR", d.year), date_ecriture=d, libelle=rnd.choice(DESIGNATIONS),
-                                       montant=m, sens=rnd.choice(list(models.SensEcriture)), devise="XOF",
-                                       compte_id=rnd.choice(cpt_an).id, axe_id=rnd.choice(axes).id, user_id=u)
+                                       montant=m, sens=sens, devise="XOF",
+                                       compte_id=cpt.id, axe_id=rnd.choice(axes).id, user_id=u)
         db.add(ea)
         db.flush()
         if i <= MIN_LIGNES + 20:

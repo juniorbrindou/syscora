@@ -60,3 +60,27 @@ def test_2_rapprochement_suit_le_plan_actif(client, auth_headers, db, admin_user
     assert len(r["suggestions"]) == 1
     auto = client.post(f"/api/comptes-bancaires/{banque.id}/rapprochement/auto", headers=auth_headers, json={"dry_run": True}).json()["data"]
     assert auto["matched"] == 1
+
+
+# ── 4. Rapports analytiques : net signé, pas de ligne à 0 avec un solde ────────
+
+def test_4_pnl_analytique_net_signe(client, auth_headers, db, admin_user):
+    axe = models.AxeAnalytique(code="CC-X", libelle="Axe X", type=models.TypeAxe.CENTRE_COUT)
+    charge = models.CompteAnalytique(code="601X", libelle="Achats", type=models.TypeCompte.CHARGE)
+    produit = models.CompteAnalytique(code="701X", libelle="Ventes", type=models.TypeCompte.PRODUIT)
+    db.add_all([axe, charge, produit])
+    db.flush()
+    date = datetime(2026, 7, 10, tzinfo=timezone.utc)
+    for ref, cpt, sens, m in (("E1", charge, "DEBIT", 1000), ("E2", charge, "CREDIT", 300),
+                              ("E3", produit, "CREDIT", 5000), ("E4", produit, "DEBIT", 200)):
+        db.add(models.EcritureAnalytique(reference=ref, date_ecriture=date, libelle=ref, montant=m, sens=models.SensEcriture(sens),
+                                         devise="XOF", compte_id=cpt.id, axe_id=axe.id, user_id=admin_user.id))
+    db.commit()
+    p = "date_debut=2026-01-01T00:00:00Z&date_fin=2026-12-31T00:00:00Z"
+    d = client.get(f"/api/rapports/analytique/pnl?{p}", headers=auth_headers).json()["data"]
+    lignes = {l["compte_code"]: l for l in d["lignes"]}
+    assert Decimal(lignes["601X"]["charges"]) == 700 and Decimal(lignes["601X"]["solde"]) == -700
+    assert Decimal(lignes["701X"]["produits"]) == 4800 and Decimal(lignes["701X"]["solde"]) == 4800
+    assert Decimal(d["totaux"]["total_charges"]) == 700 and Decimal(d["totaux"]["total_produits"]) == 4800
+    assert Decimal(d["totaux"]["resultat_net"]) == 4100
+    assert all(Decimal(l["charges"]) != 0 or Decimal(l["produits"]) != 0 for l in d["lignes"])

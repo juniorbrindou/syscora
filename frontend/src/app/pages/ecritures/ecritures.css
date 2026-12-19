@@ -19,3 +19,47 @@
 
 .montant-debit  { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500; color: var(--danger); }
 .montant-credit { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 500; color: var(--success); }
+
+/* ── Fenêtre de répartition analytique ─────────────────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 14, 18, 0.55);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  z-index: 100;
+}
+
+.modal-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.modal-card h2 { margin: 0 0 14px; font-size: 18px; }
+
+.rep-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 84px auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.rep-row select, .rep-row input { min-width: 0; width: 100%; }
+
+.modal-card .form-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+@media (max-width: 560px) {
+  .rep-row { grid-template-columns: 1fr 1fr; }
+  .rep-row input { grid-column: 1; }
+}

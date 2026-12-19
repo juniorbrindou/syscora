@@ -176,18 +176,19 @@ def rapport_pnl_analytique(
         credit = vals["credit"]
         nb_total += vals["nb"]
 
+        # net signé, sans écrêtage : un crédit sur un compte de charge (ristourne) vient en déduction de la charge
         if compte.type == TypeCompte.CHARGE:
-            charges = max(debit - credit, Decimal("0"))
+            charges = debit - credit
             produits = Decimal("0")
-            solde = -(debit - credit)
+            solde = -charges
         elif compte.type == TypeCompte.PRODUIT:
-            produits = max(credit - debit, Decimal("0"))
+            produits = credit - debit
             charges = Decimal("0")
-            solde = credit - debit
+            solde = produits
         else:
             charges = Decimal("0")
             produits = Decimal("0")
-            solde = debit - credit
+            solde = Decimal("0")
 
         total_charges += charges
         total_produits += produits

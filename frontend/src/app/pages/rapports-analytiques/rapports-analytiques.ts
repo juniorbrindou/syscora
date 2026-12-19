@@ -113,7 +113,7 @@ interface GroupePnl {
                 <th>Type</th>
                 <th class="num">Charges</th>
                 <th class="num">Produits</th>
-                <th class="num">Solde</th>
+                <th class="num" title="Produits − charges">Résultat</th>
               </tr>
               </thead>
               <tbody>
@@ -202,8 +202,8 @@ interface GroupePnl {
       </div>
 
       @if (balance(); as b) {
-        <div class="equilibre" [ngClass]="b.totaux.equilibre ? 'equilibre--ok' : 'equilibre--ko'">
-          {{ b.totaux.equilibre ? '✓ Équilibré' : '✗ Déséquilibre détecté' }}
+        <div class="equilibre equilibre--ok" title="En analytique, les charges sont au débit et les produits au crédit : l'écart n'est pas une anomalie, c'est le résultat analytique.">
+          Écart débit − crédit : {{ ecart(b.totaux) }}
         </div>
 
         <div class="card">
@@ -220,7 +220,7 @@ interface GroupePnl {
                 <th>Axe</th>
                 <th class="num">Débit cumulé</th>
                 <th class="num">Crédit cumulé</th>
-                <th class="num">Solde net</th>
+                <th class="num" title="Débit − crédit">Solde D − C</th>
                 <th class="num">Nb écritures</th>
               </tr>
               </thead>
@@ -543,6 +543,8 @@ export class RapportsAnalytiquesPage implements OnInit {
   }
 
   private readonly devise = inject(DeviseService);
+
+  ecart(t: { total_debit: number; total_credit: number }): string { return this.fmt(Number(t.total_debit) - Number(t.total_credit)); }
 
   fmt(montant: number | null | undefined): string {
     return this.devise.montant(Number(montant ?? 0));
