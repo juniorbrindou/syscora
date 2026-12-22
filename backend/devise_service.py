@@ -1,6 +1,8 @@
 """Devise, pays et libellés régionaux de la société (FCFA / SYSCOHADA vs EUR / PCG)."""
 from __future__ import annotations
 
+from decimal import ROUND_HALF_UP, Decimal
+
 from sqlalchemy.orm import Session
 
 import models
@@ -33,3 +35,9 @@ def symbole(devise: str) -> str:
 
 def decimales(devise: str) -> int:
     return DEVISES.get(devise, (devise, 2))[1]
+
+
+def arrondir(db: Session, montant) -> Decimal:
+    """Arrondit au nombre de décimales de la devise de la société (le F CFA n'a pas de centimes)."""
+    devise = resolve_devise(db, db.query(models.ParametresSociete).first())
+    return Decimal(str(montant)).quantize(Decimal(1).scaleb(-decimales(devise)), rounding=ROUND_HALF_UP)

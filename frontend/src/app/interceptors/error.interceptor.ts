@@ -11,10 +11,13 @@ let isRefreshing = false;
 const refreshTokenSubject = new BehaviorSubject<boolean | null>(null);
 
 const surRouteSuperAdmin = (): boolean => window.location.pathname.startsWith('/superadmin');
+/** Pages accessibles sans session : l'échec du contrôle de session ne doit pas y renvoyer vers /login. */
+const surRoutePublique = (): boolean => ['/forgot-password', '/reset-password', '/verify-email'].includes(window.location.pathname);
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const auth = inject(AuthService);
+  const deconnecter = (): void => { if (!surRouteSuperAdmin() && !surRoutePublique()) auth.logout(); };
   const http = inject(HttpClient);
 
   return next(req).pipe(
@@ -61,7 +64,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
               isRefreshing = false;
               refreshTokenSubject.next(false);
               console.warn('[auth] Refresh token invalide ou expiré — déconnexion forcée');
-              if (!surRouteSuperAdmin()) auth.logout();
+              deconnecter();
               return throwError(() => refreshErr);
             })
           );
@@ -76,7 +79,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
                 return next(withCsrfHeader(req));
               } else {
                 // Logout if refresh failed
-                if (!surRouteSuperAdmin()) auth.logout();
+                deconnecter();
                 return throwError(() => err);
               }
             })
@@ -86,8 +89,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
       // Bulletproof safety net: If any 401 unhandled error reaches here (excluding login/logout attempts),
       // we must instantly clear local session to stay in sync with the backend.
-      if (err.status === 401 && !req.url.includes('/auth/login') && !req.url.includes('/auth/logout') && !surRouteSuperAdmin()) {
-        auth.logout();
+      if (err.status === 401 && !req.url.includes('/auth/login') && !req.url.includes('/auth/logout')) {
+        deconnecter();
       }
 
       return throwError(() => err);

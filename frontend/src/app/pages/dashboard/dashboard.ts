@@ -187,8 +187,8 @@ export class DashboardPage implements OnInit {
       series: [
         {
           type: 'pie',
-          radius: ['45%', '70%'],
-          center: ['50%', '42%'],
+          radius: ['36%', '54%'],
+          center: ['50%', '30%'],
           avoidLabelOverlap: false,
           itemStyle: {
             borderRadius: 6,

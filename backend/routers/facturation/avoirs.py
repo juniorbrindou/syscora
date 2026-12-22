@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from services.reference_service import prochaine_reference
 import models
+from devise_service import arrondir
 from services.gl_posting import contrepasser
 from services.solde_service import actualiser_statut, total_avoirs
 import schemas
@@ -38,6 +39,14 @@ def _totaux_lignes(lignes: list[schemas.LigneAvoirCreate]) -> tuple[Decimal, Dec
     tva = sum((l.montant_tva for l in lignes), Decimal("0"))
     ttc = sum((l.montant_ttc for l in lignes), Decimal("0"))
     return ht, tva, ttc
+
+
+def _arrondir_lignes(db: Session, lignes) -> None:
+    """Montants des lignes ramenés aux décimales de la devise."""
+    for l in lignes:
+        l.montant_ht = arrondir(db, l.montant_ht)
+        l.montant_tva = arrondir(db, l.montant_tva)
+        l.montant_ttc = l.montant_ht + l.montant_tva
 
 
 def _assert_plafond_facture(montant_ttc: Decimal, facture: models.Facture) -> None:
@@ -117,6 +126,8 @@ def create_avoir(
     if not data.lignes:
         raise HTTPException(status_code=422, detail=ErrorMsg.UN_AVOIR_DOIT_CONTENIR_AU_MOINS_UNE_LIGNE)
 
+    _arrondir_lignes(db, data.lignes)
+
     ht, tva, ttc = _totaux_lignes(data.lignes)
     _assert_plafond_facture(ttc, facture)
 
@@ -190,6 +201,7 @@ def update_avoir(
     if data.lignes is not None:
         if not data.lignes:
             raise HTTPException(status_code=422, detail=ErrorMsg.UN_AVOIR_DOIT_CONTENIR_AU_MOINS_UNE_LIGNE)
+        _arrondir_lignes(db, data.lignes)
         ht, tva, ttc = _totaux_lignes(data.lignes)
         _assert_plafond_facture(ttc, avoir.facture_origine)
         for ligne in list(avoir.lignes):

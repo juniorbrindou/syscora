@@ -1,5 +1,5 @@
 """Validation des dates d'écriture par rapport aux périodes comptables."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -43,6 +43,8 @@ def find_closed_periode_for_date(db: Session, dt: datetime) -> models.PeriodeCom
 def assert_date_ecriture_autorisee(db: Session, date_ecriture: datetime) -> None:
     """Refuse la saisie si la date tombe dans une période ou un exercice clôturé."""
     dt = _ensure_utc(date_ecriture)
+    if dt > datetime.now(timezone.utc) + timedelta(days=366):
+        raise HTTPException(status_code=400, detail="Date trop lointaine : une écriture ne peut pas être datée à plus d'un an.")
     exercice_clos = (
         db.query(models.ExerciceComptable)
         .filter(

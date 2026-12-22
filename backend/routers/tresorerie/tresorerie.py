@@ -15,6 +15,8 @@ from matching_service import (
     DEFAULT_MONTANT_TOLERANCE,
     apply_rapprochement,
     compte_gl_cible,
+    get_unmatched_lignes,
+    get_unmatched_transactions,
     compute_suggestions,
     montant_coherent,
     run_auto_rapprochement,
@@ -278,6 +280,23 @@ def _get_compte_bancaire(db: Session, compte_id: int) -> models.CompteBancaire:
     if not compte:
         raise HTTPException(status_code=404, detail=ErrorMsg.COMPTE_BANCAIRE_INTROUVABLE)
     return compte
+
+
+@router.get("/comptes-bancaires/{compte_id}/rapprochement/a-rapprocher", response_model=schemas.ApiResponse[dict])
+def elements_a_rapprocher(
+    compte_id: int,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(PermissionChecker(Permission.TRESORERIE_READ)),
+):
+    """Transactions et lignes GL non rapprochées (les plus récentes), pour le rapprochement manuel."""
+    compte = _get_compte_bancaire(db, compte_id)
+    txs = sorted(get_unmatched_transactions(db, compte.id), key=lambda t: str(t.date_operation), reverse=True)[:300]
+    lignes = sorted(get_unmatched_lignes(db, compte_gl_cible(db, compte)), key=lambda r: r[1].date_ecriture, reverse=True)[:300]
+    return schemas.ApiResponse(data={
+        "transactions": [{"id": t.id, "date": str(t.date_operation)[:10], "libelle": t.libelle, "montant": str(t.montant), "sens": t.sens} for t in txs],
+        "lignes": [{"id": lg.id, "date": ec.date_ecriture.date().isoformat(), "libelle": f"{ec.reference} {ec.libelle}",
+                    "debit": str(lg.debit), "credit": str(lg.credit)} for lg, ec in lignes],
+    })
 
 
 @router.post(

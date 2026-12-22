@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TresorerieApiService } from '../../services/api/tresorerie-api.service';
+import { ElementsARapprocher, TresorerieApiService } from '../../services/api/tresorerie-api.service';
 import { AuthService } from '../../services/auth.service';
 import { CompteBancaire, RapprochementAutoResponse, RapprochementSuggestion } from '../../models';
 import { getApiErrorMessage } from '../../utils/api-error';
@@ -69,16 +69,26 @@ import { getApiErrorMessage } from '../../utils/api-error';
           <h3 class="card-title">Rapprochement manuel</h3>
           <div class="form-row">
             <div class="form-group">
-              <label>Transaction ID</label>
-              <input type="number" class="form-control" [(ngModel)]="manualTxId" />
+              <label>Transaction du relevé</label>
+              <select class="form-control" [(ngModel)]="manualTxId">
+                <option [ngValue]="0">— Choisir ({{ elements().transactions.length }}) —</option>
+                @for (t of elements().transactions; track t.id) {
+                  <option [ngValue]="t.id">{{ t.date }} · {{ t.sens }} {{ t.montant | number:'1.0-2' }} · {{ t.libelle }}</option>
+                }
+              </select>
             </div>
             <div class="form-group">
-              <label>Ligne GL ID</label>
-              <input type="number" class="form-control" [(ngModel)]="manualLigneId" />
+              <label>Ligne du grand livre</label>
+              <select class="form-control" [(ngModel)]="manualLigneId">
+                <option [ngValue]="0">— Choisir ({{ elements().lignes.length }}) —</option>
+                @for (l of elements().lignes; track l.id) {
+                  <option [ngValue]="l.id">{{ l.date }} · {{ (+l.debit || +l.credit) | number:'1.0-2' }} · {{ l.libelle }}</option>
+                }
+              </select>
             </div>
           </div>
-          <button class="btn btn-primary" (click)="reconcilierManuelIds(false)">Rapprocher</button>
-          <button class="btn btn-secondary" (click)="reconcilierManuelIds(true)">Forcer montant</button>
+          <button class="btn btn-primary" (click)="reconcilierManuelIds(false)" [disabled]="loading() || !manualTxId || !manualLigneId">Rapprocher</button>
+          <button class="btn btn-secondary" (click)="reconcilierManuelIds(true)" [disabled]="loading() || !manualTxId || !manualLigneId">Forcer montant</button>
         </div>
       }
     }
@@ -95,10 +105,10 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .meta { font-size: 0.85rem; color: #6b7280; margin-bottom: 0.75rem; }
     .empty, .empty-card { text-align: center; color: #6b7280; padding: 1rem; }
     .dry-run-summary { margin-top: 0.75rem; padding: 0.75rem; background: #F2E8D0; border-radius: 6px; font-size: 0.875rem; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.875rem; margin-bottom: 0.25rem; }
-    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
+    .form-control { min-width: 0; width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
     .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; margin-right: 0.5rem; }
     .btn-primary { background: #A67C3C; color: white; }
     .btn-secondary { background: #f3f4f6; color: #374151; }
@@ -124,6 +134,7 @@ export class RapprochementPanelComponent implements OnChanges {
   message = signal('');
   manualTxId = 0;
   manualLigneId = 0;
+  elements = signal<ElementsARapprocher>({ transactions: [], lignes: [] });
 
   canWrite = computed(() => this.auth.user()?.permissions?.includes('tresorerie.write') ?? false);
 
@@ -133,7 +144,16 @@ export class RapprochementPanelComponent implements OnChanges {
       this.dryRunResult.set(null);
       this.error.set('');
       this.message.set('');
+      this.loadElements();
     }
+  }
+
+  private loadElements(): void {
+    this.manualTxId = 0;
+    this.manualLigneId = 0;
+    this.elements.set({ transactions: [], lignes: [] });
+    if (!this.compte) return;
+    this.tresorerieApi.getElementsARapprocher(this.compte.id).subscribe({ next: (e) => this.elements.set(e), error: () => {} });
   }
 
   loadSuggestions(): void {
@@ -172,7 +192,7 @@ export class RapprochementPanelComponent implements OnChanges {
         this.dryRunResult.set(data);
         this.message.set(`${data.matched} rapprochement(s)${dryRun ? ' (simulation)' : ''}`);
         this.loading.set(false);
-        if (!dryRun) this.loadSuggestions();
+        if (!dryRun) { this.loadSuggestions(); this.loadElements(); }
       },
       error: (err: any) => {
         this.error.set(getApiErrorMessage(err, 'Rapprochement auto impossible.'));
@@ -200,6 +220,7 @@ export class RapprochementPanelComponent implements OnChanges {
     this.tresorerieApi.reconcilierTransaction(txId, ligneId, force).subscribe({
       next: () => {
         this.message.set('Transaction rapprochée.');
+        this.loadElements();
         this.loading.set(false);
         this.loadSuggestions();
       },

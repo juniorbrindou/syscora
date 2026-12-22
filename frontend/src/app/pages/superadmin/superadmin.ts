@@ -86,6 +86,7 @@ export class SuperAdminPage implements OnInit {
   }
 
   suspend(slug: string): void {
+    if (!confirm(`Suspendre « ${slug} » ? Tous ses utilisateurs perdent l'accès jusqu'à réactivation.`)) return;
     this.actionLoading.set(slug + ':suspend');
     this.error.set('');
     this.authApi.suspendTenant(slug).subscribe({

@@ -47,13 +47,13 @@ async function sansChevauchement(page: Page) {
 test.describe('Bilan et compte de résultat — affichage', () => {
   test('colonnes lisibles et perte au passif (bureau)', async ({ page }) => {
     await loginAsAdmin(page);
-    await perte(page, 2031);
+    await perte(page, 2001);
 
-    await genere(page, 'Compte de résultat', 2031);
+    await genere(page, 'Compte de résultat', 2001);
     await expect(page.locator('.resultat-col').nth(0).locator('td.cell-amount').first()).toBeVisible();
     await sansChevauchement(page);
 
-    await genere(page, 'Bilan', 2031);
+    await genere(page, 'Bilan', 2001);
     await sansChevauchement(page);
     const actif = page.locator('.resultat-col').nth(0);
     const passif = page.locator('.resultat-col').nth(1);
@@ -65,8 +65,8 @@ test.describe('Bilan et compte de résultat — affichage', () => {
   test('375 px : pas de défilement horizontal de la page', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await loginAsAdmin(page);
-    await perte(page, 2032);
-    await genere(page, 'Bilan', 2032);
+    await perte(page, 2002);
+    await genere(page, 'Bilan', 2002);
     const deborde = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(deborde).toBe(false);
   });

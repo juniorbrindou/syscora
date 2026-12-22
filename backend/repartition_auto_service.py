@@ -164,14 +164,16 @@ def select_ecritures_sources(
     return q.order_by(models.EcritureAnalytique.date_ecriture).all()
 
 
-def assert_no_closed_period(ecritures: list[models.EcritureAnalytique], db: Session) -> None:
+def ecarter_periodes_closes(ecritures: list[models.EcritureAnalytique], db: Session) -> tuple[list, list[str]]:
+    """Les écritures d'une période clôturée sont laissées de côté (et signalées) ; les autres restent traitables."""
+    ouvertes, closes = [], {}
     for ecriture in ecritures:
         periode = find_closed_periode_for_date(db, ecriture.date_ecriture)
         if periode:
-            raise HTTPException(
-                status_code=400,
-                detail=f"Période « {periode.libelle} » clôturée — écriture {ecriture.reference}",
-            )
+            closes[periode.libelle] = closes.get(periode.libelle, 0) + 1
+        else:
+            ouvertes.append(ecriture)
+    return ouvertes, [f"{n} écriture(s) ignorée(s) : période « {libelle} » clôturée" for libelle, n in closes.items()]
 
 
 def load_regle(db: Session, regle_id: int) -> models.RegleRepartition:
@@ -200,9 +202,10 @@ def simulate(
 ) -> BatchResult:
     regle = load_regle(db, regle_id)
     ecritures = select_ecritures_sources(db, regle, date_debut, date_fin)
-    assert_no_closed_period(ecritures, db)
+    toutes = ecritures
+    ecritures, closes = ecarter_periodes_closes(ecritures, db)
 
-    result = BatchResult(nb_cibles=len(ecritures))
+    result = BatchResult(nb_cibles=len(ecritures), warnings=list(closes))
     for ecriture in ecritures:
         montant = _decimal(ecriture.montant)
         preview = EcriturePreview(
@@ -215,7 +218,7 @@ def simulate(
         result.previews.append(preview)
         result.nb_traitees += 1
         result.montant_total += montant
-    if not ecritures:
+    if not toutes:
         result.warnings.extend(_diagnostic_aucune_ecriture(db, regle, date_debut, date_fin))
     return result
 
@@ -280,9 +283,9 @@ def execute(
 ) -> tuple[models.ExecutionRepartition, BatchResult]:
     regle = load_regle(db, regle_id)
     ecritures = select_ecritures_sources(db, regle, date_debut, date_fin)
-    assert_no_closed_period(ecritures, db)
+    ecritures, closes = ecarter_periodes_closes(ecritures, db)
 
-    batch = BatchResult(nb_cibles=len(ecritures))
+    batch = BatchResult(nb_cibles=len(ecritures), warnings=list(closes))
     execution = models.ExecutionRepartition(
         regle_id=regle.id,
         mode=models.ModeExecutionRepartition.EXECUTION,

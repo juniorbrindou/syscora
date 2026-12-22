@@ -10,6 +10,7 @@ from pydantic import BaseModel, field_validator
 
 from services.reference_service import prochaine_reference
 import models
+from devise_service import arrondir
 import piece_jointe_service
 from services.solde_service import total_avoirs, total_regle
 import schemas
@@ -120,8 +121,8 @@ def _calculer(db: Session, data: "FactureCreate"):
     lignes_data = []
     for l in data.lignes:
         tva = tva_map[l.taux_tva_id]
-        ht = round(l.quantite * l.prix_unitaire_ht, 2)
-        tva_montant = round(ht * Decimal(str(tva.taux)) / 100, 2)
+        ht = arrondir(db, l.quantite * l.prix_unitaire_ht)
+        tva_montant = arrondir(db, ht * Decimal(str(tva.taux)) / 100)
         total_ht += ht
         total_tva += tva_montant
         lignes_data.append((l, ht, tva_montant))

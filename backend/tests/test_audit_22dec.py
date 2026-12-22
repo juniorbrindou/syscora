@@ -153,3 +153,28 @@ def test_B6_reglement_sur_le_plan_actif_et_especes_en_caisse(client, auth_header
         e = db.get(models.EcritureGrandLivre, r.json()["data"]["ecriture_gl_id"])
         assert [l.compte.numero for l in e.lignes if l.debit] == [compte]
         assert e.journal.code == journal
+
+
+# ── B8 et défauts importants ───────────────────────────────────────────────────
+
+def test_B8_superadmin_en_point_local_accepte_par_le_schema():
+    from routers.admin.superadmin import SuperadminLoginRequest
+    assert SuperadminLoginRequest(email="superadmin@syscora.local", password="x").email.endswith(".local")
+
+
+def test_date_lointaine_refusee(client, auth_headers, db, sample_journal):
+    c = _comptes(db)
+    r = client.post("/api/grand-livre", headers=auth_headers, json={"date_ecriture": "2099-01-01T00:00:00Z", "libelle": "x", "journal_id": sample_journal.id,
+        "lignes": [{"compte_id": c["512000"].id, "debit": 1, "credit": 0}, {"compte_id": c["101000"].id, "debit": 0, "credit": 1}]})
+    assert r.status_code == 400
+
+
+def test_franc_cfa_sans_centimes(client, auth_headers, db):
+    db.add(models.GlobalSetting(key="plan_comptable", value="SYSCOHADA"))
+    tiers = models.Tiers(code="C-9", raison_sociale="Client", type=models.TypeTiers.CLIENT)
+    tva = models.TauxTVA(taux=18, libelle="TVA 18 %")
+    db.add_all([tiers, tva])
+    db.commit()
+    f = client.post("/api/factures", headers=auth_headers, json={"tiers_id": tiers.id, "type": "VENTE", "date_facture": "2026-06-01T00:00:00Z",
+        "lignes": [{"designation": "P", "quantite": 1, "prix_unitaire_ht": 1001, "taux_tva_id": tva.id}]}).json()["data"]
+    assert Decimal(f["total_tva"]) == 180 and Decimal(f["total_ttc"]) == 1181

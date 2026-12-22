@@ -16,6 +16,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session, joinedload
 
 import models
+from devise_service import arrondir
 
 logger = logging.getLogger(__name__)
 
@@ -89,8 +90,8 @@ def generer_pour_modele(db: Session, modele: models.FactureRecurrente) -> models
     lignes_data = []
     for ligne in modele.lignes:
         taux = Decimal(str(ligne.taux_tva.taux)) if ligne.taux_tva else Decimal("0")
-        ht = round(ligne.quantite * ligne.prix_unitaire_ht, 2)
-        tva_montant = round(ht * taux / 100, 2)
+        ht = arrondir(db, ligne.quantite * ligne.prix_unitaire_ht)
+        tva_montant = arrondir(db, ht * taux / 100)
         total_ht += ht
         total_tva += tva_montant
         lignes_data.append((ligne, ht, tva_montant))

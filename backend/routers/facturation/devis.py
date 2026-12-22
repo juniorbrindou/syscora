@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from services.reference_service import prochaine_reference
 import models
+from devise_service import arrondir
 import schemas
 from audit_service import get_client_ip, log_audit
 from database import get_db
@@ -163,8 +164,8 @@ def _compute_lignes(db: Session, lignes: List[LigneDevisCreate]):
     lignes_data = []
     for l in lignes:
         tva = tva_map[l.taux_tva_id]
-        ht = round(l.quantite * l.prix_unitaire_ht, 2)
-        tva_montant = round(ht * Decimal(str(tva.taux)) / 100, 2)
+        ht = arrondir(db, l.quantite * l.prix_unitaire_ht)
+        tva_montant = arrondir(db, ht * Decimal(str(tva.taux)) / 100)
         total_ht += ht
         total_tva += tva_montant
         lignes_data.append((l, ht, tva_montant))

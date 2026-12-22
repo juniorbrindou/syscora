@@ -62,9 +62,10 @@ class TestTVA:
         cli = compta.tiers()
         f = compta.facture(cli, emettre=False, lignes=[
             {"designation": "A", "quantite": 3, "prix_unitaire_ht": "33.33"}])
-        assert D(f["total_ht"]) == D("99.99")
-        assert D(f["total_tva"]) == D("18.00")
-        assert D(f["total_ttc"]) == D("117.99")
+        # société en F CFA : pas de centimes (99,99 -> 100)
+        assert D(f["total_ht"]) == D("100")
+        assert D(f["total_tva"]) == D("18")
+        assert D(f["total_ttc"]) == D("118")
 
     def test_avoir_corrige_la_tva_collectee(self, compta):
         compta.exercice()

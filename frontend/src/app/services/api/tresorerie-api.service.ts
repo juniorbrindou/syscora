@@ -9,6 +9,11 @@ import {
 
 const API = '/api';
 
+export interface ElementsARapprocher {
+  transactions: { id: number; date: string; libelle: string; montant: string; sens: string }[];
+  lignes: { id: number; date: string; libelle: string; debit: string; credit: string }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class TresorerieApiService {
   private http = inject(HttpClient);
@@ -28,6 +33,9 @@ export class TresorerieApiService {
     const formData = new FormData();
     formData.append('file', file);
     return this.http.post<ApiResponse<ImportBancaireResult>>(`${API}/comptes-bancaires/${compteId}/import-${format}`, formData);
+  }
+  getElementsARapprocher(compteId: number): Observable<ElementsARapprocher> {
+    return this.http.get<ApiResponse<ElementsARapprocher>>(`${API}/comptes-bancaires/${compteId}/rapprochement/a-rapprocher`).pipe(map(r => r.data));
   }
   getRapprochementSuggestions(compteId: number, body: { date_debut?: string; date_fin?: string; montant_tolerance?: number } = {}): Observable<RapprochementSuggestionsResponse> {
     return this.http.post<ApiResponse<RapprochementSuggestionsResponse>>(`${API}/comptes-bancaires/${compteId}/rapprochement/suggestions`, body).pipe(map(r => r.data));

@@ -8,7 +8,7 @@ from typing import Optional
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials
 from jose import JWTError, jwt
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 import master_models as mm
@@ -32,7 +32,7 @@ router = APIRouter(prefix="/superadmin", tags=["SuperAdmin"])
 # ── Schémas superadmin ────────────────────────────────────────────────────────
 
 class SuperadminLoginRequest(BaseModel):
-    email: EmailStr
+    email: str  # pas de EmailStr : le compte par défaut est en « .local », que la validation stricte refuse
     password: str
 
 

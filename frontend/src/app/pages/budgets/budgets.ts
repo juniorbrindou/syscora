@@ -115,7 +115,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
                   <span class="total-card__label">Réalisé</span>
                   <span class="total-card__value">{{ comparaison()!.total_realise | montant }}</span>
                 </div>
-                <div class="total-card" [class.total-card--ok]="comparaison()!.ecart_total >= 0" [class.total-card--nok]="comparaison()!.ecart_total < 0">
+                <div class="total-card" [class.total-card--ok]="ecartFavorable() >= 0" [class.total-card--nok]="ecartFavorable() < 0">
                   <span class="total-card__label">Écart</span>
                   <span class="total-card__value">{{ comparaison()!.ecart_total | montant }}</span>
                 </div>
@@ -132,12 +132,12 @@ import { getApiErrorMessage } from '../../utils/api-error';
                       <td>{{ l.compte_libelle }}</td>
                       <td class="text-right">{{ l.montant_prevu | montant:false }}</td>
                       <td class="text-right">{{ l.montant_realise | montant:false }}</td>
-                      <td class="text-right" [class.ecart-ok]="l.ecart >= 0" [class.ecart-nok]="l.ecart < 0">
+                      <td class="text-right" [class.ecart-ok]="favorable(l) >= 0" [class.ecart-nok]="favorable(l) < 0">
                         {{ l.ecart >= 0 ? '+' : '' }}{{ l.ecart | montant:false }}
                       </td>
                       <td class="text-right">
                         @if (l.taux_realisation !== null && l.taux_realisation !== undefined) {
-                          <span [class.taux-ok]="l.taux_realisation >= 100" [class.taux-warn]="l.taux_realisation < 100">
+                          <span [class.taux-ok]="favorable(l) >= 0" [class.taux-warn]="favorable(l) < 0">
                             {{ l.taux_realisation | number:'1.0-0' }}%
                           </span>
                         } @else { — }
@@ -206,6 +206,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
           </select>
           <input class="form-control" type="number" min="0" step="0.01" [(ngModel)]="createForm.ligne_montant" placeholder="Montant prévu" />
         </div>
+        @if (error()) { <div class="alert-error">{{ error() }}</div> }
         <div class="modal-actions">
           <button class="btn btn-secondary" (click)="showCreateForm.set(false)">Annuler</button>
           <button class="btn btn-primary" (click)="createBudget()" [disabled]="saving()">
@@ -272,6 +273,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
     .form-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.6rem; }
     .form-control { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 0.45rem 0.6rem; box-sizing: border-box; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 50; }
+    .modal .alert-error { margin-bottom: 0.6rem; }
     .modal { position: fixed; inset: auto 50% 8% auto; transform: translateX(50%); background: var(--bg-card, white); padding: 1rem; border-radius: 10px; width: min(760px, 94vw); z-index: 51; box-shadow: 0 20px 40px rgba(0,0,0,.25); }
     .modal h2 { margin: 0 0 0.8rem; font-size: 1.1rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
@@ -390,8 +392,18 @@ export class BudgetsPage implements OnInit {
     this.showCreateForm.set(true);
   }
 
+  /** Écart vu comme « favorable » : sur un compte de charge (classe 6), dépasser le prévu est défavorable. */
+  favorable(l: { compte_numero: string; ecart: number }): number {
+    return l.compte_numero.startsWith('6') ? -Number(l.ecart) : Number(l.ecart);
+  }
+
+  ecartFavorable(): number {
+    return (this.comparaison()?.lignes ?? []).reduce((s, l) => s + this.favorable(l), 0);
+  }
+
   createBudget(): void {
-    if (!this.createForm.libelle || !this.createForm.ligne_compte_id) return;
+    if (!this.createForm.libelle || !this.createForm.ligne_compte_id) { this.error.set('Renseignez le libellé et le compte du budget.'); return; }
+    this.error.set('');
     this.saving.set(true);
     this.budgetApi.createBudget({
       libelle: this.createForm.libelle,
@@ -446,7 +458,8 @@ export class BudgetsPage implements OnInit {
 
   createRevision(): void {
     const budget = this.selectedBudget();
-    if (!budget || !this.revisionForm.libelle) return;
+    if (!budget || !this.revisionForm.libelle) { this.error.set('Renseignez le libellé de la révision.'); return; }
+    this.error.set('');
     this.saving.set(true);
     this.budgetApi.createBudgetRevision(budget.id, {
       libelle: this.revisionForm.libelle,
