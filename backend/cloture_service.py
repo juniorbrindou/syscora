@@ -113,8 +113,8 @@ def preview_cloture(
     soldes_charges = _calcul_soldes_comptes(db, exercice, ("6",))
     soldes_produits = _calcul_soldes_comptes(db, exercice, ("7",))
 
-    total_charges = sum((max(v, Decimal("0")) for v in soldes_charges.values()), Decimal("0"))
-    total_produits = sum((max(-v, Decimal("0")) for v in soldes_produits.values()), Decimal("0"))
+    total_charges = sum(soldes_charges.values(), Decimal("0"))
+    total_produits = -sum(soldes_produits.values(), Decimal("0"))
     resultat_net = total_produits - total_charges
 
     return PreviewClotureResponse(
@@ -172,8 +172,8 @@ def executer_cloture(
         soldes_charges = _calcul_soldes_comptes(db, exercice, ("6",))
         soldes_produits = _calcul_soldes_comptes(db, exercice, ("7",))
 
-        total_charges = sum((max(v, Decimal("0")) for v in soldes_charges.values()), Decimal("0"))
-        total_produits = sum((max(-v, Decimal("0")) for v in soldes_produits.values()), Decimal("0"))
+        total_charges = sum(soldes_charges.values(), Decimal("0"))
+        total_produits = -sum(soldes_produits.values(), Decimal("0"))
         resultat_net = total_produits - total_charges
 
         # Compte de résultat à utiliser
@@ -234,15 +234,12 @@ def executer_cloture(
             )
             db.add(ligne_res)
 
-        # — Étape 6 : écritures de report à nouveau (comptes de bilan 1xx–5xx sauf 12x) —
+        # — Étape 6 : écritures de report à nouveau (tous les comptes de bilan 1xx–5xx) —
+        # Le résultat (12x) est reporté lui aussi, en attente d'affectation : sans lui l'écriture serait déséquilibrée.
+        db.flush()
         soldes_bilan = _calcul_soldes_comptes(
             db, exercice, ("1", "2", "3", "4", "5")
         )
-        # Exclure les comptes 12x (résultat — qu'on vient de solder)
-        soldes_bilan = {
-            cid: s for cid, s in soldes_bilan.items()
-            if not db.get(CompteGeneral, cid).numero.startswith("12")
-        }
 
         if soldes_bilan:
             # Date d'ouverture N+1 = 1er janvier de l'année suivante

@@ -12,6 +12,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session, joinedload
 
+from ecritures_filtres import hors_a_nouveaux
 import models
 from plan_compte_service import get_active_plan, get_compte
 from services.matching_scoring import (
@@ -83,7 +84,7 @@ def get_unmatched_lignes(
     q = (
         db.query(models.LigneEcriture, models.EcritureGrandLivre)
         .join(models.EcritureGrandLivre, models.LigneEcriture.ecriture_id == models.EcritureGrandLivre.id)
-        .filter(models.LigneEcriture.compte_id == compte_gl_id)
+        .filter(models.LigneEcriture.compte_id == compte_gl_id, hors_a_nouveaux())
     )
     if date_debut:
         q = q.filter(models.EcritureGrandLivre.date_ecriture >= date_debut)

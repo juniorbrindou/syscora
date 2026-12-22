@@ -17,6 +17,7 @@ from export_service import (
     ExportFormat, balance_to_rows, budget_reel_to_rows, export_to_csv,
     export_to_xlsx, make_csv_response, make_xlsx_response, pnl_to_rows, _today_str,
 )
+from ecritures_filtres import hors_cloture
 from models import (
     AxeAnalytique,
     Budget,
@@ -104,6 +105,7 @@ def _realise_par_compte(
         .filter(
             EcritureGrandLivre.date_ecriture >= date_debut,
             EcritureGrandLivre.date_ecriture <= date_fin,
+            hors_cloture(),
         )
         .group_by(LigneEcriture.compte_id)
     )
@@ -391,6 +393,7 @@ def _realise_periode(
         .filter(
             EcritureGrandLivre.date_ecriture >= date_debut,
             EcritureGrandLivre.date_ecriture <= date_fin,
+            hors_cloture(),
         )
         .group_by(LigneEcriture.compte_id)
         .all()

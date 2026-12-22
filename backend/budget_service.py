@@ -8,6 +8,7 @@ from decimal import Decimal
 from sqlalchemy import and_, case, func, or_
 from sqlalchemy.orm import Session
 
+from ecritures_filtres import hors_cloture
 import models
 from models import SensEcriture
 from plan_compte_service import get_active_plan
@@ -52,6 +53,7 @@ def aggregate_realise_by_compte(
         .filter(
             models.EcritureGrandLivre.date_ecriture >= debut,
             models.EcritureGrandLivre.date_ecriture <= fin,
+            hors_cloture(),
         )
         .group_by(models.LigneEcriture.compte_id, models.CompteGeneral.numero)
         .all()

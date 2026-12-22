@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from ecritures_filtres import hors_cloture
 import models
 import schemas
 from auth import get_current_user
@@ -65,6 +66,7 @@ def _mouvements_gl(db: Session) -> list[tuple[date, bool, float]]:
         .join(models.CompteGeneral, models.LigneEcriture.compte_id == models.CompteGeneral.id)
         .filter(
             models.CompteGeneral.type.in_([models.TypeCompteGeneral.CHARGE, models.TypeCompteGeneral.PRODUIT]),
+            hors_cloture(),
         )
         .all()
     )
@@ -157,7 +159,7 @@ def get_repartition_charges(
         )
         .join(models.EcritureGrandLivre, models.LigneEcriture.ecriture_id == models.EcritureGrandLivre.id)
         .join(models.CompteGeneral, models.LigneEcriture.compte_id == models.CompteGeneral.id)
-        .filter(models.CompteGeneral.type == models.TypeCompteGeneral.CHARGE)
+        .filter(models.CompteGeneral.type == models.TypeCompteGeneral.CHARGE, hors_cloture())
         .all()
     )
     par_compte: dict[str, list] = {}

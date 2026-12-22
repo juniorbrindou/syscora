@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session, joinedload
 
+from ecritures_filtres import hors_a_nouveaux, hors_cloture
 import models
 import schemas
 from audit_service import get_client_ip, log_audit
@@ -160,6 +161,7 @@ def compte_de_resultat(
         .filter(
             models.EcritureGrandLivre.date_ecriture >= debut,
             models.EcritureGrandLivre.date_ecriture < fin_excl,
+            hors_cloture(),
             models.CompteGeneral.type.in_([
                 models.TypeCompteGeneral.CHARGE,
                 models.TypeCompteGeneral.PRODUIT,
@@ -234,6 +236,7 @@ def bilan(
         .join(models.CompteGeneral)
         .filter(
             models.EcritureGrandLivre.date_ecriture < fin_excl,
+            hors_a_nouveaux(),
         )
         .options(joinedload(models.LigneEcriture.compte))
         .all()
@@ -259,9 +262,10 @@ def bilan(
     actif_lignes: list[ResultatLigne] = []
     passif_lignes: list[ResultatLigne] = []
     for numero, c in sorted(comptes.items()):
-        if c["net"] > 0:
+        # un compte de résultat (12x) reste dans les capitaux propres, au passif, même débiteur (perte)
+        if c["net"] > 0 and not numero.startswith("12"):
             actif_lignes.append(ResultatLigne(compte_numero=numero, compte_libelle=c["libelle"], montant=c["net"]))
-        elif c["net"] < 0:
+        elif c["net"] != 0:
             passif_lignes.append(ResultatLigne(compte_numero=numero, compte_libelle=c["libelle"], montant=-c["net"]))
 
     if resultat != 0:
