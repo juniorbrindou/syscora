@@ -46,18 +46,18 @@ const MAX_SIZE = 2 * 1024 * 1024;
     .logo-section { margin-bottom: 1rem; }
     .section-label { font-size: 0.8rem; font-weight: 600; display: block; margin-bottom: 0.5rem; }
     .logo-area { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
-    .logo-preview { height: 80px; max-width: 240px; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 6px; padding: 0.25rem; background: #f9fafb; }
-    .logo-placeholder { width: 120px; height: 80px; border: 2px dashed #d1d5db; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; background: #f9fafb; }
+    .logo-preview { height: 80px; max-width: 240px; object-fit: contain; border: 1px solid var(--border-light); border-radius: 4px; padding: 0.25rem; background: var(--bg-hover); }
+    .logo-placeholder { width: 120px; height: 80px; border: 2px dashed var(--border-color); border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; background: var(--bg-hover); }
     .logo-icon { font-size: 1.5rem; }
-    .logo-hint { font-size: 0.7rem; color: #9ca3af; }
-    .logo-hint-small { font-size: 0.72rem; color: #9ca3af; align-self: center; }
+    .logo-hint { font-size: 0.7rem; color: var(--text-tertiary); }
+    .logo-hint-small { font-size: 0.72rem; color: var(--text-tertiary); align-self: center; }
     .logo-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-weight: 500; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-weight: 500; }
     .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.82rem; }
-    .btn-secondary { background: #e5e7eb; color: #374151; }
-    .btn-danger { background: #fee2e2; color: #dc2626; }
+    .btn-secondary { background: var(--border-light); color: var(--text-primary); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .alert-error-inline { margin-top: 0.5rem; padding: 0.5rem 0.75rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; font-size: 0.82rem; }
+    .alert-error-inline { margin-top: 0.5rem; padding: 0.5rem 0.75rem; background: var(--danger-bg); border-left: 4px solid var(--danger); color: var(--danger); border-radius: 4px; font-size: 0.82rem; }
   `],
 })
 export class LogoUploadFieldComponent implements OnInit {

@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap');
-
 /* ── Host ────────────────────────────────────────────────────────────────── */
 :host {
   display: block;
@@ -8,21 +6,21 @@
 
 /* ── Page ────────────────────────────────────────────────────────────────── */
 .login-page {
-  --navy:        #0c1f3f;
+  --navy:        var(--sidebar-bg);
   --navy-mid:    #142850;
   --navy-border: rgba(255, 255, 255, 0.08);
-  --blue:        #A67C3C;
-  --blue-hover:  #1648c2;
-  --text-light:  #e8edf5;
+  --blue:        var(--primary);
+  --blue-hover:  var(--primary);
+  --text-light:  #E3EAF2;
   --text-dim:    rgba(232, 237, 245, 0.55);
-  --text-dark:   #1a2535;
-  --text-body:   #4a5568;
-  --border:      #d1d9e6;
-  --bg-form:     #f7f9fc;
-  --error:       #c53030;
-  --error-bg:    #fff5f5;
-  --font-serif:  'Playfair Display', Georgia, serif;
-  --font-sans:   'DM Sans', system-ui, sans-serif;
+  --text-dark:   var(--text-primary);
+  --text-body:   var(--text-secondary);
+  --border:      var(--border-color);
+  --bg-form:     var(--bg-app);
+  --error:       var(--danger);
+  --error-bg:    var(--danger-bg);
+  --font-serif:  var(--font-ui);
+  --font-sans:   var(--font-ui);
 
   display: flex;
   min-height: 100vh;
@@ -43,27 +41,6 @@
   flex-direction: column;
   position: relative;
   overflow: hidden;
-}
-
-/* Subtle dot pattern */
-.login-left::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
-  pointer-events: none;
-}
-
-/* Bottom accent line */
-.login-left::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #A67C3C 0%, #A67C3C 60%, transparent 100%);
 }
 
 .left-inner {
@@ -95,8 +72,8 @@
 .brand-logo-chip {
   height: 36px;
   padding: 4px 10px;
-  background: #fff;
-  border-radius: 6px;
+  background: var(--bg-card);
+  border-radius: 4px;
   display: flex;
   align-items: center;
 }
@@ -125,8 +102,6 @@
 
 .brand-sub {
   font-size: 10px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
   color: rgba(255, 255, 255, 0.38);
   font-weight: 400;
 }
@@ -182,14 +157,14 @@
 .trust-icon {
   width: 36px;
   height: 36px;
-  background: rgba(166, 124, 60, 0.18);
-  border: 1px solid rgba(166, 124, 60, 0.22);
-  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: #A67C3C;
+  color: var(--primary);
 }
 
 .trust-item strong {
@@ -289,7 +264,7 @@
   color: var(--error);
   font-size: 13px;
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: 4px;
   margin-bottom: 24px;
   animation: shake 0.3s ease-in-out;
 }
@@ -303,13 +278,13 @@
 }
 
 .alert-info {
-  background: var(--primary-10, rgba(166, 124, 60, 0.08));
-  border: 1px solid rgba(166, 124, 60, 0.2);
+  background: var(--primary-10);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-left: 3px solid var(--primary);
   color: var(--primary);
   font-size: 13px;
   padding: 10px 14px;
-  border-radius: 6px;
+  border-radius: 4px;
   margin-bottom: 16px;
 }
 
@@ -321,14 +296,14 @@
   padding: 9px 14px;
   background: transparent;
   border: 1px solid var(--primary);
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--primary);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: background 0.15s;
 }
-.btn-resend:hover:not(:disabled) { background: var(--primary-10, rgba(166, 124, 60, 0.08)); }
+.btn-resend:hover:not(:disabled) { background: var(--primary-10); }
 .btn-resend:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ── Form fields ─────────────────────────────────────────────────────────── */
@@ -354,7 +329,7 @@
 .field-group label {
   font-size: 12.5px;
   font-weight: 500;
-  color: #374151;
+  color: var(--text-primary);
   letter-spacing: 0.01em;
 }
 
@@ -374,9 +349,9 @@
 .field-group input {
   height: 46px;
   padding: 0 14px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 4px;
   font-family: var(--font-sans);
   font-size: 14.5px;
   color: var(--text-dark);
@@ -390,7 +365,7 @@
 
 .field-group input:focus {
   border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(166, 124, 60, 0.10);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .field-error {
@@ -410,7 +385,7 @@
   width: 100%;
   background: var(--blue);
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   color: #ffffff;
   font-family: var(--font-sans);
   font-size: 14.5px;
@@ -422,7 +397,7 @@
 
 .btn-submit:hover:not(:disabled) {
   background: var(--blue-hover);
-  box-shadow: 0 4px 14px rgba(166, 124, 60, 0.28);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 28%, transparent);
 }
 
 .btn-submit:active:not(:disabled) {
@@ -452,16 +427,16 @@
 .demo-hint {
   margin-top: 28px;
   padding-top: 20px;
-  border-top: 1px solid #e8edf5;
+  border-top: 1px solid var(--border-light);
   font-size: 12px;
-  color: #94a3b8;
+  color: var(--text-tertiary);
   text-align: center;
 }
 
 .demo-hint code {
   font-family: 'Courier New', monospace;
   font-size: 11.5px;
-  color: #64748b;
+  color: var(--text-secondary);
   background: #eef2f8;
   padding: 2px 6px;
   border-radius: 4px;
@@ -487,9 +462,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 4px;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   text-align: left;
@@ -498,7 +473,7 @@
 
 .tenant-btn:hover {
   border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(166, 124, 60, 0.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 8%, transparent);
   background: #f9fbff;
 }
 
@@ -516,18 +491,17 @@
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: 4px;
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  background: rgba(166, 124, 60, 0.08);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
   color: var(--blue);
   white-space: nowrap;
 }
 
 .tenant-badge.badge-syscohada {
   background: rgba(16, 120, 74, 0.08);
-  color: #10784a;
+  color: var(--success);
 }
 
 .btn-back {
@@ -540,7 +514,7 @@
   border: none;
   font-size: 13px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--text-secondary);
   cursor: pointer;
   transition: color 0.15s;
 }

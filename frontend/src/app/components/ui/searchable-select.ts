@@ -136,38 +136,38 @@ interface DropdownPosition {
       gap: 0.5rem;
       width: 100%;
       padding: 0.5rem 0.75rem;
-      background: #ffffff;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
       cursor: pointer;
       text-align: left;
       font-size: inherit;
       font-family: inherit;
-      color: #111827;
+      color: var(--text-primary);
       transition: border-color .15s, box-shadow .15s;
       min-height: 38px;
     }
-    .ss-trigger:hover:not(:disabled) { border-color: #9ca3af; }
+    .ss-trigger:hover:not(:disabled) { border-color: var(--text-tertiary); }
     .ss-open .ss-trigger {
-      border-color: #A67C3C;
-      box-shadow: 0 0 0 3px rgba(166, 124, 60,.15);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
     }
-    .ss-trigger:disabled { opacity: .55; cursor: not-allowed; background: #f9fafb; }
+    .ss-trigger:disabled { opacity: .55; cursor: not-allowed; background: var(--bg-hover); }
     .ss-disabled .ss-trigger { opacity: .55; cursor: not-allowed; }
 
     .ss-trigger-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ss-placeholder { color: #9ca3af; }
+    .ss-placeholder { color: var(--text-tertiary); }
 
-    .ss-chevron { flex-shrink: 0; color: #6b7280; transition: transform .18s; }
+    .ss-chevron { flex-shrink: 0; color: var(--text-secondary); transition: transform .18s; }
     .ss-chevron-up { transform: rotate(180deg); }
 
     /* ── Dropdown ────────────────────────────────────────────────── */
     .ss-dropdown {
       position: fixed;
       z-index: 1200;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 4px;
       box-shadow: 0 8px 24px rgba(0,0,0,.12), 0 2px 6px rgba(0,0,0,.06);
       max-height: min(300px, calc(100vh - 16px));
       display: flex;
@@ -193,27 +193,27 @@ interface DropdownPosition {
       align-items: center;
       gap: 0.4rem;
       padding: 0.5rem 0.6rem;
-      border-bottom: 1px solid #f3f4f6;
+      border-bottom: 1px solid var(--neutral-bg);
       background: #fafafa;
       flex-shrink: 0;
     }
-    .ss-search-icon { color: #9ca3af; flex-shrink: 0; }
+    .ss-search-icon { color: var(--text-tertiary); flex-shrink: 0; }
     .ss-search {
       flex: 1;
       border: none;
       outline: none;
       background: transparent;
       font-size: 0.82rem;
-      color: #111827;
+      color: var(--text-primary);
       font-family: inherit;
     }
-    .ss-search::placeholder { color: #9ca3af; }
+    .ss-search::placeholder { color: var(--text-tertiary); }
     .ss-clear-query {
-      background: none; border: none; cursor: pointer; color: #9ca3af;
+      background: none; border: none; cursor: pointer; color: var(--text-tertiary);
       font-size: 0.75rem; padding: 0.1rem; line-height: 1;
       display: flex; align-items: center;
     }
-    .ss-clear-query:hover { color: #374151; }
+    .ss-clear-query:hover { color: var(--text-primary); }
 
     /* ── Liste ───────────────────────────────────────────────────── */
     .ss-option {
@@ -231,18 +231,18 @@ interface DropdownPosition {
     .ss-dropdown { overflow-y: auto; }
     .ss-search-wrapper { position: sticky; top: 0; }
 
-    .ss-option:hover, .ss-option.ss-active { background: #F2E8D0; }
-    .ss-option.ss-selected { background: #F2E8D0; }
-    .ss-option.ss-selected .ss-opt-label { color: #A67C3C; font-weight: 600; }
-    .ss-option-clear .ss-opt-label { color: #9ca3af; font-style: italic; }
+    .ss-option:hover, .ss-option.ss-active { background: var(--primary-bg); }
+    .ss-option.ss-selected { background: var(--primary-bg); }
+    .ss-option.ss-selected .ss-opt-label { color: var(--primary); font-weight: 600; }
+    .ss-option-clear .ss-opt-label { color: var(--text-tertiary); font-style: italic; }
 
-    .ss-opt-label { color: #111827; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ss-opt-sub   { color: #9ca3af; font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ss-opt-label { color: var(--text-primary); font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ss-opt-sub   { color: var(--text-tertiary); font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .ss-empty {
       padding: 1.25rem 0.75rem;
       text-align: center;
-      color: #9ca3af;
+      color: var(--text-tertiary);
       font-size: 0.82rem;
       font-style: italic;
     }

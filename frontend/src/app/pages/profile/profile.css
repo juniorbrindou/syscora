@@ -15,7 +15,7 @@
 .profile-header-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 24px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
   position: relative;
@@ -51,13 +51,13 @@
   font-size: 26px;
   font-weight: 600;
   border: 2px solid var(--gold);
-  box-shadow: 0 4px 10px rgba(166, 124, 60, 0.15);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--primary) 15%, transparent);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .user-avatar-large:hover {
   transform: scale(1.05) rotate(3deg);
-  box-shadow: 0 6px 15px rgba(166, 124, 60, 0.25);
+  box-shadow: 0 6px 15px color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
 .user-headline h1 {
@@ -82,8 +82,6 @@
   border-radius: 4px;
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .user-role-badge.admin {
@@ -209,7 +207,7 @@
 .profile-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 4px;
   padding: 24px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
   display: flex;
@@ -253,8 +251,6 @@
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .field-group input {
@@ -271,7 +267,7 @@
 
 .field-group input:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(166, 124, 60, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .input-with-button {
@@ -371,7 +367,7 @@
 
 .permissions-search-bar input:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(166, 124, 60, 0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .search-icon {
@@ -393,7 +389,7 @@
 .permission-card {
   border: 1px solid var(--border-light);
   background: rgba(253, 250, 245, 0.5);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -417,7 +413,6 @@
 .perm-category-tag {
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
   color: var(--gold-dark);
   background: var(--gold-light);
   padding: 1px 6px;
@@ -449,7 +444,7 @@
 .glass-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -461,7 +456,7 @@
 .glass-card:hover {
   border-color: var(--gold);
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(166, 124, 60, 0.06);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 6%, transparent);
 }
 
 .glass-card-header {
@@ -475,8 +470,6 @@
   font-size: 11.5px;
   font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   margin: 0;
 }
 
@@ -514,7 +507,6 @@
   border-radius: 4px;
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
 }
 
 .status-tag.active {
@@ -588,7 +580,6 @@
   border-radius: 3px;
   font-size: 10.5px;
   font-weight: 600;
-  text-transform: uppercase;
 }
 
 .action-tag.CREATE { background: var(--success-bg); color: var(--success); }
@@ -596,7 +587,7 @@
 .action-tag.DELETE { background: var(--danger-bg); color: var(--danger); }
 .action-tag.LOGIN { background: var(--primary-bg); color: var(--gold-dark); }
 .action-tag.LOGOUT { background: var(--neutral-bg); color: var(--text-secondary); }
-.action-tag.EXPORT { background: #F2E8D0; color: #7A5A2A; }
+.action-tag.EXPORT { background: var(--primary-bg); color: var(--primary-dark); }
 
 .resource-tag {
   font-family: var(--font-mono);

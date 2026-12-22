@@ -244,15 +244,15 @@ type Onglet = 'retard' | 'historique';
   `,
   styles: [`
     .page-header { margin-bottom: 1rem; }
-    .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
-    .tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 2px solid #e5e7eb; }
-    .tab { border: none; background: none; padding: 0.6rem 1.1rem; cursor: pointer; font-weight: 600; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -2px; }
-    .tab--active { color: #A67C3C; border-bottom-color: #A67C3C; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .subtitle { margin: 0.35rem 0 0; color: var(--text-secondary); font-size: 0.85rem; }
+    .tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border-light); }
+    .tab { border: none; background: none; padding: 0.6rem 1.1rem; cursor: pointer; font-weight: 600; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab--active { color: var(--primary); border-bottom-color: var(--primary); }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .mb-4 { margin-bottom: 1rem; }
     .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
     .form-group label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 600; }
-    .form-control { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; box-sizing: border-box; min-width: 150px; width: 100%; }
+    .form-control { border: 1px solid var(--border-color); border-radius: 4px; padding: 0.5rem 0.65rem; box-sizing: border-box; min-width: 150px; width: 100%; }
     .jours { max-width: 120px; }
     .corps { font-family: inherit; resize: vertical; }
     .form-group--actions { display: flex; gap: 0.5rem; align-items: center; }
@@ -262,30 +262,30 @@ type Onglet = 'retard' | 'historique';
     .mono { font-family: ui-monospace, monospace; font-size: 0.82rem; }
     .objet { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .clickable { cursor: pointer; }
-    .clickable:hover td { background: #f9fafb; }
-    .retard { color: #dc2626; font-weight: 700; }
+    .clickable:hover td { background: var(--bg-hover); }
+    .retard { color: var(--danger); font-weight: 700; }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
-    .badge--niveau1 { background: #F2E8D0; color: #7A5A2A; }
-    .badge--niveau2 { background: #F2E8D0; color: #7A5A2A; }
-    .badge--niveau3 { background: #fee2e2; color: #991b1b; }
-    .badge--envoyee { background: #dcfce7; color: #166534; }
-    .badge--echec { background: #fee2e2; color: #991b1b; }
-    .badge--ignoree { background: #f3f4f6; color: #4b5563; }
-    .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
+    .badge--niveau1 { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--niveau2 { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--niveau3 { background: var(--danger-bg); color: var(--danger); }
+    .badge--envoyee { background: var(--success-bg); color: var(--success); }
+    .badge--echec { background: var(--danger-bg); color: var(--danger); }
+    .badge--ignoree { background: var(--neutral-bg); color: var(--text-secondary); }
+    .btn { border: none; border-radius: 4px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .btn-danger { background: #dc2626; color: white; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
+    .btn-danger { background: var(--danger); color: var(--on-primary); }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
-    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
-    .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #dcfce7; border-left: 4px solid #22c55e; color: #166534; border-radius: 4px; }
-    .alert-warning { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #F2E8D0; border-left: 4px solid #A67C3C; color: #7A5A2A; border-radius: 4px; }
+    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--danger-bg); border-left: 4px solid var(--danger); color: var(--danger); border-radius: 4px; }
+    .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--success-bg); border-left: 4px solid var(--success); color: var(--success); border-radius: 4px; }
+    .alert-warning { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--primary-bg); border-left: 4px solid var(--primary); color: var(--primary-dark); border-radius: 4px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
-    .modal { background: white; border-radius: 10px; padding: 1.5rem; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; }
+    .modal { background: var(--bg-card); border-radius: 4px; padding: 1.5rem; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; }
     .modal h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
-    .modal-infos { color: #4b5563; font-size: 0.88rem; margin-bottom: 1rem; }
+    .modal-infos { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
-    .corps-detail { background: #f9fafb; border-radius: 8px; padding: 1rem; white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; }
+    .corps-detail { background: var(--bg-hover); border-radius: 4px; padding: 1rem; white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; }
     @media (max-width: 900px) {
       .card { overflow-x: auto; }
       .data-table { min-width: 760px; }

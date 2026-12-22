@@ -105,24 +105,24 @@ import { getApiErrorMessage } from '../../utils/api-error';
   `,
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
-    .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .subtitle { margin: 0.35rem 0 0; color: var(--text-secondary); font-size: 0.85rem; }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .card-title { margin: 0 0 1rem; font-size: 1rem; }
     .mb-4 { margin-bottom: 1rem; }
     .form-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
     .form-group label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 600; }
-    .form-control { width: 100%; border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; box-sizing: border-box; }
+    .form-control { width: 100%; border: 1px solid var(--border-color); border-radius: 4px; padding: 0.5rem 0.65rem; box-sizing: border-box; }
     .filter-row { margin-bottom: 0.75rem; }
     .year { max-width: 140px; }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
-    .badge--open { background: #dcfce7; color: #166534; }
-    .badge--closed { background: #fee2e2; color: #991b1b; }
+    .badge--open { background: var(--success-bg); color: var(--success); }
+    .badge--closed { background: var(--danger-bg); color: var(--danger); }
     .actions { white-space: nowrap; }
-    .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .btn { border: none; border-radius: 4px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
-    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
+    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--danger-bg); border-left: 4px solid var(--danger); color: var(--danger); border-radius: 4px; }
     @media (max-width: 900px) {
       .form-grid { grid-template-columns: 1fr 1fr; }
       .page-header { flex-direction: column; }

@@ -22,9 +22,9 @@ import * as echarts from 'echarts';
   `,
   styles: [`
     .chart-card {
-      background: #ffffff;
+      background: var(--bg-card);
       border: 1px solid rgba(229, 231, 235, 0.7);
-      border-radius: 12px;
+      border-radius: 4px;
       padding: 24px;
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
       display: flex;
@@ -39,20 +39,20 @@ import * as echarts from 'echarts';
       align-items: flex-start;
       justify-content: space-between;
       margin-bottom: 24px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--border-light);
       padding-bottom: 16px;
     }
 
     .card-header h2 {
       font-size: 16px;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--text-primary);
       letter-spacing: -0.01em;
     }
 
     .card-subtitle {
       font-size: 12px;
-      color: #64748b;
+      color: var(--text-secondary);
       margin-top: 4px;
       display: block;
       font-weight: 400;

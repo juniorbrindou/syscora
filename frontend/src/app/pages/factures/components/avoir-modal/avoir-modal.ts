@@ -98,39 +98,39 @@ interface AvoirLigne {
   styles: [`
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; }
     .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-             background: var(--bg-card, white); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+             background: var(--bg-card); border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
              width: min(760px, 96vw); max-height: 92vh; display: flex; flex-direction: column;
              z-index: 101; animation: slideIn .2s; }
     @keyframes slideIn { from { transform: translate(-50%,-48%); opacity: 0; } to { transform: translate(-50%,-50%); opacity: 1; } }
     .modal-header { display: flex; justify-content: space-between; align-items: center;
-                    padding: 1.25rem 1.5rem; border-bottom: 1px solid #f3f4f6; }
+                    padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--neutral-bg); }
     .modal-header h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
-    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #9ca3af;
+    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-tertiary);
                    padding: 0.25rem; border-radius: 4px; }
-    .modal-close:hover { color: #374151; background: #f3f4f6; }
+    .modal-close:hover { color: var(--text-primary); background: var(--neutral-bg); }
     .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
-    .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid #f3f4f6;
+    .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--neutral-bg);
                     display: flex; justify-content: flex-end; gap: 0.75rem; }
     .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
     .form-group { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
-    .form-group label { font-size: 0.8rem; font-weight: 600; color: #374151; }
-    .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px;
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
+    .form-control { padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px;
                     font-size: 0.875rem; width: 100%; box-sizing: border-box; }
     .qte { width: 90px; text-align: right; padding: 0.3rem 0.45rem; }
     .text-right { text-align: right !important; }
     .ligne--exclue td { opacity: 0.45; }
     .avoir-recap { display: flex; gap: 1.5rem; justify-content: flex-end;
                    margin-top: 0.75rem; font-size: 0.9rem; flex-wrap: wrap; }
-    .avoir-recap .depassement { color: #dc2626; }
-    .alert-error { padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444;
-                   border-radius: 4px; font-size: 0.875rem; color: #991b1b; margin-bottom: 1rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
+    .avoir-recap .depassement { color: var(--danger); }
+    .alert-error { padding: 0.75rem 1rem; background: var(--danger-bg); border-left: 4px solid var(--danger);
+                   border-radius: 4px; font-size: 0.875rem; color: var(--danger); margin-bottom: 1rem; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer;
            font-size: 0.875rem; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-primary:hover:not(:disabled) { background: #A67C3C; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
+    .btn-secondary:hover:not(:disabled) { background: var(--border-light); }
   `],
 })
 export class AvoirModalComponent implements OnInit {

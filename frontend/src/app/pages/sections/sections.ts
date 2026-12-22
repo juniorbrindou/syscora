@@ -89,22 +89,22 @@ import { getApiErrorMessage } from '../../utils/api-error';
   `,
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
-    .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 1rem; }
+    .subtitle { margin: 0.35rem 0 0; color: var(--text-secondary); font-size: 0.85rem; }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 1rem; }
     .filters .form-control { max-width: 320px; margin-top: 0.35rem; }
-    .form-control { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; width: 100%; box-sizing: border-box; }
-    .badge--ok { background: #d1fae5; color: #065f46; }
-    .badge--off { background: #f3f4f6; color: #6b7280; }
+    .form-control { border: 1px solid var(--border-color); border-radius: 4px; padding: 0.5rem 0.65rem; width: 100%; box-sizing: border-box; }
+    .badge--ok { background: var(--success-bg); color: var(--success); }
+    .badge--off { background: var(--neutral-bg); color: var(--text-secondary); }
     .actions { display: flex; gap: 0.35rem; }
-    .btn { padding: 0.45rem 0.9rem; border-radius: 6px; border: none; cursor: pointer; }
+    .btn { padding: 0.45rem 0.9rem; border-radius: 4px; border: none; cursor: pointer; }
     .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; }
-    .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: white; padding: 1.5rem; border-radius: 10px; z-index: 101; width: min(420px,94vw); display: flex; flex-direction: column; gap: 0.75rem; }
+    .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: var(--bg-card); padding: 1.5rem; border-radius: 4px; z-index: 101; width: min(420px,94vw); display: flex; flex-direction: column; gap: 0.75rem; }
     .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
-    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; color: #991b1b; border-radius: 4px; }
+    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--danger-bg); color: var(--danger); border-radius: 4px; }
   `],
 })
 export class SectionsPage implements OnInit {

@@ -231,50 +231,50 @@ type TresorerieTab = 'releves' | 'rapprochement';
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
+    .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-secondary); }
     .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 1rem; min-width: 0; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 0; }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); min-width: 0; }
     .card-title { font-size: 1rem; font-weight: 600; margin: 0 0 1rem; }
     .mb-4 { margin-bottom: 1rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
-    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; box-sizing: border-box; }
-    .compte-item { padding: 0.75rem; border-radius: 6px; cursor: pointer; margin-bottom: 0.5rem; border: 2px solid transparent; }
-    .compte-item:hover { background: #f9fafb; }
-    .compte-item--selected { border-color: #A67C3C; background: #F2E8D0; }
+    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.875rem; box-sizing: border-box; }
+    .compte-item { padding: 0.75rem; border-radius: 4px; cursor: pointer; margin-bottom: 0.5rem; border: 2px solid transparent; }
+    .compte-item:hover { background: var(--bg-hover); }
+    .compte-item--selected { border-color: var(--primary); background: var(--primary-bg); }
     .compte-item__code { display: block; font-weight: 600; font-size: 0.875rem; }
-    .compte-item__libelle { display: block; font-size: 0.8rem; color: #374151; margin-top: 0.15rem; }
-    .compte-item__gl { display: block; font-size: 0.72rem; color: #6b7280; margin-top: 0.25rem; }
+    .compte-item__libelle { display: block; font-size: 0.8rem; color: var(--text-primary); margin-top: 0.15rem; }
+    .compte-item__gl { display: block; font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.25rem; }
     .panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
     .panel-header h2 { margin: 0; font-size: 1.1rem; font-weight: 700; }
     .import-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .import-btn { cursor: pointer; margin: 0; }
-    .import-status { margin: 0.75rem 0 0; color: #6b7280; font-size: 0.875rem; }
-    .import-summary { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 0.875rem; display: flex; flex-direction: column; gap: 0.25rem; }
-    .import-summary--ok { background: #f0fdf4; border-color: #bbf7d0; }
-    .import-summary:not(.import-summary--ok) { background: #F2E8D0; border-color: #D4B876; }
-    .import-errors { margin: 0.5rem 0 0; padding-left: 1.25rem; color: #7A5A2A; }
+    .import-status { margin: 0.75rem 0 0; color: var(--text-secondary); font-size: 0.875rem; }
+    .import-summary { margin-top: 1rem; padding: 0.75rem 1rem; border-radius: 4px; background: var(--success-bg); border: 1px solid var(--success-bg); font-size: 0.875rem; display: flex; flex-direction: column; gap: 0.25rem; }
+    .import-summary--ok { background: var(--success-bg); border-color: var(--success-bg); }
+    .import-summary:not(.import-summary--ok) { background: var(--primary-bg); border-color: var(--primary); }
+    .import-errors { margin: 0.5rem 0 0; padding-left: 1.25rem; color: var(--primary-dark); }
     .filters-bar { margin-bottom: 1rem; max-width: 280px; }
     .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
-    .tab-btn { border: 1px solid #d1d5db; background: var(--bg-card, white); color: #374151; border-radius: 6px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.82rem; }
+    .tab-btn { border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-primary); border-radius: 4px; padding: 0.4rem 0.75rem; cursor: pointer; font-size: 0.82rem; }
     .tab-btn--active { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; font-weight: 600; }
     .text-right { text-align: right; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .nowrap { white-space: nowrap; }
     .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
-    .badge--debit { background: #fee2e2; color: #991b1b; }
-    .badge--credit { background: #d1fae5; color: #065f46; }
-    .badge--ok { background: #F2E8D0; color: #7A5A2A; }
-    .badge--pending { background: #f3f4f6; color: #6b7280; }
+    .badge--debit { background: var(--danger-bg); color: var(--danger); }
+    .badge--credit { background: var(--success-bg); color: var(--success); }
+    .badge--ok { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--pending { background: var(--neutral-bg); color: var(--text-secondary); }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
-    .empty, .empty-card { text-align: center; color: #6b7280; font-size: 0.875rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .empty, .empty-card { text-align: center; color: var(--text-secondary); font-size: 0.875rem; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
     .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; border-radius: 4px; color: #991b1b; font-size: 0.875rem; }
+    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--danger-bg); border-left: 4px solid var(--danger); border-radius: 4px; color: var(--danger); font-size: 0.875rem; }
 
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }

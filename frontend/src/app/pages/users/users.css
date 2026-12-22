@@ -25,7 +25,7 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 2px;
-  background: var(--stat-accent, var(--gold));
+  background: var(--stat-accent);
   opacity: 0.6;
 }
 
@@ -46,17 +46,15 @@
 }
 
 .stat-icon--total    { background: var(--gold-light);  color: var(--gold-dark); }
-.stat-icon--admin    { background: #F2E8D0; color: #7A5A2A; }
+.stat-icon--admin    { background: var(--primary-bg); color: var(--primary-dark); }
 .stat-icon--manager  { background: var(--success-bg); color: var(--success); }
-.stat-icon--comptable { background: #F2E8D0; color: #7A5A2A; }
+.stat-icon--comptable { background: var(--primary-bg); color: var(--primary-dark); }
 
 .stat-content { display: flex; flex-direction: column; gap: 2px; }
 
 .stat-label {
   font-size: 10.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--text-tertiary);
 }
 
@@ -113,7 +111,7 @@
 
 .search-input-wrapper input:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(166,124,60,0.12);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .filter-dropdowns { display: flex; align-items: center; gap: 10px; }
@@ -155,9 +153,9 @@
 
 .user-email-text { color: var(--text-secondary); }
 
-.badge--admin    { background: #F2E8D0; color: #7A5A2A; }
+.badge--admin    { background: var(--primary-bg); color: var(--primary-dark); }
 .badge--manager  { background: var(--success-bg); color: var(--success); }
-.badge--comptable { background: #F2E8D0; color: #7A5A2A; }
+.badge--comptable { background: var(--primary-bg); color: var(--primary-dark); }
 
 .row-disabled { opacity: 0.65; }
 .row-disabled td { color: var(--text-tertiary) !important; }

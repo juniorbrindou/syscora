@@ -77,27 +77,27 @@ const RESOURCE_TYPES = [
   styles: [`
     .page-header { margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
+    .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-secondary); }
     .filters-bar { margin-bottom: 1rem; max-width: 320px; }
-    .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); overflow-x: auto; }
-    .table tbody tr:hover { background: #f9fafb; }
+    .form-control { padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); overflow-x: auto; }
+    .table tbody tr:hover { background: var(--bg-hover); }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .nowrap { white-space: nowrap; }
     .details { max-width: 280px; word-break: break-word; }
-    .empty-state { text-align: center; padding: 2rem; color: #6b7280; }
+    .empty-state { text-align: center; padding: 2rem; color: var(--text-secondary); }
     .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
-    .badge--create { background: #d1fae5; color: #065f46; }
-    .badge--update { background: #F2E8D0; color: #7A5A2A; }
-    .badge--delete { background: #fee2e2; color: #991b1b; }
-    .badge--login { background: #F2E8D0; color: #7A5A2A; }
-    .badge--logout { background: #f3f4f6; color: #374151; }
-    .badge--export { background: #F2E8D0; color: #7A5A2A; }
+    .badge--create { background: var(--success-bg); color: var(--success); }
+    .badge--update { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--delete { background: var(--danger-bg); color: var(--danger); }
+    .badge--login { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--logout { background: var(--neutral-bg); color: var(--text-primary); }
+    .badge--export { background: var(--primary-bg); color: var(--primary-dark); }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; border-radius: 4px; color: #991b1b; font-size: 0.875rem; }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
+    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--danger-bg); border-left: 4px solid var(--danger); border-radius: 4px; color: var(--danger); font-size: 0.875rem; }
   `],
 })
 export class AuditPage implements OnInit {

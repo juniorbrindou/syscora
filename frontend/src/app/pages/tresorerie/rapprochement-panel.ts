@@ -19,7 +19,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
           <h2>Rapprochement — {{ compte.libelle }}</h2>
           @if (canWrite()) {
             <div class="actions">
-              <button class="btn btn-secondary btn-sm" (click)="loadSuggestions()" [disabled]="loading()">↻ Suggestions</button>
+              <button class="btn btn-secondary btn-sm" (click)="loadSuggestions()" [disabled]="loading()">Suggestions</button>
               <button class="btn btn-secondary btn-sm" (click)="runDryRun()" [disabled]="loading() || !canWrite()">Preview (dry run)</button>
               <button class="btn btn-primary btn-sm" (click)="runExecute()" [disabled]="loading() || !canWrite()">Exécuter auto</button>
             </div>
@@ -94,28 +94,28 @@ import { getApiErrorMessage } from '../../utils/api-error';
     }
   `,
   styles: [`
-    .card { background: var(--surface-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .card { background: var(--surface-card); border-radius: 4px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .mb-4 { margin-bottom: 1rem; }
     .panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
     .panel-header h2 { margin: 0; font-size: 1.1rem; }
     .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
-    .badge--score { background: #F2E8D0; color: #7A5A2A; }
-    .meta { font-size: 0.85rem; color: #6b7280; margin-bottom: 0.75rem; }
-    .empty, .empty-card { text-align: center; color: #6b7280; padding: 1rem; }
-    .dry-run-summary { margin-top: 0.75rem; padding: 0.75rem; background: #F2E8D0; border-radius: 6px; font-size: 0.875rem; }
+    .badge--score { background: var(--primary-bg); color: var(--primary-dark); }
+    .meta { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem; }
+    .empty, .empty-card { text-align: center; color: var(--text-secondary); padding: 1rem; }
+    .dry-run-summary { margin-top: 0.75rem; padding: 0.75rem; background: var(--primary-bg); border-radius: 4px; font-size: 0.875rem; }
     .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.875rem; margin-bottom: 0.25rem; }
-    .form-control { min-width: 0; width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; box-sizing: border-box; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; margin-right: 0.5rem; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .form-control { min-width: 0; width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; box-sizing: border-box; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; margin-right: 0.5rem; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
     .btn-sm { padding: 0.35rem 0.65rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .alert-error { padding: 0.75rem; background: #fee2e2; color: #991b1b; border-radius: 6px; margin-bottom: 0.75rem; }
-    .alert-success { padding: 0.75rem; background: #d1fae5; color: #065f46; border-radius: 6px; margin-bottom: 0.75rem; }
+    .alert-error { padding: 0.75rem; background: var(--danger-bg); color: var(--danger); border-radius: 4px; margin-bottom: 0.75rem; }
+    .alert-success { padding: 0.75rem; background: var(--success-bg); color: var(--success); border-radius: 4px; margin-bottom: 0.75rem; }
     .card-title { font-size: 1rem; font-weight: 600; margin: 0 0 1rem; }
   `],
 })

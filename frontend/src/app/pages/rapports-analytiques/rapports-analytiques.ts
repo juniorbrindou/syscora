@@ -387,48 +387,48 @@ interface GroupePnl {
   `,
   styles: [`
     .page-header { margin-bottom: 1rem; }
-    .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
-    .tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 2px solid #e5e7eb; }
-    .tab { border: none; background: none; padding: 0.6rem 1.1rem; cursor: pointer; font-weight: 600; color: #6b7280; border-bottom: 2px solid transparent; margin-bottom: -2px; }
-    .tab--active { color: #A67C3C; border-bottom-color: #A67C3C; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .subtitle { margin: 0.35rem 0 0; color: var(--text-secondary); font-size: 0.85rem; }
+    .tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 2px solid var(--border-light); }
+    .tab { border: none; background: none; padding: 0.6rem 1.1rem; cursor: pointer; font-weight: 600; color: var(--text-secondary); border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab--active { color: var(--primary); border-bottom-color: var(--primary); }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .mb-4 { margin-bottom: 1rem; }
     .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; }
     .form-group label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 600; }
-    .form-control { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; box-sizing: border-box; min-width: 150px; }
+    .form-control { border: 1px solid var(--border-color); border-radius: 4px; padding: 0.5rem 0.65rem; box-sizing: border-box; min-width: 150px; }
     .radio-row { display: flex; gap: 0.75rem; padding: 0.5rem 0; }
     .radio-row label { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0; font-weight: 400; }
     .checkbox-label { display: inline-flex !important; align-items: center; gap: 0.4rem; padding: 0.5rem 0; font-weight: 400 !important; }
     .form-group--actions { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
     .export-split { display: flex; gap: 0.25rem; }
     .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
-    .kpi { border-radius: 8px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; background: #f9fafb; }
-    .kpi--charges { background: #fef2f2; }
-    .kpi--produits { background: #f0fdf4; }
-    .kpi-label { font-size: 0.72rem; text-transform: uppercase; color: #6b7280; }
+    .kpi { border-radius: 4px; padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; background: var(--bg-hover); }
+    .kpi--charges { background: var(--danger-bg); }
+    .kpi--produits { background: var(--success-bg); }
+    .kpi-label { font-size: 0.72rem; color: var(--text-secondary); }
     .kpi-value { font-size: 1.2rem; font-weight: 700; }
     .num { text-align: right !important; white-space: nowrap; }
-    .negatif { color: #dc2626; }
+    .negatif { color: var(--danger); }
     .badge { padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; }
-    .badge--charge { background: #fee2e2; color: #991b1b; }
-    .badge--produit { background: #dcfce7; color: #166534; }
-    .badge--neutre { background: #f3f4f6; color: #4b5563; }
-    .subtotal td { font-weight: 700; background: #f9fafb; }
-    .total td { font-weight: 700; background: #F2E8D0; border-top: 2px solid #A67C3C; }
+    .badge--charge { background: var(--danger-bg); color: var(--danger); }
+    .badge--produit { background: var(--success-bg); color: var(--success); }
+    .badge--neutre { background: var(--neutral-bg); color: var(--text-secondary); }
+    .subtotal td { font-weight: 700; background: var(--bg-hover); }
+    .total td { font-weight: 700; background: var(--primary-bg); border-top: 2px solid var(--primary); }
     .equilibre { display: inline-block; margin-bottom: 1rem; padding: 0.45rem 0.9rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
-    .equilibre--ok { background: #dcfce7; color: #166534; }
-    .equilibre--ko { background: #fee2e2; color: #991b1b; }
-    .positif { color: #16a34a; }
+    .equilibre--ok { background: var(--success-bg); color: var(--success); }
+    .equilibre--ko { background: var(--danger-bg); color: var(--danger); }
+    .positif { color: var(--success); }
     .progress-col { min-width: 140px; }
-    .progress { display: inline-block; width: 80px; height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; vertical-align: middle; margin-right: 0.4rem; }
-    .progress-bar { height: 100%; background: #A67C3C; border-radius: 999px; }
-    .progress-bar--over { background: #dc2626; }
-    .progress-label { font-size: 0.78rem; color: #4b5563; }
-    .btn { border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
+    .progress { display: inline-block; width: 80px; height: 8px; background: var(--border-light); border-radius: 999px; overflow: hidden; vertical-align: middle; margin-right: 0.4rem; }
+    .progress-bar { height: 100%; background: var(--primary); border-radius: 999px; }
+    .progress-bar--over { background: var(--danger); }
+    .progress-label { font-size: 0.78rem; color: var(--text-secondary); }
+    .btn { border: none; border-radius: 4px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 4px; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
+    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--danger-bg); border-left: 4px solid var(--danger); color: var(--danger); border-radius: 4px; }
     @media (max-width: 900px) {
       .kpi-row { grid-template-columns: 1fr; }
       .card { overflow-x: auto; }

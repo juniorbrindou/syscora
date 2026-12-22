@@ -21,15 +21,6 @@
 }
 
 /* Liseré or en haut */
-.sidebar::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--gold) 0%, transparent 70%);
-  opacity: 0.5;
-  z-index: 1;
-}
 
 /* ── État rétracté ───────────────────────────────────────────────────────── */
 .shell.collapsed .sidebar {
@@ -51,7 +42,7 @@
 .brand-mark {
   width: 36px;
   height: 36px;
-  background: var(--gold);
+  background: var(--sidebar-accent);
   border-radius: 5px;
   display: flex;
   align-items: center;
@@ -108,7 +99,7 @@
   justify-content: center;
   background: transparent;
   border: 1px solid var(--sidebar-border);
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--sidebar-text-muted);
   cursor: pointer;
   transition: background 0.15s, color 0.15s, transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
@@ -174,8 +165,6 @@
   font-family: var(--font-ui);
   font-size: 9px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
   color: var(--sidebar-text-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -222,7 +211,7 @@
 .nav-item.active {
   background: var(--sidebar-active-bg);
   color: var(--sidebar-active-text);
-  border-left-color: var(--gold);
+  border-left-color: var(--sidebar-accent);
   font-weight: 500;
 }
 
@@ -316,9 +305,9 @@
   gap: 8px;
   padding: 6px 10px;
   margin-bottom: 4px;
-  background: rgba(166, 124, 60, 0.08);
-  border: 1px solid rgba(166, 124, 60, 0.15);
-  border-radius: 6px;
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
+  border-radius: 4px;
   overflow: hidden;
   transition: opacity 0.12s;
 }
@@ -332,7 +321,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #16a34a;
+  background: var(--success);
   flex-shrink: 0;
 }
 
@@ -350,8 +339,7 @@
 .tenant-plan {
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  color: rgba(166, 124, 60, 0.8);
+  color: color-mix(in srgb, var(--primary) 80%, transparent);
   white-space: nowrap;
 }
 
@@ -374,8 +362,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(166, 124, 60, 0.18);
-  color: var(--gold);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--sidebar-accent);
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
@@ -384,7 +372,7 @@
   justify-content: center;
   flex-shrink: 0;
   letter-spacing: 0;
-  border: 1px solid rgba(166, 124, 60, 0.3);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .user-details {
@@ -414,8 +402,6 @@
 .user-role {
   font-size: 10px;
   color: var(--sidebar-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   white-space: nowrap;
 }
 
@@ -490,10 +476,10 @@
 
 .logout-btn:hover {
   background: rgba(124, 32, 32, 0.12);
-  color: #F87171;
+  color: var(--danger);
 }
 
-.logout-btn:hover .nav-icon { opacity: 1; color: #F87171; }
+.logout-btn:hover .nav-icon { opacity: 1; color: var(--danger); }
 
 /* Tooltip logout en mode collapsed */
 .shell.collapsed .logout-btn::after {
@@ -607,7 +593,7 @@
 
   .mobile-action-btn.logout-mobile:hover {
     background: rgba(124, 32, 32, 0.12);
-    color: #F87171;
+    color: var(--danger);
   }
 
   .sidebar-nav {
@@ -648,7 +634,7 @@
 
   .nav-item.active {
     border-left-color: transparent;
-    border-bottom-color: var(--gold);
+    border-bottom-color: var(--sidebar-accent);
   }
 
   .nav-label,

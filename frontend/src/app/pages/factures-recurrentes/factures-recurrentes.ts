@@ -61,12 +61,12 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
               <td class="mono">{{ m.nb_factures_generees }}</td>
               <td><span class="badge" [ngClass]="m.is_active ? 'badge--success' : 'badge--paused'">{{ m.is_active ? 'Actif' : 'En pause' }}</span></td>
               <td class="actions">
-                <button class="btn btn-secondary btn-sm" (click)="openForm(m)" title="Modifier">✏️</button>
+                <button class="btn btn-secondary btn-sm" (click)="openForm(m)" title="Modifier">Modifier</button>
                 <button class="btn btn-secondary btn-sm" (click)="toggle(m)">{{ m.is_active ? 'Pause' : 'Reprendre' }}</button>
                 @if (m.is_active) {
                   <button class="btn btn-primary btn-sm" (click)="generer(m)">Générer maintenant</button>
                 }
-                <button class="btn btn-danger btn-sm" (click)="remove(m)" title="Supprimer">🗑️</button>
+                <button class="btn btn-danger btn-sm" (click)="remove(m)" title="Supprimer">Supprimer</button>
               </td>
             </tr>
           } @empty {
@@ -135,7 +135,7 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
 
           <div class="section-title">
             <span>Lignes du modèle</span>
-            <button class="btn btn-secondary btn-sm" (click)="addLigne()">＋ Ajouter une ligne</button>
+            <button class="btn btn-secondary btn-sm" (click)="addLigne()">+ Ajouter une ligne</button>
           </div>
 
           <table class="lignes-table">
@@ -207,57 +207,57 @@ const PERIODICITES: { value: PeriodiciteRecurrence; label: string }[] = [
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-secondary); }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
     .mono { font-family: monospace; font-size: 0.8rem; }
-    .soon { color: #7A5A2A; font-weight: 600; }
+    .soon { color: var(--primary-dark); font-weight: 600; }
     .actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
-    .badge--success { background: #d1fae5; color: #065f46; }
-    .badge--paused { background: #F2E8D0; color: #7A5A2A; }
+    .badge--success { background: var(--success-bg); color: var(--success); }
+    .badge--paused { background: var(--primary-bg); color: var(--primary-dark); }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .alert { padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; }
-    .alert-danger { background: #fee2e2; color: #991b1b; }
-    .alert-success { background: #d1fae5; color: #065f46; }
-    .alert-error { padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444;
-                   border-radius: 4px; font-size: 0.875rem; color: #991b1b; margin-top: 1rem; }
+    .alert { padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); }
+    .alert-success { background: var(--success-bg); color: var(--success); }
+    .alert-error { padding: 0.75rem 1rem; background: var(--danger-bg); border-left: 4px solid var(--danger);
+                   border-radius: 4px; font-size: 0.875rem; color: var(--danger); margin-top: 1rem; }
     .mt-4 { margin-top: 1.5rem; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; }
     .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-             background: var(--bg-card, white); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+             background: var(--bg-card); border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
              width: min(860px, 96vw); max-height: 92vh; display: flex; flex-direction: column; z-index: 101; }
     .modal-header { display: flex; justify-content: space-between; align-items: center;
-                    padding: 1.25rem 1.5rem; border-bottom: 1px solid #f3f4f6; }
+                    padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--neutral-bg); }
     .modal-header h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
-    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #9ca3af; }
+    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-tertiary); }
     .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
-    .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end; gap: 0.75rem; }
+    .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--neutral-bg); display: flex; justify-content: flex-end; gap: 0.75rem; }
     .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
     .form-group { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
-    .form-group label { font-size: 0.8rem; font-weight: 600; color: #374151; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
     .flex-2 { flex: 2; }
-    .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
+    .form-control { padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
     .form-control-sm { padding: 0.35rem 0.5rem; font-size: 0.82rem; }
     textarea.form-control { resize: vertical; }
     .section-title { display: flex; justify-content: space-between; align-items: center;
-                     font-size: 0.85rem; font-weight: 700; color: #374151;
-                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #A67C3C; }
+                     font-size: 0.85rem; font-weight: 700; color: var(--text-primary);
+                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--primary); }
     .lignes-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    .lignes-table th { background: #f9fafb; padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
-                       text-transform: uppercase; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
-    .lignes-table td { padding: 0.4rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+    .lignes-table th { background: var(--bg-hover); padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
+ color: var(--text-secondary); border-bottom: 1px solid var(--border-light); }
+    .lignes-table td { padding: 0.4rem; border-bottom: 1px solid var(--neutral-bg); vertical-align: middle; }
     .col-num { width: 110px; } .col-tva { width: 150px; } .col-del { width: 36px; } .col-article { width: 170px; }
     .text-right { text-align: right !important; }
-    .btn-del { background: none; border: none; color: #ef4444; cursor: pointer; }
+    .btn-del { background: none; border: none; color: var(--danger); cursor: pointer; }
     .totaux { display: flex; justify-content: flex-end; margin-top: 1rem; padding: 0.75rem 1rem;
-              background: #f9fafb; border-radius: 8px; font-size: 0.875rem; }
+              background: var(--bg-hover); border-radius: 4px; font-size: 0.875rem; }
 
     @media (max-width: 760px) {
       .page-header { align-items: stretch; flex-direction: column; }

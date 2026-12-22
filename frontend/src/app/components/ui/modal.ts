@@ -36,8 +36,8 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
     }
 
     .modal {
-      background: #ffffff;
-      border-radius: 12px;
+      background: var(--bg-card);
+      border-radius: 4px;
       width: 100%;
       max-width: 480px;
       max-height: calc(100dvh - 32px);
@@ -54,13 +54,13 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
       align-items: center;
       justify-content: space-between;
       padding: 20px 24px 16px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--border-light);
     }
 
     .modal-header h2 {
       font-size: 16px;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--text-primary);
     }
 
     .modal-close {
@@ -71,15 +71,15 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
       height: 32px;
       border: none;
       background: transparent;
-      border-radius: 6px;
-      color: #94a3b8;
+      border-radius: 4px;
+      color: var(--text-tertiary);
       cursor: pointer;
       transition: background-color 0.12s, color 0.12s;
     }
 
     .modal-close:hover {
-      background-color: #f1f5f9;
-      color: #334155;
+      background-color: var(--border-light);
+      color: var(--text-primary);
     }
 
     .modal-content {

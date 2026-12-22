@@ -93,8 +93,8 @@ import { getApiErrorMessage } from '../../utils/api-error';
               <td>{{ tvaLabel(a.taux_tva_id) }}</td>
               <td><span class="badge" [class.badge--success]="a.is_active" [class.badge--neutral]="!a.is_active">{{ a.is_active ? 'Actif' : 'Inactif' }}</span></td>
               <td class="actions">
-                <button class="btn btn-secondary btn-sm" (click)="edit(a)" title="Modifier">✏️</button>
-                <button class="btn btn-danger btn-sm" (click)="remove(a)" title="Supprimer">🗑️</button>
+                <button class="btn btn-secondary btn-sm" (click)="edit(a)" title="Modifier">Modifier</button>
+                <button class="btn btn-danger btn-sm" (click)="remove(a)" title="Supprimer">Supprimer</button>
               </td>
             </tr>
           } @empty {
@@ -112,31 +112,31 @@ import { getApiErrorMessage } from '../../utils/api-error';
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); min-width: 0; }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); min-width: 0; }
     .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
-    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
+    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.875rem; }
     .filters-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
     .filters-bar .form-control { min-width: 180px; flex: 1; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .actions { display: flex; gap: 0.25rem; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
-    .badge--success { background: #d1fae5; color: #065f46; }
-    .badge--service { background: #F2E8D0; color: #7A5A2A; }
-    .badge--produit { background: #F2E8D0; color: #7A5A2A; }
-    .badge--neutral { background: #f3f4f6; color: #6b7280; }
+    .badge--success { background: var(--success-bg); color: var(--success); }
+    .badge--service { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--produit { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--neutral { background: var(--neutral-bg); color: var(--text-secondary); }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .alert { padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; }
-    .alert-danger { background: #fee2e2; color: #991b1b; }
-    .alert-success { background: #d1fae5; color: #065f46; }
+    .alert { padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); }
+    .alert-success { background: var(--success-bg); color: var(--success); }
     .mb-4 { margin-bottom: 1.5rem; }
 
     @media (max-width: 760px) {

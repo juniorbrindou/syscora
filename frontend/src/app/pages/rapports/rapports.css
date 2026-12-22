@@ -23,8 +23,6 @@
   font-family: var(--font-ui);
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
   color: var(--gold);
   margin-bottom: 4px;
 }
@@ -46,8 +44,6 @@
 .control-label {
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-tertiary);
 }
 
@@ -70,7 +66,7 @@
 
 .year-input:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(166,124,60,0.1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 /* Bouton générer */
@@ -214,7 +210,7 @@
 .rapport-sheet {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 4px;
   overflow: hidden;
   animation: sheet-in 0.25s ease both;
   min-width: 0;
@@ -250,8 +246,6 @@
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--gold);
   background: var(--gold-light);
   padding: 2px 8px;
@@ -300,8 +294,6 @@
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-secondary);
 }
 
@@ -321,8 +313,6 @@
   padding: 8px 12px 7px;
   font-size: 9.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-tertiary);
   text-align: left;
   border-bottom: 1px solid var(--border-light);
@@ -374,8 +364,6 @@
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-secondary);
   padding: 9px 12px;
   border-top: 1px solid var(--border-color);
@@ -395,8 +383,6 @@
 .totals-label {
   font-size: 10px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--text-tertiary);
   margin-right: 28px;
   flex-shrink: 0;
@@ -429,8 +415,6 @@
 .total-title {
   font-size: 10px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-tertiary);
 }
 
@@ -478,8 +462,6 @@
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   flex-shrink: 0;
 }
 
@@ -505,8 +487,6 @@
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--text-secondary);
 }
 
@@ -524,8 +504,6 @@
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   padding: 4px 10px;
   border-radius: 3px;
   flex-shrink: 0;
@@ -562,7 +540,7 @@
   align-items: flex-start;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 4px;
   padding: 32px;
   max-width: 600px;
   width: 100%;
@@ -575,7 +553,7 @@
   height: 56px;
   background: var(--gold-light);
   color: var(--gold);
-  border-radius: 8px;
+  border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -628,8 +606,6 @@
 .spec-key {
   font-size: 9.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-tertiary);
 }
 

@@ -157,43 +157,43 @@ import { getApiErrorMessage } from '../../utils/api-error';
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; min-width: 0; }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1rem; min-width: 0; }
     .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
-    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
-    .lignes-section { background: #f9fafb; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.875rem; }
+    .lignes-section { background: var(--bg-hover); border-radius: 4px; padding: 1rem; margin-bottom: 1rem; }
     .lignes-section h3 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; }
     .ligne-ecriture { display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px 40px; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
     .compte-select { font-size: 0.8rem; }
     .montant-input { text-align: right; }
     .equilibre { font-size: 0.85rem; padding: 0.5rem; border-radius: 4px; margin-top: 0.5rem; }
-    .equilibre--ok { background: #d1fae5; color: #065f46; }
-    .equilibre--nok { background: #fee2e2; color: #991b1b; }
+    .equilibre--ok { background: var(--success-bg); color: var(--success); }
+    .equilibre--nok { background: var(--danger-bg); color: var(--danger); }
     .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #f3f4f6; }
-    .table th { font-weight: 600; color: #6b7280; font-size: 0.75rem; text-transform: uppercase; }
-    .table--nested { background: #f9fafb; margin: 0.5rem 0; }
+    .table th, .table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--neutral-bg); }
+    .table th { font-weight: 600; color: var(--text-secondary); font-size: 0.75rem; }
+    .table--nested { background: var(--bg-hover); margin: 0.5rem 0; }
     .text-right { text-align: right; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
-    .badge--success { background: #d1fae5; color: #065f46; }
-    .badge--danger { background: #fee2e2; color: #991b1b; }
-    .badge--muted { background: #e5e7eb; color: #4b5563; }
-    .detail-row { background: #f9fafb; }
+    .badge--success { background: var(--success-bg); color: var(--success); }
+    .badge--danger { background: var(--danger-bg); color: var(--danger); }
+    .badge--muted { background: var(--border-light); color: var(--text-secondary); }
+    .detail-row { background: var(--bg-hover); }
     .filter-bar { margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
     .actions { white-space: nowrap; }
     .actions .btn { margin-left: 0.25rem; }
-    .btn-danger { background: #ef4444; color: white; padding: 0.25rem 0.5rem; }
+    .btn-danger { background: var(--danger); color: var(--on-primary); padding: 0.25rem 0.5rem; }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .alert { padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
-    .alert-danger { background: #fee2e2; color: #991b1b; }
+    .alert { padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); }
     .mb-4 { margin-bottom: 1.5rem; }
     .mt-2 { margin-top: 0.5rem; }
 
@@ -216,7 +216,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
 
       .ligne-ecriture {
         padding-bottom: 0.75rem;
-        border-bottom: 1px solid #e5e7eb;
+        border-bottom: 1px solid var(--border-light);
       }
 
       .ligne-ecriture .btn-danger {

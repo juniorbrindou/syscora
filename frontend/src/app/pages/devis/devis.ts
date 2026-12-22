@@ -64,9 +64,9 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
               <td><span class="badge" [ngClass]="statutBadge(d.statut)">{{ statutLabel(d.statut) }}</span></td>
               <td class="actions">
                 @if (d.statut === 'BROUILLON') {
-                  <button class="btn btn-secondary btn-sm" (click)="openForm(d)" title="Modifier">✏️</button>
+                  <button class="btn btn-secondary btn-sm" (click)="openForm(d)" title="Modifier">Modifier</button>
                   <button class="btn btn-primary btn-sm" (click)="envoyer(d)">Envoyer</button>
-                  <button class="btn btn-danger btn-sm" (click)="remove(d)" title="Supprimer">🗑️</button>
+                  <button class="btn btn-danger btn-sm" (click)="remove(d)" title="Supprimer">Supprimer</button>
                 }
                 @if (d.statut === 'ENVOYE') {
                   <button class="btn btn-success btn-sm" (click)="accepter(d)">Accepter</button>
@@ -83,7 +83,7 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
                     {{ pdfLoadingId() === d.id ? '…' : 'PDF' }}
                   </button>
                 }
-                <button class="btn btn-secondary btn-sm" (click)="pjDevis.set(d)" title="Pièces jointes">📎</button>
+                <button class="btn btn-secondary btn-sm" (click)="pjDevis.set(d)" title="Pièces jointes">Pièces</button>
               </td>
             </tr>
           } @empty {
@@ -114,35 +114,35 @@ const STATUTS: { value: DevisStatut | ''; label: string }[] = [
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: #6b7280; }
+    .subtitle { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-secondary); }
     .filters-bar { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
     .filter-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
     .badge { padding: 0.3rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 500; }
-    .badge--filter { cursor: pointer; border: 2px solid transparent; background: #f3f4f6; color: #374151; opacity: 0.72; }
-    .badge--filter-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(166, 124, 60,.2); }
-    .badge--brouillon { background: #f3f4f6; color: #6b7280; }
-    .badge--envoye { background: #F2E8D0; color: #7A5A2A; }
-    .badge--accepte { background: #d1fae5; color: #065f46; }
-    .badge--refuse { background: #fee2e2; color: #991b1b; }
-    .badge--expire { background: #F2E8D0; color: #7A5A2A; }
-    .badge--converti { background: #F2E8D0; color: #7A5A2A; }
+    .badge--filter { cursor: pointer; border: 2px solid transparent; background: var(--neutral-bg); color: var(--text-primary); opacity: 0.72; }
+    .badge--filter-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent); }
+    .badge--brouillon { background: var(--neutral-bg); color: var(--text-secondary); }
+    .badge--envoye { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--accepte { background: var(--success-bg); color: var(--success); }
+    .badge--refuse { background: var(--danger-bg); color: var(--danger); }
+    .badge--expire { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--converti { background: var(--primary-bg); color: var(--primary-dark); }
     .search { max-width: 200px; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .text-right { text-align: right !important; }
     .actions { display: flex; gap: 0.3rem; flex-wrap: wrap; }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; text-decoration: none; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .btn-success { background: #d1fae5; color: #065f46; }
-    .btn-danger { background: #fee2e2; color: #991b1b; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
+    .btn-success { background: var(--success-bg); color: var(--success); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
-    .alert { padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; }
-    .alert-danger { background: #fee2e2; color: #991b1b; }
-    .alert-success { background: #d1fae5; color: #065f46; }
+    .form-control { padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.875rem; }
+    .alert { padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); }
+    .alert-success { background: var(--success-bg); color: var(--success); }
 
     @media (max-width: 760px) {
       .page-header { align-items: stretch; flex-direction: column; }

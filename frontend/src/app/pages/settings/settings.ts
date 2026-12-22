@@ -34,12 +34,12 @@ import { MenuItem } from '../../models';
   `,
   styles: [`
     .page-header { margin-bottom: 1.5rem; }
-    .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
+    .subtitle { margin: 0.35rem 0 0; color: var(--text-secondary); font-size: 0.85rem; }
     .settings-container { display: flex; flex-direction: column; gap: 1rem; }
-    .settings-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0px; }
+    .settings-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0px; }
     .tab-item { 
       padding: 0.75rem 1.25rem; 
-      color: #6b7280; 
+      color: var(--text-secondary); 
       text-decoration: none; 
       font-weight: 500; 
       font-size: 0.9rem;
@@ -47,8 +47,8 @@ import { MenuItem } from '../../models';
       transition: all 0.2s;
       margin-bottom: -1px;
     }
-    .tab-item:hover { color: #374151; border-bottom-color: #d1d5db; }
-    .tab-item.active { color: #A67C3C; border-bottom-color: #A67C3C; }
+    .tab-item:hover { color: var(--text-primary); border-bottom-color: var(--border-color); }
+    .tab-item.active { color: var(--primary); border-bottom-color: var(--primary); }
     .settings-content { padding-top: 1rem; min-width: 0; }
     @media (max-width: 760px) {
       .settings-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }

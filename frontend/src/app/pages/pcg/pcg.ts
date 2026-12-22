@@ -131,39 +131,39 @@ interface CompteTreeNode extends CompteGeneral {
   `,
   styles: [`
     .page-header { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .subtitle { margin: 0.35rem 0 0; color: #6b7280; font-size: 0.85rem; }
+    .subtitle { margin: 0.35rem 0 0; color: var(--text-secondary); font-size: 0.85rem; }
     .header-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
     .plan-select, .search { min-width: 160px; }
-    .form-control { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.5rem 0.65rem; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 1rem; }
+    .form-control { border: 1px solid var(--border-color); border-radius: 4px; padding: 0.5rem 0.65rem; }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 1rem; }
     .tree { display: flex; flex-direction: column; gap: 0.75rem; }
-    .classe { border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
-    .classe summary { cursor: pointer; padding: 0.7rem 0.9rem; background: #f9fafb; list-style: none; display: flex; gap: 0.5rem; }
+    .classe { border: 1px solid var(--border-light); border-radius: 4px; overflow: hidden; }
+    .classe summary { cursor: pointer; padding: 0.7rem 0.9rem; background: var(--bg-hover); list-style: none; display: flex; gap: 0.5rem; }
     .classe-num { font-weight: 700; }
-    .compte-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.45rem 0.9rem; border-top: 1px solid #f3f4f6; }
+    .compte-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.45rem 0.9rem; border-top: 1px solid var(--neutral-bg); }
     .compte-left { display: flex; gap: 0.5rem; min-width: 0; }
     .numero { font-family: monospace; font-weight: 600; }
     .libelle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .badge { padding: 0.15rem 0.4rem; border-radius: 4px; background: #F2E8D0; color: #4338ca; font-size: 0.7rem; }
+    .badge { padding: 0.15rem 0.4rem; border-radius: 4px; background: var(--primary-bg); color: #4338ca; font-size: 0.7rem; }
     .compte-right { display: flex; align-items: center; gap: 0.5rem; }
-    .btn-link { background: none; border: none; color: #A67C3C; cursor: pointer; font-size: 0.78rem; }
-    .btn { padding: 0.45rem 0.85rem; border-radius: 6px; border: none; cursor: pointer; }
+    .btn-link { background: none; border: none; color: var(--primary); cursor: pointer; font-size: 0.78rem; }
+    .btn { padding: 0.45rem 0.85rem; border-radius: 4px; border: none; cursor: pointer; }
     .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.78rem; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
     .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
     .section-head h2 { margin: 0; font-size: 1rem; }
     .inline-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
     .tva-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-    .tva-chip { background: #f3f4f6; padding: 0.25rem 0.55rem; border-radius: 4px; font-size: 0.78rem; }
+    .tva-chip { background: var(--neutral-bg); padding: 0.25rem 0.55rem; border-radius: 4px; font-size: 0.78rem; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; }
-    .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: white; padding: 1.25rem; border-radius: 10px; z-index: 101; width: min(440px,94vw); display: flex; flex-direction: column; gap: 0.65rem; }
+    .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: var(--bg-card); padding: 1.25rem; border-radius: 4px; z-index: 101; width: min(440px,94vw); display: flex; flex-direction: column; gap: 0.65rem; }
     .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; }
     .checkbox { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
-    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #fee2e2; color: #991b1b; border-radius: 4px; }
-    .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: #d1fae5; color: #065f46; border-radius: 4px; }
-    .empty { text-align: center; color: #6b7280; padding: 1rem; }
+    .alert-error { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--danger-bg); color: var(--danger); border-radius: 4px; }
+    .alert-success { margin-bottom: 1rem; padding: 0.75rem 1rem; background: var(--success-bg); color: var(--success); border-radius: 4px; }
+    .empty { text-align: center; color: var(--text-secondary); padding: 1rem; }
   `],
 })
 export class PcgPage implements OnInit {

@@ -60,7 +60,7 @@ import { Tiers, TypeTiers } from '../../models';
           </div>
           <div class="form-group">
             <label>Pays (code ISO)</label>
-            <input type="text" formControlName="code_pays" class="form-control" placeholder="FR" maxlength="2" style="text-transform:uppercase; max-width: 100px;" />
+            <input type="text" formControlName="code_pays" class="form-control" placeholder="FR" maxlength="2" style=" max-width: 100px;" />
           </div>
           @if (error()) { <div class="alert alert-danger">{{ error() }}</div> }
           <button type="submit" class="btn btn-primary" [disabled]="form.invalid || submitting()">
@@ -95,7 +95,7 @@ import { Tiers, TypeTiers } from '../../models';
               <td class="mono">{{ t.siret || '—' }}</td>
               <td><span class="badge" [class.badge--success]="t.is_active" [class.badge--neutral]="!t.is_active">{{ t.is_active ? 'Actif' : 'Inactif' }}</span></td>
               <td>
-                <button class="btn btn-secondary btn-sm" (click)="edit(t)">✏️</button>
+                <button class="btn btn-secondary btn-sm" (click)="edit(t)">Modifier</button>
               </td>
             </tr>
           }
@@ -111,29 +111,29 @@ import { Tiers, TypeTiers } from '../../models';
   styles: [`
     .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
     .page-header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-    .card { background: var(--bg-card, white); border-radius: 8px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); min-width: 0; }
+    .card { background: var(--bg-card); border-radius: 4px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); min-width: 0; }
     .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 0.25rem; }
-    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; }
+    .form-control { width: 100%; padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.875rem; }
     .filters-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
     .filters-bar .form-control { min-width: 180px; flex: 1; }
     .mono { font-family: monospace; font-size: 0.8rem; }
     .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
-    .badge--success { background: #d1fae5; color: #065f46; }
-    .badge--client { background: #F2E8D0; color: #7A5A2A; }
-    .badge--fournisseur { background: #F2E8D0; color: #7A5A2A; }
-    .badge--lesdeux { background: #F2E8D0; color: #7A5A2A; }
-    .badge--neutral { background: #f3f4f6; color: #6b7280; }
+    .badge--success { background: var(--success-bg); color: var(--success); }
+    .badge--client { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--fournisseur { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--lesdeux { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--neutral { background: var(--neutral-bg); color: var(--text-secondary); }
     .pagination { display: flex; align-items: center; gap: 1rem; justify-content: center; padding-top: 1rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.875rem; font-weight: 500; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
     .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .alert { padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem; }
-    .alert-danger { background: #fee2e2; color: #991b1b; }
+    .alert { padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); }
     .mb-4 { margin-bottom: 1.5rem; }
 
     @media (max-width: 760px) {

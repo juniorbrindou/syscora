@@ -101,7 +101,7 @@ interface LigneForm {
           <div class="form-group flex-2">
             <label class="label-with-action">
               Tiers *
-              <button type="button" class="btn-add-tiers" (click)="openTiersForm()">＋ Nouveau tiers</button>
+              <button type="button" class="btn-add-tiers" (click)="openTiersForm()">+ Nouveau tiers</button>
             </label>
             <app-searchable-select [options]="tiersOptions()" placeholder="— Sélectionner un tiers —"
               searchPlaceholder="Rechercher un tiers…" [allowClear]="false" [(ngModel)]="form.tiers_id">
@@ -132,7 +132,7 @@ interface LigneForm {
 
         <div class="section-title">
           <span>Lignes de facturation</span>
-          <button class="btn btn-secondary btn-sm" (click)="addLigne()">＋ Ajouter une ligne</button>
+          <button class="btn btn-secondary btn-sm" (click)="addLigne()">+ Ajouter une ligne</button>
         </div>
 
         <div class="lignes-table-wrapper">
@@ -196,7 +196,7 @@ interface LigneForm {
   styles: [`
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; animation: fadeIn .15s; }
     .modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-             background: var(--bg-card, white); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+             background: var(--bg-card); border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
              width: min(860px, 96vw); max-height: 92vh; display: flex; flex-direction: column;
              z-index: 101; animation: slideIn .2s; }
     .modal--tiers { z-index: 103; width: min(460px, 96vw); max-height: 80vh; }
@@ -204,19 +204,19 @@ interface LigneForm {
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideIn { from { transform: translate(-50%,-48%); opacity: 0; } to { transform: translate(-50%,-50%); opacity: 1; } }
     .modal-header { display: flex; justify-content: space-between; align-items: center;
-                    padding: 1.25rem 1.5rem; border-bottom: 1px solid #f3f4f6; }
+                    padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--neutral-bg); }
     .modal-header h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
-    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #9ca3af;
+    .modal-close { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-tertiary);
                    padding: 0.25rem; border-radius: 4px; }
-    .modal-close:hover { color: #374151; background: #f3f4f6; }
+    .modal-close:hover { color: var(--text-primary); background: var(--neutral-bg); }
     .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
-    .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid #f3f4f6; display: flex; justify-content: flex-end; gap: 0.75rem; }
+    .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--neutral-bg); display: flex; justify-content: flex-end; gap: 0.75rem; }
     .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
     .form-group { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
-    .form-group label { font-size: 0.8rem; font-weight: 600; color: #374151; }
+    .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
     .flex-2 { flex: 2; }
-    .form-control { padding: 0.5rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
-    .form-control:focus { outline: none; border-color: #A67C3C; box-shadow: 0 0 0 3px rgba(166, 124, 60,.15); }
+    .form-control { padding: 0.5rem 0.75rem; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.875rem; width: 100%; box-sizing: border-box; }
+    .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent); }
     textarea.form-control { resize: vertical; }
     .form-control-sm { padding: 0.35rem 0.5rem; font-size: 0.82rem; }
     .type-picker { flex: 0 0 auto; min-width: 11rem; }
@@ -224,49 +224,49 @@ interface LigneForm {
     .badge--pick { cursor: pointer; border: 2px solid transparent; font-family: inherit; font-size: 0.85rem;
                    padding: 0.45rem 1rem; border-radius: 999px; transition: opacity .12s, box-shadow .12s; }
     .badge--pick:not(.badge--pick-active) { opacity: 0.65; background: transparent; }
-    .badge--vente { background: #F2E8D0; color: #7A5A2A; }
-    .badge--achat { background: #F2E8D0; color: #7A5A2A; }
-    .badge--pick.badge--vente:not(.badge--pick-active) { border-color: #A67C3C; }
+    .badge--vente { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--achat { background: var(--primary-bg); color: var(--primary-dark); }
+    .badge--pick.badge--vente:not(.badge--pick-active) { border-color: var(--primary); }
     .badge--pick.badge--achat:not(.badge--pick-active) { border-color: #fcd34d; }
-    .badge--pick.badge--pick-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px rgba(166, 124, 60,.18); }
+    .badge--pick.badge--pick-active { opacity: 1; font-weight: 600; box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 18%, transparent); }
     .badge--pick:hover { opacity: 1; }
-    .badge--pick:focus-visible { outline: 2px solid #A67C3C; outline-offset: 2px; }
-    .type-hint { font-size: 0.75rem; color: #6b7280; margin-top: 0.15rem; }
+    .badge--pick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .type-hint { font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.15rem; }
     .label-with-action { display: flex; justify-content: space-between; align-items: center; }
-    .btn-add-tiers { background: none; border: 1px dashed #A67C3C; color: #A67C3C; border-radius: 4px;
+    .btn-add-tiers { background: none; border: 1px dashed var(--primary); color: var(--primary); border-radius: 4px;
                      font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; cursor: pointer;
                      white-space: nowrap; transition: background .15s; line-height: 1.4; }
-    .btn-add-tiers:hover { background: #F2E8D0; }
+    .btn-add-tiers:hover { background: var(--primary-bg); }
     .section-title { display: flex; justify-content: space-between; align-items: center;
-                     font-size: 0.85rem; font-weight: 700; color: #374151;
-                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid #A67C3C; }
+                     font-size: 0.85rem; font-weight: 700; color: var(--text-primary);
+                     margin: 1.5rem 0 0.75rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--primary); }
     .lignes-table-wrapper { overflow: visible; }
     .lignes-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    .lignes-table th { background: #f9fafb; padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
-                       text-transform: uppercase; color: #6b7280; border-bottom: 1px solid #e5e7eb; }
-    .lignes-table td { padding: 0.4rem; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+    .lignes-table th { background: var(--bg-hover); padding: 0.5rem 0.6rem; font-size: 0.72rem; font-weight: 600;
+ color: var(--text-secondary); border-bottom: 1px solid var(--border-light); }
+    .lignes-table td { padding: 0.4rem; border-bottom: 1px solid var(--neutral-bg); vertical-align: middle; }
     .ligne-row:last-child td { border-bottom: none; }
     .col-num { width: 100px; } .col-tva { width: 140px; } .col-del { width: 36px; } .col-article { width: 170px; }
     .text-right { text-align: right !important; }
-    .computed { color: #374151; font-size: 0.82rem; white-space: nowrap; padding: 0 0.5rem; }
-    .btn-del { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 0.9rem;
+    .computed { color: var(--text-primary); font-size: 0.82rem; white-space: nowrap; padding: 0 0.5rem; }
+    .btn-del { background: none; border: none; color: var(--danger); cursor: pointer; font-size: 0.9rem;
                width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
-    .btn-del:hover { background: #fee2e2; }
+    .btn-del:hover { background: var(--danger-bg); }
     .totaux { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem;
-              margin-top: 1rem; padding: 1rem; background: #f9fafb; border-radius: 8px; }
-    .total-row { display: flex; gap: 3rem; font-size: 0.875rem; color: #374151; }
+              margin-top: 1rem; padding: 1rem; background: var(--bg-hover); border-radius: 4px; }
+    .total-row { display: flex; gap: 3rem; font-size: 0.875rem; color: var(--text-primary); }
     .total-row span:last-child { min-width: 120px; text-align: right; }
-    .total-ttc { font-size: 1rem; font-weight: 700; color: #111827; padding-top: 0.5rem;
-                 border-top: 1px solid #d1d5db; margin-top: 0.25rem; }
-    .alert-error { padding: 0.75rem 1rem; background: #fee2e2; border-left: 4px solid #ef4444;
-                   border-radius: 4px; font-size: 0.875rem; color: #991b1b; margin-top: 1rem; }
-    .btn { padding: 0.5rem 1rem; border-radius: 6px; border: none; cursor: pointer;
+    .total-ttc { font-size: 1rem; font-weight: 700; color: var(--text-primary); padding-top: 0.5rem;
+                 border-top: 1px solid var(--border-color); margin-top: 0.25rem; }
+    .alert-error { padding: 0.75rem 1rem; background: var(--danger-bg); border-left: 4px solid var(--danger);
+                   border-radius: 4px; font-size: 0.875rem; color: var(--danger); margin-top: 1rem; }
+    .btn { padding: 0.5rem 1rem; border-radius: 4px; border: none; cursor: pointer;
            font-size: 0.875rem; font-weight: 500; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: #A67C3C; color: white; }
-    .btn-primary:hover:not(:disabled) { background: #A67C3C; }
-    .btn-secondary { background: #f3f4f6; color: #374151; }
-    .btn-secondary:hover:not(:disabled) { background: #e5e7eb; }
+    .btn-primary { background: var(--primary); color: var(--on-primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary); }
+    .btn-secondary { background: var(--neutral-bg); color: var(--text-primary); }
+    .btn-secondary:hover:not(:disabled) { background: var(--border-light); }
     .btn-sm { padding: 0.3rem 0.65rem; font-size: 0.78rem; }
     @media (max-width: 760px) {
       .modal { top: 8px; left: 8px; right: 8px; bottom: 8px; width: auto;

@@ -14,12 +14,12 @@ const FORMAT_LABELS: Record<ExportFormat, string> = {
     <div class="export-wrapper">
       @if (formats.length === 1) {
         <button type="button" class="btn-export" (click)="exporter(formats[0])" [disabled]="loading()">
-          @if (loading()) { <span class="spinner"></span> } @else { <span class="icon">⬇</span> }
+          @if (loading()) { <span class="spinner"></span> } @else {  }
           {{ label }}
         </button>
       } @else {
         <button type="button" class="btn-export" (click)="open.update(v => !v)" [disabled]="loading()">
-          @if (loading()) { <span class="spinner"></span> } @else { <span class="icon">⬇</span> }
+          @if (loading()) { <span class="spinner"></span> } @else {  }
           {{ label }} <span class="caret">▾</span>
         </button>
         @if (open()) {
@@ -37,16 +37,16 @@ const FORMAT_LABELS: Record<ExportFormat, string> = {
   `,
   styles: [`
     .export-wrapper { position: relative; display: inline-block; }
-    .btn-export { display: inline-flex; align-items: center; gap: 0.4rem; border: none; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; background: #f3f4f6; color: #374151; }
+    .btn-export { display: inline-flex; align-items: center; gap: 0.4rem; border: none; border-radius: 4px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 500; background: var(--neutral-bg); color: var(--text-primary); }
     .btn-export:disabled { opacity: 0.5; cursor: not-allowed; }
     .icon { font-size: 0.85rem; }
     .caret { font-size: 0.7rem; }
-    .dropdown { position: absolute; top: calc(100% + 4px); right: 0; background: white; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.12); z-index: 30; min-width: 140px; overflow: hidden; }
+    .dropdown { position: absolute; top: calc(100% + 4px); right: 0; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.12); z-index: 30; min-width: 140px; overflow: hidden; }
     .dropdown-item { display: block; width: 100%; text-align: left; border: none; background: none; padding: 0.55rem 0.9rem; cursor: pointer; font-size: 0.85rem; }
-    .dropdown-item:hover { background: #f3f4f6; }
-    .spinner { width: 14px; height: 14px; border: 2px solid #d1d5db; border-top-color: #A67C3C; border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
+    .dropdown-item:hover { background: var(--neutral-bg); }
+    .spinner { width: 14px; height: 14px; border: 2px solid var(--border-color); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .export-toast { position: absolute; top: calc(100% + 4px); right: 0; background: #fee2e2; color: #991b1b; border-radius: 6px; padding: 0.5rem 0.8rem; font-size: 0.8rem; white-space: nowrap; z-index: 30; }
+    .export-toast { position: absolute; top: calc(100% + 4px); right: 0; background: var(--danger-bg); color: var(--danger); border-radius: 4px; padding: 0.5rem 0.8rem; font-size: 0.8rem; white-space: nowrap; z-index: 30; }
   `],
 })
 export class ExportButtonComponent {

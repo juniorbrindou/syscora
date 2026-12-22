@@ -1,70 +1,64 @@
 /* ═══════════════════════════════════════════════════════════════
-   SYSCORA — Design System "Registre Doré"
-   Warm parchment · Old-gold accents · Classical typography
+   SYSCORA — « Registre »
+   Le grand livre : papier réglé, encre bleu-noir, rouge comptable,
+   et le double trait sous les totaux comme seule signature.
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── Backgrounds ─────────────────────────────────────────── */
-  --bg-app: #F0EAE0;
-  /* parchment chaud */
-  --bg-card: #FDFAF5;
-  /* blanc cassé */
-  --bg-hover: #EBE4D8;
-  /* survol subtil */
+  --bg-app: #EEF2F0;
+  --bg-card: #FFFFFF;
+  --bg-hover: #F4F7F5;
 
-  /* ── Text ────────────────────────────────────────────────── */
-  --text-primary: #1A1714;
-  --text-secondary: #786E64;
-  --text-tertiary: #A89D93;
+  --text-primary: #132238;
+  --text-secondary: #4A596A;
+  --text-tertiary: #66737F;
 
-  /* ── Borders ─────────────────────────────────────────────── */
-  --border-color: #D4C9BC;
-  --border-light: #E8E0D4;
+  --border-color: #BCCAC3;
+  --border-light: #DCE4E0;
 
-  /* ── Accents ─────────────────────────────────────────────── */
-  --gold: #A67C3C;
-  --gold-light: #F2E8D0;
-  --gold-dark: #7A5A2A;
+  --primary: #1F4FA8;
+  --primary-dark: #173C82;
+  --primary-bg: #E4ECF9;
+  --on-primary: #FFFFFF;
+  /* alias conservés par les écrans existants */
+  --gold: var(--primary);
+  --gold-dark: var(--primary-dark);
+  --gold-light: var(--primary-bg);
 
-  /* ── Status ──────────────────────────────────────────────── */
-  --success: #166534;
-  /* forêt profonde */
-  --success-bg: #DCFCE7;
-  --danger: #7C2020;
-  /* bordeaux */
-  --danger-bg: #FEE2E2;
-  --warning: #7A5A2A;
-  /* alias doré — palette limitée à vert/rouge/doré/gris */
-  --warning-bg: #F2E8D0;
-  --primary: #A67C3C;
-  /* or = primary action */
-  --primary-dark: #7A5A2A;
-  --primary-bg: #F2E8D0;
-  --neutral-bg: #EBE4D8;
+  --success: #136341;
+  --success-bg: #E1F1E9;
+  --danger: #B3261E;
+  --danger-bg: #FBE7E5;
+  --warning: #7D5200;
+  --warning-bg: #FBEFD3;
+  --neutral-bg: #E7ECEA;
 
-  /* ── Catégories d'axes analytiques (Projet / Centre de coût / Département) ──
-     Palette dédiée, séparée des couleurs de statut/action ci-dessus. */
-  --axe-projet: #2A6B63;
-  --axe-projet-bg: #DCEAE8;
-  --axe-centre-cout: #7A4A6B;
-  --axe-centre-cout-bg: #EDE0E8;
-  --axe-departement: #3D4A6B;
-  --axe-departement-bg: #E0E4ED;
+  --axe-projet: #1F6459;
+  --axe-projet-bg: #DCEDE9;
+  --axe-centre-cout: #743F64;
+  --axe-centre-cout-bg: #F0E2EC;
+  --axe-departement: #354475;
+  --axe-departement-bg: #E2E6F3;
 
-  /* ── Sidebar ─────────────────────────────────────────────── */
-  --sidebar-bg: #0E0E12;
-  --sidebar-text: #D8D8E8;
-  --sidebar-text-muted: #A8A8BC;
+  --sidebar-bg: #132238;
+  --sidebar-text: #E3EAF2;
+  --sidebar-text-muted: #9FB0C4;
   --sidebar-icon-opacity: 0.85;
-  --sidebar-hover: rgba(255, 255, 255, 0.05);
-  --sidebar-active-bg: rgba(166, 124, 60, 0.12);
-  --sidebar-active-text: #D4AA6A;
-  --sidebar-border: rgba(255, 255, 255, 0.06);
+  --sidebar-hover: rgba(255, 255, 255, 0.07);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.11);
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-accent: #8FD0B4;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
 
-  /* ── Typography ──────────────────────────────────────────── */
-  --font-display: 'Cormorant Garamond', Georgia, serif;
-  --font-ui: 'DM Sans', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  /* noms employés par quelques écrans */
+  --surface-1: var(--bg-app);
+  --surface-2: var(--bg-card);
+  --surface-card: var(--bg-card);
+  --border: var(--border-color);
+
+  --font-display: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 /* ── Reset ──────────────────────────────────────────────────── */
@@ -102,7 +96,7 @@ video {
 h1 {
   font-family: var(--font-display);
   font-size: 26px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
   color: var(--text-primary);
@@ -110,8 +104,8 @@ h1 {
 
 h2 {
   font-family: var(--font-display);
-  font-size: 18px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
   line-height: 1.25;
   color: var(--text-primary);
   letter-spacing: -0.01em;
@@ -122,8 +116,6 @@ h3 {
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 p {
@@ -166,14 +158,14 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 .btn-primary {
-  background: var(--text-primary);
-  color: #FDFAF5;
-  border-color: var(--text-primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
 }
 
 .btn-primary:hover {
-  background: var(--gold-dark);
-  border-color: var(--gold-dark);
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
 }
 
 .btn-secondary {
@@ -199,7 +191,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .btn-success {
   background: var(--success);
-  color: white;
+  color: var(--on-primary);
   border-color: var(--success);
 }
 
@@ -239,8 +231,6 @@ input[type="number"]::-webkit-outer-spin-button {
   font-size: 12px;
   font-weight: 500;
   color: var(--text-secondary);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .form-control {
@@ -259,7 +249,7 @@ input[type="number"]::-webkit-outer-spin-button {
 
 .form-control:focus {
   border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(166, 124, 60, 0.12);
+  box-shadow: 0 0 0 3px var(--primary-bg);
 }
 
 .form-control::placeholder {
@@ -267,7 +257,7 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 select.form-control {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23786E64' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234A596A' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   padding-right: 28px;
@@ -306,8 +296,6 @@ select.form-control {
   padding: 10px 16px;
   font-size: 10.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
   color: var(--text-tertiary);
   text-align: left;
   border-bottom: 1px solid var(--border-color);
@@ -420,8 +408,6 @@ code.mono {
   padding: 7px 14px;
   font-size: 10.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
   color: var(--text-tertiary);
   text-align: left;
   border-bottom: 1px solid var(--border-color);
@@ -524,8 +510,6 @@ code.mono {
 .section-label {
   font-size: 10.5px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
   color: var(--text-tertiary);
   display: flex;
   align-items: center;
@@ -579,31 +563,26 @@ code.mono {
    THÈME SOMBRE
    ═══════════════════════════════════════════════════════════════ */
 [data-theme="dark"] {
-  --bg-app: #0F0F14;
-  --bg-card: #161620;
-  --bg-hover: #1E1E2A;
-
-  --text-primary: #E6E0D8;
-  --text-secondary: #9088A0;
-  --text-tertiary: #5E5870;
-
-  --border-color: #2A2838;
-  --border-light: #1E1E2A;
-
-  --gold-light: rgba(166, 124, 60, 0.18);
-  --neutral-bg: #1E1E2A;
-  --primary-bg: rgba(166, 124, 60, 0.18);
-
-  --success: #4ADE80;
-  --success-bg: rgba(74, 222, 128, 0.12);
-  --danger: #F87171;
-  --danger-bg: rgba(248, 113, 113, 0.12);
-  --warning: #D4AA6A;
-  /* alias doré — palette limitée à vert/rouge/doré/gris */
-  --warning-bg: rgba(166, 124, 60, 0.18);
-  --primary: #D4AA6A;
-  --primary-dark: #A67C3C;
-
+  --bg-app: #0E1726;
+  --bg-card: #16233A;
+  --bg-hover: #1D2C47;
+  --text-primary: #E6EDF5;
+  --text-secondary: #AAB9CB;
+  --text-tertiary: #8697AC;
+  --border-color: #3A4C6B;
+  --border-light: #263653;
+  --primary: #8CB4FF;
+  --primary-dark: #AFCBFF;
+  --primary-bg: rgba(140, 180, 255, 0.16);
+  --on-primary: #0E1726;
+  --success: #6FD3A3;
+  --success-bg: rgba(111, 211, 163, 0.15);
+  --danger: #FF9A91;
+  --danger-bg: rgba(255, 154, 145, 0.15);
+  --warning: #EBC374;
+  --warning-bg: rgba(235, 195, 116, 0.16);
+  --neutral-bg: #223252;
+  --sidebar-bg: #0A111D;
   --axe-projet: #6ED4C4;
   --axe-projet-bg: rgba(110, 212, 196, 0.14);
   --axe-centre-cout: #D9A0C7;
@@ -617,20 +596,8 @@ code.mono {
   color: var(--text-primary);
 }
 
-[data-theme="dark"] .btn-primary {
-  background: var(--gold);
-  color: #0F0F14;
-  border-color: var(--gold);
-}
-
-[data-theme="dark"] .btn-primary:hover {
-  background: var(--gold-dark);
-  border-color: var(--gold-dark);
-  color: #0F0F14;
-}
-
 [data-theme="dark"] select.form-control {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239088A0' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23AAB9CB' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 [data-theme="dark"] .table th {
@@ -736,8 +703,6 @@ code.mono {
     text-align: left;
     font-size: 10.5px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--text-tertiary);
   }
 
@@ -826,3 +791,46 @@ code.mono {
   visibility: visible;
   transform: translateX(-50%) translateY(0);
 }
+/* ═══════════════════════════════════════════════════════════════
+   REGISTRE — règles communes à tous les écrans
+   ═══════════════════════════════════════════════════════════════ */
+body { font-variant-numeric: tabular-nums lining-nums; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.mono { font-variant-numeric: tabular-nums; }
+
+/* tableaux : en-têtes lisibles, un filet franc sous l'en-tête, réglure fine entre les lignes */
+.main-area table th, .modal table th {
+  font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+  background: var(--bg-card); border-bottom: 2px solid var(--text-primary);
+}
+
+/* la signature : le double trait comptable sous et sur les totaux */
+.main-area tfoot td, .main-area .subtotal-row td, .main-area .total-row td, .main-area tr.total td {
+  border-top: 1px solid var(--text-primary); border-bottom: 3px double var(--text-primary);
+  background: var(--bg-card); font-weight: 600;
+}
+.main-area .kpi-value, .main-area .total-card__value, .main-area .resultat-net-value, .main-area .total-value {
+  text-decoration: underline double; text-decoration-thickness: 1px; text-underline-offset: 6px;
+  text-decoration-color: var(--border-color);
+}
+
+/* les surfaces sont posées à plat : filet, pas d'ombre */
+.main-area .card, .main-area .table-card, .main-area .chart-card, .main-area .kpi-card, .main-area .rapport-sheet, .main-area .total-card {
+  box-shadow: none; border: 1px solid var(--border-light); border-radius: 4px;
+}
+.main-area .kpi-card:hover { transform: none; box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* les nombres et les références ne se coupent pas */
+.main-area td.mono, .main-area td .mono, .main-area td.text-right, .main-area th.text-right { white-space: nowrap; }
+
+/* action principale d'un écran : toujours la même couleur */
+.main-area .page-header button.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* sur une ligne de tableau, les gestes destructifs restent discrets jusqu'au survol */
+.main-area td button.btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--border-color); }
+.main-area td button.btn-danger:hover { background: var(--danger-bg); border-color: var(--danger); }
+
+/* colonne d'actions : deux rangs au plus sur les listes chargées */
+@media (min-width: 761px) { .main-area td.actions { min-width: 230px; } }

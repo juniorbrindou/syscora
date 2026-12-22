@@ -127,9 +127,10 @@ export class DashboardPage implements OnInit {
         shadowColor: 'rgba(0, 0, 0, 0.15)',
         shadowBlur: 10,
         formatter: (params: any[]) =>
-          `<div style="font-weight: 700; margin-bottom: 4px; color: #9ca3af;">${params[0].name}</div>` +
+          `<div style="font-weight: 700; margin-bottom: 4px; color: var(--text-tertiary);">${params[0].name}</div>` +
           params.map((p: any) => `${p.marker} ${p.seriesName}: <span style="font-weight:700;color:#ffffff">${this.devise.montant(p.value)}</span>`).join('<br>'),
       },
+      color: ['#B3261E', '#1F7A55'],
       legend: {
         data: ['Charges', 'Produits'],
         textStyle: { color: '#64748b', fontSize: 12, fontWeight: 500 },
@@ -152,8 +153,8 @@ export class DashboardPage implements OnInit {
         axisLine: { show: false },
       },
       series: [
-        serie('Charges', '#6366f1', '99, 102, 241', data.map((d) => d.charges)),
-        serie('Produits', '#10b981', '16, 185, 129', data.map((d) => d.produits)),
+        serie('Charges', '#B3261E', '179, 38, 30', data.map((d) => d.charges)),
+        serie('Produits', '#1F7A55', '31, 122, 85', data.map((d) => d.produits)),
       ],
     };
   });
@@ -162,7 +163,7 @@ export class DashboardPage implements OnInit {
     const data = this.repartitionData();
     if (!data.length) return null;
 
-    const colors = ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444'];
+    const colors = ['#1F4FA8', '#4C78C2', '#7FA3D9', '#1F7A55', '#8C9BAA', '#B9C4CE'];
     return {
       tooltip: {
         trigger: 'item',
@@ -172,7 +173,7 @@ export class DashboardPage implements OnInit {
         textStyle: { color: '#f9fafb', fontSize: 12 },
         shadowColor: 'rgba(0, 0, 0, 0.15)',
         shadowBlur: 10,
-        formatter: (p: any) => `${p.marker} <span style="color:#9ca3af">${p.name}</span><br><b style="color:#ffffff">${this.devise.montant(p.value)}</b> (${p.percent}%)`,
+        formatter: (p: any) => `${p.marker} <span style="color:var(--text-tertiary)">${p.name}</span><br><b style="color:#ffffff">${this.devise.montant(p.value)}</b> (${p.percent}%)`,
       },
       legend: {
         orient: 'horizontal',
