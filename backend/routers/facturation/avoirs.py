@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session, joinedload
 
 from services.reference_service import prochaine_reference
 import models
+from services.gl_posting import contrepasser
+from services.solde_service import actualiser_statut, total_avoirs
 import schemas
 from audit_service import get_client_ip, log_audit
 from database import get_db
@@ -237,10 +239,19 @@ def emettre_avoir(
                 status_code=422,
                 detail=f"La ligne « {ligne.designation} » a un montant HT non positif",
             )
-    _assert_plafond_facture(avoir.montant_ttc, avoir.facture_origine)
+    # verrou de ligne : deux émissions simultanées ne peuvent pas dépasser ensemble le montant de la facture
+    db.query(models.Facture.id).filter(models.Facture.id == avoir.facture_origine_id).with_for_update().first()
+    deja = total_avoirs(db, avoir.facture_origine_id, sauf_avoir_id=avoir.id)
+    if deja + avoir.montant_ttc > avoir.facture_origine.total_ttc:
+        raise HTTPException(
+            status_code=422,
+            detail=(f"Le total des avoirs dépasse le TTC de la facture ({avoir.facture_origine.total_ttc}) : "
+                    f"{deja} déjà émis, {avoir.montant_ttc} demandé."),
+        )
 
     generer_ecriture_avoir(db, avoir, avoir.facture_origine, current_user)
     avoir.statut = models.AvoirStatut.EMIS
+    actualiser_statut(db, avoir.facture_origine)
 
     log_audit(
         db,
@@ -270,17 +281,10 @@ def annuler_avoir(
     if avoir.statut != models.AvoirStatut.EMIS:
         raise HTTPException(status_code=400, detail=ErrorMsg.SEUL_UN_AVOIR_EMIS_PEUT_ETRE_ANNULE)
 
-    if avoir.ecriture_gl_id:
-        ecriture = db.query(models.EcritureGrandLivre).filter(
-            models.EcritureGrandLivre.id == avoir.ecriture_gl_id
-        ).first()
-        if ecriture:
-            if ecriture.is_locked:
-                raise HTTPException(status_code=400, detail=ErrorMsg.IMPOSSIBLE_D_ANNULER_PERIODE_CLOTUREE)
-            db.delete(ecriture)
-        avoir.ecriture_gl_id = None
+    contrepasser(db, avoir.ecriture_gl_id, current_user)
 
     avoir.statut = models.AvoirStatut.ANNULE
+    actualiser_statut(db, avoir.facture_origine)
     log_audit(
         db,
         user_id=current_user.id,

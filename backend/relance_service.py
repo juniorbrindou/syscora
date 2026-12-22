@@ -7,6 +7,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 import models
+from services.solde_service import reste_du
 import schemas
 from audit_service import log_audit
 from email_service import EmailSendError, send_email
@@ -99,6 +100,9 @@ def get_factures_a_relancer(db: Session, jours_retard: int = 0) -> list[schemas.
     now = datetime.now(timezone.utc)
     result: list[schemas.FactureRetardInfo] = []
     for f in factures:
+        reste = reste_du(db, f)
+        if reste <= 0:
+            continue
         echeance = f.date_echeance
         if echeance.tzinfo is None:
             echeance = echeance.replace(tzinfo=timezone.utc)
@@ -108,7 +112,7 @@ def get_factures_a_relancer(db: Session, jours_retard: int = 0) -> list[schemas.
             tiers_id=f.tiers_id,
             tiers_nom=f.tiers.raison_sociale if f.tiers else "",
             tiers_email=f.tiers.email if f.tiers else None,
-            montant_ttc=f.total_ttc,
+            montant_ttc=reste,
             date_echeance=f.date_echeance,
             jours_retard=max((now - echeance).days, 0),
             nb_relances_anterieures=_nb_relances(db, f.id),
@@ -132,6 +136,9 @@ def envoyer_relance(
     if facture.statut != "EMISE":
         raise HTTPException(status_code=400, detail="Seule une facture EMISE peut être relancée")
 
+    if reste_du(db, facture) <= 0:
+        raise HTTPException(status_code=400, detail="Rien à encaisser sur cette facture (réglée ou couverte par avoir)")
+
     niveau = min(max(niveau, 1), NIVEAU_MAX)
 
     tiers = facture.tiers
@@ -145,7 +152,7 @@ def envoyer_relance(
     template = TEMPLATES_RELANCE[niveau]
     contexte = {
         "numero": facture.numero,
-        "montant_ttc": _montant_texte(db, facture.total_ttc),
+        "montant_ttc": _montant_texte(db, reste_du(db, facture)),
         "date_echeance": facture.date_echeance.strftime("%d/%m/%Y") if facture.date_echeance else "—",
     }
     objet_final = objet or template["objet"].format(**contexte)

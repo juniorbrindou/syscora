@@ -176,7 +176,7 @@ class TestAnnulationFacture:
         assert f.ecriture_gl_id is None
         assert db.query(models.EcritureGrandLivre).count() == 0
 
-    def test_annulation_emise_supprime_ecriture(
+    def test_annulation_emise_contrepasse_ecriture(
         self, api_client, auth_headers, sample_tiers, taux_tva_20, comptes_pcg_vente, journal_vte, db
     ):
         facture = _creer_facture_brouillon(api_client, auth_headers, sample_tiers.id, taux_tva_20.id)
@@ -189,10 +189,12 @@ class TestAnnulationFacture:
         db.expire_all()
         f = db.query(models.Facture).filter(models.Facture.id == facture["id"]).first()
         assert f.statut == "ANNULEE"
-        assert f.ecriture_gl_id is None
-        assert db.query(models.EcritureGrandLivre).filter(
-            models.EcritureGrandLivre.id == ecriture_id
-        ).first() is None
+        original = db.get(models.EcritureGrandLivre, ecriture_id)
+        assert f.ecriture_gl_id == ecriture_id and original is not None
+        inverse = db.query(models.EcritureGrandLivre).filter(
+            models.EcritureGrandLivre.libelle.like(f"Annulation de {original.reference} %")
+        ).one()
+        assert sum(l.debit for l in inverse.lignes) == sum(l.credit for l in original.lignes)
 
     def test_annulation_emise_locked_refusee(
         self, api_client, auth_headers, sample_tiers, taux_tva_20, comptes_pcg_vente, journal_vte, db

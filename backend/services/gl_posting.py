@@ -1,10 +1,12 @@
 """Création et suppression des écritures Grand Livre liées aux factures et avoirs."""
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 import models
+from services.reference_service import prochaine_reference
 from gl_validation import assert_ecriture_equilibree
 from periode_service import assert_date_ecriture_autorisee
 from services.facturation_validation import verifier_prerequis
@@ -191,29 +193,33 @@ def generer_ecriture_avoir(
     return ecriture
 
 
-def supprimer_ecriture_facture(db: Session, facture: models.Facture) -> None:
-    """Supprime l'écriture GL liée à une facture si la période n'est pas clôturée."""
-    if not facture.ecriture_gl_id:
-        return
-
-    ecriture = (
-        db.query(models.EcritureGrandLivre)
-        .filter(models.EcritureGrandLivre.id == facture.ecriture_gl_id)
-        .first()
-    )
+def contrepasser(db: Session, ecriture_id: int | None, user: models.User) -> models.EcritureGrandLivre | None:
+    """Annule une écriture par une écriture inverse : l'original reste au grand livre (écritures irréversibles).
+    L'inverse est datée d'aujourd'hui, ou de la date d'origine si celle-ci est postérieure."""
+    ecriture = db.get(models.EcritureGrandLivre, ecriture_id) if ecriture_id else None
     if not ecriture:
-        facture.ecriture_gl_id = None
-        return
-
+        return None
     if ecriture.is_locked:
-        raise HTTPException(
-            status_code=400,
-            detail="Impossible d'annuler, période clôturée",
-        )
-
-    db.delete(ecriture)
-    facture.ecriture_gl_id = None
+        raise HTTPException(status_code=400, detail="Impossible d'annuler, période clôturée")
+    maintenant = datetime.now(timezone.utc)
+    origine = ecriture.date_ecriture
+    if origine.tzinfo is None:
+        origine = origine.replace(tzinfo=timezone.utc)
+    date = max(maintenant, origine)
+    assert_date_ecriture_autorisee(db, date)
+    inverse = models.EcritureGrandLivre(
+        reference=prochaine_reference(db, models.EcritureGrandLivre.reference, f"GL-{ecriture.journal.code}-{date:%Y%m%d}", 4),
+        date_ecriture=date,
+        libelle=f"Annulation de {ecriture.reference} — {ecriture.libelle}",
+        journal_id=ecriture.journal_id,
+        user_id=user.id,
+    )
+    inverse.lignes = [
+        models.LigneEcriture(compte_id=l.compte_id, libelle=l.libelle, debit=l.credit, credit=l.debit) for l in ecriture.lignes
+    ]
+    db.add(inverse)
     db.flush()
+    return inverse
 
 
 def trouver_facture_par_ecriture(db: Session, ecriture_id: int) -> int | None:

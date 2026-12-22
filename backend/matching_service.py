@@ -97,9 +97,13 @@ def get_unmatched_lignes(
 
 
 def compte_gl_cible(db: Session, compte: models.CompteBancaire) -> int:
-    """Compte GL à rapprocher : le compte banque configuré du plan ACTIF ; à défaut, celui du compte bancaire.
-    Un compte bancaire créé sous un ancien plan suit ainsi le plan en vigueur."""
-    banque = get_compte(db, models.PlanCompteRole.BANQUE, plan=get_active_plan(db), required=False)
+    """Compte GL d'un compte bancaire : le sien s'il appartient au plan actif (deux banques restent distinctes),
+    sinon le compte banque configuré du plan actif (compte bancaire créé sous un ancien plan)."""
+    plan = get_active_plan(db)
+    lie = db.get(models.CompteGeneral, compte.compte_gl_id)
+    if lie and lie.chart_of_accounts == plan.value:
+        return lie.id
+    banque = get_compte(db, models.PlanCompteRole.BANQUE, plan=plan, required=False)
     return banque.id if banque else compte.compte_gl_id
 
 

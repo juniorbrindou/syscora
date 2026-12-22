@@ -9,7 +9,7 @@ from services.facturation_validation import (
 from services.gl_posting import (
     generer_ecritures_comptables,
     generer_ecriture_avoir,
-    supprimer_ecriture_facture,
+    contrepasser,
     trouver_facture_par_ecriture,
 )
 
@@ -18,6 +18,6 @@ __all__ = [
     "creer_comptes_auxiliaires_tiers",
     "generer_ecritures_comptables",
     "generer_ecriture_avoir",
-    "supprimer_ecriture_facture",
+    "contrepasser",
     "trouver_facture_par_ecriture",
 ]

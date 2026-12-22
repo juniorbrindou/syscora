@@ -211,6 +211,10 @@ def _document_lie(db: Session, ecriture_id: int) -> str | None:
 def _assert_modifiable(db: Session, ecriture: models.EcritureGrandLivre) -> None:
     if ecriture.is_locked:
         raise HTTPException(status_code=400, detail=ErrorMsg.CETTE_ECRITURE_EST_VERROUILLEE_PERIODE_CLOTUREE)
+    if ecriture.libelle.startswith("Annulation de ") or db.query(models.EcritureGrandLivre.id).filter(
+        models.EcritureGrandLivre.libelle.like(f"Annulation de {ecriture.reference} %")
+    ).first():
+        raise HTTPException(status_code=400, detail="Une écriture annulée ou de contre-passation ne se modifie ni ne se supprime.")
     lie = _document_lie(db, ecriture.id)
     if lie:
         raise HTTPException(

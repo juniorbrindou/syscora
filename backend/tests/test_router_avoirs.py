@@ -232,7 +232,7 @@ class TestCycleVieAvoir:
         assert resp.status_code == 200
         assert db.query(models.Avoir).filter(models.Avoir.id == avoir["id"]).first() is None
 
-    def test_annulation_emis_supprime_ecriture(self, api_client, auth_headers, facture_emise, taux_tva_20, db):
+    def test_annulation_emis_contrepasse_ecriture(self, api_client, auth_headers, facture_emise, taux_tva_20, db):
         resp = api_client.post(
             "/api/avoirs", headers=auth_headers,
             json=_payload_avoir(facture_emise["id"], taux_tva_20.id),
@@ -244,9 +244,11 @@ class TestCycleVieAvoir:
         resp = api_client.post(f"/api/avoirs/{avoir['id']}/annuler", headers=auth_headers)
         assert resp.status_code == 200
         assert resp.json()["data"]["statut"] == "ANNULE"
+        original = db.get(models.EcritureGrandLivre, ecriture_id)
+        assert original is not None
         assert db.query(models.EcritureGrandLivre).filter(
-            models.EcritureGrandLivre.id == ecriture_id
-        ).first() is None
+            models.EcritureGrandLivre.libelle.like(f"Annulation de {original.reference} %")
+        ).count() == 1
 
     def test_liste_avoirs_facture(self, api_client, auth_headers, facture_emise, taux_tva_20):
         api_client.post(

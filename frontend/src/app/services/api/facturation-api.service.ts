@@ -63,6 +63,9 @@ export class FacturationApiService {
   annulerFacture(id: number): Observable<void> {
     return this.http.patch<ApiResponse<void>>(`${API}/factures/${id}/annuler`, {}).pipe(map(() => undefined));
   }
+  getSoldeFacture(factureId: number): Observable<{ total_ttc: string; reste_du: string }> {
+    return this.http.get<ApiResponse<{ total_ttc: string; reste_du: string }>>(`${API}/factures/${factureId}/solde`).pipe(map(r => r.data));
+  }
   listPaiements(factureId: number): Observable<Paiement[]> {
     return this.http.get<ApiResponse<Paiement[]>>(`${API}/factures/${factureId}/paiements`).pipe(map(r => r.data));
   }

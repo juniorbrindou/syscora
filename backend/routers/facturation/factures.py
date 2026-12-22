@@ -11,9 +11,10 @@ from pydantic import BaseModel, field_validator
 from services.reference_service import prochaine_reference
 import models
 import piece_jointe_service
+from services.solde_service import total_avoirs, total_regle
 import schemas
 from audit_service import get_client_ip, log_audit
-from facturation_comptable import generer_ecritures_comptables, supprimer_ecriture_facture
+from facturation_comptable import generer_ecritures_comptables, contrepasser
 from database import get_db
 from export_service import (
     ExportFormat, export_to_csv, export_to_xlsx,
@@ -529,8 +530,12 @@ def annuler_facture(
         raise HTTPException(status_code=400, detail=ErrorMsg.FACTURE_DEJA_ANNULEE)
     if facture.statut == "PAYEE":
         raise HTTPException(status_code=400, detail=ErrorMsg.IMPOSSIBLE_D_ANNULER_UNE_FACTURE_PAYEE)
+    if total_regle(db, facture.id) > 0:
+        raise HTTPException(status_code=400, detail="Cette facture a des règlements : supprimez-les avant de l'annuler, ou émettez un avoir.")
+    if total_avoirs(db, facture.id) > 0:
+        raise HTTPException(status_code=400, detail="Cette facture a des avoirs émis : annulez-les avant d'annuler la facture.")
     if facture.statut == "EMISE":
-        supprimer_ecriture_facture(db, facture)
+        contrepasser(db, facture.ecriture_gl_id, current_user)
     facture.statut = "ANNULEE"
     log_audit(
         db,

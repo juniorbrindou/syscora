@@ -38,7 +38,7 @@ import { getApiErrorMessage } from '../../../../utils/api-error';
             <select class="form-control" [(ngModel)]="paiementForm.mode">
               <option value="VIREMENT">Virement</option>
               <option value="CHEQUE">Chèque</option>
-              <option value="CARTE">Carte</option>
+              <option value="CB">Carte</option>
               <option value="ESPECES">Espèces</option>
             </select>
           </div>
@@ -143,7 +143,14 @@ export class PaiementModalComponent implements OnInit {
     this.loadPaiements();
   }
 
+  private loadSolde(): void {
+    this.facturationApi.getSoldeFacture(this.facture.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (s) => this.paiementForm.montant = Number(s.reste_du), error: () => {} });
+  }
+
   loadPaiements(): void {
+    this.loadSolde();
     this.facturationApi.listPaiements(this.facture.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

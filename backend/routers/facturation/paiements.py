@@ -17,6 +17,9 @@ from sqlalchemy.orm import Session, joinedload
 
 from services.reference_service import prochaine_reference
 import models
+from matching_service import compte_gl_cible
+from services.gl_posting import contrepasser
+from services.solde_service import actualiser_statut, reste_du
 import schemas
 from audit_service import get_client_ip, log_audit
 from auth import get_current_user
@@ -67,6 +70,18 @@ class PaiementResponse(BaseModel):
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
+
+@router.get("/factures/{facture_id}/solde", response_model=schemas.ApiResponse[dict])
+def solde_facture(
+    facture_id: int,
+    db: Session = Depends(get_db),
+    _: models.User = Depends(get_current_user),
+):
+    facture = db.get(models.Facture, facture_id)
+    if not facture:
+        raise HTTPException(status_code=404, detail=ErrorMsg.FACTURE_INTROUVABLE)
+    return schemas.ApiResponse(data={"total_ttc": str(facture.total_ttc), "reste_du": str(reste_du(db, facture))})
+
 
 @router.get("/factures/{facture_id}/paiements",
             response_model=schemas.ApiResponse[List[PaiementResponse]])
@@ -126,8 +141,7 @@ def enregistrer_paiement(
         raise HTTPException(status_code=400, detail=ErrorMsg.LA_FACTURE_DOIT_ETRE_EMISE_AVANT_D_ETRE)
 
     # Vérifier le montant restant dû
-    total_deja_regle = sum(Decimal(str(p.montant)) for p in facture.paiements)
-    restant_du = Decimal(str(facture.total_ttc)) - total_deja_regle
+    restant_du = reste_du(db, facture)
     if data.montant > restant_du + Decimal("0.01"):
         raise HTTPException(
             status_code=400,
@@ -159,9 +173,7 @@ def enregistrer_paiement(
     db.flush()
 
     # Mettre à jour le statut si totalement réglé
-    nouveau_total = total_deja_regle + data.montant
-    if abs(nouveau_total - Decimal(str(facture.total_ttc))) <= Decimal("0.01"):
-        facture.statut = "PAYEE"
+    actualiser_statut(db, facture)
 
     log_audit(
         db,
@@ -195,25 +207,19 @@ def supprimer_paiement(
 
     facture = db.query(models.Facture).filter(models.Facture.id == paiement.facture_id).first()
 
-    # Supprimer l'écriture GL associée si elle existe et n'est pas verrouillée
+    # L'écriture du règlement reste au grand livre : elle est contre-passée.
     if paiement.ecriture_gl_id:
-        ecriture = db.query(models.EcritureGrandLivre).filter(
-            models.EcritureGrandLivre.id == paiement.ecriture_gl_id
-        ).first()
-        if ecriture and ecriture.is_locked:
-            raise HTTPException(status_code=400, detail=ErrorMsg.L_ECRITURE_GL_EST_VERROUILLEE_IMPOSSIBLE_D_ANNULER)
+        ecriture = db.get(models.EcritureGrandLivre, paiement.ecriture_gl_id)
         if ecriture:
-            # Délettrage des lignes associées
             for lg in ecriture.lignes:
                 if lg.lettre:
                     _delettrer_groupe(db, lg.compte_id, lg.lettre)
-            db.delete(ecriture)
+            contrepasser(db, ecriture.id, current_user)
 
     db.delete(paiement)
 
-    # Repasser la facture en EMISE si elle était PAYEE
-    if facture and facture.statut == "PAYEE":
-        facture.statut = "EMISE"
+    if facture:
+        actualiser_statut(db, facture)
 
     log_audit(
         db,
@@ -240,11 +246,10 @@ def _creer_ecriture_paiement(
     """Génère l'écriture GL du paiement et tente le lettrage automatique."""
 
     # Déterminer les comptes tiers et banque
-    compte_gl_banque = db.query(models.CompteGeneral).filter(
-        models.CompteGeneral.id == compte_banque.compte_gl_id
-    ).first()
-
     plan = get_active_plan(db)
+    especes = data.mode == models.ModePaiement.ESPECES
+    caisse = get_compte(db, models.PlanCompteRole.CAISSE, plan=plan, required=False) if especes else None
+    compte_gl_banque = caisse or db.get(models.CompteGeneral, compte_gl_cible(db, compte_banque))
     compte_gl_tiers = get_compte(
         db,
         models.PlanCompteRole.CLIENT_COLLECTIF if facture.type == "VENTE" else models.PlanCompteRole.FOURNISSEUR_COLLECTIF,
@@ -253,7 +258,8 @@ def _creer_ecriture_paiement(
     )
 
     # Trouver le journal banque
-    journal = db.query(models.Journal).filter(models.Journal.code == "BNQ").first()
+    journal = db.query(models.Journal).filter(models.Journal.code == ("CAI" if caisse else "BNQ")).first() \
+        or db.query(models.Journal).filter(models.Journal.code == "BNQ").first()
 
     if not all([compte_gl_banque, compte_gl_tiers, journal]):
         return None
@@ -262,7 +268,7 @@ def _creer_ecriture_paiement(
 
     # Référence de l'écriture
     date_str = data.date_paiement.strftime("%Y%m%d")
-    reference = prochaine_reference(db, models.EcritureGrandLivre.reference, f"GL-BNQ-{date_str}", 4)
+    reference = prochaine_reference(db, models.EcritureGrandLivre.reference, f"GL-{journal.code}-{date_str}", 4)
 
     ecriture = models.EcritureGrandLivre(
         reference=reference,

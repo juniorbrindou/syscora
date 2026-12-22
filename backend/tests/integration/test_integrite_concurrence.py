@@ -23,7 +23,8 @@ class TestIntegrite:
         assert compta.c.delete(f"/api/paiements/{p.json()['data']['id']}", headers=compta.h).status_code == 200
         assert compta.statut(f["id"]) == "EMISE"
         lettres = compta.lettres("411")
-        assert len(lettres) == 1 and lettres[0] is None
+        # facture, règlement et contre-passation restent au grand livre, délettrés
+        assert len(lettres) == 3 and not any(lettres)
         assert compta.solde("521") == D(0)
 
     def test_annulation_facture_inverse_les_ecritures(self, compta):

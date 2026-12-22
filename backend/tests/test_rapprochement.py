@@ -257,7 +257,7 @@ class TestSuggestions:
         )
         assert resp.status_code == 403
 
-    def test_suggestions_utilisent_compte_banque_configure(
+    def test_suggestions_gardent_le_compte_propre_de_la_banque(
         self, api_client, auth_headers, compte_bancaire, jeu_rapprochement, classe_financiere, db
     ):
         compte_cfg = models.CompteGeneral(
@@ -293,7 +293,8 @@ class TestSuggestions:
             json={},
         )
         assert resp.status_code == 200
-        assert resp.json()["data"]["suggestions"] == []
+        # le compte de la banque appartient au plan actif : le compte configuré ne le remplace pas
+        assert len(resp.json()["data"]["suggestions"]) == 3
 
 
 class TestAutoRapprochement:
