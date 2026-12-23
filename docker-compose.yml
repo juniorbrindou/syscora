@@ -44,8 +44,7 @@ services:
         condition: service_healthy
     entrypoint: |
       sh -c "
-        chmod +x /usr/local/bin/backup.sh
-        echo '0 2 * * * /usr/local/bin/backup.sh >> /backups/cron.log 2>&1' | crontab -
+        echo '0 2 * * * sh /usr/local/bin/backup.sh >> /backups/cron.log 2>&1' | crontab -
         crond -f -l 6
       "
 

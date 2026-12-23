@@ -25,16 +25,22 @@ DB_DUMP_FILE="$DB_BACKUP_DIR/syscora_${LABEL}_${TIMESTAMP}.sql.gz"
 cd "$DIR"
 
 # Dump de la base de données et compression
-if docker compose exec -T db pg_dump -U syscora_user -d syscora | gzip > "$DB_DUMP_FILE"; then
+# Base principale puis base master (registre des sociétés), rotation séparée
+for DB in syscora syscora_master; do
+  DB_DUMP_FILE="$DB_BACKUP_DIR/${DB}_${LABEL}_${TIMESTAMP}.sql.gz"
+  if ! docker compose exec -T db pg_dump -U syscora_user -d "$DB" | gzip > "$DB_DUMP_FILE"; then
+    echo "  ❌ Échec de la sauvegarde de $DB !"
+    rm -f "$DB_DUMP_FILE"
+    exit 1
+  fi
   echo "  ✅ DB sauvegardée : $DB_DUMP_FILE"
-  
-  # Rotation : garder uniquement les N dernières sauvegardes
-  find "$DB_BACKUP_DIR" -name "syscora_*.sql.gz" -type f | sort | head -n -"$DB_BACKUP_KEEP_DAILY" | xargs -r rm -f
-  echo "  🔄 Rotation : conservation des $DB_BACKUP_KEEP_DAILY dernières sauvegardes DB"
-else
-  echo "  ❌ Échec de la sauvegarde DB !"
-  exit 1
-fi
+
+  EXCLUDE="syscora_master_*"
+  [ "$DB" = "syscora_master" ] && EXCLUDE=""
+  find "$DB_BACKUP_DIR" -name "${DB}_*.sql.gz" ! -name "$EXCLUDE" -type f \
+    | sort | head -n -"$DB_BACKUP_KEEP_DAILY" | xargs -r rm -f
+  echo "  🔄 Rotation : conservation des $DB_BACKUP_KEEP_DAILY dernières sauvegardes de $DB"
+done
 
 echo ""
 echo "✅ Sauvegarde Syscora terminée à $(date)"
