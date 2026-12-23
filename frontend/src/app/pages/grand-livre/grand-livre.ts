@@ -120,7 +120,7 @@ import { getApiErrorMessage } from '../../utils/api-error';
               </td>
               <td class="text-right actions" (click)="$event.stopPropagation()">
                 @if (e.origine) {
-                  <span class="badge badge--muted" [attr.title]="'Pour la corriger, modifiez ou annulez le document d\'origine.'">Générée par {{ e.origine }}</span>
+                  <span class="badge badge--muted" title="Pour la corriger, modifiez ou annulez le document d’origine.">Générée par {{ e.origine }}</span>
                 } @else if (!e.is_locked && !e.annulee_par && !e.est_annulation) {
                   <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(e)">Modifier</button>
                   <button type="button" class="btn btn-secondary btn-sm" (click)="annuler(e)">Annuler</button>
