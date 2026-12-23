@@ -639,6 +639,7 @@ class EcritureGLResponse(BaseModel):
     facture_id: Optional[int] = None
     annulee_par: Optional[str] = None
     est_annulation: bool = False
+    origine: Optional[str] = None  # document qui a généré l'écriture (« une facture »…), sinon None
     journal: Optional[JournalResponse] = None
     lignes: List[LigneEcritureResponse] = []
 

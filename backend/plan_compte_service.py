@@ -32,7 +32,7 @@ LEGACY_ROLE_NUMBERS: dict[models.PlanComptable, dict[models.PlanCompteRole, str]
         models.PlanCompteRole.CLIENT_COLLECTIF: "411",
         models.PlanCompteRole.FOURNISSEUR_COLLECTIF: "401",
         models.PlanCompteRole.BANQUE: "521",
-        models.PlanCompteRole.CAISSE: "531",
+        models.PlanCompteRole.CAISSE: "57",
         models.PlanCompteRole.TVA_COLLECTEE: "4431",
         models.PlanCompteRole.TVA_DEDUCTIBLE: "4451",
         models.PlanCompteRole.CAPITAL: "101",

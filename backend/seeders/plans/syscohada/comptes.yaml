@@ -154,8 +154,8 @@
   type: PASSIF
   classe: 4
 - numero: "422"
-  libelle: Comités d'entreprise
-  type: PASSIF
+  libelle: Personnel, avances et acomptes
+  type: ACTIF
   classe: 4
 - numero: "423"
   libelle: Organismes sociaux
@@ -221,10 +221,9 @@
   classe: 5
   parent_numero: "521"
 - numero: "531"
-  libelle: Caisse
+  libelle: Chèques postaux
   type: ACTIF
   classe: 5
-  system_role: CAISSE
 - numero: "541"
   libelle: Régies d'avance
   type: ACTIF
@@ -234,6 +233,11 @@
   type: ACTIF
   classe: 5
 - numero: "57"
+  libelle: Caisse
+  type: ACTIF
+  classe: 5
+  system_role: CAISSE
+- numero: "58"
   libelle: Virements internes
   type: ACTIF
   classe: 5

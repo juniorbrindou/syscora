@@ -330,7 +330,8 @@ def generer(db) -> dict:
         d = date_alea()
         lg = lignes_doc(g, rnd.randint(1, 4))
         ht, tva = sum(l["montant_ht"] for l in lg), sum(l["montant_tva"] for l in lg)
-        statut = rnd.choice(list(models.DevisStatut))
+        # « Expiré » n'est jamais stocké au hasard : un devis envoyé dont la validité est passée s'affiche expiré tout seul
+        statut = rnd.choice([st for st in models.DevisStatut if st != models.DevisStatut.EXPIRE])
         dv = models.Devis(numero=g.num("DV", d.year), statut=statut, tiers_id=rnd.choice(clients).id, date_devis=d,
                           date_validite=d + timedelta(days=30), total_ht=ht, total_tva=tva, total_ttc=ht + tva, user_id=u)
         dv.lignes = [models.LigneDevis(taux_tva_id=g.tva18.id, **l) for l in lg]
@@ -342,7 +343,8 @@ def generer(db) -> dict:
         fr = models.FactureRecurrente(libelle=f"Abonnement {i}", tiers_id=rnd.choice(clients).id,
                                       periodicite=rnd.choice(list(models.PeriodiciteRecurrence)), jour_emission=rnd.randint(1, 28),
                                       date_debut=d, prochaine_emission=d + timedelta(days=30), echeance_jours=30,
-                                      is_active=rnd.random() < 0.85, nb_factures_generees=rnd.randint(0, 12), user_id=u)
+                                      is_active=False,  # en pause : sinon chaque modèle crée des brouillons tous les jours dans la liste des factures
+                                      nb_factures_generees=rnd.randint(0, 12), user_id=u)
         fr.lignes = [models.LigneFactureRecurrente(designation=rnd.choice(DESIGNATIONS), quantite=1,
                                                    prix_unitaire_ht=q(rnd.randint(50, 500) * 100), taux_tva_id=g.tva18.id)]
         db.add(fr)

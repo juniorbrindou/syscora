@@ -64,11 +64,18 @@ def _avec_annulation(db: Session, items: list) -> list[schemas.EcritureGLRespons
             for m, original in marques.items():
                 if libelle.startswith(m):
                     annulees[original] = ref
+    origines: dict[int, str] = {}
+    ids = [e.id for e in items]
+    if ids:
+        for modele, nom in _DOCUMENTS_SOURCES:
+            for (eid,) in db.query(modele.ecriture_gl_id).filter(modele.ecriture_gl_id.in_(ids)).all():
+                origines.setdefault(eid, nom)
     out = []
     for e in items:
         r = schemas.EcritureGLResponse.model_validate(e)
         r.annulee_par = annulees.get(e.reference)
         r.est_annulation = e.libelle.startswith("Annulation de ")
+        r.origine = origines.get(e.id)
         out.append(r)
     return out
 
@@ -195,14 +202,17 @@ def get_ecriture_gl(
     return schemas.ApiResponse(data=data)
 
 
+_DOCUMENTS_SOURCES = (
+    (models.Facture, "une facture"),
+    (models.Avoir, "un avoir"),
+    (models.Paiement, "un paiement"),
+    (models.TransactionBancaire, "un rapprochement bancaire"),
+)
+
+
 def _document_lie(db: Session, ecriture_id: int) -> str | None:
     """Nom du document (facture, avoir, paiement, rapprochement) qui a généré l'écriture, sinon None."""
-    for modele, nom in (
-        (models.Facture, "une facture"),
-        (models.Avoir, "un avoir"),
-        (models.Paiement, "un paiement"),
-        (models.TransactionBancaire, "un rapprochement bancaire"),
-    ):
+    for modele, nom in _DOCUMENTS_SOURCES:
         if db.query(modele.id).filter(modele.ecriture_gl_id == ecriture_id).first():
             return nom
     return None

@@ -121,3 +121,32 @@ class TestEcrituresGL:
         }
         resp = client.post("/api/grand-livre", headers=auth_headers, json=payload)
         assert resp.status_code == 422
+
+
+class TestOrigineEcriture:
+    """Revue du 23 déc. : une écriture générée par une facture est signalée, pour que l'écran masque Modifier/Supprimer."""
+
+    def test_liste_indique_le_document_d_origine(self, client, auth_headers, db, sample_journal, sample_compte_general,
+                                                  sample_tiers, admin_user):
+        from datetime import datetime, timezone
+        import models
+        now = datetime.now(timezone.utc)
+        e_fac = models.EcritureGrandLivre(reference="GL-VTE-T1", date_ecriture=now, libelle="Facture F-T1",
+                                          journal_id=sample_journal.id, user_id=admin_user.id)
+        e_man = models.EcritureGrandLivre(reference="GL-OD-T2", date_ecriture=now, libelle="Saisie manuelle",
+                                          journal_id=sample_journal.id, user_id=admin_user.id)
+        for e in (e_fac, e_man):
+            e.lignes = [models.LigneEcriture(compte_id=sample_compte_general.id, debit=100, credit=0),
+                        models.LigneEcriture(compte_id=sample_compte_general.id, debit=0, credit=100)]
+            db.add(e)
+        db.flush()
+        db.add(models.Facture(numero="F-T1", type="VENTE", statut="EMISE", tiers_id=sample_tiers.id, date_facture=now,
+                              ecriture_gl_id=e_fac.id, user_id=admin_user.id))
+        db.commit()
+
+        resp = client.get("/api/grand-livre", headers=auth_headers)
+        assert resp.status_code == 200
+        origines = {e["reference"]: e["origine"] for e in resp.json()["data"]}
+        assert origines["GL-VTE-T1"] == "une facture"
+        assert origines["GL-OD-T2"] is None
+        assert client.delete(f"/api/grand-livre/{e_fac.id}", headers=auth_headers).status_code == 400
